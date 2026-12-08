@@ -1,0 +1,108 @@
+# Nocturnal Monsters — Nocturnals
+
+**A dark trading card game on Midnight.**
+
+Collect monsters that were never meant to be found. Bond with them under a
+blood moon. Then take them into battle — in a strategic, deck-based TCG where
+you truly own every card in your collection.
+
+> Dark-twist monster collecting in the spirit of the classics, strategic
+> card combat in the style of modern on-chain TCGs, and private, provable
+> ownership powered by [Midnight](https://midnight.network).
+
+![Status](https://img.shields.io/badge/status-design%20spec%20v0.1-purple)
+![Network](https://img.shields.io/badge/network-Midnight-black)
+![License](https://img.shields.io/badge/license-TBD-lightgrey)
+
+---
+
+## The fantasy
+
+The sun in this world is a rumour. What is left is the **Long Night** — and in
+it, things evolve that daylight would have killed.
+
+You are a **Nightcaller**: one of the few who can hear a Nocturnal's true name
+and bind it to a card without being unmade by it. Every monster you collect
+has three faces — the thing it was, the thing it hunts as, and the thing it
+becomes when the moon is right and it stops pretending.
+
+Collect them. Evolve them. Corrupt them, if you dare. Then duel other
+Nightcallers for dominion over what remains of the dark.
+
+## How it plays
+
+- **30-card decks**, built around one of six **Domains** and a Nightcaller
+  with a unique, repeatable **Moonrite** ability.
+- **Moonlight mana** that grows each round and unlocks in stages — early
+  skirmishes give way to Apex horrors.
+- **A 5-slot frontline** where positioning, Guard, Stalk (stealth), and
+  Frenzy decide battles — not just raw stats.
+- **Evolution in battle:** a monster played as a Spawn can ascend to its
+  Stalker form, and — under the right conditions — its **Dreadform**.
+- **True ownership:** your cards are yours on Midnight. Your collection,
+  your deck lists, and your trades can stay private while ownership and
+  match fairness remain provable.
+
+Full rules: **[SPEC-1 — Game Design Document](docs/SPEC-1.md)**
+
+## The six Domains
+
+| Domain | Theme | Play identity |
+|---|---|---|
+| **Umbral** | Shadow, secrets, things behind you | Stalk, ambush, hand disruption |
+| **Bloodmoon** | Hunger, frenzy, the hunt | Aggression, damage triggers, lifesteal |
+| **Gravebloom** | Rot, regrowth, beautiful decay | Death triggers, recursion, attrition |
+| **Abyssal** | Deep water, pressure, drowning dark | Control, bounce, fatigue |
+| **Stormhowl** | Lightning, wailing wind, omen birds | Tempo, direct damage, evasion |
+| **Ironcrypt** | Relics, tomb-tech, bound machines | Guard, armour, structure synergy |
+
+## Built on Midnight
+
+Midnight's programmable privacy is not a bolt-on here — it is the point:
+
+- **Owned, not rented** — cards live in the player's wallet, tradable
+  player-to-player.
+- **Private collections** — what you own and what you are bringing to a duel
+  does not have to be public knowledge.
+- **Provable fairness** — deck commitment and shuffle/draw proofs let a
+  match be verified without revealing the deck.
+- **Selective disclosure** — prove you own a card, a full set, or a ranked
+  result without exposing the rest of your account.
+
+All on-chain work starts on test networks. No mainnet deployment and no
+token sale is part of this repository's current scope.
+
+## Project status
+
+| Milestone | State |
+|---|---|
+| **SPEC-1** — Game design document | ✅ Draft v0.1 in this repo |
+| **DATA-1** — Card schema + starter set data | ⏳ Next |
+| **PROTO-1** — Playable browser prototype (hot-seat / vs AI) | ⏳ Planned |
+| **ART-1** — Original monster art direction + starter roster art | ⏳ Planned |
+| **CONTRACT-1** — Midnight ownership contract (test network) | ⏳ Planned |
+| **ALPHA-1** — Closed playtest build | ⏳ Planned |
+
+## Repository layout
+
+```
+.
+├── README.md          ← you are here
+└── docs/
+    └── SPEC-1.md      ← game design document v0.1
+```
+
+Card data, the prototype, and contracts will land in their own folders as
+their milestones open.
+
+## Original IP notice
+
+Nocturnal Monsters is an original work. It is inspired by the monster-
+collecting and on-chain TCG genres, but every monster, name, faction, piece
+of art, and line of lore in this project is created for this project. No
+third-party franchise assets, names, characters, or artwork are used.
+
+## License
+
+To be decided by the project owner. Until a license file lands, all rights
+are reserved.
