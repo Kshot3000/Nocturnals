@@ -80,8 +80,8 @@ token sale is part of this repository's current scope.
 | **ART-1** — Art direction, card system, first art | ✅ Draft v0.1 + key art live on the site |
 | **ROADMAP** — Master plan (cards at scale, marketplace, economics) | ✅ Draft v0.1 in this repo |
 | **Website** — with playable battle-table demo | ✅ v1 in this repo (`index.html`) |
-| **DATA-1** — Card schema + starter set data | ⏳ Next |
-| **PROTO-1** — Playable browser prototype (hot-seat / vs AI) | ⏳ Planned |
+| **DATA-1** — Card schema + starter set data | ✅ 120 cards, validator PASS (`data/first-night.json`) |
+| **PROTO-1** — Playable browser prototype (hot-seat / vs AI) | ⏳ Next — loads DATA-1 directly |
 | **ART-1** — Original monster art direction + starter roster art | ⏳ Planned |
 | **CONTRACT-1** — Midnight ownership contract (test network) | ⏳ Planned |
 | **ALPHA-1** — Closed playtest build | ⏳ Planned |

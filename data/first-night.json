@@ -1,0 +1,2216 @@
+{
+ "set": "First Night",
+ "version": "0.1",
+ "cards": [
+  {
+   "id": "FN-001",
+   "name": "Murkling",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Umbral",
+   "elements": [
+    "Shadow"
+   ],
+   "cost": 1,
+   "rarity": "Common",
+   "keywords": [
+    "Stalk"
+   ],
+   "text": "Stalk.",
+   "flavour": "It is mostly eyes.",
+   "maxCopies": 2,
+   "attack": 1,
+   "health": 1,
+   "line": "Vesper Line",
+   "form": "Spawn"
+  },
+  {
+   "id": "FN-002",
+   "name": "Stalkshade",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Umbral",
+   "elements": [
+    "Shadow"
+   ],
+   "cost": 3,
+   "rarity": "Rare",
+   "keywords": [
+    "Stalk"
+   ],
+   "text": "Stalk. When this attacks a Nightcaller, they discard a card.",
+   "flavour": "It learned your name from your shadow.",
+   "maxCopies": 2,
+   "attack": 3,
+   "health": 2,
+   "line": "Vesper Line",
+   "form": "Stalker"
+  },
+  {
+   "id": "FN-003",
+   "name": "Vesperfang, the Unseen",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Umbral",
+   "elements": [
+    "Shadow"
+   ],
+   "cost": 7,
+   "rarity": "Mythic",
+   "keywords": [
+    "Stalk",
+    "Frenzy"
+   ],
+   "text": "Stalk. Your other Umbral monsters have +1 Attack.",
+   "flavour": "Nobody has seen it twice.",
+   "maxCopies": 1,
+   "attack": 6,
+   "health": 6,
+   "line": "Vesper Line",
+   "form": "Dreadform"
+  },
+  {
+   "id": "FN-004",
+   "name": "Dustmoth",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Umbral",
+   "elements": [
+    "Spirit"
+   ],
+   "cost": 1,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "When played, look at the top card of your deck.",
+   "flavour": "It eats old curtains and older secrets.",
+   "maxCopies": 2,
+   "attack": 0,
+   "health": 2,
+   "line": "Eclipse Line",
+   "form": "Spawn"
+  },
+  {
+   "id": "FN-005",
+   "name": "Gloomwing",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Umbral",
+   "elements": [
+    "Spirit"
+   ],
+   "cost": 3,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "Enemy Rites cost 1 more while this lives.",
+   "flavour": "Its wings sound like a page turning.",
+   "maxCopies": 2,
+   "attack": 2,
+   "health": 3,
+   "line": "Eclipse Line",
+   "form": "Stalker"
+  },
+  {
+   "id": "FN-006",
+   "name": "Mother Eclipse",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Umbral",
+   "elements": [
+    "Moon"
+   ],
+   "cost": 6,
+   "rarity": "Epic",
+   "keywords": [
+    "Guard"
+   ],
+   "text": "Guard. At the start of your turn, give a friendly monster Stalk.",
+   "flavour": "She blots out more than the moon.",
+   "maxCopies": 2,
+   "attack": 4,
+   "health": 7,
+   "line": "Eclipse Line",
+   "form": "Dreadform"
+  },
+  {
+   "id": "FN-007",
+   "name": "Alley Wraith",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Umbral",
+   "elements": [
+    "Shadow"
+   ],
+   "cost": 2,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "",
+   "flavour": "It died as it lived: behind you.",
+   "maxCopies": 2,
+   "attack": 2,
+   "health": 2
+  },
+  {
+   "id": "FN-008",
+   "name": "Mirror Imp",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Umbral",
+   "elements": [
+    "Spirit"
+   ],
+   "cost": 2,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "When played, copy the flavour of an enemy monster. (It matters to the imp.)",
+   "flavour": "It only ever repeats the last thing you said.",
+   "maxCopies": 2,
+   "attack": 1,
+   "health": 3
+  },
+  {
+   "id": "FN-009",
+   "name": "Curtain Creeper",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Umbral",
+   "elements": [
+    "Shadow"
+   ],
+   "cost": 4,
+   "rarity": "Rare",
+   "keywords": [
+    "Stalk"
+   ],
+   "text": "Stalk.",
+   "flavour": "Every stage has one. So does every home.",
+   "maxCopies": 2,
+   "attack": 4,
+   "health": 3
+  },
+  {
+   "id": "FN-010",
+   "name": "Lantern Thief",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Umbral",
+   "elements": [
+    "Ember"
+   ],
+   "cost": 4,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "Enemy monsters lose Stalk.",
+   "flavour": "It collects lights the way others collect teeth.",
+   "maxCopies": 2,
+   "attack": 3,
+   "health": 4
+  },
+  {
+   "id": "FN-011",
+   "name": "Behind You",
+   "set": "First Night",
+   "type": "Rite",
+   "domain": "Umbral",
+   "elements": [
+    "Shadow"
+   ],
+   "cost": 1,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "Give a friendly monster Stalk until your next turn.",
+   "flavour": "Do not turn around to read this card.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-012",
+   "name": "Lights Out",
+   "set": "First Night",
+   "type": "Rite",
+   "domain": "Umbral",
+   "elements": [
+    "Shadow"
+   ],
+   "cost": 3,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "Destroy a monster with Attack 2 or less.",
+   "flavour": "The dark does the rest.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-013",
+   "name": "Borrowed Shadow",
+   "set": "First Night",
+   "type": "Rite",
+   "domain": "Umbral",
+   "elements": [
+    "Shadow"
+   ],
+   "cost": 2,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "Draw a card. Your Nightcaller takes 1 damage.",
+   "flavour": "It always comes back slightly wrong.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-014",
+   "name": "Candle of the Last Room",
+   "set": "First Night",
+   "type": "Relic",
+   "domain": "Umbral",
+   "elements": [
+    "Spirit"
+   ],
+   "cost": 2,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "Your Stalk monsters cost 1 less.",
+   "flavour": "It burns in a room that no longer exists.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-015",
+   "name": "One-Way Mirror",
+   "set": "First Night",
+   "type": "Relic",
+   "domain": "Umbral",
+   "elements": [
+    "Shadow"
+   ],
+   "cost": 3,
+   "rarity": "Epic",
+   "keywords": [],
+   "text": "Once per turn, when an enemy plays a Rite, look at their hand.",
+   "flavour": "Wave. It waves first.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-016",
+   "name": "The Dark Looks Back",
+   "set": "First Night",
+   "type": "Nightmare",
+   "domain": "Umbral",
+   "elements": [
+    "Shadow"
+   ],
+   "cost": 5,
+   "rarity": "Mythic",
+   "keywords": [],
+   "text": "Each player discards their hand, then draws 2.",
+   "flavour": "Blink and it is closer.",
+   "maxCopies": 1
+  },
+  {
+   "id": "FN-017",
+   "name": "Rustpup",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Bloodmoon",
+   "elements": [
+    "Blood"
+   ],
+   "cost": 1,
+   "rarity": "Common",
+   "keywords": [
+    "Frenzy"
+   ],
+   "text": "Frenzy.",
+   "flavour": "Its teeth came in before its eyes.",
+   "maxCopies": 2,
+   "attack": 2,
+   "health": 1,
+   "line": "Red Line",
+   "form": "Spawn"
+  },
+  {
+   "id": "FN-018",
+   "name": "Gorehound",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Bloodmoon",
+   "elements": [
+    "Blood"
+   ],
+   "cost": 3,
+   "rarity": "Rare",
+   "keywords": [
+    "Frenzy",
+    "Drain"
+   ],
+   "text": "Frenzy. Drain.",
+   "flavour": "It hunts by heartbeat.",
+   "maxCopies": 2,
+   "attack": 3,
+   "health": 3,
+   "line": "Red Line",
+   "form": "Stalker"
+  },
+  {
+   "id": "FN-019",
+   "name": "The Red Confessor",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Bloodmoon",
+   "elements": [
+    "Blood"
+   ],
+   "cost": 7,
+   "rarity": "Mythic",
+   "keywords": [
+    "Frenzy",
+    "Drain"
+   ],
+   "text": "Frenzy. Drain. When an enemy monster dies, heal 2.",
+   "flavour": "Confess quickly. It is not patient.",
+   "maxCopies": 1,
+   "attack": 7,
+   "health": 5,
+   "line": "Red Line",
+   "form": "Dreadform"
+  },
+  {
+   "id": "FN-020",
+   "name": "Needlebat",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Bloodmoon",
+   "elements": [
+    "Blood"
+   ],
+   "cost": 1,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "",
+   "flavour": "It apologises with every bite. It bites constantly.",
+   "maxCopies": 2,
+   "attack": 1,
+   "health": 1,
+   "line": "Vein Line",
+   "form": "Spawn"
+  },
+  {
+   "id": "FN-021",
+   "name": "Veinwing",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Bloodmoon",
+   "elements": [
+    "Blood"
+   ],
+   "cost": 3,
+   "rarity": "Rare",
+   "keywords": [
+    "Drain"
+   ],
+   "text": "Drain.",
+   "flavour": "It nests in the rafters of slaughterhouses and churches. It does not distinguish.",
+   "maxCopies": 2,
+   "attack": 2,
+   "health": 4,
+   "line": "Vein Line",
+   "form": "Stalker"
+  },
+  {
+   "id": "FN-022",
+   "name": "Crimson Matriarch",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Bloodmoon",
+   "elements": [
+    "Blood"
+   ],
+   "cost": 6,
+   "rarity": "Epic",
+   "keywords": [
+    "Drain"
+   ],
+   "text": "Drain. Your other Blood monsters have Drain.",
+   "flavour": "Every vein in the county runs to her.",
+   "maxCopies": 2,
+   "attack": 5,
+   "health": 6,
+   "line": "Vein Line",
+   "form": "Dreadform"
+  },
+  {
+   "id": "FN-023",
+   "name": "Moonmad Hare",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Bloodmoon",
+   "elements": [
+    "Moon"
+   ],
+   "cost": 2,
+   "rarity": "Common",
+   "keywords": [
+    "Frenzy"
+   ],
+   "text": "Frenzy.",
+   "flavour": "It is not running from anything. It is running to everything, at once.",
+   "maxCopies": 2,
+   "attack": 3,
+   "health": 1
+  },
+  {
+   "id": "FN-024",
+   "name": "Tuskfrenzy",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Bloodmoon",
+   "elements": [
+    "Blood"
+   ],
+   "cost": 4,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "When this takes damage, it gains +1 Attack.",
+   "flavour": "Retirement is not an option it understands.",
+   "maxCopies": 2,
+   "attack": 5,
+   "health": 3
+  },
+  {
+   "id": "FN-025",
+   "name": "Huntcaller Doe",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Bloodmoon",
+   "elements": [
+    "Spirit"
+   ],
+   "cost": 3,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "When played, a wounded enemy monster must attack next turn if able.",
+   "flavour": "Her call sounds like a fawn. Her antlers say otherwise.",
+   "maxCopies": 2,
+   "attack": 2,
+   "health": 4
+  },
+  {
+   "id": "FN-026",
+   "name": "Leech Monk",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Bloodmoon",
+   "elements": [
+    "Blood"
+   ],
+   "cost": 5,
+   "rarity": "Epic",
+   "keywords": [
+    "Drain"
+   ],
+   "text": "Drain. Guard.",
+   "flavour": "He took a vow of silence and a diet of strangers.",
+   "maxCopies": 2,
+   "attack": 3,
+   "health": 6
+  },
+  {
+   "id": "FN-027",
+   "name": "Smell of Blood",
+   "set": "First Night",
+   "type": "Rite",
+   "domain": "Bloodmoon",
+   "elements": [
+    "Blood"
+   ],
+   "cost": 1,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "A wounded monster gains +2 Attack this turn.",
+   "flavour": "The nose knows.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-028",
+   "name": "Open Vein",
+   "set": "First Night",
+   "type": "Rite",
+   "domain": "Bloodmoon",
+   "elements": [
+    "Blood"
+   ],
+   "cost": 2,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "Deal 2 damage to a monster. If it dies, draw a card.",
+   "flavour": "A small door, opened in someone.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-029",
+   "name": "The Hunt Begins",
+   "set": "First Night",
+   "type": "Rite",
+   "domain": "Bloodmoon",
+   "elements": [
+    "Blood"
+   ],
+   "cost": 3,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "Your monsters gain Frenzy this turn.",
+   "flavour": "Run now. Ask why later.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-030",
+   "name": "Butcher's Bell",
+   "set": "First Night",
+   "type": "Relic",
+   "domain": "Bloodmoon",
+   "elements": [
+    "Iron"
+   ],
+   "cost": 2,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "When a monster dies, deal 1 damage to its controller's Nightcaller.",
+   "flavour": "Dinner is announced. Attendance is mandatory.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-031",
+   "name": "Chalice of First Blood",
+   "set": "First Night",
+   "type": "Relic",
+   "domain": "Bloodmoon",
+   "elements": [
+    "Blood"
+   ],
+   "cost": 4,
+   "rarity": "Epic",
+   "keywords": [],
+   "text": "Your Drain heals twice as much.",
+   "flavour": "The first cut is the deepest account.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-032",
+   "name": "Everyone Bleeds",
+   "set": "First Night",
+   "type": "Nightmare",
+   "domain": "Bloodmoon",
+   "elements": [
+    "Blood"
+   ],
+   "cost": 5,
+   "rarity": "Mythic",
+   "keywords": [],
+   "text": "Deal 3 damage to every monster.",
+   "flavour": "Even the moon, if you wait.",
+   "maxCopies": 1
+  },
+  {
+   "id": "FN-033",
+   "name": "Gravepup",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Gravebloom",
+   "elements": [
+    "Grave"
+   ],
+   "cost": 1,
+   "rarity": "Common",
+   "keywords": [
+    "Last Scream"
+   ],
+   "text": "Last Scream: put a Common from your Mulch on top of your deck.",
+   "flavour": "It buried itself. It was practising.",
+   "maxCopies": 2,
+   "attack": 1,
+   "health": 2,
+   "line": "Undertaker Line",
+   "form": "Spawn"
+  },
+  {
+   "id": "FN-034",
+   "name": "Hollow Hound",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Gravebloom",
+   "elements": [
+    "Grave"
+   ],
+   "cost": 3,
+   "rarity": "Rare",
+   "keywords": [
+    "Last Scream"
+   ],
+   "text": "Last Scream: summon a 1/1 Rotling.",
+   "flavour": "It dug up something that whistles.",
+   "maxCopies": 2,
+   "attack": 3,
+   "health": 4,
+   "line": "Undertaker Line",
+   "form": "Stalker"
+  },
+  {
+   "id": "FN-035",
+   "name": "The Undertaker Wolf",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Gravebloom",
+   "elements": [
+    "Grave"
+   ],
+   "cost": 7,
+   "rarity": "Mythic",
+   "keywords": [
+    "Guard",
+    "Last Scream"
+   ],
+   "text": "Guard. Last Scream: summon every Gravebloom Spawn from your Mulch.",
+   "flavour": "Everything you bury, you bury with him.",
+   "maxCopies": 1,
+   "attack": 6,
+   "health": 8,
+   "line": "Undertaker Line",
+   "form": "Dreadform"
+  },
+  {
+   "id": "FN-036",
+   "name": "Rotling",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Gravebloom",
+   "elements": [
+    "Grave"
+   ],
+   "cost": 1,
+   "rarity": "Common",
+   "keywords": [
+    "Last Scream"
+   ],
+   "text": "Last Scream: gain 1 Health.",
+   "flavour": "Small, damp, and absolutely thrilled to be here.",
+   "maxCopies": 2,
+   "attack": 1,
+   "health": 1,
+   "line": "Mulch Line",
+   "form": "Spawn"
+  },
+  {
+   "id": "FN-037",
+   "name": "Corpsebloom",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Gravebloom",
+   "elements": [
+    "Venom"
+   ],
+   "cost": 3,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "Enemy monsters that attack this lose 1 Attack.",
+   "flavour": "It smells wonderful. That is the trap.",
+   "maxCopies": 2,
+   "attack": 2,
+   "health": 4,
+   "line": "Mulch Line",
+   "form": "Stalker"
+  },
+  {
+   "id": "FN-038",
+   "name": "Grandmother Mulch",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Gravebloom",
+   "elements": [
+    "Grave"
+   ],
+   "cost": 6,
+   "rarity": "Epic",
+   "keywords": [
+    "Guard"
+   ],
+   "text": "Guard. Your Last Scream effects trigger twice.",
+   "flavour": "She has buried four husbands and planted all of them.",
+   "maxCopies": 2,
+   "attack": 4,
+   "health": 8,
+   "line": "Mulch Line",
+   "form": "Dreadform"
+  },
+  {
+   "id": "FN-039",
+   "name": "Mulch Golem",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Gravebloom",
+   "elements": [
+    "Grave"
+   ],
+   "cost": 4,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "",
+   "flavour": "Compost, patience, and one bad temper.",
+   "maxCopies": 2,
+   "attack": 4,
+   "health": 6
+  },
+  {
+   "id": "FN-040",
+   "name": "Widow's Gardener",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Gravebloom",
+   "elements": [
+    "Spirit"
+   ],
+   "cost": 3,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "When a friendly monster dies, draw a card.",
+   "flavour": "He prunes. He plants. He does not explain the harvest.",
+   "maxCopies": 2,
+   "attack": 2,
+   "health": 3
+  },
+  {
+   "id": "FN-041",
+   "name": "Petal Wraith",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Gravebloom",
+   "elements": [
+    "Spirit"
+   ],
+   "cost": 2,
+   "rarity": "Common",
+   "keywords": [
+    "Stalk"
+   ],
+   "text": "",
+   "flavour": "It haunts bouquets, mostly.",
+   "maxCopies": 2,
+   "attack": 2,
+   "health": 2
+  },
+  {
+   "id": "FN-042",
+   "name": "Compost Knight",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Gravebloom",
+   "elements": [
+    "Iron"
+   ],
+   "cost": 5,
+   "rarity": "Rare",
+   "keywords": [
+    "Guard"
+   ],
+   "text": "Guard.",
+   "flavour": "His armour is last year's garden. His oath is older.",
+   "maxCopies": 2,
+   "attack": 4,
+   "health": 6
+  },
+  {
+   "id": "FN-043",
+   "name": "Fertile Ground",
+   "set": "First Night",
+   "type": "Rite",
+   "domain": "Gravebloom",
+   "elements": [
+    "Grave"
+   ],
+   "cost": 2,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "Put the top 3 cards of your deck into the Mulch. Gain 1 Health for each monster put there.",
+   "flavour": "Feed the dark. It feeds you back.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-044",
+   "name": "What Grows in Dark",
+   "set": "First Night",
+   "type": "Rite",
+   "domain": "Gravebloom",
+   "elements": [
+    "Grave"
+   ],
+   "cost": 3,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "Return a monster from your Mulch to your hand.",
+   "flavour": "Nothing down there stays down there.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-045",
+   "name": "Second Spring",
+   "set": "First Night",
+   "type": "Rite",
+   "domain": "Gravebloom",
+   "elements": [
+    "Grave"
+   ],
+   "cost": 4,
+   "rarity": "Epic",
+   "keywords": [],
+   "text": "Summon a Spawn from your Mulch.",
+   "flavour": "Death is just winter with better PR.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-046",
+   "name": "Spade of the Patient",
+   "set": "First Night",
+   "type": "Relic",
+   "domain": "Gravebloom",
+   "elements": [
+    "Iron"
+   ],
+   "cost": 1,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "Your Mulch counts as 2 cards larger for effects that care.",
+   "flavour": "Dig slowly. The ground is listening.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-047",
+   "name": "Seed Vault",
+   "set": "First Night",
+   "type": "Relic",
+   "domain": "Gravebloom",
+   "elements": [
+    "Grave"
+   ],
+   "cost": 3,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "At the start of your turn, put the top card of your deck into the Mulch.",
+   "flavour": "Savings, for a worse year.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-048",
+   "name": "The Garden Takes All",
+   "set": "First Night",
+   "type": "Nightmare",
+   "domain": "Gravebloom",
+   "elements": [
+    "Grave"
+   ],
+   "cost": 6,
+   "rarity": "Mythic",
+   "keywords": [],
+   "text": "Destroy all monsters with cost 2 or less. Summon that many 1/1 Rotlings split between players, yours first.",
+   "flavour": "It was never your garden.",
+   "maxCopies": 1
+  },
+  {
+   "id": "FN-049",
+   "name": "Drownling",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Abyssal",
+   "elements": [
+    "Abyss"
+   ],
+   "cost": 1,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "",
+   "flavour": "It waved once. It was not waving.",
+   "maxCopies": 2,
+   "attack": 1,
+   "health": 2,
+   "line": "Saint Line",
+   "form": "Spawn"
+  },
+  {
+   "id": "FN-050",
+   "name": "Deepcaller",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Abyssal",
+   "elements": [
+    "Abyss"
+   ],
+   "cost": 3,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "When played, return a monster with cost 2 or less to its owner's hand.",
+   "flavour": "It sings through a throat full of seawater.",
+   "maxCopies": 2,
+   "attack": 2,
+   "health": 4,
+   "line": "Saint Line",
+   "form": "Stalker"
+  },
+  {
+   "id": "FN-051",
+   "name": "The Drowned Saint",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Abyssal",
+   "elements": [
+    "Abyss"
+   ],
+   "cost": 7,
+   "rarity": "Mythic",
+   "keywords": [
+    "Guard"
+   ],
+   "text": "Guard. Enemy monsters cost 1 more.",
+   "flavour": "Canonised by the tide, against her will.",
+   "maxCopies": 1,
+   "attack": 5,
+   "health": 9,
+   "line": "Saint Line",
+   "form": "Dreadform"
+  },
+  {
+   "id": "FN-052",
+   "name": "Silt Eel",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Abyssal",
+   "elements": [
+    "Abyss"
+   ],
+   "cost": 1,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "",
+   "flavour": "A ribbon of bad news.",
+   "maxCopies": 2,
+   "attack": 2,
+   "health": 1,
+   "line": "Pressure Line",
+   "form": "Spawn"
+  },
+  {
+   "id": "FN-053",
+   "name": "Lamprey Knight",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Abyssal",
+   "elements": [
+    "Abyss"
+   ],
+   "cost": 4,
+   "rarity": "Rare",
+   "keywords": [
+    "Drain"
+   ],
+   "text": "Drain.",
+   "flavour": "His lance is also his mouth. Heraldry is silent on this.",
+   "maxCopies": 2,
+   "attack": 4,
+   "health": 4,
+   "line": "Pressure Line",
+   "form": "Stalker"
+  },
+  {
+   "id": "FN-054",
+   "name": "The Pressure King",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Abyssal",
+   "elements": [
+    "Abyss"
+   ],
+   "cost": 6,
+   "rarity": "Epic",
+   "keywords": [],
+   "text": "Your opponent draws one fewer card on their next turn when this enters.",
+   "flavour": "At his depth, even light gives up.",
+   "maxCopies": 2,
+   "attack": 6,
+   "health": 7,
+   "line": "Pressure Line",
+   "form": "Dreadform"
+  },
+  {
+   "id": "FN-055",
+   "name": "Anchor Ghost",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Abyssal",
+   "elements": [
+    "Spirit"
+   ],
+   "cost": 3,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "",
+   "flavour": "He is still holding it. He will always be holding it.",
+   "maxCopies": 2,
+   "attack": 3,
+   "health": 4
+  },
+  {
+   "id": "FN-056",
+   "name": "Bell Diver",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Abyssal",
+   "elements": [
+    "Iron"
+   ],
+   "cost": 2,
+   "rarity": "Common",
+   "keywords": [
+    "Guard"
+   ],
+   "text": "Guard.",
+   "flavour": "The bell rings for whoever is still down there.",
+   "maxCopies": 2,
+   "attack": 1,
+   "health": 4
+  },
+  {
+   "id": "FN-057",
+   "name": "Tidemourner",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Abyssal",
+   "elements": [
+    "Moon"
+   ],
+   "cost": 4,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "At the end of your turn, both players put the top card of their deck into the Mulch.",
+   "flavour": "She grieves on schedule, twice a day.",
+   "maxCopies": 2,
+   "attack": 3,
+   "health": 5
+  },
+  {
+   "id": "FN-058",
+   "name": "Old Pressure",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Abyssal",
+   "elements": [
+    "Abyss"
+   ],
+   "cost": 5,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "",
+   "flavour": "A catfish older than the river's name.",
+   "maxCopies": 2,
+   "attack": 5,
+   "health": 5
+  },
+  {
+   "id": "FN-059",
+   "name": "Drag Under",
+   "set": "First Night",
+   "type": "Rite",
+   "domain": "Abyssal",
+   "elements": [
+    "Abyss"
+   ],
+   "cost": 2,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "Return a monster to its owner's hand.",
+   "flavour": "The water decides quickly.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-060",
+   "name": "Decompression",
+   "set": "First Night",
+   "type": "Rite",
+   "domain": "Abyssal",
+   "elements": [
+    "Abyss"
+   ],
+   "cost": 3,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "Destroy a monster that entered this turn.",
+   "flavour": "Too fast. Far too fast.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-061",
+   "name": "Still Water",
+   "set": "First Night",
+   "type": "Rite",
+   "domain": "Abyssal",
+   "elements": [
+    "Abyss"
+   ],
+   "cost": 1,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "Prevent the next 3 damage to your Nightcaller.",
+   "flavour": "Nothing moves. That is worse.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-062",
+   "name": "Diving Bell of St. Sorrow",
+   "set": "First Night",
+   "type": "Relic",
+   "domain": "Abyssal",
+   "elements": [
+    "Iron"
+   ],
+   "cost": 3,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "Your Abyssal monsters have +1 Health.",
+   "flavour": "Air, borrowed at a terrible rate.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-063",
+   "name": "Anchor Chain",
+   "set": "First Night",
+   "type": "Relic",
+   "domain": "Abyssal",
+   "elements": [
+    "Abyss"
+   ],
+   "cost": 2,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "An enemy monster cannot attack the turn it is played. (It already couldn't. Now it knows why.)",
+   "flavour": "Every link is a year somebody waited.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-064",
+   "name": "The Ocean Notices You",
+   "set": "First Night",
+   "type": "Nightmare",
+   "domain": "Abyssal",
+   "elements": [
+    "Abyss"
+   ],
+   "cost": 6,
+   "rarity": "Mythic",
+   "keywords": [],
+   "text": "Return all Stalker monsters to their owners' hands.",
+   "flavour": "Look away first. It helps. It does not save you.",
+   "maxCopies": 1
+  },
+  {
+   "id": "FN-065",
+   "name": "Staticub",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Stormhowl",
+   "elements": [
+    "Storm"
+   ],
+   "cost": 1,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "",
+   "flavour": "Pet it and your hair stands up for a week.",
+   "maxCopies": 2,
+   "attack": 2,
+   "health": 1,
+   "line": "Shepherd Line",
+   "form": "Spawn"
+  },
+  {
+   "id": "FN-066",
+   "name": "Howlrunner",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Stormhowl",
+   "elements": [
+    "Storm"
+   ],
+   "cost": 3,
+   "rarity": "Rare",
+   "keywords": [
+    "Frenzy"
+   ],
+   "text": "Frenzy.",
+   "flavour": "It arrives before its own howl.",
+   "maxCopies": 2,
+   "attack": 3,
+   "health": 3,
+   "line": "Shepherd Line",
+   "form": "Stalker"
+  },
+  {
+   "id": "FN-067",
+   "name": "The Storm Shepherd",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Stormhowl",
+   "elements": [
+    "Storm"
+   ],
+   "cost": 7,
+   "rarity": "Mythic",
+   "keywords": [],
+   "text": "When you play a Storm card, deal 1 damage to a random enemy.",
+   "flavour": "Every flock he keeps is weather.",
+   "maxCopies": 1,
+   "attack": 6,
+   "health": 6,
+   "line": "Shepherd Line",
+   "form": "Dreadform"
+  },
+  {
+   "id": "FN-068",
+   "name": "Illfeather",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Stormhowl",
+   "elements": [
+    "Storm"
+   ],
+   "cost": 1,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "When played, deal 1 damage to a random enemy monster.",
+   "flavour": "A small bird. A short future, for someone.",
+   "maxCopies": 2,
+   "attack": 1,
+   "health": 1,
+   "line": "Omen Line",
+   "form": "Spawn"
+  },
+  {
+   "id": "FN-069",
+   "name": "Carrion Prophet",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Stormhowl",
+   "elements": [
+    "Spirit"
+   ],
+   "cost": 3,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "When an enemy monster dies, draw a card.",
+   "flavour": "It does not predict death. It RSVPs.",
+   "maxCopies": 2,
+   "attack": 2,
+   "health": 4,
+   "line": "Omen Line",
+   "form": "Stalker"
+  },
+  {
+   "id": "FN-070",
+   "name": "The Ninth Thunder",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Stormhowl",
+   "elements": [
+    "Storm"
+   ],
+   "cost": 6,
+   "rarity": "Epic",
+   "keywords": [],
+   "text": "When played, deal 2 damage to all enemy monsters with cost 3 or less.",
+   "flavour": "Count the seconds. There are never enough.",
+   "maxCopies": 2,
+   "attack": 5,
+   "health": 6,
+   "line": "Omen Line",
+   "form": "Dreadform"
+  },
+  {
+   "id": "FN-071",
+   "name": "Gale Hag",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Stormhowl",
+   "elements": [
+    "Storm"
+   ],
+   "cost": 4,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "Enemy monsters have -1 Attack on your turn.",
+   "flavour": "She argues with the sky, and wins on points.",
+   "maxCopies": 2,
+   "attack": 3,
+   "health": 5
+  },
+  {
+   "id": "FN-072",
+   "name": "Rain Drummer",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Stormhowl",
+   "elements": [
+    "Abyss"
+   ],
+   "cost": 2,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "At the end of your turn, deal 1 damage to a random enemy monster.",
+   "flavour": "He keeps time for funerals and floods alike.",
+   "maxCopies": 2,
+   "attack": 1,
+   "health": 3
+  },
+  {
+   "id": "FN-073",
+   "name": "Copper Kite",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Stormhowl",
+   "elements": [
+    "Iron"
+   ],
+   "cost": 3,
+   "rarity": "Common",
+   "keywords": [
+    "Frenzy"
+   ],
+   "text": "Frenzy.",
+   "flavour": "A bird made of weathervanes, homesick for roofs.",
+   "maxCopies": 2,
+   "attack": 3,
+   "health": 3
+  },
+  {
+   "id": "FN-074",
+   "name": "Omen Shepherdess",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Stormhowl",
+   "elements": [
+    "Moon"
+   ],
+   "cost": 5,
+   "rarity": "Epic",
+   "keywords": [],
+   "text": "Your Storm damage is increased by 1.",
+   "flavour": "She counts clouds the way others count exits.",
+   "maxCopies": 2,
+   "attack": 4,
+   "health": 5
+  },
+  {
+   "id": "FN-075",
+   "name": "First Thunder",
+   "set": "First Night",
+   "type": "Rite",
+   "domain": "Stormhowl",
+   "elements": [
+    "Storm"
+   ],
+   "cost": 1,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "Deal 2 damage to a monster.",
+   "flavour": "The storm clears its throat.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-076",
+   "name": "Conductive",
+   "set": "First Night",
+   "type": "Rite",
+   "domain": "Stormhowl",
+   "elements": [
+    "Storm"
+   ],
+   "cost": 2,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "Deal 1 damage to a monster and 1 damage to its controller.",
+   "flavour": "Hold hands. It is funnier that way.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-077",
+   "name": "Skysplit",
+   "set": "First Night",
+   "type": "Rite",
+   "domain": "Stormhowl",
+   "elements": [
+    "Storm"
+   ],
+   "cost": 5,
+   "rarity": "Epic",
+   "keywords": [],
+   "text": "Deal 4 damage split between any targets.",
+   "flavour": "The sky, opening like an eye.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-078",
+   "name": "Lightning Rod Halo",
+   "set": "First Night",
+   "type": "Relic",
+   "domain": "Stormhowl",
+   "elements": [
+    "Storm"
+   ],
+   "cost": 2,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "The first damage your Nightcaller takes each turn is dealt to this Relic's bearer instead. (Choose a friendly monster as bearer when played.)",
+   "flavour": "Saints, repurposed.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-079",
+   "name": "Weathervane Crown",
+   "set": "First Night",
+   "type": "Relic",
+   "domain": "Stormhowl",
+   "elements": [
+    "Iron"
+   ],
+   "cost": 3,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "Your random damage effects may be re-rolled once per turn.",
+   "flavour": "It always points at trouble.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-080",
+   "name": "The Sky Opens Its Mouth",
+   "set": "First Night",
+   "type": "Nightmare",
+   "domain": "Stormhowl",
+   "elements": [
+    "Storm"
+   ],
+   "cost": 6,
+   "rarity": "Mythic",
+   "keywords": [],
+   "text": "Deal 3 damage to every enemy.",
+   "flavour": "And it is hungry, and it is all teeth.",
+   "maxCopies": 1
+  },
+  {
+   "id": "FN-081",
+   "name": "Rivetling",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Ironcrypt",
+   "elements": [
+    "Iron"
+   ],
+   "cost": 1,
+   "rarity": "Common",
+   "keywords": [
+    "Armoured 1"
+   ],
+   "text": "Armoured 1.",
+   "flavour": "It holds one rivet and enormous opinions.",
+   "maxCopies": 2,
+   "attack": 1,
+   "health": 2,
+   "line": "Saint of Iron Line",
+   "form": "Spawn"
+  },
+  {
+   "id": "FN-082",
+   "name": "Tomb Automaton",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Ironcrypt",
+   "elements": [
+    "Iron"
+   ],
+   "cost": 4,
+   "rarity": "Rare",
+   "keywords": [
+    "Armoured 1",
+    "Guard"
+   ],
+   "text": "Armoured 1. Guard.",
+   "flavour": "It patrols a tomb whose king it ate.",
+   "maxCopies": 2,
+   "attack": 3,
+   "health": 6,
+   "line": "Saint of Iron Line",
+   "form": "Stalker"
+  },
+  {
+   "id": "FN-083",
+   "name": "The Iron Saint",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Ironcrypt",
+   "elements": [
+    "Iron"
+   ],
+   "cost": 8,
+   "rarity": "Mythic",
+   "keywords": [
+    "Armoured 2",
+    "Guard"
+   ],
+   "text": "Armoured 2. Guard. Your other monsters have Armoured 1.",
+   "flavour": "Canonised in rivets. Buried standing.",
+   "maxCopies": 1,
+   "attack": 6,
+   "health": 10,
+   "line": "Saint of Iron Line",
+   "form": "Dreadform"
+  },
+  {
+   "id": "FN-084",
+   "name": "Lockroach",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Ironcrypt",
+   "elements": [
+    "Iron"
+   ],
+   "cost": 1,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "",
+   "flavour": "It can open anything except conversation.",
+   "maxCopies": 2,
+   "attack": 1,
+   "health": 1,
+   "line": "Key Line",
+   "form": "Spawn"
+  },
+  {
+   "id": "FN-085",
+   "name": "Vaultbeetle",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Ironcrypt",
+   "elements": [
+    "Iron"
+   ],
+   "cost": 3,
+   "rarity": "Rare",
+   "keywords": [
+    "Armoured 1"
+   ],
+   "text": "Armoured 1.",
+   "flavour": "Its shell is a door that learned to walk.",
+   "maxCopies": 2,
+   "attack": 2,
+   "health": 5,
+   "line": "Key Line",
+   "form": "Stalker"
+  },
+  {
+   "id": "FN-086",
+   "name": "The Keykeeper Colossus",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Ironcrypt",
+   "elements": [
+    "Bone"
+   ],
+   "cost": 7,
+   "rarity": "Epic",
+   "keywords": [
+    "Guard"
+   ],
+   "text": "Guard. When played, lock an enemy Relic (it does nothing) for 2 turns.",
+   "flavour": "Every door in the crypt reports to it.",
+   "maxCopies": 2,
+   "attack": 5,
+   "health": 9,
+   "line": "Key Line",
+   "form": "Dreadform"
+  },
+  {
+   "id": "FN-087",
+   "name": "Relic Squire",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Ironcrypt",
+   "elements": [
+    "Iron"
+   ],
+   "cost": 2,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "",
+   "flavour": "He carries a sword older than his family, and apologises to it daily.",
+   "maxCopies": 2,
+   "attack": 2,
+   "health": 2
+  },
+  {
+   "id": "FN-088",
+   "name": "Chain Warden",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Ironcrypt",
+   "elements": [
+    "Iron"
+   ],
+   "cost": 4,
+   "rarity": "Rare",
+   "keywords": [
+    "Guard"
+   ],
+   "text": "Guard.",
+   "flavour": "His keys outnumber his words, nine hundred to none.",
+   "maxCopies": 2,
+   "attack": 4,
+   "health": 5
+  },
+  {
+   "id": "FN-089",
+   "name": "Bronze Mourner",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Ironcrypt",
+   "elements": [
+    "Bone"
+   ],
+   "cost": 3,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "When a friendly Relic is destroyed, draw a card.",
+   "flavour": "She weeps verdigris, on schedule.",
+   "maxCopies": 2,
+   "attack": 2,
+   "health": 5
+  },
+  {
+   "id": "FN-090",
+   "name": "Gear Ghost",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Ironcrypt",
+   "elements": [
+    "Spirit"
+   ],
+   "cost": 5,
+   "rarity": "Rare",
+   "keywords": [
+    "Stalk"
+   ],
+   "text": "",
+   "flavour": "It haunts the machine it died maintaining.",
+   "maxCopies": 2,
+   "attack": 3,
+   "health": 5
+  },
+  {
+   "id": "FN-091",
+   "name": "Seal the Tomb",
+   "set": "First Night",
+   "type": "Rite",
+   "domain": "Ironcrypt",
+   "elements": [
+    "Iron"
+   ],
+   "cost": 2,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "Give a monster Armoured 2 until your next turn.",
+   "flavour": "From the inside, ideally.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-092",
+   "name": "Maintenance Prayer",
+   "set": "First Night",
+   "type": "Rite",
+   "domain": "Ironcrypt",
+   "elements": [
+    "Iron"
+   ],
+   "cost": 1,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "Restore 3 Health to a monster or Relic.",
+   "flavour": "Oil, incense, and please-work-please-work.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-093",
+   "name": "Rust to Rust",
+   "set": "First Night",
+   "type": "Rite",
+   "domain": "Ironcrypt",
+   "elements": [
+    "Iron"
+   ],
+   "cost": 3,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "Destroy an enemy Relic, or deal 3 damage to an Iron monster.",
+   "flavour": "Ashes had a union. This is theirs.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-094",
+   "name": "Master Key",
+   "set": "First Night",
+   "type": "Relic",
+   "domain": "Ironcrypt",
+   "elements": [
+    "Iron"
+   ],
+   "cost": 4,
+   "rarity": "Epic",
+   "keywords": [],
+   "text": "Your monsters ignore Guard once per turn.",
+   "flavour": "It opens one lock perfectly: any of them.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-095",
+   "name": "Heart of the Vault",
+   "set": "First Night",
+   "type": "Relic",
+   "domain": "Ironcrypt",
+   "elements": [
+    "Iron"
+   ],
+   "cost": 5,
+   "rarity": "Mythic",
+   "keywords": [],
+   "text": "At the start of your turn, gain 1 Moonlight this turn only.",
+   "flavour": "Something down there is still beating, and it is load-bearing.",
+   "maxCopies": 1
+  },
+  {
+   "id": "FN-096",
+   "name": "Everything Locks From Inside",
+   "set": "First Night",
+   "type": "Nightmare",
+   "domain": "Ironcrypt",
+   "elements": [
+    "Iron"
+   ],
+   "cost": 6,
+   "rarity": "Mythic",
+   "keywords": [],
+   "text": "No monster can attack next turn.",
+   "flavour": "Including yours. Especially yours.",
+   "maxCopies": 1
+  },
+  {
+   "id": "FN-097",
+   "name": "Doorstep Cat",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Moonless",
+   "elements": [
+    "Moon"
+   ],
+   "cost": 1,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "",
+   "flavour": "It is not your cat. It is not a cat.",
+   "maxCopies": 2,
+   "attack": 1,
+   "health": 2
+  },
+  {
+   "id": "FN-098",
+   "name": "Nameless Guest",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Moonless",
+   "elements": [
+    "Spirit"
+   ],
+   "cost": 3,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "When played, both players draw a card.",
+   "flavour": "It signed the guest book in your handwriting.",
+   "maxCopies": 2,
+   "attack": 3,
+   "health": 3
+  },
+  {
+   "id": "FN-099",
+   "name": "Polite Skeleton",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Moonless",
+   "elements": [
+    "Bone"
+   ],
+   "cost": 2,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "",
+   "flavour": "He knocks. He waits. He has always waited.",
+   "maxCopies": 2,
+   "attack": 2,
+   "health": 3
+  },
+  {
+   "id": "FN-100",
+   "name": "The Tenant",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Moonless",
+   "elements": [
+    "Shadow"
+   ],
+   "cost": 4,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "At the start of your turn, your opponent loses 1 Health if you control a Relic.",
+   "flavour": "Rent is due on the new moon.",
+   "maxCopies": 2,
+   "attack": 4,
+   "health": 4
+  },
+  {
+   "id": "FN-101",
+   "name": "Road Ghost",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Moonless",
+   "elements": [
+    "Spirit"
+   ],
+   "cost": 3,
+   "rarity": "Common",
+   "keywords": [
+    "Frenzy"
+   ],
+   "text": "Frenzy.",
+   "flavour": "Thumb out. Eyes down. Never again.",
+   "maxCopies": 2,
+   "attack": 3,
+   "health": 3
+  },
+  {
+   "id": "FN-102",
+   "name": "Seventh Child",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Moonless",
+   "elements": [
+    "Moon"
+   ],
+   "cost": 5,
+   "rarity": "Epic",
+   "keywords": [],
+   "text": "Your Moonrites cost 1 less.",
+   "flavour": "Of a seventh child. The family stops there, one way or another.",
+   "maxCopies": 2,
+   "attack": 4,
+   "health": 5
+  },
+  {
+   "id": "FN-103",
+   "name": "Blank Page Imp",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Moonless",
+   "elements": [
+    "Spirit"
+   ],
+   "cost": 1,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "When played, discard a card, then draw a card.",
+   "flavour": "It eats first drafts and final warnings.",
+   "maxCopies": 2,
+   "attack": 1,
+   "health": 1
+  },
+  {
+   "id": "FN-104",
+   "name": "Cold Spot",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Moonless",
+   "elements": [
+    "Frost"
+   ],
+   "cost": 2,
+   "rarity": "Common",
+   "keywords": [
+    "Guard"
+   ],
+   "text": "Guard.",
+   "flavour": "Stand in it and remember a room you have never been in.",
+   "maxCopies": 2,
+   "attack": 0,
+   "health": 4
+  },
+  {
+   "id": "FN-105",
+   "name": "The Understudy",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Moonless",
+   "elements": [
+    "Bone"
+   ],
+   "cost": 4,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "When a friendly monster dies, this becomes a copy of it until end of turn.",
+   "flavour": "She knows all the lines. She has waited so long.",
+   "maxCopies": 2,
+   "attack": 3,
+   "health": 4
+  },
+  {
+   "id": "FN-106",
+   "name": "Mirror Twin",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Moonless",
+   "elements": [
+    "Shadow"
+   ],
+   "cost": 5,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "When played, become a copy of an enemy monster until end of turn.",
+   "flavour": "Wave. It waves first. (Again.)",
+   "maxCopies": 2,
+   "attack": 4,
+   "health": 5
+  },
+  {
+   "id": "FN-107",
+   "name": "Lost Umbrella Beast",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Moonless",
+   "elements": [
+    "Abyss"
+   ],
+   "cost": 2,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "",
+   "flavour": "It shelters things that should stay wet.",
+   "maxCopies": 2,
+   "attack": 2,
+   "health": 2
+  },
+  {
+   "id": "FN-108",
+   "name": "Janitor of the Dark",
+   "set": "First Night",
+   "type": "Monster",
+   "domain": "Moonless",
+   "elements": [
+    "Iron"
+   ],
+   "cost": 6,
+   "rarity": "Epic",
+   "keywords": [
+    "Guard"
+   ],
+   "text": "Guard. At the end of your turn, restore 1 Health to all friendly monsters.",
+   "flavour": "He has the keys, the mop, and no questions.",
+   "maxCopies": 2,
+   "attack": 5,
+   "health": 7
+  },
+  {
+   "id": "FN-109",
+   "name": "Salt Line",
+   "set": "First Night",
+   "type": "Rite",
+   "domain": "Moonless",
+   "elements": [
+    "Bone"
+   ],
+   "cost": 1,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "Prevent all damage to your Nightcaller this turn.",
+   "flavour": "An old recipe. A thin wall.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-110",
+   "name": "Knock Twice",
+   "set": "First Night",
+   "type": "Rite",
+   "domain": "Moonless",
+   "elements": [
+    "Spirit"
+   ],
+   "cost": 2,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "Draw 2 cards, then discard 1.",
+   "flavour": "If it knocks three times, do not draw at all.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-111",
+   "name": "Leave a Light On",
+   "set": "First Night",
+   "type": "Rite",
+   "domain": "Moonless",
+   "elements": [
+    "Ember"
+   ],
+   "cost": 1,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "Deal 1 damage to a monster, or restore 2 Health to your Nightcaller.",
+   "flavour": "Not for you. For it. So it can find you.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-112",
+   "name": "Don't Answer",
+   "set": "First Night",
+   "type": "Rite",
+   "domain": "Moonless",
+   "elements": [
+    "Shadow"
+   ],
+   "cost": 2,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "Counter an enemy Rite with cost 3 or less.",
+   "flavour": "It will ask again. It always asks again.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-113",
+   "name": "Borrowed Time",
+   "set": "First Night",
+   "type": "Rite",
+   "domain": "Moonless",
+   "elements": [
+    "Moon"
+   ],
+   "cost": 3,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "Gain 2 Moonlight this turn only. At the end of the turn, take 2 damage.",
+   "flavour": "The lender keeps excellent records.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-114",
+   "name": "Small Hours",
+   "set": "First Night",
+   "type": "Rite",
+   "domain": "Moonless",
+   "elements": [
+    "Moon"
+   ],
+   "cost": 2,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "Both players draw a card.",
+   "flavour": "3 a.m. belongs to no one. That is the problem.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-115",
+   "name": "Rule of Three",
+   "set": "First Night",
+   "type": "Rite",
+   "domain": "Moonless",
+   "elements": [
+    "Spirit"
+   ],
+   "cost": 3,
+   "rarity": "Epic",
+   "keywords": [],
+   "text": "If you have played exactly 3 cards this turn, draw 3 cards.",
+   "flavour": "Once is chance. Twice is a warning.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-116",
+   "name": "House Key to Nowhere",
+   "set": "First Night",
+   "type": "Relic",
+   "domain": "Moonless",
+   "elements": [
+    "Iron"
+   ],
+   "cost": 2,
+   "rarity": "Rare",
+   "keywords": [],
+   "text": "Once per turn, return a friendly Spawn to your hand.",
+   "flavour": "It fits every lock you have never found.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-117",
+   "name": "Guest Book",
+   "set": "First Night",
+   "type": "Relic",
+   "domain": "Moonless",
+   "elements": [
+    "Spirit"
+   ],
+   "cost": 3,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "When an enemy monster enters, its controller discards a card at random once per game per player.",
+   "flavour": "Sign in, please. In your own hand this time.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-118",
+   "name": "Last Candle",
+   "set": "First Night",
+   "type": "Relic",
+   "domain": "Moonless",
+   "elements": [
+    "Ember"
+   ],
+   "cost": 1,
+   "rarity": "Common",
+   "keywords": [],
+   "text": "When your Nightcaller would take fatal damage, prevent it once and destroy this.",
+   "flavour": "Blow it out and see what blows back.",
+   "maxCopies": 2
+  },
+  {
+   "id": "FN-119",
+   "name": "It Knows Your Name",
+   "set": "First Night",
+   "type": "Nightmare",
+   "domain": "Moonless",
+   "elements": [
+    "Spirit"
+   ],
+   "cost": 5,
+   "rarity": "Mythic",
+   "keywords": [],
+   "text": "Look at the enemy hand. Choose a card; they discard it.",
+   "flavour": "Your full name. The one you never use.",
+   "maxCopies": 1
+  },
+  {
+   "id": "FN-120",
+   "name": "The Rent Is Due",
+   "set": "First Night",
+   "type": "Nightmare",
+   "domain": "Moonless",
+   "elements": [
+    "Moon"
+   ],
+   "cost": 4,
+   "rarity": "Mythic",
+   "keywords": [],
+   "text": "Each Nightcaller pays 4 Health or sacrifices a monster.",
+   "flavour": "Payable in either currency. It is not picky.",
+   "maxCopies": 1
+  }
+ ]
+}
