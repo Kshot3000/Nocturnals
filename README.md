@@ -77,6 +77,9 @@ token sale is part of this repository's current scope.
 | Milestone | State |
 |---|---|
 | **SPEC-1** — Game design document | ✅ Draft v0.1 in this repo |
+| **ART-1** — Art direction, card system, first art | ✅ Draft v0.1 + key art live on the site |
+| **ROADMAP** — Master plan (cards at scale, marketplace, economics) | ✅ Draft v0.1 in this repo |
+| **Website** — with playable battle-table demo | ✅ v1 in this repo (`index.html`) |
 | **DATA-1** — Card schema + starter set data | ⏳ Next |
 | **PROTO-1** — Playable browser prototype (hot-seat / vs AI) | ⏳ Planned |
 | **ART-1** — Original monster art direction + starter roster art | ⏳ Planned |

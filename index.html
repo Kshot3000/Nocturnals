@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nocturnal Monsters — The Dark TCG on Midnight</title>
+<meta name="description" content="Collect monsters that were never meant to be found. Evolve them under a blood moon. Duel for the Long Night — a dark trading card game on Midnight where you truly own every card.">
+<meta property="og:title" content="Nocturnal Monsters">
+<meta property="og:description" content="The dark TCG on Midnight. Collect. Evolve. Corrupt. Duel.">
+<meta property="og:image" content="design/key-art.webp">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div class="moon-glow" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="brand"><span class="brand-moon">☾</span> NOCTURNALS</div>
+  <nav>
+    <a href="#battle">Battle Table</a>
+    <a href="#monsters">Monsters</a>
+    <a href="#elements">Elements</a>
+    <a href="#market">Marketplace</a>
+    <a href="#roadmap">Roadmap</a>
+  </nav>
+  <a class="nav-cta" href="#join">Join the Night</a>
+</header>
+
+<section class="hero">
+  <img class="hero-art" src="design/key-art.webp" alt="A Nightcaller under a blood moon, surrounded by nocturnal monsters">
+  <div class="hero-shade"></div>
+  <div class="hero-copy">
+    <p class="kicker">A dark trading card game · Built on Midnight</p>
+    <h1>NOCTURNAL<br>MONSTERS</h1>
+    <p class="tagline">Collect monsters that were never meant to be found.<br>
+    Evolve them under a blood moon. Then duel for what remains of the dark.</p>
+    <div class="hero-ctas">
+      <a class="btn btn-blood" href="#battle">▶ Try the battle table</a>
+      <a class="btn btn-ghost" href="#monsters">Meet the monsters</a>
+    </div>
+    <p class="hero-note">Every card is truly yours — owned in your wallet, private by design, tradable player-to-player.</p>
+  </div>
+</section>
+
+<section id="battle" class="section">
+  <h2>The Battle Table <span class="h2-sub">live demo — click a card, then strike</span></h2>
+  <div class="table" id="table">
+    <div class="table-top">
+      <div class="caller enemy">
+        <div class="caller-name">🌑 The Drowned Abbott</div>
+        <div class="hp"><span id="enemyHpLabel">30</span> HP</div>
+      </div>
+      <div class="moon-meter">☾ Moonlight <strong id="moonLabel">3</strong> · Turn <strong id="turnLabel">1</strong></div>
+    </div>
+    <div class="frontline enemy-line" id="enemyLine"></div>
+    <div class="table-mid"><span id="logLine">The Long Night begins. Play a monster from your hand.</span></div>
+    <div class="frontline player-line" id="playerLine"></div>
+    <div class="table-bottom">
+      <div class="caller player">
+        <div class="caller-name">☾ You — Nightcaller</div>
+        <div class="hp"><span id="playerHpLabel">30</span> HP</div>
+      </div>
+      <button class="btn btn-blood end-turn" id="endTurnBtn">End Turn ☾</button>
+    </div>
+    <div class="hand" id="hand"></div>
+  </div>
+  <p class="demo-note">A taste of the real table: Moonlight grows every turn, Guards must be broken first, and anything that survives a full turn can <strong>Ascend</strong>. Full rules in <a href="docs/SPEC-1.md">SPEC-1</a>.</p>
+</section>
+
+<section id="monsters" class="section">
+  <h2>Evolution is a threat <span class="h2-sub">Spawn → Stalker → Dreadform</span></h2>
+  <div class="evo-row">
+    <article class="card-frame rarity-common">
+      <div class="card-head"><span class="card-name">Gravepup</span><span class="card-cost">1☾</span></div>
+      <img src="design/gravepup.webp" alt="Gravepup, a stitched undead puppy monster">
+      <div class="card-type">Monster · Gravebloom · Spawn</div>
+      <p class="card-text"><strong>Last Scream:</strong> return a Common from your Mulch to the top of your deck.</p>
+      <p class="card-flavour">“It buried itself. It was practising.”</p>
+      <div class="card-stats"><span>1 ⚔</span><span>2 ♥</span></div>
+    </article>
+    <div class="evo-arrow">☾ evolve ☾</div>
+    <article class="card-frame rarity-epic">
+      <div class="card-head"><span class="card-name">The Undertaker Wolf</span><span class="card-cost">7☾</span></div>
+      <img src="design/undertaker-wolf.webp" alt="The Undertaker Wolf, a root-and-grave-earth Dreadform">
+      <div class="card-type">Monster · Gravebloom · Dreadform</div>
+      <p class="card-text"><strong>Guard. Last Scream:</strong> summon every Gravebloom Spawn from your Mulch.</p>
+      <p class="card-flavour">“Everything you bury, you bury with him.”</p>
+      <div class="card-stats"><span>6 ⚔</span><span>9 ♥</span></div>
+    </article>
+  </div>
+  <p class="demo-note">Two of the first 18 starter monsters are designed. The full plan designs <strong>thousands</strong> — procedurally templated, hand-finished, released set by set. See the <a href="docs/ROADMAP.md">master roadmap</a>.</p>
+</section>
+
+<section id="elements" class="section">
+  <h2>Twelve elements. One weakness wheel.</h2>
+  <div class="chips">
+    <span class="chip el-shadow">🌑 Shadow</span><span class="chip el-blood">🩸 Blood</span>
+    <span class="chip el-grave">🌿 Grave</span><span class="chip el-abyss">🌊 Abyss</span>
+    <span class="chip el-storm">⚡ Storm</span><span class="chip el-iron">⚙️ Iron</span>
+    <span class="chip el-frost">❄️ Frost</span><span class="chip el-ember">🔥 Ember</span>
+    <span class="chip el-venom">☠️ Venom</span><span class="chip el-spirit">👁️ Spirit</span>
+    <span class="chip el-bone">🦴 Bone</span><span class="chip el-moon">☾ Moon</span>
+  </div>
+  <p class="demo-note">Every monster carries an element as well as a Domain. Elements decide weaknesses, resistances, and evolution branches — a Gravepup raised under a Blood moon does not become the same wolf. Dual-element Dreadforms are the chase cards of every set.</p>
+</section>
+
+<section id="market" class="section">
+  <h2>Own it. Trade it. Keep it private.</h2>
+  <div class="market-grid">
+    <div class="market-card"><h3>📦 Booster packs</h3><p>8-card packs from every set — Commons to Mythics, with Dreadform evolution lines to chase. Packs are priced with a small, sustainable margin so the game funds its own next set.</p></div>
+    <div class="market-card"><h3>🏪 Player marketplace</h3><p>Buy and sell single cards player-to-player as NFTs on Midnight. A small trade fee on each sale keeps the lights on — and your collection stays private until <em>you</em> choose to show a card.</p></div>
+    <div class="market-card"><h3>🔒 Midnight privacy</h3><p>Prove you own a card, a full set, or a tournament result without exposing your whole collection. Deck lists stay hidden; deck commitments keep ranked play honest.</p></div>
+  </div>
+</section>
+
+<section id="roadmap" class="section">
+  <h2>The road into the dark</h2>
+  <ol class="road">
+    <li><strong>Now — Design foundation.</strong> SPEC-1 rules, art direction, first monsters, this site.</li>
+    <li><strong>MVP — Playable prototype.</strong> Two starter decks, the full battle table, vs AI.</li>
+    <li><strong>Set 1 — “First Night”.</strong> ~120 cards, 12 elements, 6 Domains, pack opening.</li>
+    <li><strong>Marketplace.</strong> Card ownership on Midnight testnet, player trades, pack sales.</li>
+    <li><strong>Scale.</strong> Seasonal sets toward thousands of cards, ranked ladder, tournaments.</li>
+  </ol>
+</section>
+
+<section id="join" class="join">
+  <h2>The moon is already up.</h2>
+  <p>Follow the build in the open — every spec, card, and set lands in the repo first.</p>
+  <a class="btn btn-blood" href="https://github.com/Kshot3000/Nocturnals">⭐ Star it on GitHub</a>
+</section>
+
+<footer>NOCTURNALS · Nocturnal Monsters — an original dark TCG on Midnight · Design phase, test networks first · © Kshot3000</footer>
+<script src="app.js?v=1"></script>
+</body>
+</html>
