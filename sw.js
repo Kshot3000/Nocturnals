@@ -1,4 +1,4 @@
-const CACHE='nocturnals-first-night-v10';
+const CACHE='nocturnals-first-night-v11';
 const FILES=['./','./index.html','./style.css?v=7','./app.js?v=7','./engine.js','./design/arenas/gravebloom.svg','./design/arenas/bloodmoon.svg','./design/arenas/umbral.svg','./design/arenas/abyssal.svg','./design/arenas/stormhowl.svg','./design/arenas/ironcrypt.svg','./data/first-night.json','./design/key-art.webp','./design/gravepup.webp','./design/undertaker-wolf.webp','./design/icon-192.png','./design/icon-512.png','./manifest.webmanifest','./ownership/ui.mjs','./ownership/wallets.mjs','./ownership/registry.json','./payments/config.json','./payments/validate.mjs'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('nocturnals-')&&k!==CACHE).map(k=>caches.delete(k))))));

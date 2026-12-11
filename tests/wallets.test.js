@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {decodeCardanoBalance,inventory} from '../ownership/wallets.mjs';
+import {decodeCardanoBalance,inventory,walletOptions,connectWallet,readInventory} from '../ownership/wallets.mjs';
 const policy='ab'.repeat(28),asset='4142',value='8201a1581c'+policy+'a142'+asset+'01';
 assert.equal(decodeCardanoBalance(value).get(policy+asset),1n);
 assert.equal(decodeCardanoBalance('01').size,0);
@@ -7,5 +7,15 @@ assert.throws(()=>decodeCardanoBalance(value+'00'));
 const registry={assets:[{chain:'cardano',network:'mainnet',policyId:policy,assetNameHex:asset},{chain:'midnight',network:'mainnet',color:'aa',shielded:true}]};
 assert.equal((await inventory({chain:'cardano',w:{enable:async()=>({getNetworkId:async()=>1,getBalance:async()=>value})}},registry)).length,1);
 await assert.rejects(()=>inventory({chain:'cardano',w:{enable:async()=>({getNetworkId:async()=>0})}},registry));
-assert.equal((await inventory({chain:'midnight',w:{connect:async n=>{assert.equal(n,'mainnet');return {getShieldedBalances:async()=>({aa:1n}),getUnshieldedBalances:async()=>({})};}}},registry)).length,1);
+assert.equal((await inventory({chain:'midnight',w:{connect:async n=>{assert.equal(n,'mainnet');return {getConfiguration:async()=>({networkId:"mainnet"}),getConnectionStatus:async()=>({status:"connected",networkId:"mainnet"}),getShieldedBalances:async()=>({aa:1n}),getUnshieldedBalances:async()=>({})};}}},registry)).length,1);
 console.log('Wallet inventory fixtures passed');
+
+const lace={rdns:'io.lace.wallet',apiVersion:'4.0.1',name:'Lace',connect:async()=>({getConfiguration:async()=>({networkId:'mainnet'}),getConnectionStatus:async()=>({status:'disconnected'})})};
+const options=walletOptions({cardano:{other:{enable(){}},lace:{enable(){}}},midnight:{randomUUID:lace,old:{apiVersion:'3.0.0',connect(){}}}});
+assert.equal(options.length,3);
+assert.equal(options[0].lace,true);
+assert.equal(options.find(x=>x.chain==='midnight').id,'randomUUID');
+await assert.rejects(()=>inventory(options.find(x=>x.chain==='midnight'),registry),/Reconnect/);
+await assert.rejects(()=>connectWallet({chain:'midnight',w:{connect:async()=>({getConfiguration:async()=>({networkId:'preprod'})})}}),/mainnet/);
+await assert.rejects(()=>connectWallet({chain:'cardano',w:{enable:async()=>{throw Error('denied')}}}),/denied/);
+console.log('Lace discovery and mainnet rejection fixtures passed');

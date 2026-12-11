@@ -15,17 +15,35 @@ export function decodeCardanoBalance(input){
  if(i!==data.length)throw Error('Trailing CBOR');return out;
 }
 export function walletOptions(root=globalThis){
- return [...Object.entries(root.cardano||{}).filter(([,w])=>typeof w?.enable==='function').map(([id,w])=>({chain:'cardano',id,name:w.name||id,w})),...Object.entries(root.midnight||{}).filter(([,w])=>typeof w?.connect==='function').map(([id,w])=>({chain:'midnight',id,name:w.name||id,w}))];
+ const options=[...Object.entries(root.cardano||{}).filter(([,w])=>typeof w?.enable==='function').map(([id,w])=>({chain:'cardano',id,name:w.name||id,lace:id.toLowerCase()==='lace',w})),...Object.entries(root.midnight||{}).filter(([,w])=>typeof w?.connect==='function'&&/^4\./.test(w.apiVersion||'')).map(([id,w])=>({chain:'midnight',id,name:w.name||id,lace:w.rdns==='io.lace.wallet',w}))];
+ return options.sort((a,b)=>Number(b.lace)-Number(a.lace));
 }
-export async function inventory(wallet,registry){
- const results=[];
+export async function connectWallet(wallet){
  if(wallet.chain==='cardano'){
-  const api=await wallet.w.enable();if(await api.getNetworkId()!==1)throw Error('Switch Cardano wallet to mainnet');
+  const api=await wallet.w.enable();
+  if(await api.getNetworkId()!==1)throw Error('Switch your Cardano wallet to mainnet');
+  return {chain:wallet.chain,api,name:wallet.name};
+ }
+ if(wallet.chain==='midnight'){
+  const api=await wallet.w.connect('mainnet');
+  const config=await api.getConfiguration();
+  if(config.networkId!=='mainnet')throw Error('Switch your Midnight wallet to mainnet');
+  return {chain:wallet.chain,api,name:wallet.name};
+ }
+ throw Error('Unsupported wallet');
+}
+export async function readInventory(session,registry){
+ const {chain,api}=session,results=[];
+ if(chain==='cardano'){
+  if(await api.getNetworkId()!==1)throw Error('Switch your Cardano wallet to mainnet');
   const balance=decodeCardanoBalance(await api.getBalance());
   for(const a of registry.assets)if(a.chain==='cardano'&&a.network==='mainnet'&&balance.get(a.policyId+a.assetNameHex)===1n)results.push(a);
- }else if(wallet.chain==='midnight'){
-  const api=await wallet.w.connect('mainnet');const shielded=await api.getShieldedBalances();const unshielded=await api.getUnshieldedBalances();
+ }else if(chain==='midnight'){
+  const status=await api.getConnectionStatus();
+  if(status.status!=='connected'||status.networkId!=='mainnet')throw Error('Reconnect your Midnight mainnet wallet');
+  const shielded=await api.getShieldedBalances(),unshielded=await api.getUnshieldedBalances();
   for(const a of registry.assets)if(a.chain==='midnight'&&a.network==='mainnet'&&BigInt((a.shielded?shielded:unshielded)[a.color]??0)===1n)results.push(a);
  }else throw Error('Unsupported wallet');
  return results;
 }
+export async function inventory(wallet,registry){return readInventory(await connectWallet(wallet),registry);}

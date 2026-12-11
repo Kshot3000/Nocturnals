@@ -36,3 +36,14 @@ effects; deck builder; tutorials; fair matchmaking; authoritative replays;
 latency and device testing; reliable marketplace delivery. No pay-to-win design.
 
 NIGHT identity source: https://cardanoscan.io/token/0691b2fecca1ac4f53cb6dfb00b7013e561d1f34403b957cbb5af1fa4e49474854
+
+### Connect Lace
+The NFT vault exposes independent Cardano and Midnight mainnet sessions.
+Cardano uses CIP-30; Midnight detects connector v4 entries by metadata rather
+than assuming a fixed key (Lace advertises `io.lace.wallet`). Both sessions
+check the network on connection and collection refresh. Forgetting a session
+clears local access; revoke persistent site authorization through Lace itself.
+No signatures or transactions are requested. Standalone Windows/Android
+WebViews do not yet support extension injection; use the web client in a
+compatible browser. Fixture tests cover the connector contract but real Lace
+extension acceptance testing remains outstanding.

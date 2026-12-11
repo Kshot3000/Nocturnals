@@ -134,3 +134,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .table[data-phase=eclipse] .lunar-banner{border-color:#e27584;background:#30151f}
 .table[data-phase=full-moon] .lunar-banner{border-color:#d6bc87;background:#292137}
 @media(max-width:640px){.table .frontline{padding:12px 5px}.lunar-banner{font-size:.75rem}}
+
+.wallet-connections{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1rem;margin:1rem 0}
+.wallet-connections .market-card{margin:0;min-width:0}
+.wallet-connections .battle-controls{flex-wrap:wrap}
+.wallet-connections select{max-width:100%}
