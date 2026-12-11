@@ -1,4 +1,4 @@
-import {game,supported,starter,validateDeck} from './engine.js';
+import {game,supported,starter,validateDeck,freeStarters} from './engine.js';
 const $=id=>document.getElementById(id);
 const cards=(await fetch('./data/first-night.json').then(r=>{if(!r.ok)throw Error('Card data unavailable');return r.json()})).cards;
 let customDeck=null, deckDraft=[], deckDomain='Gravebloom';
@@ -30,6 +30,19 @@ function deckRender(){
 function deckReset(){deckDomain=$('deckDomain').value;deckDraft=starter(cards,deckDomain).map(c=>c.id);deckRender();}
 $('deckDomain').onchange=deckReset;$('deckReset').onclick=deckReset;$('deckApply').onclick=()=>{try{validateDeck(cards,deckDomain,deckDraft);customDeck={domain:deckDomain,ids:[...deckDraft]};$('domain').value=deckDomain;fresh();$('deckMessage').textContent='Custom deck selected for your next duel.';}catch(e){$('deckMessage').textContent=e.message;}};
 deckReset();
+function renderStarters(){
+ $('starterDecks').replaceChildren();
+ for(const entry of freeStarters){
+  const deck=starter(cards,entry.domain),a=document.createElement('article');a.className='starter-choice '+entry.domain.toLowerCase();
+  const eyebrow=document.createElement('p');eyebrow.className='kicker';eyebrow.textContent=entry.domain+' · FREE';
+  const h=document.createElement('h3');h.textContent=entry.name;
+  const description=document.createElement('p');description.textContent=entry.style;
+  const counts=document.createElement('p');counts.textContent=deck.length+' cards · '+deck.filter(c=>c.type==='Monster').length+' monsters · '+deck.filter(c=>c.type==='Rite').length+' Rites';
+  const play=button('Play free →',()=>{customDeck=null;$('domain').value=entry.domain;$('mode').value='ai';fresh();$('battle').scrollIntoView({block:'start'});$('startBtn').focus({preventScroll:true});},'btn btn-blood');
+  a.append(eyebrow,h,description,counts,play);$('starterDecks').append(a);
+ }
+}
+renderStarters();
 function catalog(){const q=$('search').value.toLowerCase(),d=$('filter').value;const matches=cards.filter(c=>(!d||c.domain===d)&&[c.name,c.text,c.flavour,c.type].join(' ').toLowerCase().includes(q));$('count').textContent=matches.length+' / '+cards.length+' cards';$('catalog').replaceChildren();for(const c of matches){const n=document.createElement('article');n.className='catalog-card';const h=document.createElement('h3');h.textContent=c.name+' · '+c.cost+' ☾';const meta=document.createElement('small');meta.textContent=c.domain+' / '+c.rarity+' / '+c.type;const t=document.createElement('p');t.textContent=c.text||'No special ability';const f=document.createElement('p');f.textContent=c.flavour;const status=document.createElement('small');status.textContent=supported(c)?'Duel enabled':'Collection preview';n.append(h,meta,t,f,status);$('catalog').append(n);}}
 $('search').oninput=catalog;$('filter').onchange=catalog;catalog();fresh();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn);

@@ -39,3 +39,7 @@ function setup(domain,id){
  const {d,p}=setup('Bloodmoon','FN-027');const card=cards.find(c=>c.id==='FN-024');p.board[0]={card,hp:1,atk:5,ready:true,stalk:false};assert.ok(d.play(0));assert.equal(p.board[0].atk,7);d.end();assert.equal(p.board[0].atk,5);
 }
 console.log('Targeted Rites, temporary effects and custom deck checks passed');
+const {freeStarters}=await import('../engine.js');
+assert.equal(freeStarters.length,2);
+for(const entry of freeStarters){const free=starter(cards,entry.domain);assert.equal(free.length,30);assert.ok(free.some(c=>c.type==='Rite'));const duel=game(cards,entry.domain,()=>.5);assert.ok(duel.start());assert.equal(duel.s.phase,'duel');}
+console.log('Both free starter decks launch without wallet or NFT ownership');

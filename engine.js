@@ -1,5 +1,6 @@
 // Nocturnals First Night — deterministic, UI-independent offline duel.
 export const domains = ['Gravebloom','Bloodmoon'];
+export const freeStarters = Object.freeze([Object.freeze({domain:'Gravebloom',name:'What the Garden Keeps',style:'Attrition · rebirth · evolution'}),Object.freeze({domain:'Bloodmoon',name:'The Hunt Begins',style:'Aggression · frenzy · drain'})]);
 const forms = ['Spawn','Stalker','Dreadform'];
 export function starter(cards, domain) {
   // Start with monsters, add supported faction Rites and neutral reinforcements; no unsupported text is silently enabled.
@@ -8,7 +9,7 @@ export function starter(cards, domain) {
   for(const c of pool) for(let i=0;i<c.maxCopies && deck.length<30;i++) deck.push(c);
   const rites=cards.filter(c=>c.type==='Rite'&&c.domain===domain&&supported(c)).slice(0,2).flatMap(c=>[c,c]);deck.splice(30-rites.length,rites.length,...rites);
   if(deck.length!==30) throw Error('Starter pool must yield 30 cards');
-  return deck;
+  return validateDeck(cards,domain,deck.map(c=>c.id));
 }
 const allowed = new Set(['FN-027','FN-028','FN-029','FN-043','FN-044','FN-045','FN-110','FN-111','FN-114','FN-017','FN-018','FN-019','FN-020','FN-021','FN-022','FN-023','FN-024','FN-026','FN-033','FN-034','FN-035','FN-036','FN-039','FN-040','FN-041','FN-042','FN-097','FN-098','FN-099','FN-101','FN-103','FN-104','FN-107','FN-108']);
 export const supported = c=>allowed.has(c.id);

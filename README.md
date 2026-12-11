@@ -136,3 +136,7 @@ ownership. No real-money or mainnet features are enabled.
 ## Deck Forge and commerce development
 
 Build custom 30-card decks and cast nine implemented Rites. Cardano ADA/NIGHT receipt verification has a server-only fixture-tested SQLite foundation; live checkout is disabled. Midnight mainnet NIGHT treasury address is configured; checkout remains disabled pending settlement and fulfillment verification. See docs/DUAL-CHAIN.md.
+
+### Free player access
+
+Both 30-card starter decks are permanently unlocked in the shared client. No wallet, registration, payment or NFT ownership is needed for offline solo or hot-seat play. Paid NFTs are optional collectibles, not a prerequisite for entry. Competitive access and future free deck expansion are product requirements; online competitive play is not yet implemented.
