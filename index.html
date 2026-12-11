@@ -94,6 +94,7 @@
   <p class="demo-note">Every monster carries an element as well as a Domain. Elements are intended to shape weaknesses, resistances, and evolution branches — a Gravepup raised under a Blood moon does not become the same wolf. Dual-element Dreadforms are the chase cards of every set.</p>
 </section>
 
+<section class="section" id="ownership"><p class="kicker">COLLECT / CARDANO + MIDNIGHT</p><h2>Your NFT vault</h2><div class="market-card"><p>Read your mainnet wallet inventory locally. No signing or transactions requested. Collection ownership is separate from free starter play.</p><div class="battle-controls"><select id="walletPicker" aria-label="Choose wallet"></select><button class="btn btn-ghost" id="walletScan">Find wallets</button><button class="btn btn-blood" id="walletConnect">Read collection</button></div><p id="walletStatus" role="status"></p></div><div class="market-card"><h3>First Night Booster · 8 cards</h3><p>Coming soon — ADA checkout is not yet enabled. All ADA revenue goes to the designated Cardano mainnet treasury.</p><details><summary>Revenue destination</summary><p id="revenueAddress" style="overflow-wrap:anywhere"></p></details><button class="btn btn-ghost" disabled>Sales not open</button></div></section>
 <section id="market" class="section">
   <h2>Ownership & marketplace — planned</h2>
   <div class="market-grid">
@@ -121,6 +122,6 @@
 </section>
 
 <footer>NOCTURNALS · Nocturnal Monsters — an original dark TCG on Midnight · Offline prototype, test networks first · © Kshot3000</footer>
-<script type="module" src="app.js?v=2"></script>
+<script type="module" src="app.js?v=2"></script><script type="module" src="ownership/ui.mjs"></script>
 </body>
 </html>

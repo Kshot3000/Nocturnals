@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {isMainnetPaymentAddress,revenueConfig} from '../payments/validate.mjs';
+const c=JSON.parse(readFileSync(new URL('../payments/config.json',import.meta.url)));
+assert.ok(isMainnetPaymentAddress(c.revenueAddress),'configured address checksum must pass');
+assert.equal(isMainnetPaymentAddress(c.revenueAddress.slice(0,-1)+'q'),false);
+assert.equal(isMainnetPaymentAddress('addr_test1'+c.revenueAddress.slice(5)),false);
+assert.equal(revenueConfig(c).checkoutEnabled,false);
+assert.throws(()=>revenueConfig({...c,checkoutEnabled:true}));
+console.log('ADA revenue address and disabled checkout checks passed');

@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {decodeCardanoBalance,inventory} from '../ownership/wallets.mjs';
+const policy='ab'.repeat(28),asset='4142',value='8201a1581c'+policy+'a142'+asset+'01';
+assert.equal(decodeCardanoBalance(value).get(policy+asset),1n);
+assert.equal(decodeCardanoBalance('01').size,0);
+assert.throws(()=>decodeCardanoBalance(value+'00'));
+const registry={assets:[{chain:'cardano',network:'mainnet',policyId:policy,assetNameHex:asset},{chain:'midnight',network:'mainnet',color:'aa',shielded:true}]};
+assert.equal((await inventory({chain:'cardano',w:{enable:async()=>({getNetworkId:async()=>1,getBalance:async()=>value})}},registry)).length,1);
+await assert.rejects(()=>inventory({chain:'cardano',w:{enable:async()=>({getNetworkId:async()=>0})}},registry));
+assert.equal((await inventory({chain:'midnight',w:{connect:async n=>{assert.equal(n,'mainnet');return {getShieldedBalances:async()=>({aa:1n}),getUnshieldedBalances:async()=>({})};}}},registry)).length,1);
+console.log('Wallet inventory fixtures passed');

@@ -1,0 +1,16 @@
+// REVIEW CANDIDATE ONLY. Compile/test on Ledger 9 before any deployment.
+pragma language_version >= 0.28;
+import CompactStandardLibrary;
+export sealed ledger issuerHash: Bytes<32>;
+export ledger issued: Set<Bytes<32>>;
+witness issuerSecret(): Bytes<32>;
+constructor(issuerCommitment: Bytes<32>) {
+  issuerHash = disclose(issuerCommitment);
+}
+export circuit mintCard(serialDomain: Bytes<32>, recipient: ZswapCoinPublicKey, nonce: Bytes<32>): [] {
+  assert(persistentHash<Bytes<32>>(issuerSecret()) == issuerHash, "Unauthorized issuer");
+  const serial = disclose(serialDomain);
+  assert(!issued.member(serial), "Card already issued");
+  issued.insert(serial);
+  mintShieldedToken(serial, 1, disclose(nonce), left<ZswapCoinPublicKey, ContractAddress>(disclose(recipient)));
+}

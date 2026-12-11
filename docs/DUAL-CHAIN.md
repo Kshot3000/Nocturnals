@@ -1,0 +1,36 @@
+# Nocturnals dual-chain collectible architecture
+Target: Cardano and Midnight mainnet, with preproduction validation first.
+Cardano: unique asset names per copy and a one-shot minting policy that enforces
+quantity one; static CIP-25 metadata, immutable IPFS card artwork, edition ID.
+The metadata generator is offline, and is not a minting policy.
+Midnight: a unique token color per copy; shielded issuance candidate under
+contracts/midnight, not yet compiled or audited. Ledger 9 toolchain 0.36.1.
+Token metadata resolved through the official game registry, not untrusted wallet labels.
+One serial belongs to one chain; no mirrored duplicates, no bridge promise.
+The registry starts empty until independently verified issuance and supply checks.
+Wallet adapters are local inventory views, not authentication for ranked play.
+
+## Pack sales
+All ADA revenue goes to the configured Cardano mainnet address (payments/config.json).
+Pack design: eight cards. Price is deliberately unset, checkout disabled.
+Production flow requires server-created unique order IDs, fixed price and expiry,
+Cardano payment validation against confirmed transaction outputs, one-time consumption
+of each transaction output, inventory reservation, seller-controlled minting and NFT
+delivery to the buyer's verified receiving wallet, reconciliation and refund process.
+For Midnight delivery, separate verified recipient, fee provisioning, mint proof and
+receipt; do not assume ADA can be sent to a Midnight address. No client-side key,
+seed, payment confirmation or privileged minting. Never activate until preprod tests,
+address review, art rights, supply design, security review and purchase disclosures
+are complete. No actual sale or transaction has been created.
+
+## References
+- https://cips.cardano.org/cip/CIP-0030
+- https://developers.cardano.org/docs/native-tokens/cardano-token-registry/
+- https://docs.midnight.network/api-reference/dapp-connector
+- https://docs.midnight.network/relnotes/ledger-9
+- https://docs.midnight.network/relnotes/network
+
+## Premium game quality gates
+Original visual identity; competitive free starter decks; fully implemented card
+effects; deck builder; tutorials; fair matchmaking; authoritative replays;
+latency and device testing; reliable marketplace delivery. No pay-to-win design.

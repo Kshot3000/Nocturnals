@@ -1,0 +1,18 @@
+// Validate a Cardano mainnet Shelley payment address (Bech32 checksum, network and type).
+const alphabet='qpzry9x8gf2tvdw0s3jn54khce6mua7l';
+const generators=[0x3b6a57b2,0x26508e6d,0x1ea119fa,0x3d4233dd,0x2a1462b3];
+export function isMainnetPaymentAddress(s){
+ if(typeof s!=='string'||!s.startsWith('addr1')||s!==s.toLowerCase())return false;
+ const hrp='addr',values=[...s.slice(5)].map(c=>alphabet.indexOf(c));if(values.length<7||values.includes(-1))return false;
+ let chk=1;for(const v of [...hrp].map(c=>c.charCodeAt(0)>>5).concat([0],[...hrp].map(c=>c.charCodeAt(0)&31),values)){const top=chk>>>25;chk=((chk&0x1ffffff)<<5)^v;for(let i=0;i<5;i++)if((top>>>i)&1)chk^=generators[i];}
+ if(chk!==1)return false;
+ let acc=0,bits=0;const bytes=[];for(const v of values.slice(0,-6)){acc=(acc<<5)|v;bits+=5;if(bits>=8){bits-=8;bytes.push((acc>>>bits)&255);}}
+ if(bits>=5||(acc&((1<<bits)-1))!==0)return false;
+ const type=bytes[0]>>>4,network=bytes[0]&15;
+ return network===1&&((type<=3&&bytes.length===57)||((type===6||type===7)&&bytes.length===29));
+}
+export function revenueConfig(config){
+ if(config.network!=='mainnet'||config.currency!=='ADA'||!isMainnetPaymentAddress(config.revenueAddress))throw Error('Invalid revenue address');
+ if(config.checkoutEnabled!==false)throw Error('Checkout requires independently verified fulfillment and explicit activation');
+ return Object.freeze({...config});
+}
