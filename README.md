@@ -159,3 +159,20 @@ ascension, Eclipse permits a once-per-turn sacrifice for up to 2 Moonlight
 distinct original vector arena; the battlefield combines the two active
 factions. All six themes work offline. These rules are playtest candidates,
 not final competitive balance.
+
+## Private online duels — development server
+
+Run `npm start` and open `http://127.0.0.1:8080/online.html` in two
+independent browser tabs or windows. Create a room, share its 12-character
+code, and have the other player join. Both use free starter decks. The server
+validates turn ownership, action indexes, legal engine actions, and stale
+revisions. Private hand and deck order are not sent to opponents, and the
+client reconnects within its browser session.
+
+This is a local/LAN development preview, not a deployed public service.
+Set HOST explicitly for LAN testing. For internet deployment, use HTTPS,
+rate limiting, persistence, operational monitoring, accounts, and abuse
+controls; rooms currently live only in memory and expire after inactivity.
+Ranked matchmaking, secure account recovery, second-player mulligan and
+durable cross-device reconnect remain open. Static GitHub Pages and offline
+native clients cannot host the match API.

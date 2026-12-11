@@ -1,0 +1,39 @@
+// In-memory, authoritative unranked rooms. Tokens are opaque bearer capabilities.
+import {randomBytes,randomInt} from 'node:crypto';
+import {game,domains,validateDeck} from '../engine.js';
+const token=()=>randomBytes(32).toString('hex');
+const code=()=>randomBytes(6).toString('hex').toUpperCase();
+const fail=(message,status=400)=>{throw Object.assign(new Error(message),{status});};
+const clone=x=>structuredClone(x);
+export class MatchRooms{
+ constructor(cards,{ttlMs=3600000,limit=500,now=Date.now}={}){this.cards=cards;this.rooms=new Map();this.ttlMs=ttlMs;this.limit=limit;this.now=now;}
+ sweep(){for(const [id,r] of this.rooms)if(this.now()-r.touched>this.ttlMs)this.rooms.delete(id);}
+ seat(domain,deck){if(!domains.includes(domain))fail('Unknown faction');if(deck!==undefined){try{validateDeck(this.cards,domain,deck);}catch{fail('Illegal deck');}}return {domain,deck:deck?clone(deck):undefined,token:token()};}
+ create({domain,deck}={}){this.sweep();if(this.rooms.size>=this.limit)fail('Rooms full',503);const first=this.seat(domain,deck);let id;do{id=code();}while(this.rooms.has(id));this.rooms.set(id,{id,seats:[first],revision:0,touched:this.now(),duel:null});return {room:id,seat:0,token:first.token};}
+ room(id){this.sweep();const r=this.rooms.get(id);if(!r)fail('Room unavailable',404);return r;}
+ join(id,{domain,deck}={}){const r=this.room(id);if(r.seats.length!==1)fail('Room full',409);const second=this.seat(domain,deck);r.seats.push(second);const first=r.seats[0];r.duel=game(this.cards,first.domain,()=>randomInt(0,2**24)/2**24,first.deck??null,second.domain);if(second.deck){const validated=validateDeck(this.cards,second.domain,second.deck);for(let i=validated.length-1;i>0;i--){const j=randomInt(0,i+1);[validated[i],validated[j]]=[validated[j],validated[i]];}const p=r.duel.s.players[1];p.hand=validated.splice(-4);p.deck=validated;}r.revision++;r.touched=this.now();return {room:id,seat:1,token:second.token};}
+ auth(id,t){const r=this.room(id);const seat=r.seats.findIndex(s=>s.token===t);if(seat<0)fail('Unauthorized',401);r.touched=this.now();return {r,seat};}
+ state(id,t){const {r,seat}=this.auth(id,t);if(!r.duel)return {room:id,seat,revision:r.revision,phase:'waiting'};
+ const d=r.duel,s=d.s,own=s.players[seat],active=s.active===seat;
+ // Never send the other hand or either deck order. Omit internal chronicle
+ // because some card effects reveal private information there.
+ const publicPlayer=p=>({domain:p.domain,god:p.god,hp:p.hp,moon:p.moon,max:p.max,turn:p.turn,board:p.board.map(m=>m?clone(m):null),handCount:p.hand.length,deckCount:p.deck.length,discardCount:p.discard.length});
+ const actions=active?{plays:own.hand.map((_,i)=>d.options(i)),attacks:own.board.map((_,i)=>d.targets(i)),rites:d.riteOptions(),riteCost:d.riteCost(),offerings:d.offeringOptions(),shard:s.phase==='duel'&&own.shard,end:s.phase==='duel'}:null;
+ return {room:id,seat,revision:r.revision,phase:s.phase,active:s.active,winner:s.winner,round:s.round,moonPhase:s.moonPhase,players:s.players.map(publicPlayer),hand:clone(own.hand),actions};
+ }
+ act(id,t,{revision,type,hand,choice,slot,target,mulligan}={}){
+ const {r,seat}=this.auth(id,t);if(!r.duel)fail('Waiting for opponent',409);if(!Number.isSafeInteger(revision)||revision!==r.revision)fail('Stale action; refresh state',409);
+ const d=r.duel;if(d.s.active!==seat||d.s.phase==='finished')fail('Not your turn',409);
+ const integer=n=>Number.isSafeInteger(n);let ok=false;
+ switch(type){
+ case 'start':if(Array.isArray(mulligan)&&mulligan.length<=3&&mulligan.every(i=>integer(i)&&i>=0&&i<d.s.players[seat].hand.length))ok=d.start(mulligan);break;
+ case 'play':if(integer(hand)&&integer(choice)&&hand>=0&&choice>=0)ok=d.play(hand,choice);break;
+ case 'attack':if(integer(slot)&&integer(target)&&slot>=0&&slot<5&&target>=-1&&target<5)ok=d.attack(slot,target);break;
+ case 'rite':if(integer(choice)&&choice>=0)ok=d.rite(choice);break;
+ case 'offer':if(integer(slot)&&slot>=0&&slot<5)ok=d.offer(slot);break;
+ case 'shard':ok=d.shard();break;
+ case 'end':ok=d.end();break;
+ default:fail('Unknown action');
+ }if(!ok)fail('Illegal action',409);r.revision++;return this.state(id,t);
+ }
+}

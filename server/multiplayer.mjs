@@ -1,0 +1,34 @@
+import http from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import {resolve,extname} from 'node:path';
+import {MatchRooms} from './matches.mjs';
+const root=fileURLToPath(new URL('../',import.meta.url));
+const cards=JSON.parse(await readFile(new URL('../data/first-night.json',import.meta.url))).cards;
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.webmanifest':'application/manifest+json','.md':'text/plain; charset=utf-8'};
+const assets=new Set(['index.html','online.html','online.js','engine.js','app.js','style.css','sw.js','manifest.webmanifest']);
+export function createMatchServer({rooms=new MatchRooms(cards)}={}){
+ return http.createServer(async(req,res)=>{
+  const json=(status,value)=>{res.writeHead(status,{'content-type':'application/json','cache-control':'no-store','x-content-type-options':'nosniff'});res.end(JSON.stringify(value));};
+  try{
+   const url=new URL(req.url,'http://localhost'),path=url.pathname;
+   if(path.startsWith('/api/')){
+    const origin=req.headers.origin;if(origin&&(()=>{try{return new URL(origin).host!==req.headers.host;}catch{return true;}})())return json(403,{error:'Cross-origin requests denied'});
+    const auth=req.headers.authorization?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];
+    const body=async()=>{let n=0,parts=[];for await(const part of req){n+=part.length;if(n>8192)throw Object.assign(Error('Request too large'),{status:413});parts.push(part);}const value=JSON.parse(Buffer.concat(parts).toString()||'{}');if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Invalid body');return value;};
+    if(req.method==='POST'&&path==='/api/rooms')return json(201,rooms.create(await body()));
+    const m=path.match(/^\/api\/rooms\/([A-F0-9]{12})\/(join|state|action)$/);
+    if(m){const [,id,action]=m;if(action==='join'&&req.method==='POST')return json(200,rooms.join(id,await body()));if(action==='state'&&req.method==='GET')return json(200,rooms.state(id,auth));if(action==='action'&&req.method==='POST')return json(200,rooms.act(id,auth,await body()));}
+    return json(404,{error:'Not found'});
+   }
+   if(req.method!=='GET'&&req.method!=='HEAD')return json(405,{error:'Method not allowed'});
+   const relative=path==='/'?'index.html':decodeURIComponent(path.slice(1));if(!assets.has(relative)&&!/^(data|design|ownership|payments|docs)\/[a-zA-Z0-9_./-]+$/.test(relative))return json(404,{error:'Not found'});
+   const full=resolve(root,relative);if(!full.startsWith(root)||relative.split('/').includes('..')||!mime[extname(full)])return json(404,{error:'Not found'});
+   const bytes=await readFile(full);res.writeHead(200,{'content-type':mime[extname(full)],'x-content-type-options':'nosniff','cache-control':'no-cache'});res.end(req.method==='HEAD'?undefined:bytes);
+  }catch(e){json(e.status|| (e.code==='ENOENT'?404:400),{error:e.status?e.message:'Request failed'});}
+ });
+}
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ const port=Number(process.env.PORT||8080),host=process.env.HOST||'127.0.0.1';
+ createMatchServer().listen(port,host,()=>console.log('Nocturnals match server listening on '+host+':'+port));
+}
