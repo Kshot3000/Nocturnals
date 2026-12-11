@@ -84,3 +84,11 @@ assert.deepEqual([1,2,3,4,5].map(i=>phaseForRound(i).name),['Waxing Moon','Full 
  d.end();d.end();assert.equal(d.riteCost(),1);
 }
 console.log('Shared Moonwheel, ascension discount, Eclipse offering and New Moon power tests passed');
+const {trainingHint}=await import('../engine.js');
+const lesson=game(cards,'Gravebloom',()=>.5);
+assert.equal(trainingHint(lesson).title,'Prepare your hand');
+lesson.start();
+assert.ok(trainingHint(lesson).hint.length);
+lesson.s.players[0].hp=0;lesson.s.phase='finished';
+assert.equal(trainingHint(lesson).title,'Duel complete');
+console.log('Guided training state checks passed');

@@ -46,8 +46,8 @@
 
 <section id="battle" class="section">
   <p class="kicker">FIRST NIGHT / OFFLINE PLAYTEST</p><h2>Enter the Long Night</h2>
-  <div class="battle-controls"><label>Your god <select id="domain"><option>Gravebloom</option><option>Bloodmoon</option><option>Umbral</option><option>Abyssal</option><option>Stormhowl</option><option>Ironcrypt</option></select></label><label>Opponent god <select id="opponent"><option value="">Next faction</option><option>Gravebloom</option><option>Bloodmoon</option><option>Umbral</option><option>Abyssal</option><option>Stormhowl</option><option>Ironcrypt</option></select></label><label>Mode <select id="mode"><option value="ai">Solo vs AI</option><option value="hotseat">Local hot-seat</option></select></label><button id="newBtn" class="btn btn-ghost">New duel</button></div>
-  <div class="table" id="table">
+  <div class="battle-controls"><label>Your god <select id="domain"><option>Gravebloom</option><option>Bloodmoon</option><option>Umbral</option><option>Abyssal</option><option>Stormhowl</option><option>Ironcrypt</option></select></label><label>Opponent god <select id="opponent"><option value="">Next faction</option><option>Gravebloom</option><option>Bloodmoon</option><option>Umbral</option><option>Abyssal</option><option>Stormhowl</option><option>Ironcrypt</option></select></label><label>Mode <select id="mode"><option value="ai">Solo vs AI</option><option value="training">Training · Guided AI duel</option><option value="hotseat">Local hot-seat</option></select></label><button id="newBtn" class="btn btn-ghost">New duel</button></div>
+  <aside id="trainingCoach" class="market-card" hidden><p class="kicker">NIGHTCALLER ACADEMY</p><h3 id="coachTitle"></h3><p id="coachHint" role="status"></p><p id="coachProgress"></p></aside><button id="trainingStart" class="btn btn-ghost">Start guided training</button><div class="table" id="table">
     <div class="lunar-banner"><span id="moonPhase">Waxing Moon</span><span id="moonRule">First summon costs 1 less.</span><span>Round <strong id="roundLabel">1</strong></span></div>
     <div class="table-top"><button class="caller enemy" id="enemyHero"><span id="enemyName"></span><strong class="hp"><span id="enemyHpLabel">30</span> HP</strong></button><div class="moon-meter">☾ <strong id="moonLabel">0</strong> · Round <strong id="turnLabel">0</strong></div></div>
     <div class="frontline enemy-line" id="enemyLine"></div>
@@ -101,19 +101,16 @@
 <section class="section" id="ownership"><p class="kicker">COLLECT / CARDANO + MIDNIGHT</p><h2>Your NFT vault</h2><div class="market-card"><p>Read your mainnet wallet inventory locally. No signing or transactions requested. Collection ownership is separate from free starter play.</p><p>Connect Lace independently on both networks, or choose another compatible wallet. Nothing is sent to a server.</p><div class="wallet-connections">
 <section class="market-card"><h3>Cardano · Mainnet</h3><div class="battle-controls"><select id="cardanoPicker" aria-label="Cardano wallet"></select><button class="btn btn-blood" id="cardanoConnect">Connect</button><button class="btn btn-ghost" id="cardanoRefresh" disabled>Refresh collection</button><button class="btn btn-ghost" id="cardanoDisconnect" disabled>Forget connection</button></div><p id="cardanoStatus" role="status">Not connected</p></section><section class="market-card"><h3>Midnight · Mainnet</h3><div class="battle-controls"><select id="midnightPicker" aria-label="Midnight wallet"></select><button class="btn btn-blood" id="midnightConnect">Connect</button><button class="btn btn-ghost" id="midnightRefresh" disabled>Refresh collection</button><button class="btn btn-ghost" id="midnightDisconnect" disabled>Forget connection</button></div><p id="midnightStatus" role="status">Not connected</p></section></div><button class="btn btn-ghost" id="walletScan">Find wallets again</button> <a href="https://www.lace.io/" target="_blank" rel="noopener noreferrer">Get Lace</a><p>Windows and Android standalone clients do not inject browser wallet extensions. Use the wallet-enabled web game for now.</p></div><div class="market-card"><h3>First Night Booster · 8 cards</h3><p>Coming soon — ADA and NIGHT checkout on Cardano mainnet is not yet enabled. Both currencies route to the designated Cardano treasury. Native Midnight NIGHT purchases are also planned; the treasury is configured, but checkout is not yet enabled.</p><details><summary>Revenue destinations</summary><p>Cardano mainnet · ADA / NIGHT</p><p id="revenueAddress" style="overflow-wrap:anywhere"></p><p>Midnight mainnet · NIGHT</p><p id="midnightRevenueAddress" style="overflow-wrap:anywhere"></p></details><button class="btn btn-ghost" disabled>Sales not open</button></div></section>
 <section id="market" class="section">
-  <h2>Ownership & marketplace — planned</h2>
-  <div class="market-grid">
-    <div class="market-card"><h3>📦 Booster packs</h3><p>8-card packs from every set — Commons to Mythics, with Dreadform evolution lines to chase. Packs are priced with a small, sustainable margin so the game funds its own next set.</p></div>
-    <div class="market-card"><h3>🏪 Player marketplace</h3><p>Planned: buy and sell individual NFTs on Cardano and Midnight. Cardano purchases use ADA or NIGHT; Midnight purchases will become available after treasury and settlement verification. A small trade fee on each sale keeps the lights on — and your collection stays private until <em>you</em> choose to show a card.</p></div>
-    <div class="market-card"><h3>🔒 Midnight privacy</h3><p>Prove you own a card, a full set, or a tournament result without exposing your whole collection. Deck lists stay hidden; deck commitments keep ranked play honest.</p></div>
-  </div>
+<p class="kicker">THE NIGHT EXCHANGE · CARDANO + MIDNIGHT</p><h2>Nocturnals Marketplace</h2>
+<p>Explore the First Night collection and future NFT editions. Preview only: no live listings, prices, minting or purchases yet.</p>
+<div class="market-grid"><article class="market-card"><h3>First Night Booster</h3><p>8 cards per pack · Pricing pending</p><p>Cardano: ADA / NIGHT · Midnight: NIGHT</p><button class="btn btn-ghost" disabled>Sales not open</button></article><article class="market-card"><h3>Your collection</h3><p>Connect Lace to read your registered collectibles on either chain.</p><a class="btn btn-blood" href="#ownership">Open NFT vault</a></article></div>
+<div class="battle-controls"><label>Search cards <input id="marketSearch" type="search" placeholder="Name or faction"></label><label>Rarity <select id="marketRarity"><option value="">All rarities</option></select></label><label>Domain <select id="marketDomain"><option value="">All domains</option></select></label><label>Network <select id="marketChain"><option value="">Both networks</option><option value="cardano">Cardano</option><option value="midnight">Midnight</option></select></label><label>View <select id="marketView"><option value="catalog">Catalog previews</option><option value="registered">Registered NFTs</option></select></label></div><p id="marketCount" role="status"></p><div id="marketCatalog" class="market-grid"></div>
 </section>
-
 <section id="roadmap" class="section">
   <h2>The road into the dark</h2>
   <ol class="road">
     <li><strong>Now — Design foundation.</strong> SPEC-1 rules, art direction, first monsters, this site.</li>
-    <li><strong>MVP — Playable prototype.</strong> Two offline starter decks, AI and hot-seat playtest.</li>
+    <li><strong>MVP — Playable prototype.</strong> Six free starter decks, AI, guided training and hot-seat playtest.</li>
     <li><strong>Set 1 — “First Night”.</strong> ~120 cards, 12 elements, 6 Domains, pack opening.</li>
     <li><strong>Marketplace.</strong> Card ownership on Midnight testnet, player trades, pack sales.</li>
     <li><strong>Scale.</strong> Seasonal sets toward thousands of cards, ranked ladder, tournaments.</li>
@@ -127,6 +124,6 @@
 </section>
 
 <footer>NOCTURNALS · Nocturnal Monsters — an original dark TCG on Midnight · Offline prototype, test networks first · © Kshot3000</footer>
-<script type="module" src="app.js?v=7"></script><script type="module" src="ownership/ui.mjs"></script>
+<script type="module" src="app.js?v=8"></script><script type="module" src="ownership/ui.mjs"></script>
 </body>
 </html>

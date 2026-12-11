@@ -156,3 +156,22 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
   function ai(){if(s.active!==1||s.phase!=='duel')return;shard();const gifts=offeringOptions();if(gifts.length&&s.players[1].moon<=2&&s.players[1].hand.some(c=>c.cost>s.players[1].moon&&c.cost<=s.players[1].moon+2)){gifts.sort((a,b)=>s.players[1].board[a.slot].atk-s.players[1].board[b.slot].atk);offer(gifts[0].slot);}for(let n=0;n<30&&s.phase==='duel';n++){let plays=s.players[1].hand.flatMap((c,i)=>options(i).map((o,j)=>({i,j,o,c}))).sort((a,b)=>(b.o.kind==='ascend'?5:0)+b.c.cost-(a.o.kind==='ascend'?5:0)-a.c.cost);if(!plays.length)break;play(plays[0].i,plays[0].j);}for(let i=0;i<5&&s.phase==='duel';i++){const t=targets(i);if(t.length)attack(i,t.includes(-1)?-1:t[0]);}if(s.phase==='duel'){rite(0);end();}}
   return {s,start,options,play,targets,attack,riteOptions,riteCost,rite,offeringOptions,offer,shard,end,ai};
 }
+
+// Coach observes the same legal actions as the duel UI; it never changes the rules.
+export function trainingHint(duel){
+ const {s}=duel,p=s.players[s.active];
+ if(s.phase==='finished')return {title:'Duel complete',hint:'Review the battle chronicle, then start another training duel to practice a new god.'};
+ if(s.phase==='mulligan')return {title:'Prepare your hand',hint:'Keep inexpensive monsters for early turns. Select unwanted cards to replace them, then Start duel.'};
+ const choices=p.hand.flatMap((c,i)=>duel.options(i).map(o=>({c,o})));
+ const ascend=choices.find(x=>x.o.kind==='ascend');
+ if(ascend)return {title:'Evolve a monster',hint:'Select '+ascend.c.name+' and choose Ascend. Evolution keeps your monster on the battlefield.'};
+ const attack=p.board.findIndex((_,i)=>duel.targets(i).length);
+ if(attack>=0)return {title:'Attack with a ready monster',hint:'Select a highlighted friendly monster, then a legal target. Guard enemies protect their god.'};
+ const summon=choices.find(x=>x.o.kind==='summon');
+ if(summon)return {title:'Summon a monster',hint:'Select '+summon.c.name+' and choose Summon for '+summon.o.cost+' Moonlight. Most monsters attack next turn.'};
+ const spell=choices.find(x=>x.o.kind==='rite');
+ if(spell)return {title:'Cast a Rite',hint:'Choose '+spell.c.name+' and review its legal targets and Moonlight cost.'};
+ if(duel.riteOptions().length)return {title:'Invoke your god',hint:'Use '+p.god.power+' for '+duel.riteCost()+' Moonlight. '+p.god.description};
+ if(duel.offeringOptions().length&&p.moon<=2)return {title:'Consider an Eclipse offering',hint:'You may sacrifice a friendly monster for 2 Moonlight. This is optional; consider the tradeoff.'};
+ return {title:'Pass the turn',hint:'End your turn to let the AI respond. Moonlight refills on your next turn. '+s.moonPhase.rule};
+}
