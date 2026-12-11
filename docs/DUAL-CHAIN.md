@@ -11,14 +11,14 @@ The registry starts empty until independently verified issuance and supply check
 Wallet adapters are local inventory views, not authentication for ranked play.
 
 ## Pack sales
-All ADA revenue goes to the configured Cardano mainnet address (payments/config.json).
+All paid purchases, marketplace settlement and project revenue are denominated in ADA or authentic NIGHT on Cardano mainnet. Project revenue in either asset routes to the configured Cardano mainnet address (payments/config.json). No fiat checkout, other currency or Midnight-network payment. Free starter play remains free.
 Pack design: eight cards. Price is deliberately unset, checkout disabled.
 Production flow requires server-created unique order IDs, fixed price and expiry,
-Cardano payment validation against confirmed transaction outputs, one-time consumption
+Cardano payment validation against confirmed transaction outputs, exact currency asset ID and integer atomic amount, one-time consumption
 of each transaction output, inventory reservation, seller-controlled minting and NFT
 delivery to the buyer's verified receiving wallet, reconciliation and refund process.
 For Midnight delivery, separate verified recipient, fee provisioning, mint proof and
-receipt; do not assume ADA can be sent to a Midnight address. No client-side key,
+receipt; do not assume ADA can be sent to a Midnight address. NIGHT-bearing outputs must include the protocol-required minimum ADA; display that separately from the price. Never recognize a token merely by ticker. No client-side key,
 seed, payment confirmation or privileged minting. Never activate until preprod tests,
 address review, art rights, supply design, security review and purchase disclosures
 are complete. No actual sale or transaction has been created.
@@ -34,3 +34,5 @@ are complete. No actual sale or transaction has been created.
 Original visual identity; competitive free starter decks; fully implemented card
 effects; deck builder; tutorials; fair matchmaking; authoritative replays;
 latency and device testing; reliable marketplace delivery. No pay-to-win design.
+
+NIGHT identity source: https://cardanoscan.io/token/0691b2fecca1ac4f53cb6dfb00b7013e561d1f34403b957cbb5af1fa4e49474854

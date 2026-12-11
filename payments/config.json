@@ -1,8 +1,16 @@
 {
   "network": "mainnet",
-  "currency": "ADA",
   "revenueAddress": "addr1qym9ftpd9fgvz4j2nx32fjw00cc6ae794ussweu0lpa3l8fduv53ya649xxk3j706maxzjfcmf66x36929pzshgjqtsqmygm97",
   "checkoutEnabled": false,
-  "packPriceLovelace": null,
-  "cardsPerPack": 8
+  "cardsPerPack": 8,
+  "currencies": {
+    "ADA": {
+      "assetId": "lovelace",
+      "packPriceAtomic": null
+    },
+    "NIGHT": {
+      "assetId": "0691b2fecca1ac4f53cb6dfb00b7013e561d1f34403b957cbb5af1fa4e49474854",
+      "packPriceAtomic": null
+    }
+  }
 }

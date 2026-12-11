@@ -12,7 +12,8 @@ export function isMainnetPaymentAddress(s){
  return network===1&&((type<=3&&bytes.length===57)||((type===6||type===7)&&bytes.length===29));
 }
 export function revenueConfig(config){
- if(config.network!=='mainnet'||config.currency!=='ADA'||!isMainnetPaymentAddress(config.revenueAddress))throw Error('Invalid revenue address');
+ if(config.network!=='mainnet'||!isMainnetPaymentAddress(config.revenueAddress))throw Error('Invalid revenue address');
+ if(config.currencies?.ADA?.assetId!=='lovelace'||config.currencies?.NIGHT?.assetId!=='0691b2fecca1ac4f53cb6dfb00b7013e561d1f34403b957cbb5af1fa4e49474854'||Object.keys(config.currencies).length!==2)throw Error('Only ADA and authentic Cardano NIGHT are accepted');
  if(config.checkoutEnabled!==false)throw Error('Checkout requires independently verified fulfillment and explicit activation');
  return Object.freeze({...config});
 }

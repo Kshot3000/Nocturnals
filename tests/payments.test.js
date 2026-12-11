@@ -7,4 +7,5 @@ assert.equal(isMainnetPaymentAddress(c.revenueAddress.slice(0,-1)+'q'),false);
 assert.equal(isMainnetPaymentAddress('addr_test1'+c.revenueAddress.slice(5)),false);
 assert.equal(revenueConfig(c).checkoutEnabled,false);
 assert.throws(()=>revenueConfig({...c,checkoutEnabled:true}));
-console.log('ADA revenue address and disabled checkout checks passed');
+assert.throws(()=>revenueConfig({...c,currencies:{...c.currencies,NIGHT:{assetId:'fake'}}}));
+console.log('ADA/NIGHT revenue address, authentic asset ID and disabled checkout checks passed');
