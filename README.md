@@ -149,3 +149,13 @@ cards, and the starter and custom deck builder enforce this rule. The AI
 is a baseline opponent, not ranked balance evidence. Every ordered faction matchup is exercised in the engine tests.
 
 The god selection, battle labels and card codex share the same pantheon data. All six gods remain free.
+
+## Nocturnals' signature Moonwheel
+
+Both gods experience the same predictable four-round lunar cycle:
+Waxing Moon discounts the first monster summon, Full Moon discounts
+ascension, Eclipse permits a once-per-turn sacrifice for up to 2 Moonlight
+(capped at 9), and New Moon discounts a divine power. Each god also has a
+distinct original vector arena; the battlefield combines the two active
+factions. All six themes work offline. These rules are playtest candidates,
+not final competitive balance.

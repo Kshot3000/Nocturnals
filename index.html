@@ -9,7 +9,7 @@
 <meta property="og:description" content="The dark TCG on Midnight. Collect. Evolve. Corrupt. Duel.">
 <meta property="og:image" content="design/key-art.webp">
 <meta name="theme-color" content="#100b19"><link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <div class="moon-glow" aria-hidden="true"></div>
@@ -48,15 +48,16 @@
   <p class="kicker">FIRST NIGHT / OFFLINE PLAYTEST</p><h2>Enter the Long Night</h2>
   <div class="battle-controls"><label>Your god <select id="domain"><option>Gravebloom</option><option>Bloodmoon</option><option>Umbral</option><option>Abyssal</option><option>Stormhowl</option><option>Ironcrypt</option></select></label><label>Opponent god <select id="opponent"><option value="">Next faction</option><option>Gravebloom</option><option>Bloodmoon</option><option>Umbral</option><option>Abyssal</option><option>Stormhowl</option><option>Ironcrypt</option></select></label><label>Mode <select id="mode"><option value="ai">Solo vs AI</option><option value="hotseat">Local hot-seat</option></select></label><button id="newBtn" class="btn btn-ghost">New duel</button></div>
   <div class="table" id="table">
+    <div class="lunar-banner"><span id="moonPhase">Waxing Moon</span><span id="moonRule">First summon costs 1 less.</span><span>Round <strong id="roundLabel">1</strong></span></div>
     <div class="table-top"><button class="caller enemy" id="enemyHero"><span id="enemyName"></span><strong class="hp"><span id="enemyHpLabel">30</span> HP</strong></button><div class="moon-meter">☾ <strong id="moonLabel">0</strong> · Round <strong id="turnLabel">0</strong></div></div>
     <div class="frontline enemy-line" id="enemyLine"></div>
     <div class="table-mid" role="status" id="logLine"></div>
     <div class="frontline player-line" id="playerLine"></div>
-    <div class="table-bottom"><div class="caller player"><span id="playerName"></span><strong class="hp"><span id="playerHpLabel">30</span> HP</strong></div><div class="actions"><button class="btn btn-ghost" id="riteBtn">Moonrite · 2☾</button><button class="btn btn-ghost" id="shardBtn">Eclipse shard</button><button class="btn btn-blood" id="startBtn">Start duel</button><button class="btn btn-blood" id="endTurnBtn">End turn</button></div></div>
+    <div class="table-bottom"><div class="caller player"><span id="playerName"></span><strong class="hp"><span id="playerHpLabel">30</span> HP</strong></div><div class="actions"><button class="btn btn-ghost" id="riteBtn">Moonrite · 2☾</button><button class="btn btn-ghost" id="offerBtn" hidden>Blood offering · +2☾</button><button class="btn btn-ghost" id="shardBtn">Eclipse shard</button><button class="btn btn-blood" id="startBtn">Start duel</button><button class="btn btn-blood" id="endTurnBtn">End turn</button></div></div>
     <div id="hand" class="hand"></div><div id="choices" class="actions"></div>
     <details><summary>Battle chronicle</summary><pre id="history"></pre></details>
   </div>
-  <p class="demo-note">Six 30-card playtest decks with monsters and selected Rites. Select a card to summon or ascend; select a ready monster to attack. Local hot-seat shares one screen. Relics, remaining Rites, online multiplayer and on-chain gameplay are not yet enabled.</p>
+  <p class="demo-note">Six 30-card playtest decks with monsters and selected Rites. Both gods share a four-phase Moonwheel: plan summons, ascensions, sacrifices and divine powers around the changing moon. Select a card to summon or ascend; select a ready monster to attack. Local hot-seat shares one screen. Relics, remaining Rites, online multiplayer and on-chain gameplay are not yet enabled.</p>
 </section>
 <section class="section" id="deckbuilder"><p class="kicker">YOUR WAR HOST</p><h2>Deck Forge</h2><div class="market-card"><p>Build a 30-card deck out of the currently playable cards. Your chosen god grants access to its own Domain and neutral Moonless cards. Free playtest cards are not NFTs.</p><div class="battle-controls"><label>Patron god <select id="deckDomain"><option>Gravebloom</option><option>Bloodmoon</option><option>Umbral</option><option>Abyssal</option><option>Stormhowl</option><option>Ironcrypt</option></select></label><strong id="deckCount"></strong><button class="btn btn-ghost" id="deckReset">Reset starter</button><button class="btn btn-blood" id="deckApply">Play this deck</button></div><div id="deckPool" class="deck-pool"></div><p id="deckMessage" role="status"></p></div></section>
 <section class="section" id="collection"><p class="kicker">THE ARCHIVE</p><h2>First Night — card codex</h2><div class="battle-controls"><label>Search <input id="search" type="search" placeholder="Name, ability or lore"></label><label>Domain <select id="filter"><option value="">All domains</option><option>Umbral</option><option>Bloodmoon</option><option>Gravebloom</option><option>Abyssal</option><option>Stormhowl</option><option>Ironcrypt</option><option>Moonless</option></select></label><span id="count"></span></div><div id="catalog" class="catalog" tabindex="0" aria-label="Card collection"></div></section>
@@ -125,6 +126,6 @@
 </section>
 
 <footer>NOCTURNALS · Nocturnal Monsters — an original dark TCG on Midnight · Offline prototype, test networks first · © Kshot3000</footer>
-<script type="module" src="app.js?v=6"></script><script type="module" src="ownership/ui.mjs"></script>
+<script type="module" src="app.js?v=7"></script><script type="module" src="ownership/ui.mjs"></script>
 </body>
 </html>

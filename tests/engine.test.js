@@ -73,3 +73,14 @@ for(const faction of domains){
  for(const c of starter(cards,faction))assert.ok(!cardPatron(c)||cardPatron(c)===gods[faction]);
 }
 console.log('Six deity powers, target legality, once-per-turn and patron restrictions passed');
+const {phaseForRound}=await import('../engine.js');
+assert.deepEqual([1,2,3,4,5].map(i=>phaseForRound(i).name),['Waxing Moon','Full Moon','Eclipse','New Moon','Waxing Moon']);
+{
+ const d=game(cards,'Gravebloom',()=>.5);d.start();const p=d.s.players[0],card=cards.find(c=>c.id==='FN-033');
+ assert.equal(d.s.moonPhase.name,'Waxing Moon');d.end();assert.equal(d.s.moonPhase.name,'Waxing Moon');d.end();assert.equal(d.s.moonPhase.name,'Full Moon');
+ p.hand=[cards.find(c=>c.id==='FN-034')];p.board[0]={card,hp:card.health,atk:card.attack,born:1,ready:true,armour:0};p.moon=9;
+ const asc=d.options(0).find(o=>o.kind==='ascend');assert.equal(asc.cost,1);
+ d.end();d.end();assert.equal(d.s.moonPhase.name,'Eclipse');p.moon=3;assert.ok(d.offer(0));assert.equal(p.moon,5);assert.equal(p.board[0],null);assert.equal(d.offer(0),false);
+ d.end();d.end();assert.equal(d.riteCost(),1);
+}
+console.log('Shared Moonwheel, ascension discount, Eclipse offering and New Moon power tests passed');
