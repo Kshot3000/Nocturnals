@@ -12,7 +12,7 @@ you truly own every card in your collection.
 
 ![Status](https://img.shields.io/badge/status-design%20spec%20v0.1-purple)
 ![Network](https://img.shields.io/badge/network-Midnight-black)
-![License](https://img.shields.io/badge/license-TBD-lightgrey)
+![License](https://img.shields.io/badge/license-Apache--2.0-blue)
 
 ---
 
@@ -107,5 +107,6 @@ third-party franchise assets, names, characters, or artwork are used.
 
 ## License
 
-To be decided by the project owner. Until a license file lands, all rights
-are reserved.
+Licensed under the [Apache License, Version 2.0](LICENSE).
+Copyright 2026 Kyle Cox (Kshot3000). Contributions are welcome — see
+[CONTRIBUTING.md](CONTRIBUTING.md).
