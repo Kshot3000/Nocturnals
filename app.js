@@ -1,132 +1,24 @@
-// Nocturnals — live battle table demo (v1)
-// A small, honest slice of SPEC-1: Moonlight curve, Guard, ready/Ascend timing.
-const $ = (id) => document.getElementById(id);
-
-const state = {
-  turn: 1, moon: 3, maxMoon: 3,
-  playerHp: 30, enemyHp: 30,
-  selected: null, // index into playerLine of a ready monster
-  playerLine: [
-    { name: "Gravepup", el: "🌿 Grave · Spawn", atk: 1, hp: 2, maxHp: 2, ready: false, guard: false },
-  ],
-  enemyLine: [
-    { name: "Crypt Imp", el: "⚙️ Iron · Spawn", atk: 1, hp: 2, maxHp: 2, guard: true },
-    { name: "Drownling", el: "🌊 Abyss · Spawn", atk: 2, hp: 3, maxHp: 3, guard: false },
-  ],
-  hand: [
-    { name: "Hollow Hound", el: "🌿 Grave · Stalker", cost: 3, atk: 3, hp: 4, guard: false },
-    { name: "Ember Whelp", el: "🔥 Ember · Spawn", cost: 2, atk: 2, hp: 2, guard: false },
-    { name: "Pale Moth", el: "👁️ Spirit · Spawn", cost: 1, atk: 1, hp: 1, guard: false },
-    { name: "Tomb Warden", el: "🦴 Bone · Stalker", cost: 4, atk: 2, hp: 6, guard: true },
-  ],
-};
-
-function log(msg) { $("logLine").textContent = msg; }
-
-function render() {
-  $("moonLabel").textContent = state.moon;
-  $("turnLabel").textContent = state.turn;
-  $("playerHpLabel").textContent = state.playerHp;
-  $("enemyHpLabel").textContent = state.enemyHp;
-
-  const renderLine = (line, el, isEnemy) => {
-    el.innerHTML = "";
-    line.forEach((m, i) => {
-      const d = document.createElement("div");
-      d.className = "slot filled" + (!isEnemy && m.ready ? " ready" : "");
-      d.innerHTML = `<span class="m-name">${m.name}${m.guard ? " 🛡️" : ""}</span>
-        <span class="m-el">${m.el}</span>
-        <span class="m-stats">${m.atk} ⚔ · ${m.hp} ♥</span>`;
-      if (isEnemy) d.onclick = () => attack(i, d);
-      else d.onclick = () => {
-        if (!m.ready) { log(`${m.name} is still in summoning dusk — it can strike next turn.`); return; }
-        state.selected = i; log(`${m.name} is ready. Click an enemy monster — or the enemy Nightcaller — to strike.`);
-        render();
-      };
-      if (!isEnemy && state.selected === i) d.style.boxShadow = "0 0 0 3px #e33d5a";
-      el.appendChild(d);
-    });
-    for (let i = line.length; i < 5; i++) {
-      const d = document.createElement("div");
-      d.className = "slot"; d.textContent = "·";
-      el.appendChild(d);
-    }
-  };
-  renderLine(state.playerLine, $("playerLine"), false);
-  renderLine(state.enemyLine, $("enemyLine"), true);
-
-  const hand = $("hand"); hand.innerHTML = "";
-  state.hand.forEach((c, i) => {
-    const b = document.createElement("button");
-    b.className = "hand-card";
-    b.disabled = c.cost > state.moon || state.playerLine.length >= 5;
-    b.innerHTML = `<span class="m-name">${c.name} · ${c.cost}☾</span>
-      <span class="m-el">${c.el}</span><span class="m-stats">${c.atk} ⚔ · ${c.hp} ♥${c.guard ? " · 🛡️ Guard" : ""}</span>`;
-    b.onclick = () => playCard(i);
-    hand.appendChild(b);
-  });
+import {game,supported} from './engine.js';
+const $=id=>document.getElementById(id);
+const cards=(await fetch('./data/first-night.json').then(r=>{if(!r.ok)throw Error('Card data unavailable');return r.json()})).cards;
+let duel, selected=null, pending=null, swaps=new Set(), mode='ai';
+const button=(label,fn,cls='btn btn-ghost')=>{const b=document.createElement('button');b.className=cls;b.textContent=label;b.onclick=fn;return b;};
+const artwork={'FN-033':'design/gravepup.webp','FN-035':'design/undertaker-wolf.webp'};
+function cardNode(c,stats,fn,cls){const b=button('',fn,cls); const a=document.createElement('span');a.className='card-artlet';if(artwork[c.id]){const img=document.createElement('img');img.src=artwork[c.id];img.alt='';a.append(img);}else a.textContent=({Gravebloom:'♰',Bloodmoon:'☽',Moonless:'◇'})[c.domain]||'✦';b.append(a);for(const [cl,t] of [['m-name',c.name],['m-el',c.domain+' · '+(c.form||c.type)],['m-stats',stats]]){const x=document.createElement('span');x.className=cl;x.textContent=t;b.append(x);}b.title=c.text||c.flavour;return b;}
+function fresh(){mode=$('mode').value;duel=game(cards,$('domain').value);selected=pending=null;swaps=new Set();render();}
+function act(fn){if(fn()){selected=pending=null;render();}}
+function render(){const {s}=duel;const p=s.players[s.active],e=s.players[1-s.active];const mull=s.phase==='mulligan',done=s.phase==='finished';
+$('enemyHpLabel').textContent=e.hp;$('playerHpLabel').textContent=p.hp;$('moonLabel').textContent=p.moon+'/'+p.max;$('turnLabel').textContent=p.turn;
+$('enemyName').textContent=e.domain+' · '+e.deck.length+' cards left';$('playerName').textContent=p.domain+' · '+p.deck.length+' cards left';
+$('logLine').textContent=done?s.log.at(-1):mull?'Choose cards to replace, then enter the Long Night.':pending==='rite'?'Choose a visible enemy for your Moonrite.':selected!==null?'Choose a highlighted enemy or Nightcaller.':s.log.at(-1)||'Choose an action.';
+$('history').textContent=s.log.slice(-6).reverse().join('\n');$('endTurnBtn').disabled=mull||done;$('endTurnBtn').textContent='End turn ☾';
+$('startBtn').hidden=!mull;$('riteBtn').disabled=mull||done||p.rite||p.moon<2;$('shardBtn').hidden=!p.shard||mull||done;
+$('enemyHero').disabled=selected===null||!duel.targets(selected).includes(-1);
+for(const [id,player,enemy] of [['playerLine',p,false],['enemyLine',e,true]]){$(id).replaceChildren();player.board.forEach((m,i)=>{if(!m){const x=document.createElement('span');x.className='slot empty';x.textContent='◇';$(id).append(x);return;}const legal=enemy?(pending==='rite'?!m.stalk:selected!==null&&duel.targets(selected).includes(i)):duel.targets(i).length>0;const b=cardNode(m.card,m.atk+' ⚔ · '+m.hp+' ♥'+(m.stalk?' · Hidden':''),()=>{if(enemy){if(pending==='rite')act(()=>duel.rite(i));else act(()=>duel.attack(selected,i));}else{selected=i;pending=null;render();}},'slot filled '+(legal?'ready ':'')+(!enemy&&selected===i?'chosen':''));b.disabled=!legal||done;$(id).append(b);});}
+$('hand').replaceChildren();p.hand.forEach((c,i)=>{const opts=duel.options(i);const b=cardNode(c,c.cost+' ☾ · '+c.attack+' ⚔ · '+c.health+' ♥',()=>{if(mull){swaps.has(i)?swaps.delete(i):swaps.add(i);render();}else{pending=i;selected=null;render();}},'hand-card '+(swaps.has(i)||pending===i?'chosen':''));b.disabled=done||(!mull&&!opts.length);$('hand').append(b);});
+$('choices').replaceChildren();if(Number.isInteger(pending)){const c=p.hand[pending];$('choices').append(document.createTextNode(c.name+' — '+(c.text||c.flavour)+' '));duel.options(pending).forEach((o,j)=>$('choices').append(button(o.kind==='summon'?'Summon · '+o.cost+' ☾':'Ascend slot '+(o.slot+1)+' · '+o.cost+' ☾'+(o.offering===undefined?'':' · Offer slot '+(o.offering+1)),()=>act(()=>duel.play(pending,j)))));}
 }
-
-function playCard(i) {
-  const c = state.hand[i];
-  if (c.cost > state.moon) return;
-  state.moon -= c.cost;
-  state.playerLine.push({ name: c.name, el: c.el, atk: c.atk, hp: c.hp, maxHp: c.hp, ready: false, guard: c.guard });
-  state.hand.splice(i, 1);
-  log(`${c.name} enters the dark. It strikes from next turn — unless it learns to Ascend first.`);
-  render();
-}
-
-function attack(enemyIdx, elNode) {
-  if (state.selected === null) { log("Choose one of your ready monsters first (glowing gold)."); return; }
-  const mine = state.playerLine[state.selected];
-  const guardUp = state.enemyLine.some((m) => m.guard);
-  const target = state.enemyLine[enemyIdx];
-  if (guardUp && !target.guard) { log("A Guard blocks the way — break the 🛡️ first."); return; }
-  target.hp -= mine.atk; mine.hp -= target.atk;
-  elNode.classList.add("hit");
-  log(`${mine.name} strikes ${target.name} for ${mine.atk}. ${target.name} answers for ${target.atk}.`);
-  mine.ready = false; state.selected = null;
-  cleanup(); render();
-}
-
-function cleanup() {
-  state.enemyLine = state.enemyLine.filter((m) => { if (m.hp <= 0) log(`${m.name} falls. Its Last Scream echoes…`); return m.hp > 0; });
-  state.playerLine = state.playerLine.filter((m) => m.hp > 0);
-}
-
-$("enemyLine").addEventListener("dblclick", () => {});
-
-document.querySelector(".caller.enemy").addEventListener("click", () => {
-  if (state.selected === null) return;
-  if (state.enemyLine.some((m) => m.guard)) { log("A Guard blocks the way — break the 🛡️ first."); return; }
-  const mine = state.playerLine[state.selected];
-  state.enemyHp -= mine.atk; mine.ready = false;
-  log(`${mine.name} strikes the enemy Nightcaller for ${mine.atk}!`);
-  state.selected = null;
-  if (state.enemyHp <= 0) log("☾ The enemy Nightcaller falls. The Long Night is yours. Refresh to duel again.");
-  render();
-});
-
-$("endTurnBtn").onclick = () => {
-  // Enemy strikes back with its first living monster.
-  const foe = state.enemyLine[0];
-  if (foe && state.playerLine.length) {
-    const mine = state.playerLine[0];
-    mine.hp -= foe.atk; foe.hp -= mine.atk;
-    log(`${foe.name} claws back for ${foe.atk}.`);
-    cleanup();
-  } else if (foe) {
-    state.playerHp -= foe.atk;
-    log(`${foe.name} strikes you directly for ${foe.atk}.`);
-  }
-  state.turn += 1;
-  state.maxMoon = Math.min(9, state.maxMoon + 1);
-  state.moon = state.maxMoon;
-  state.playerLine.forEach((m) => { m.ready = true; });
-  state.selected = null;
-  if (state.playerHp <= 0) log("The dark closes in. Refresh to try again, Nightcaller.");
-  render();
-};
-
-render();
+$('newBtn').onclick=fresh;$('startBtn').onclick=()=>act(()=>duel.start([...swaps]));$('enemyHero').onclick=()=>act(()=>duel.attack(selected,-1));$('riteBtn').onclick=()=>{if(duel.s.players[duel.s.active].domain==='Bloodmoon'){pending='rite';selected=null;render();}else act(()=>duel.rite());};$('shardBtn').onclick=()=>act(()=>duel.shard());$('endTurnBtn').onclick=()=>{if(duel.end()){if(mode==='ai')duel.ai();selected=pending=null;render();}};
+function catalog(){const q=$('search').value.toLowerCase(),d=$('filter').value;const matches=cards.filter(c=>(!d||c.domain===d)&&[c.name,c.text,c.flavour,c.type].join(' ').toLowerCase().includes(q));$('count').textContent=matches.length+' / '+cards.length+' cards';$('catalog').replaceChildren();for(const c of matches){const n=document.createElement('article');n.className='catalog-card';const h=document.createElement('h3');h.textContent=c.name+' · '+c.cost+' ☾';const meta=document.createElement('small');meta.textContent=c.domain+' / '+c.rarity+' / '+c.type;const t=document.createElement('p');t.textContent=c.text||'No special ability';const f=document.createElement('p');f.textContent=c.flavour;const status=document.createElement('small');status.textContent=supported(c)?'Duel enabled':'Collection preview';n.append(h,meta,t,f,status);$('catalog').append(n);}}
+$('search').oninput=catalog;$('filter').onchange=catalog;catalog();fresh();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn);

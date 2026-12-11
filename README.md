@@ -110,3 +110,25 @@ third-party franchise assets, names, characters, or artwork are used.
 Licensed under the [Apache License, Version 2.0](LICENSE).
 Copyright 2026 Kyle Cox (Kshot3000). Contributions are welcome — see
 [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## First Night offline playtest (PROTO-1 foundation)
+
+Launch the website locally with `python3 -m http.server 8000`, then open
+`http://localhost:8000`. The same client supports browser play, installation
+as a progressive web app, and Windows/Android native host projects.
+
+- Two legal 30-card monster-only playtest decks (Gravebloom and Bloodmoon).
+- Solo AI or shared-screen hot-seat, opening mulligan for player one,
+  Moonlight, guard, stealth, frenzy, drain, fatigue, evolution and offerings.
+- Full searchable 120-card codex; unimplemented effects/cards are labeled as
+  collection previews. Prototype uses automatic/random choices for some effects.
+- Windows Electron and Android WebView build recipes in the manually triggered
+  **Offline playtest** workflow. Outputs are unsigned Windows and debug APK
+  artifacts, not public production releases. Neither native build is device-verified.
+- Browser PWA caches the client after a successful first visit. No wallet or
+  Internet connection is required for offline play after setup.
+
+Run `npm test` (100 deterministic full duels) and
+`python3 tools/validate_cards.py`. Remaining work: full card effects, second-player
+mulligan, privacy curtain for hot-seat, deck building, art, balancing, and testnet
+ownership. No real-money or mainnet features are enabled.

@@ -1,0 +1,1 @@
+{"name":"nocturnals-desktop","version":"0.1.0","private":true,"main":"main.cjs","devDependencies":{"electron":"39.2.7","electron-builder":"26.0.12"}}
