@@ -1,0 +1,458 @@
+{
+  "set": "Awakening of the Gods",
+  "version": "0.1",
+  "cards": [
+    {
+      "id": "AW-001",
+      "name": "Whisperglass Prowler",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "The mirrors whisper before it strikes.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 2
+    },
+    {
+      "id": "AW-002",
+      "name": "Hushborne Sentinel",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "A vow of silence, a shield of dusk.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 5
+    },
+    {
+      "id": "AW-003",
+      "name": "Veilfang Marauder",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 5,
+      "rarity": "Rare",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "The last thing you see is nothing.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 4
+    },
+    {
+      "id": "AW-004",
+      "name": "Crimson Ravager",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "It hunts before its heart starts beating.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 1
+    },
+    {
+      "id": "AW-005",
+      "name": "Sanguine Needle",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Venom"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [
+        "Drain"
+      ],
+      "text": "Drain.",
+      "flavour": "Every drop buys another breath.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 4
+    },
+    {
+      "id": "AW-006",
+      "name": "Red Warden",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 5,
+      "rarity": "Rare",
+      "keywords": [
+        "Guard",
+        "Drain"
+      ],
+      "text": "Guard. Drain.",
+      "flavour": "It defends the chalice with its life.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 5
+    },
+    {
+      "id": "AW-007",
+      "name": "Mossbone Cub",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "Its bones grew roots.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 4
+    },
+    {
+      "id": "AW-008",
+      "name": "Tombroot Predator",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Bone"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "No additional ability.",
+      "flavour": "It waits beneath the newest grave.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 4
+    },
+    {
+      "id": "AW-009",
+      "name": "Sepulcher Colossus",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 6,
+      "rarity": "Rare",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "The cemetery stands on its shoulders.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 7
+    },
+    {
+      "id": "AW-010",
+      "name": "Lanternjaw",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "No additional ability.",
+      "flavour": "Follow its light and never return.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3
+    },
+    {
+      "id": "AW-011",
+      "name": "Rimefin Guardian",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Frost"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "Even the tide freezes at its command.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 6
+    },
+    {
+      "id": "AW-012",
+      "name": "Hollow Leviathan",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 6,
+      "rarity": "Rare",
+      "keywords": [
+        "Drain"
+      ],
+      "text": "Drain.",
+      "flavour": "The ocean has a second mouth.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 5
+    },
+    {
+      "id": "AW-013",
+      "name": "Sparksnout",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "Thunder comes before the bite.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 2
+    },
+    {
+      "id": "AW-014",
+      "name": "Cinderwing",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Ember"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "No additional ability.",
+      "flavour": "Its feathers burn without ash.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 3
+    },
+    {
+      "id": "AW-015",
+      "name": "Voltback Charger",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 5,
+      "rarity": "Rare",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "A living bolt in the shape of a beast.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 4
+    },
+    {
+      "id": "AW-016",
+      "name": "Bronze Scarab",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [
+        "Armoured 1"
+      ],
+      "text": "Armoured 1.",
+      "flavour": "A thousand gears turn under its shell.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 3
+    },
+    {
+      "id": "AW-017",
+      "name": "Cryptgate Sentinel",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Bone"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [
+        "Armoured 1",
+        "Guard"
+      ],
+      "text": "Armoured 1. Guard.",
+      "flavour": "It has not moved in nine centuries.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 5
+    },
+    {
+      "id": "AW-018",
+      "name": "Adamant Behemoth",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 7,
+      "rarity": "Rare",
+      "keywords": [
+        "Armoured 2"
+      ],
+      "text": "Armoured 2.",
+      "flavour": "It swallows the hammer that forged it.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 7
+    },
+    {
+      "id": "AW-019",
+      "name": "Silence the Watch",
+      "set": "Awakening of the Gods",
+      "type": "Rite",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Give a friendly monster Stalk until your next turn.",
+      "flavour": "The watchman never saw the shadow.",
+      "maxCopies": 2
+    },
+    {
+      "id": "AW-020",
+      "name": "Crimson Bargain",
+      "set": "Awakening of the Gods",
+      "type": "Rite",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Deal 2 damage to a monster; if it dies, draw a card.",
+      "flavour": "A debt measured in blood.",
+      "maxCopies": 2
+    },
+    {
+      "id": "AW-021",
+      "name": "Roots of Remembrance",
+      "set": "Awakening of the Gods",
+      "type": "Rite",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Return a monster from your Mulch to your hand.",
+      "flavour": "Roots remember every name.",
+      "maxCopies": 2
+    },
+    {
+      "id": "AW-022",
+      "name": "Receding Tide",
+      "set": "Awakening of the Gods",
+      "type": "Rite",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Return a monster to its owner\u2019s hand.",
+      "flavour": "Even the deep gives back what it takes.",
+      "maxCopies": 2
+    },
+    {
+      "id": "AW-023",
+      "name": "Forked Lightning",
+      "set": "Awakening of the Gods",
+      "type": "Rite",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Deal 2 damage to a monster.",
+      "flavour": "The sky splits twice.",
+      "maxCopies": 2
+    },
+    {
+      "id": "AW-024",
+      "name": "Gilded Restoration",
+      "set": "Awakening of the Gods",
+      "type": "Rite",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Restore 3 Health to a monster.",
+      "flavour": "Repair is a form of prayer.",
+      "maxCopies": 2
+    }
+  ]
+}

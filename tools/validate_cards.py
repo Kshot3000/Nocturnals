@@ -71,4 +71,22 @@ print("elements used:", len({e for c in cards for e in c['elements']}), "of 12")
 print(f"evolution lines: {len(lines)}")
 for w in warnings: print("WARNING:", w)
 for e in errors: print("ERROR:", e)
-sys.exit(1 if errors else 0)
+if errors: sys.exit(1)
+
+# Second set checks remain separate from the fixed First Night distribution.
+awakening = json.loads((ROOT / "data" / "awakening.json").read_text())["cards"]
+assert len(awakening) == 24
+assert len({c["id"] for c in cards + awakening}) == len(cards) + len(awakening)
+assert len({c["name"] for c in cards + awakening}) == len(cards) + len(awakening)
+for d in DOMAINS[:6]:
+    subset = [c for c in awakening if c["domain"] == d]
+    assert len(subset) == 4 and sum(c["type"] == "Rite" for c in subset) == 1
+for c in awakening:
+    assert c["set"] == "Awakening of the Gods" and 1 <= c["cost"] <= 9
+    assert c["maxCopies"] == 2 and set(c["elements"]) <= ELEMENTS
+    if c["type"] == "Monster":
+        assert 0 <= c["attack"] <= 9 and 1 <= c["health"] <= 12
+        assert c["attack"] + c["health"] <= 2 * c["cost"] + 4
+    else:
+        assert "attack" not in c and "health" not in c
+print("Awakening: 24 unique cards; 4 per god; structural checks passed")

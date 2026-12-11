@@ -92,3 +92,20 @@ assert.ok(trainingHint(lesson).hint.length);
 lesson.s.players[0].hp=0;lesson.s.phase='finished';
 assert.equal(trainingHint(lesson).title,'Duel complete');
 console.log('Guided training state checks passed');
+const expansion=JSON.parse(fs.readFileSync(new URL('../data/awakening.json',import.meta.url))).cards;
+const all=[...cards,...expansion];const {supported}=await import('../engine.js');
+assert.equal(all.length,144);assert.equal(all.filter(supported).length,111);
+for(const faction of domains){
+ const deck=starter(all,faction);assert.ok(deck.every(c=>c.set==='First Night'));
+ const ids=deck.map(c=>c.id);const added=expansion.find(c=>c.domain===faction);ids[0]=added.id;
+ assert.equal(validateDeck(all,faction,ids).length,30);
+}
+for(const c of expansion){
+ const d=game(all,c.domain,()=>.5);d.start();const p=d.s.players[0],e=d.s.players[1];p.moon=9;p.hand=[c];
+ const target=cards.find(c=>c.id==='FN-033');p.board[0]={card:target,hp:1,atk:1,armour:0,born:0};e.board[0]={card:target,hp:1,atk:1,armour:0,born:0};p.discard=[target];
+ const opts=d.options(0);assert.ok(opts.length,c.name);assert.ok(d.play(0,0));assert.ok(!p.hand.includes(c),c.name);
+}
+{
+ const d=game(all,'Umbral',()=>.5);d.start();const p=d.s.players[0],e=d.s.players[1];const card=id=>all.find(c=>c.id===id),m=id=>({card:card(id),atk:card(id).attack,hp:card(id).health,armour:0,ready:true});p.board[0]=m('FN-001');p.board[1]=m('FN-003');assert.equal(d.attackValue(0,0),p.board[0].atk+1);e.board[0]=m('FN-071');d.s.active=1;assert.equal(d.attackValue(0,0),p.board[0].atk);d.s.active=0;e.board[1]=m('FN-005');p.hand=[card('FN-013')];p.moon=2;assert.equal(d.options(0).length,0);p.moon=3;assert.equal(d.options(0)[0].cost,3);
+}
+console.log('144-card catalog, 111 playable cards, all 24 expansion cards and aura/tax checks passed');

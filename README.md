@@ -176,3 +176,14 @@ controls; rooms currently live only in memory and expire after inactivity.
 Ranked matchmaking, secure account recovery, second-player mulligan and
 durable cross-device reconnect remain open. Static GitHub Pages and offline
 native clients cannot host the match API.
+
+## Awakening of the Gods — first expansion wave
+
+The catalog now has 144 cards (120 First Night + 24 Awakening). 111 are
+enabled in the playtest engine. Four new cards per god, with 18 monsters
+and six Rites, are available in the free Deck Forge. The original starter
+set remains the source of all six free starters. The expansion has draft
+balance and placeholder visuals; no expansion NFTs are minted or listed.
+Fifteen formerly disabled First Night abilities are also now enabled,
+including aura, cost, armour, and spell effects. This is an incremental
+step toward the 600-card target, not a finished competitive card pool.
