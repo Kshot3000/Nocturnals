@@ -1,0 +1,5 @@
+import {mkdirSync,cpSync} from 'node:fs';
+import {resolve} from 'node:path';
+const target=process.argv[2];if(!target)throw Error('Destination required');
+mkdirSync(target,{recursive:true});
+for(const p of ['index.html','style.css','app.js','engine.js','manifest.webmanifest','sw.js','data','design','docs'])cpSync(p,resolve(target,p),{recursive:true});

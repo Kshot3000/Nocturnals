@@ -1,0 +1,59 @@
+name: Offline playtest
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm test
+      - run: python3 tools/validate_cards.py
+  windows:
+    if: github.event_name == 'workflow_dispatch'
+    needs: verify
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node tools/stage-client.mjs dist-client
+      - shell: pwsh
+        run: |
+          Copy-Item desktop/main.cjs dist-client/main.cjs
+          Copy-Item desktop/package.json dist-client/package.json
+      - run: npm install
+        working-directory: dist-client
+      - run: npx electron-builder --win portable --x64
+        working-directory: dist-client
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nocturnals-windows-unsigned
+          path: dist-client/dist/*.exe
+  android:
+    if: github.event_name == 'workflow_dispatch'
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: node tools/stage-client.mjs android/app/src/main/assets
+      - run: gradle -p android assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nocturnals-android-debug
+          path: android/app/build/outputs/apk/debug/*.apk

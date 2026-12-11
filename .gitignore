@@ -1,0 +1,5 @@
+node_modules/
+dist-client/
+android/.gradle/
+android/app/build/
+android/app/src/main/assets/
