@@ -9,7 +9,7 @@
 <meta property="og:description" content="The dark TCG on Midnight. Collect. Evolve. Corrupt. Duel.">
 <meta property="og:image" content="design/key-art.webp">
 <meta name="theme-color" content="#100b19"><link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <div class="moon-glow" aria-hidden="true"></div>
@@ -18,7 +18,7 @@
   <div class="brand"><span class="brand-moon">☾</span> NOCTURNALS</div>
   <nav>
     <a href="#battle">Battle Table</a>
-    <a href="#collection">Card Codex</a><a href="#monsters">Monsters</a>
+    <a href="#deckbuilder">Deck Forge</a><a href="#collection">Card Codex</a><a href="#monsters">Monsters</a>
     <a href="#elements">Elements</a>
     <a href="#market">Marketplace</a>
     <a href="#roadmap">Roadmap</a>
@@ -54,8 +54,9 @@
     <div id="hand" class="hand"></div><div id="choices" class="actions"></div>
     <details><summary>Battle chronicle</summary><pre id="history"></pre></details>
   </div>
-  <p class="demo-note">Two 30-card monster-only playtest decks. Select a card to summon or ascend; select a ready monster to attack. Local hot-seat shares one screen. Rites, relics, online multiplayer and wallet integration are not yet enabled.</p>
+  <p class="demo-note">Two 30-card playtest decks with monsters and selected Rites. Select a card to summon or ascend; select a ready monster to attack. Local hot-seat shares one screen. Relics, remaining Rites, online multiplayer and on-chain gameplay are not yet enabled.</p>
 </section>
+<section class="section" id="deckbuilder"><p class="kicker">YOUR WAR HOST</p><h2>Deck Forge</h2><div class="market-card"><p>Build a 30-card deck out of the currently playable cards. Free playtest cards are not NFTs.</p><div class="battle-controls"><label>Domain <select id="deckDomain"><option>Gravebloom</option><option>Bloodmoon</option></select></label><strong id="deckCount"></strong><button class="btn btn-ghost" id="deckReset">Reset starter</button><button class="btn btn-blood" id="deckApply">Play this deck</button></div><div id="deckPool" class="deck-pool"></div><p id="deckMessage" role="status"></p></div></section>
 <section class="section" id="collection"><p class="kicker">THE ARCHIVE</p><h2>First Night — card codex</h2><div class="battle-controls"><label>Search <input id="search" type="search" placeholder="Name, ability or lore"></label><label>Domain <select id="filter"><option value="">All domains</option><option>Umbral</option><option>Bloodmoon</option><option>Gravebloom</option><option>Abyssal</option><option>Stormhowl</option><option>Ironcrypt</option><option>Moonless</option></select></label><span id="count"></span></div><div id="catalog" class="catalog" tabindex="0" aria-label="Card collection"></div></section>
 <section id="monsters" class="section">
   <h2>Evolution is a threat <span class="h2-sub">Spawn → Stalker → Dreadform</span></h2>
@@ -94,12 +95,12 @@
   <p class="demo-note">Every monster carries an element as well as a Domain. Elements are intended to shape weaknesses, resistances, and evolution branches — a Gravepup raised under a Blood moon does not become the same wolf. Dual-element Dreadforms are the chase cards of every set.</p>
 </section>
 
-<section class="section" id="ownership"><p class="kicker">COLLECT / CARDANO + MIDNIGHT</p><h2>Your NFT vault</h2><div class="market-card"><p>Read your mainnet wallet inventory locally. No signing or transactions requested. Collection ownership is separate from free starter play.</p><div class="battle-controls"><select id="walletPicker" aria-label="Choose wallet"></select><button class="btn btn-ghost" id="walletScan">Find wallets</button><button class="btn btn-blood" id="walletConnect">Read collection</button></div><p id="walletStatus" role="status"></p></div><div class="market-card"><h3>First Night Booster · 8 cards</h3><p>Coming soon — ADA and NIGHT checkout on Cardano mainnet is not yet enabled. Both currencies route to the designated Cardano treasury.</p><details><summary>Revenue destination</summary><p id="revenueAddress" style="overflow-wrap:anywhere"></p></details><button class="btn btn-ghost" disabled>Sales not open</button></div></section>
+<section class="section" id="ownership"><p class="kicker">COLLECT / CARDANO + MIDNIGHT</p><h2>Your NFT vault</h2><div class="market-card"><p>Read your mainnet wallet inventory locally. No signing or transactions requested. Collection ownership is separate from free starter play.</p><div class="battle-controls"><select id="walletPicker" aria-label="Choose wallet"></select><button class="btn btn-ghost" id="walletScan">Find wallets</button><button class="btn btn-blood" id="walletConnect">Read collection</button></div><p id="walletStatus" role="status"></p></div><div class="market-card"><h3>First Night Booster · 8 cards</h3><p>Coming soon — ADA and NIGHT checkout on Cardano mainnet is not yet enabled. Both currencies route to the designated Cardano treasury. Native Midnight purchases are also planned; the Midnight treasury is awaiting configuration.</p><details><summary>Revenue destination</summary><p id="revenueAddress" style="overflow-wrap:anywhere"></p></details><button class="btn btn-ghost" disabled>Sales not open</button></div></section>
 <section id="market" class="section">
   <h2>Ownership & marketplace — planned</h2>
   <div class="market-grid">
     <div class="market-card"><h3>📦 Booster packs</h3><p>8-card packs from every set — Commons to Mythics, with Dreadform evolution lines to chase. Packs are priced with a small, sustainable margin so the game funds its own next set.</p></div>
-    <div class="market-card"><h3>🏪 Player marketplace</h3><p>Buy and sell single cards player-to-player as NFTs on Midnight. A small trade fee on each sale keeps the lights on — and your collection stays private until <em>you</em> choose to show a card.</p></div>
+    <div class="market-card"><h3>🏪 Player marketplace</h3><p>Planned: buy and sell individual NFTs on Cardano and Midnight. Cardano purchases use ADA or NIGHT; Midnight purchases will become available after treasury and settlement verification. A small trade fee on each sale keeps the lights on — and your collection stays private until <em>you</em> choose to show a card.</p></div>
     <div class="market-card"><h3>🔒 Midnight privacy</h3><p>Prove you own a card, a full set, or a tournament result without exposing your whole collection. Deck lists stay hidden; deck commitments keep ranked play honest.</p></div>
   </div>
 </section>
@@ -122,6 +123,6 @@
 </section>
 
 <footer>NOCTURNALS · Nocturnal Monsters — an original dark TCG on Midnight · Offline prototype, test networks first · © Kshot3000</footer>
-<script type="module" src="app.js?v=2"></script><script type="module" src="ownership/ui.mjs"></script>
+<script type="module" src="app.js?v=3"></script><script type="module" src="ownership/ui.mjs"></script>
 </body>
 </html>

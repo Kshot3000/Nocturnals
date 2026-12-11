@@ -19,3 +19,23 @@ for(let seed=1;seed<=100;seed++){
  assert.equal(d.s.phase,'finished','match must terminate');assert.equal(d.end(),false);assert.equal(d.play(0),false);
 }
 console.log('100 seeded complete duels, deck legality and terminal-state checks passed');
+// Exercise distinct Rite behavior and custom-deck validation, beyond simulation.
+const {validateDeck}=await import('../engine.js');
+const base=starter(cards,'Gravebloom').map(c=>c.id);
+assert.equal(validateDeck(cards,'Gravebloom',base).length,30);
+assert.throws(()=>validateDeck(cards,'Gravebloom',Array(30).fill('FN-033')));
+assert.throws(()=>validateDeck(cards,'Gravebloom',[...base.slice(0,29),'FN-027']));
+function setup(domain,id){
+ const d=game(cards,domain,()=>.5);d.start();const p=d.s.players[0],enemy=d.s.players[1];
+ p.hand=[cards.find(c=>c.id===id)];p.moon=9;return {d,p,enemy};
+}
+{
+ const {d,p,enemy}=setup('Bloodmoon','FN-028');const target=cards.find(c=>c.id==='FN-033');enemy.board[0]={card:target,hp:2,atk:1,stalk:false,ready:false};assert.ok(d.play(0,0));assert.equal(enemy.board[0],null);assert.equal(p.moon,7);assert.equal(p.hand.length,1);
+}
+{
+ const {d,p}=setup('Gravebloom','FN-043');p.hp=20;const card=cards.find(c=>c.id==='FN-033');p.deck=[card,card,card];assert.ok(d.play(0));assert.equal(p.hp,23);assert.equal(p.deck.length,0);
+}
+{
+ const {d,p}=setup('Bloodmoon','FN-027');const card=cards.find(c=>c.id==='FN-024');p.board[0]={card,hp:1,atk:5,ready:true,stalk:false};assert.ok(d.play(0));assert.equal(p.board[0].atk,7);d.end();assert.equal(p.board[0].atk,5);
+}
+console.log('Targeted Rites, temporary effects and custom deck checks passed');

@@ -1,1 +1,1 @@
-{"name":"nocturnals","private":true,"type":"module","scripts":{"test":"node tests/engine.test.js && node tests/payments.test.js && node tests/wallets.test.js"}}
+{"name":"nocturnals","private":true,"type":"module","scripts":{"test":"node tests/engine.test.js && node tests/payments.test.js && node tests/wallets.test.js && node tests/receipts.test.js"}}

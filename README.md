@@ -117,7 +117,7 @@ Launch the website locally with `python3 -m http.server 8000`, then open
 `http://localhost:8000`. The same client supports browser play, installation
 as a progressive web app, and Windows/Android native host projects.
 
-- Two legal 30-card monster-only playtest decks (Gravebloom and Bloodmoon).
+- Two legal 30-card monster and selected Rite playtest decks (Gravebloom and Bloodmoon).
 - Solo AI or shared-screen hot-seat, opening mulligan for player one,
   Moonlight, guard, stealth, frenzy, drain, fatigue, evolution and offerings.
 - Full searchable 120-card codex; unimplemented effects/cards are labeled as
@@ -132,3 +132,7 @@ Run `npm test` (100 deterministic full duels) and
 `python3 tools/validate_cards.py`. Remaining work: full card effects, second-player
 mulligan, privacy curtain for hot-seat, deck building, art, balancing, and testnet
 ownership. No real-money or mainnet features are enabled.
+
+## Deck Forge and commerce development
+
+Build custom 30-card decks and cast nine implemented Rites. Cardano ADA/NIGHT receipt verification has a server-only fixture-tested SQLite foundation; live checkout is disabled. Midnight payment configuration awaits the treasury address. See docs/DUAL-CHAIN.md.

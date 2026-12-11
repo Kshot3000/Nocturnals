@@ -11,7 +11,7 @@ The registry starts empty until independently verified issuance and supply check
 Wallet adapters are local inventory views, not authentication for ranked play.
 
 ## Pack sales
-All paid purchases, marketplace settlement and project revenue are denominated in ADA or authentic NIGHT on Cardano mainnet. Project revenue in either asset routes to the configured Cardano mainnet address (payments/config.json). No fiat checkout, other currency or Midnight-network payment. Free starter play remains free.
+All paid purchases, marketplace settlement and project revenue are denominated in ADA or authentic NIGHT on Cardano mainnet. Project revenue in either asset routes to the configured Cardano mainnet address (payments/config.json). No fiat checkout or other currency. Native Midnight NIGHT purchases are now planned and disabled until the owner supplies a treasury address and settlement is tested. Free starter play remains free.
 Pack design: eight cards. Price is deliberately unset, checkout disabled.
 Production flow requires server-created unique order IDs, fixed price and expiry,
 Cardano payment validation against confirmed transaction outputs, exact currency asset ID and integer atomic amount, one-time consumption
@@ -21,7 +21,7 @@ For Midnight delivery, separate verified recipient, fee provisioning, mint proof
 receipt; do not assume ADA can be sent to a Midnight address. NIGHT-bearing outputs must include the protocol-required minimum ADA; display that separately from the price. Never recognize a token merely by ticker. No client-side key,
 seed, payment confirmation or privileged minting. Never activate until preprod tests,
 address review, art rights, supply design, security review and purchase disclosures
-are complete. No actual sale or transaction has been created.
+are complete. No actual sale or transaction has been created. The server-only SQLite receipt component tests transaction-output matching and replay resistance against normalized fixtures, but is not an enabled checkout: the trusted indexer adapter, buyer authorization, mint fulfillment, rollback strategy and service deployment remain required.
 
 ## References
 - https://cips.cardano.org/cip/CIP-0030
