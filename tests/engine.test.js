@@ -8,7 +8,7 @@ for(const domain of domains){
 }
 for(let seed=1;seed<=100;seed++){
  let n=seed; const rng=()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);
- const d=game(cards,domains[seed%2],rng);assert.equal(d.s.players[0].hand.length,3);assert.equal(d.s.players[1].hand.length,4);assert.equal(d.play(0),false);assert.ok(d.start([0,0]));assert.equal(d.start(),false);
+ const d=game(cards,domains[seed%domains.length],rng);assert.equal(d.s.players[0].hand.length,3);assert.equal(d.s.players[1].hand.length,4);assert.equal(d.play(0),false);assert.ok(d.start([0,0]));assert.equal(d.start(),false);
  let rounds=0;
  while(d.s.phase==='duel'&&rounds++<100){
   const p=d.s.players[0];for(let i=0;i<p.hand.length;i++){if(d.options(i).length){d.play(i);i=-1;if(d.s.phase!=='duel')break;}}
@@ -40,6 +40,16 @@ function setup(domain,id){
 }
 console.log('Targeted Rites, temporary effects and custom deck checks passed');
 const {freeStarters}=await import('../engine.js');
-assert.equal(freeStarters.length,2);
+assert.equal(freeStarters.length,6);
 for(const entry of freeStarters){const free=starter(cards,entry.domain);assert.equal(free.length,30);assert.ok(free.some(c=>c.type==='Rite'));const duel=game(cards,entry.domain,()=>.5);assert.ok(duel.start());assert.equal(duel.s.phase,'duel');}
-console.log('Both free starter decks launch without wallet or NFT ownership');
+console.log('All six free starter decks launch without wallet or NFT ownership');
+for(const faction of domains)for(const opponent of domains){
+ const d=game(cards,faction,()=>.42,null,opponent);assert.equal(d.s.players[1].domain,opponent);d.start();
+ let rounds=0;while(d.s.phase==='duel'&&rounds++<100){
+ const p=d.s.players[0];for(let i=0;i<p.hand.length;i++){if(d.options(i).length){d.play(i);i=-1;if(d.s.phase!=='duel')break;}}
+ for(let i=0;i<5;i++){const t=d.targets(i);if(t.length)d.attack(i,t.includes(-1)?-1:t[0]);}
+ if(d.s.phase==='duel'){d.end();d.ai();}
+ }
+ assert.equal(d.s.phase,'finished',faction+' vs '+opponent);
+}
+console.log('All 36 ordered faction matchups terminate');

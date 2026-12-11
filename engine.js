@@ -1,33 +1,40 @@
 // Nocturnals First Night — deterministic, UI-independent offline duel.
-export const domains = ['Gravebloom','Bloodmoon'];
-export const freeStarters = Object.freeze([Object.freeze({domain:'Gravebloom',name:'What the Garden Keeps',style:'Attrition · rebirth · evolution'}),Object.freeze({domain:'Bloodmoon',name:'The Hunt Begins',style:'Aggression · frenzy · drain'})]);
+export const domains = ['Gravebloom','Bloodmoon','Umbral','Abyssal','Stormhowl','Ironcrypt'];
+export const freeStarters = Object.freeze([Object.freeze({domain:'Gravebloom',name:'What the Garden Keeps',style:'Attrition · rebirth · evolution'}),Object.freeze({domain:'Bloodmoon',name:'The Hunt Begins',style:'Aggression · frenzy · drain'}),Object.freeze({domain:'Umbral',name:'The Unseen Court',style:'Stalk · disruption · concealment'}),Object.freeze({domain:'Abyssal',name:'Below the Black Tide',style:'Control · guard · resource denial'}),Object.freeze({domain:'Stormhowl',name:'The Gathering Tempest',style:'Direct damage · speed · frenzy'}),Object.freeze({domain:'Ironcrypt',name:'The Eternal Vault',style:'Armour · guard · endurance'})]);
 const forms = ['Spawn','Stalker','Dreadform'];
 export function starter(cards, domain) {
   // Start with monsters, add supported faction Rites and neutral reinforcements; no unsupported text is silently enabled.
   const pool = cards.filter(c=>c.type==='Monster' && (c.domain===domain || c.domain==='Moonless') && supported(c));
   const deck=[];
-  for(const c of pool) for(let i=0;i<c.maxCopies && deck.length<30;i++) deck.push(c);
-  const rites=cards.filter(c=>c.type==='Rite'&&c.domain===domain&&supported(c)).slice(0,2).flatMap(c=>[c,c]);deck.splice(30-rites.length,rites.length,...rites);
+  const rites=cards.filter(c=>c.type==='Rite'&&c.domain===domain&&supported(c)).slice(0,2).flatMap(c=>[c,c]);
+  for(const c of pool) for(let i=0;i<c.maxCopies && deck.length<30-rites.length;i++) deck.push(c);
+  deck.push(...rites);
   if(deck.length!==30) throw Error('Starter pool must yield 30 cards');
   return validateDeck(cards,domain,deck.map(c=>c.id));
 }
-const allowed = new Set(['FN-027','FN-028','FN-029','FN-043','FN-044','FN-045','FN-110','FN-111','FN-114','FN-017','FN-018','FN-019','FN-020','FN-021','FN-022','FN-023','FN-024','FN-026','FN-033','FN-034','FN-035','FN-036','FN-039','FN-040','FN-041','FN-042','FN-097','FN-098','FN-099','FN-101','FN-103','FN-104','FN-107','FN-108']);
+const allowed = new Set(['FN-001','FN-002','FN-004','FN-010','FN-007','FN-008','FN-009','FN-011','FN-012','FN-013','FN-049','FN-052','FN-054','FN-053','FN-055','FN-056','FN-058','FN-059','FN-061','FN-065','FN-066','FN-070','FN-068','FN-069','FN-072','FN-073','FN-075','FN-076','FN-081','FN-082','FN-084','FN-085','FN-087','FN-088','FN-089','FN-090','FN-091','FN-092','FN-027','FN-028','FN-029','FN-043','FN-044','FN-045','FN-110','FN-111','FN-114','FN-017','FN-018','FN-019','FN-020','FN-021','FN-022','FN-023','FN-024','FN-026','FN-033','FN-034','FN-035','FN-036','FN-039','FN-040','FN-041','FN-042','FN-097','FN-098','FN-099','FN-101','FN-103','FN-104','FN-107','FN-108']);
 export const supported = c=>allowed.has(c.id);
 export function validateDeck(cards,domain,ids){
  const byId=new Map(cards.map(c=>[c.id,c])), counts=new Map();
  if(!domains.includes(domain)||!Array.isArray(ids)||ids.length!==30)throw Error('Select exactly 30 cards in a supported domain');
  return ids.map(id=>{const c=byId.get(id);if(!c||!supported(c)||(c.domain!==domain&&c.domain!=='Moonless'))throw Error('Invalid card for this domain: '+id);const n=(counts.get(id)||0)+1;counts.set(id,n);if(n>c.maxCopies)throw Error('Too many copies of '+c.name);return c;});
 }
-export function game(cards, domain='Gravebloom', random=Math.random, deckIds=null) {
+export function game(cards, domain='Gravebloom', random=Math.random, deckIds=null, opponentDomain=null) {
   const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-  const player=d=>({domain:d,hp:30,moon:0,max:0,turn:0,fatigue:0,deck:shuffle(d===domain&&deckIds?validateDeck(cards,d,deckIds):starter(cards,d)),hand:[],board:Array(5).fill(null),discard:[],rite:false,shard:false});
-  const s={players:[player(domain),player(domains.find(d=>d!==domain))],active:0,winner:null,phase:'mulligan',log:[],serial:0};
+  const player=(d,custom=false)=>({domain:d,hp:30,moon:0,max:0,turn:0,fatigue:0,deck:shuffle(custom&&deckIds?validateDeck(cards,d,deckIds):starter(cards,d)),hand:[],board:Array(5).fill(null),discard:[],rite:false,shard:false});
+  const s={players:[player(domain,true),player(domains.includes(opponentDomain)?opponentDomain:domains[(domains.indexOf(domain)+1)%domains.length])],active:0,winner:null,phase:'mulligan',log:[],serial:0};
   const say=m=>{s.log.push(m);if(s.log.length>100)s.log.shift();};
   const heal=(p,n)=>p.hp=Math.min(30,p.hp+n);
   const draw=p=>{if(p.deck.length)p.hand.push(p.deck.pop());else {p.hp-=++p.fatigue;say(p.domain+' suffers '+p.fatigue+' fatigue.');}};
   const finish=()=>{if(s.players.some(p=>p.hp<=0)){s.winner=s.players.every(p=>p.hp<=0)?'draw':s.players[0].hp<=0?1:0;s.phase='finished';say(s.winner==='draw'?'Both Nightcallers fall.':s.players[s.winner].domain+' claims the Long Night.');}};
-  const summon=(p,c,token=false)=>{const i=p.board.indexOf(null);if(i<0)return false;p.board[i]={card:c,id:++s.serial,hp:c.health,atk:c.attack,ready:!!p.frenzy||c.keywords.includes('Frenzy'),attacked:false,born:p.turn,stalk:c.keywords.includes('Stalk'),token};return true;};
+  const summon=(p,c,token=false)=>{const i=p.board.indexOf(null);if(i<0)return false;p.board[i]={card:c,id:++s.serial,hp:c.health,atk:c.attack,ready:!!p.frenzy||c.keywords.includes('Frenzy'),attacked:false,born:p.turn,stalk:c.keywords.includes('Stalk'),token,armour:Number(c.keywords.find(k=>k.startsWith('Armoured '))?.split(' ')[1]||0)};return true;};
   const rot={...cards.find(c=>c.id==='FN-036'),attack:1,health:1};
+  const armour=m=>Number(m.card.keywords.find(k=>k.startsWith('Armoured '))?.split(' ')[1]||0);
+  const hurt=(m,n)=>{const shield=m.armour??0;const blocked=Math.min(shield,n);m.armour=shield-blocked;m.hp-=n-blocked;return n-blocked;};
+  const heroHurt=(p,n)=>{const b=Math.min(p.shield||0,n);p.shield=(p.shield||0)-b;p.hp-=n-b;return n-b;};
+  const visible=(x)=>x.board.filter(m=>m&&!m.stalk);
+  const ping=(x,n)=>{const a=visible(x);if(a.length)hurt(a[Math.floor(random()*a.length)],n);};
+  const bounce=(x,m)=>{x.board[x.board.indexOf(m)]=null;if(!m.token)x.hand.push(m.card);};
   const has=(m,k)=>m && (m.card.keywords.includes(k)||(k==='Guard'&&m.card.id==='FN-026'));
   function cleanup(){
     // Remove the entire lethal batch before processing triggers.
@@ -40,17 +47,22 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
       if(id==='FN-035'){for(const c of [...p.discard])if(c.domain==='Gravebloom'&&c.form==='Spawn'&&summon(p,c))p.discard.splice(p.discard.indexOf(c),1);}
       if(id==='FN-036')heal(p,1);
       for(const g of p.board)if(g?.card.id==='FN-040')draw(p);
-      for(const g of e.board)if(g?.card.id==='FN-019')heal(e,2);
+      for(const g of e.board)if(g?.card.id==='FN-019')heal(e,2);else if(g?.card.id==='FN-069')draw(e);
     }
     finish();
   }
-  function begin(i){s.active=i;const p=s.players[i];p.turn++;p.max=Math.min(9,p.max+1);p.moon=p.max;p.rite=false;for(const m of p.board)if(m){m.ready=true;m.attacked=false;}draw(p);say(p.domain+' · turn '+p.turn);finish();}
+  function begin(i){s.active=i;const p=s.players[i];p.turn++;p.max=Math.min(9,p.max+1);p.moon=p.max;p.rite=false;for(const x of s.players)for(const m of x.board)if(m){m.armour=Math.max(armour(m),m.extraArmour||0);}for(const m of p.board)if(m){m.ready=true;m.attacked=false;if(m.stalkUntil===p.turn){m.stalk=false;delete m.stalkUntil;}if(m.armourUntil===p.turn){m.extraArmour=0;m.armour=armour(m);delete m.armourUntil;}}if(p.skipDraw)p.skipDraw=false;else draw(p);say(p.domain+' · turn '+p.turn);finish();}
   for(let i=0;i<3;i++)draw(s.players[0]);for(let i=0;i<4;i++)draw(s.players[1]);s.players[1].shard=true;
   function start(indices=[]){if(s.phase!=='mulligan')return false;const p=s.players[0];const chosen=[...new Set(indices)].filter(i=>Number.isInteger(i)&&i>=0&&i<p.hand.length).sort((a,b)=>b-a);const returned=chosen.map(i=>p.hand.splice(i,1)[0]);for(const c of returned)draw(p);p.deck=shuffle([...p.deck,...returned]);s.phase='duel';begin(0);return true;}
   function spellOptions(c,p,e){
  const out=[],add=(label,target=null,side=null)=>out.push({kind:'rite',cost:c.cost,label,target,side});
  const monsters=(predicate)=>[p,e].forEach((x,side)=>x.board.forEach((m,i)=>{if(m&&(side===0||!m.stalk)&&predicate(m))add(m.card.name+' · '+(side===0?'friendly':'enemy')+' slot '+(i+1),i,side);}));
  switch(c.id){
+ case 'FN-011':p.board.forEach((m,i)=>{if(m)add(m.card.name,i,0);});break;
+ case 'FN-012':monsters(m=>m.atk<=2);break;
+ case 'FN-013':case 'FN-061':add('Cast rite');break;
+ case 'FN-059':case 'FN-075':case 'FN-076':case 'FN-092':monsters(()=>true);break;
+ case 'FN-091':p.board.forEach((m,i)=>{if(m)add(m.card.name,i,0);});break;
  case 'FN-027':monsters(m=>m.hp<m.card.health);break;
  case 'FN-028':monsters(()=>true);break;
  case 'FN-029':case 'FN-043':case 'FN-110':case 'FN-114':add('Cast rite');break;
@@ -61,29 +73,38 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
  function cast(c,o,p,e){
  const m=o.side===null?null:[p,e][o.side].board[o.target];
  switch(c.id){
+ case 'FN-011':m.stalk=true;m.stalkUntil=p.turn+1;break;
+ case 'FN-012':m.hp=0;break;
+ case 'FN-013':draw(p);heroHurt(p,1);break;
+ case 'FN-059':bounce([p,e][o.side],m);break;
+ case 'FN-061':p.shield=(p.shield||0)+3;break;
+ case 'FN-075':hurt(m,2);break;
+ case 'FN-076':hurt(m,1);heroHurt([p,e][o.side],1);break;
+ case 'FN-091':m.extraArmour=2;m.armour=Math.max(m.armour||0,2);m.armourUntil=p.turn+1;break;
+ case 'FN-092':m.hp=Math.min(m.card.health,m.hp+3);break;
  case 'FN-027':m.atk+=2;m.tempAtk=(m.tempAtk||0)+2;break;
- case 'FN-028':m.hp-=2;if(m.hp<=0)draw(p);break;
+ case 'FN-028':hurt(m,2);if(m.hp<=0)draw(p);break;
  case 'FN-029':for(const ally of p.board)if(ally&&ally.born===p.turn&&!ally.attacked)ally.ready=true;p.frenzy=true;break;
  case 'FN-043':for(let i=0;i<3&&p.deck.length;i++){const card=p.deck.pop();p.discard.push(card);if(card.type==='Monster')heal(p,1);}break;
  case 'FN-044':p.hand.push(p.discard.splice(o.target,1)[0]);break;
  case 'FN-045':summon(p,p.discard.splice(o.target,1)[0]);break;
  case 'FN-110':draw(p);draw(p);if(p.hand.length)p.discard.push(p.hand.splice(Math.floor(random()*p.hand.length),1)[0]);break;
- case 'FN-111':if(m)m.hp--;else heal(p,2);break;
+ case 'FN-111':if(m)hurt(m,1);else heal(p,2);break;
  case 'FN-114':s.players.forEach(draw);break;
  }p.discard.push(c);
  }
  function options(i){const p=s.players[s.active],c=p.hand[i];if(s.phase!=='duel'||!c)return [];if(c.type==='Rite')return p.moon>=c.cost?spellOptions(c,p,s.players[1-s.active]):[];const out=[];if(p.moon>=c.cost&&p.board.includes(null))out.push({kind:'summon',cost:c.cost});
     p.board.forEach((m,slot)=>{if(!m||!c.line||c.line!==m.card.line||forms.indexOf(c.form)!==forms.indexOf(m.card.form)+1||m.born>=p.turn)return;const cost=c.cost-m.card.cost;if(cost>p.moon)return;if(c.form!=='Dreadform'||p.turn>=6)out.push({kind:'ascend',slot,cost});else p.board.forEach((other,offering)=>{if(other&&offering!==slot)out.push({kind:'ascend',slot,cost,offering});});});return out;}
-  function play(i,choice=0){const p=s.players[s.active],c=p.hand[i],o=options(i)[choice];if(!o)return false;p.moon-=o.cost;p.hand.splice(i,1);if(o.kind==='rite'){cast(c,o,p,s.players[1-s.active]);say(p.domain+' casts '+c.name);cleanup();return true;}if(o.kind==='summon'){summon(p,c);if(c.id==='FN-098')s.players.forEach(draw);if(c.id==='FN-103'){if(p.hand.length)p.discard.push(p.hand.splice(Math.floor(random()*p.hand.length),1)[0]);draw(p);}}else{const m=p.board[o.slot];const damage=m.card.health-m.hp;m.hp=c.health-damage;m.atk=c.attack+(m.tempAtk||0);m.card=c;m.born=p.turn;m.stalk=c.keywords.includes('Stalk');if(o.offering!==undefined)p.board[o.offering].hp=0;}say(p.domain+' '+(o.kind==='summon'?'summons ':'ascends to ')+c.name);cleanup();return true;}
+  function play(i,choice=0){const p=s.players[s.active],c=p.hand[i],o=options(i)[choice];if(!o)return false;p.moon-=o.cost;p.hand.splice(i,1);if(o.kind==='rite'){cast(c,o,p,s.players[1-s.active]);say(p.domain+' casts '+c.name);cleanup();return true;}if(o.kind==='summon'){summon(p,c);const e=s.players[1-s.active];if(c.id==='FN-004'&&p.deck.length)say('Dustmoth sees '+p.deck.at(-1).name);if(c.id==='FN-008'&&visible(e).length)say('Mirror Imp echoes: '+visible(e)[0].card.flavour);if(c.id==='FN-010')for(const m of e.board)if(m)m.stalk=false;if(c.id==='FN-054')e.skipDraw=true;if(c.id==='FN-068')ping(e,1);if(c.id==='FN-070')for(const m of e.board)if(m&&m.card.cost<=3)hurt(m,2);if(c.id==='FN-098')s.players.forEach(draw);if(c.id==='FN-103'){if(p.hand.length)p.discard.push(p.hand.splice(Math.floor(random()*p.hand.length),1)[0]);draw(p);}}else{const m=p.board[o.slot];const damage=m.card.health-m.hp;m.hp=c.health-damage;m.atk=c.attack+(m.tempAtk||0);m.card=c;m.armour=armour(m);m.born=p.turn;m.stalk=c.keywords.includes('Stalk');if(o.offering!==undefined)p.board[o.offering].hp=0;}say(p.domain+' '+(o.kind==='summon'?'summons ':'ascends to ')+c.name);cleanup();return true;}
   function targets(slot){const p=s.players[s.active],e=s.players[1-s.active],m=p.board[slot];if(s.phase!=='duel'||!m?.ready||m.atk<=0)return [];const visible=e.board.flatMap((v,i)=>v&&!v.stalk?[i]:[]);const guards=visible.filter(i=>has(e.board[i],'Guard'));return guards.length?guards:[...visible,-1];}
   const wheel=['Shadow','Spirit','Bone','Iron','Frost','Moon','Ember','Venom','Grave','Abyss','Storm','Blood'];
   const damage=(a,b)=>a.atk+(a.card.elements.some(el=>b.card.elements.includes(wheel[(wheel.indexOf(el)+1)%wheel.length]))?1:0);
   function attack(slot,target){if(!targets(slot).includes(target))return false;const p=s.players[s.active],e=s.players[1-s.active],a=p.board[slot];a.ready=false;a.attacked=true;a.stalk=false;let dealt=a.atk;
-    if(target===-1)e.hp-=dealt;else{const b=e.board[target];dealt=damage(a,b);const back=damage(b,a);b.hp-=dealt;a.hp-=back;if(b.card.id==='FN-024'&&dealt>0)b.atk++;if(a.card.id==='FN-024'&&back>0)a.atk++;if(has(b,'Drain')||(b.card.elements.includes('Blood')&&e.board.some(m=>m?.card.id==='FN-022')))heal(e,back);}
+    if(target===-1){dealt=heroHurt(e,dealt);if(a.card.id==='FN-002'&&e.hand.length)e.discard.push(e.hand.splice(Math.floor(random()*e.hand.length),1)[0]);}else{const b=e.board[target];dealt=damage(a,b);let back=damage(b,a);dealt=hurt(b,dealt);back=hurt(a,back);if(b.card.id==='FN-024'&&dealt>0)b.atk++;if(a.card.id==='FN-024'&&back>0)a.atk++;if(has(b,'Drain')||(b.card.elements.includes('Blood')&&e.board.some(m=>m?.card.id==='FN-022')))heal(e,back);}
     if(has(a,'Drain')||(a.card.elements.includes('Blood')&&p.board.some(m=>m?.card.id==='FN-022')))heal(p,dealt);say(a.card.name+' strikes '+(target===-1?'the Nightcaller':e.board[target].card.name)+' for '+dealt);cleanup();return true;}
-  function rite(target){const p=s.players[s.active],e=s.players[1-s.active];if(s.phase!=='duel'||p.rite||p.moon<2)return false;if(p.domain==='Bloodmoon'){const m=e.board[target];if(!m||m.stalk)return false;m.hp--;if(m.hp<=0)heal(p,2);}else{if(!p.deck.length)return false;const c=p.deck.pop();p.discard.push(c);heal(p,1);}p.moon-=2;p.rite=true;cleanup();return true;}
+  function rite(target){const p=s.players[s.active],e=s.players[1-s.active];if(s.phase!=='duel'||p.rite||p.moon<2)return false;if(p.domain==='Bloodmoon'){const m=e.board[target];if(!m||m.stalk)return false;m.hp--;if(m.hp<=0)heal(p,2);}else if(p.domain==='Gravebloom'){if(!p.deck.length)return false;const c=p.deck.pop();p.discard.push(c);heal(p,1);}else if(p.domain==='Umbral'){const m=p.board.find(m=>m&&!m.stalk);if(!m)return false;m.stalk=true;m.stalkUntil=p.turn+1;}else if(p.domain==='Abyssal'){p.shield=(p.shield||0)+2;}else if(p.domain==='Stormhowl'){if(!visible(e).length)return false;ping(e,1);}else if(p.domain==='Ironcrypt'){const m=p.board.find(m=>m&&m.hp<m.card.health);if(!m)return false;m.hp=Math.min(m.card.health,m.hp+2);}p.moon-=2;p.rite=true;cleanup();return true;}
   function shard(){const p=s.players[s.active];if(s.phase!=='duel'||!p.shard)return false;p.shard=false;p.moon++;return true;}
-  function end(){if(s.phase!=='duel')return false;const p=s.players[s.active];for(const m of p.board)if(m?.card.id==='FN-108')for(const ally of p.board)if(ally)ally.hp=Math.min(ally.card.health,ally.hp+1);for(const x of s.players)for(const m of x.board)if(m?.tempAtk){m.atk=Math.max(0,m.atk-m.tempAtk);m.tempAtk=0;}p.frenzy=false;begin(1-s.active);return true;}
+  function end(){if(s.phase!=='duel')return false;const p=s.players[s.active];for(const m of p.board)if(m?.card.id==='FN-072')ping(s.players[1-s.active],1);else if(m?.card.id==='FN-108')for(const ally of p.board)if(ally)ally.hp=Math.min(ally.card.health,ally.hp+1);for(const x of s.players)for(const m of x.board)if(m?.tempAtk){m.atk=Math.max(0,m.atk-m.tempAtk);m.tempAtk=0;}p.frenzy=false;cleanup();if(s.phase==='duel')begin(1-s.active);return true;}
   function ai(){if(s.active!==1||s.phase!=='duel')return;shard();for(let n=0;n<30&&s.phase==='duel';n++){let plays=s.players[1].hand.flatMap((c,i)=>options(i).map((o,j)=>({i,j,o,c}))).sort((a,b)=>(b.o.kind==='ascend'?5:0)+b.c.cost-(a.o.kind==='ascend'?5:0)-a.c.cost);if(!plays.length)break;play(plays[0].i,plays[0].j);}for(let i=0;i<5&&s.phase==='duel';i++){const t=targets(i);if(t.length)attack(i,t.includes(-1)?-1:t[0]);}if(s.phase==='duel'){const e=s.players[0];rite(e.board.findIndex(m=>m&&!m.stalk));end();}}
   return {s,start,options,play,targets,attack,rite,shard,end,ai};
 }

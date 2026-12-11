@@ -117,7 +117,7 @@ Launch the website locally with `python3 -m http.server 8000`, then open
 `http://localhost:8000`. The same client supports browser play, installation
 as a progressive web app, and Windows/Android native host projects.
 
-- Two legal 30-card monster and selected Rite playtest decks (Gravebloom and Bloodmoon).
+- Six legal 30-card monster and selected Rite playtest decks (Gravebloom and Bloodmoon).
 - Solo AI or shared-screen hot-seat, opening mulligan for player one,
   Moonlight, guard, stealth, frenzy, drain, fatigue, evolution and offerings.
 - Full searchable 120-card codex; unimplemented effects/cards are labeled as
@@ -139,4 +139,13 @@ Build custom 30-card decks and cast nine implemented Rites. Cardano ADA/NIGHT re
 
 ### Free player access
 
-Both 30-card starter decks are permanently unlocked in the shared client. No wallet, registration, payment or NFT ownership is needed for offline solo or hot-seat play. Paid NFTs are optional collectibles, not a prerequisite for entry. Competitive access and future free deck expansion are product requirements; online competitive play is not yet implemented.
+All six 30-card starter decks are permanently unlocked in the shared client. No wallet, registration, payment or NFT ownership is needed for offline solo or hot-seat play. Paid NFTs are optional collectibles, not a prerequisite for entry. Competitive access and future free deck expansion are product requirements; online competitive play is not yet implemented.
+
+Six free domains: Gravebloom, Bloodmoon, Umbral, Abyssal, Stormhowl and Ironcrypt. Their starter pools include selected implemented monsters and Rites; full faction mechanics and balance remain in playtest.
+
+The new faction Moonrites are provisional playtest variants: Umbral conceals
+the first eligible ally, Abyssal shields its Nightcaller for 2 damage,
+Stormhowl pings a random visible enemy, and Ironcrypt repairs the first
+wounded ally. These differ from the original SPEC-1 draft pending targeted
+Moonrite UX and balance. The AI is a baseline opponent, not ranked balance
+evidence. Every ordered faction matchup is exercised in the engine tests.
