@@ -47,7 +47,7 @@
 <section id="battle" class="section">
   <p class="kicker">FIRST NIGHT / OFFLINE PLAYTEST</p><h2>Enter the Long Night</h2>
   <div class="battle-controls"><label>Your god <select id="domain"><option>Gravebloom</option><option>Bloodmoon</option><option>Umbral</option><option>Abyssal</option><option>Stormhowl</option><option>Ironcrypt</option></select></label><label>Opponent god <select id="opponent"><option value="">Next faction</option><option>Gravebloom</option><option>Bloodmoon</option><option>Umbral</option><option>Abyssal</option><option>Stormhowl</option><option>Ironcrypt</option></select></label><label>Mode <select id="mode"><option value="ai">Solo vs AI</option><option value="training">Training · Guided AI duel</option><option value="hotseat">Local hot-seat</option></select></label><button id="newBtn" class="btn btn-ghost">New duel</button></div>
-  <aside id="trainingCoach" class="market-card" hidden><p class="kicker">NIGHTCALLER ACADEMY</p><h3 id="coachTitle"></h3><p id="coachHint" role="status"></p><p id="coachProgress"></p></aside><button id="trainingStart" class="btn btn-ghost">Start guided training</button><div class="table" id="table">
+  <aside id="trainingCoach" class="market-card" hidden><p class="kicker">NIGHTCALLER ACADEMY</p><h3 id="coachTitle"></h3><p id="coachHint" role="status"></p><p id="coachProgress"></p><div class="battle-controls"><button id="voiceToggle" class="btn btn-ghost" aria-pressed="false">Enable voice</button><button id="voiceReplay" class="btn btn-ghost">Replay instruction</button><span id="voiceStatus" role="status">Written guide is always available.</span></div></aside><button id="trainingStart" class="btn btn-ghost">Start voiced training</button><div class="table" id="table">
     <div class="lunar-banner"><span id="moonPhase">Waxing Moon</span><span id="moonRule">First summon costs 1 less.</span><span>Round <strong id="roundLabel">1</strong></span></div>
     <div class="table-top"><button class="caller enemy" id="enemyHero"><span id="enemyName"></span><strong class="hp"><span id="enemyHpLabel">30</span> HP</strong></button><div class="moon-meter">☾ <strong id="moonLabel">0</strong> · Round <strong id="turnLabel">0</strong></div></div>
     <div class="frontline enemy-line" id="enemyLine"></div>
@@ -124,6 +124,6 @@
 </section>
 
 <footer>NOCTURNALS · Nocturnal Monsters — an original dark TCG on Midnight · Offline prototype, test networks first · © Kshot3000</footer>
-<script type="module" src="app.js?v=9"></script><script type="module" src="ownership/ui.mjs"></script>
+<script type="module" src="app.js?v=10"></script><script type="module" src="ownership/ui.mjs"></script>
 </body>
 </html>

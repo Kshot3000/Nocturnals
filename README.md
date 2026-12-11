@@ -187,3 +187,13 @@ balance and placeholder visuals; no expansion NFTs are minted or listed.
 Fifteen formerly disabled First Night abilities are also now enabled,
 including aura, cost, armour, and spell effects. This is an incremental
 step toward the 600-card target, not a finished competitive card pool.
+
+## Voiced Nightcaller Academy
+
+Start voiced training to receive adaptive spoken instructions during the free
+AI tutorial. The written guide always remains visible, with mute and replay
+controls. Web and Windows use installed local English speech-synthesis voices;
+Android includes an origin-restricted native TextToSpeech bridge and requires
+an installed offline English voice. No narration is sent to a remote service.
+The controller and bridge message formats are fixture-tested; actual audio on
+Windows and Android devices still requires verification.
