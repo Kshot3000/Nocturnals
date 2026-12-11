@@ -16,7 +16,7 @@
   "midnight": {
     "network": "mainnet",
     "currency": "NIGHT",
-    "revenueAddress": null,
+    "revenueAddress": "mn_addr1sg43p0aqt7w7h0qyyt0w43cranvv7fjp3jntj8lscqs4d6k45esq5dc9j2",
     "checkoutEnabled": false,
     "packPriceAtomic": null
   }

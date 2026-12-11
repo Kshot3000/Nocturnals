@@ -11,10 +11,18 @@ export function isMainnetPaymentAddress(s){
  const type=bytes[0]>>>4,network=bytes[0]&15;
  return network===1&&((type<=3&&bytes.length===57)||((type===6||type===7)&&bytes.length===29));
 }
+// Midnight mainnet unshielded payment address: Bech32m, exactly 32 payload bytes.
+export function isMidnightMainnetPaymentAddress(s){
+ const hrp='mn_addr';if(typeof s!=='string'||s!==s.toLowerCase()||!s.startsWith(hrp+'1'))return false;
+ const values=[...s.slice(hrp.length+1)].map(c=>alphabet.indexOf(c));if(values.length!==58||values.includes(-1))return false;
+ let chk=1;for(const v of [...hrp].map(c=>c.charCodeAt(0)>>5).concat([0],[...hrp].map(c=>c.charCodeAt(0)&31),values)){const top=chk>>>25;chk=((chk&0x1ffffff)<<5)^v;for(let i=0;i<5;i++)if((top>>>i)&1)chk^=generators[i];}
+ return (chk>>>0)===0x2bc830a3 && (values[51]&15)===0;
+}
 export function revenueConfig(config){
  if(config.network!=='mainnet'||!isMainnetPaymentAddress(config.revenueAddress))throw Error('Invalid revenue address');
  if(config.currencies?.ADA?.assetId!=='lovelace'||config.currencies?.NIGHT?.assetId!=='0691b2fecca1ac4f53cb6dfb00b7013e561d1f34403b957cbb5af1fa4e49474854'||Object.keys(config.currencies).length!==2)throw Error('Only ADA and authentic Cardano NIGHT are accepted');
  if(config.midnight?.network!=='mainnet'||config.midnight?.currency!=='NIGHT'||config.midnight?.checkoutEnabled!==false)throw Error('Midnight checkout is not verified');
+ if(!isMidnightMainnetPaymentAddress(config.midnight.revenueAddress))throw Error('Invalid Midnight mainnet treasury address');
  if(config.checkoutEnabled!==false)throw Error('Checkout requires independently verified fulfillment and explicit activation');
  return Object.freeze({...config});
 }

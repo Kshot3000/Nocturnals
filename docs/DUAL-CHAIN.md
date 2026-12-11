@@ -11,7 +11,7 @@ The registry starts empty until independently verified issuance and supply check
 Wallet adapters are local inventory views, not authentication for ranked play.
 
 ## Pack sales
-All paid purchases, marketplace settlement and project revenue are denominated in ADA or authentic NIGHT on Cardano mainnet. Project revenue in either asset routes to the configured Cardano mainnet address (payments/config.json). No fiat checkout or other currency. Native Midnight NIGHT purchases are now planned and disabled until the owner supplies a treasury address and settlement is tested. Free starter play remains free.
+All paid purchases, marketplace settlement and project revenue are denominated in ADA or authentic NIGHT on Cardano mainnet. Project revenue in either asset routes to the configured Cardano mainnet address (payments/config.json). No fiat checkout or other currency. Native Midnight NIGHT purchases are now planned and disabled until settlement and fulfillment are tested; the owner-provided unshielded mainnet treasury is configured in payments/config.json. Free starter play remains free.
 Pack design: eight cards. Price is deliberately unset, checkout disabled.
 Production flow requires server-created unique order IDs, fixed price and expiry,
 Cardano payment validation against confirmed transaction outputs, exact currency asset ID and integer atomic amount, one-time consumption
