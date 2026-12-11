@@ -6,10 +6,25 @@ const code=()=>randomBytes(6).toString('hex').toUpperCase();
 const fail=(message,status=400)=>{throw Object.assign(new Error(message),{status});};
 const clone=x=>structuredClone(x);
 export class MatchRooms{
- constructor(cards,{ttlMs=3600000,limit=500,now=Date.now}={}){this.cards=cards;this.rooms=new Map();this.ttlMs=ttlMs;this.limit=limit;this.now=now;}
- sweep(){for(const [id,r] of this.rooms)if(this.now()-r.touched>this.ttlMs)this.rooms.delete(id);}
+ constructor(cards,{ttlMs=3600000,limit=500,now=Date.now}={}){this.cards=cards;this.rooms=new Map();this.queue=new Map();this.ttlMs=ttlMs;this.limit=limit;this.now=now;}
+ sweep(){for(const [id,r] of this.rooms)if(this.now()-r.touched>this.ttlMs)this.rooms.delete(id);for(const [id,q] of this.queue)if(this.now()-q.touched>120000)this.queue.delete(id);}
  seat(domain,deck){if(!domains.includes(domain))fail('Unknown faction');if(deck!==undefined){try{validateDeck(this.cards,domain,deck);}catch{fail('Illegal deck');}}return {domain,deck:deck?clone(deck):undefined,token:token()};}
  create({domain,deck}={}){this.sweep();if(this.rooms.size>=this.limit)fail('Rooms full',503);const first=this.seat(domain,deck);let id;do{id=code();}while(this.rooms.has(id));this.rooms.set(id,{id,seats:[first],revision:0,touched:this.now(),duel:null});return {room:id,seat:0,token:first.token};}
+ enqueue({domain,deck}={}){
+  this.sweep();const candidate=this.seat(domain,deck);
+  if(this.queue.size>=this.limit*2)fail('Matchmaking full',503);
+  const ticket=token(),entry={domain:candidate.domain,deck:candidate.deck,touched:this.now(),match:null};
+  const waiting=[...this.queue.values()].find(q=>!q.match);
+  if(waiting){
+   const a=this.create({domain:waiting.domain,deck:waiting.deck});
+   const b=this.join(a.room,{domain:entry.domain,deck:entry.deck});
+   waiting.match=a;waiting.touched=this.now();entry.match=b;
+  }
+  this.queue.set(ticket,entry);
+  return {ticket,status:entry.match?'matched':'waiting',...(entry.match?{match:entry.match}:{})};
+ }
+ queueStatus(ticket){this.sweep();const q=this.queue.get(ticket);if(!q)fail('Queue ticket expired',404);q.touched=this.now();return {status:q.match?'matched':'waiting',...(q.match?{match:q.match}:{})};}
+ cancelQueue(ticket){this.sweep();const q=this.queue.get(ticket);if(!q)fail('Queue ticket expired',404);if(q.match)fail('Already matched; recover room instead',409);this.queue.delete(ticket);return {status:'cancelled'};}
  room(id){this.sweep();const r=this.rooms.get(id);if(!r)fail('Room unavailable',404);return r;}
  join(id,{domain,deck}={}){const r=this.room(id);if(r.seats.length!==1)fail('Room full',409);const second=this.seat(domain,deck);r.seats.push(second);const first=r.seats[0];r.duel=game(this.cards,first.domain,()=>randomInt(0,2**24)/2**24,first.deck??null,second.domain);if(second.deck){const validated=validateDeck(this.cards,second.domain,second.deck);for(let i=validated.length-1;i>0;i--){const j=randomInt(0,i+1);[validated[i],validated[j]]=[validated[j],validated[i]];}const p=r.duel.s.players[1];p.hand=validated.splice(-4);p.deck=validated;}r.revision++;r.touched=this.now();return {room:id,seat:1,token:second.token};}
  auth(id,t){const r=this.room(id);const seat=r.seats.findIndex(s=>s.token===t);if(seat<0)fail('Unauthorized',401);r.touched=this.now();return {r,seat};}
@@ -23,7 +38,7 @@ export class MatchRooms{
  }
  act(id,t,{revision,type,hand,choice,slot,target,mulligan}={}){
  const {r,seat}=this.auth(id,t);if(!r.duel)fail('Waiting for opponent',409);if(!Number.isSafeInteger(revision)||revision!==r.revision)fail('Stale action; refresh state',409);
- const d=r.duel;if(d.s.active!==seat||d.s.phase==='finished')fail('Not your turn',409);
+ const d=r.duel;if(d.s.phase==='finished')fail('Match finished',409);if(type==='surrender'){d.s.winner=1-seat;d.s.phase='finished';r.revision++;return this.state(id,t);}if(d.s.active!==seat)fail('Not your turn',409);
  const integer=n=>Number.isSafeInteger(n);let ok=false;
  switch(type){
  case 'start':if(Array.isArray(mulligan)&&mulligan.length<=3&&mulligan.every(i=>integer(i)&&i>=0&&i<d.s.players[seat].hand.length))ok=d.start(mulligan);break;

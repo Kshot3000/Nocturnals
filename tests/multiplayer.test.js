@@ -27,5 +27,16 @@ try{
  }
  assert.equal(current.phase,'finished');
  assert.equal((await fetch(base+'/online.html')).status,200);
+ const [queued,q1]=await req('/api/queue',{body:{domain:'Umbral'}});assert.equal(queued,201);assert.equal(q1.status,'waiting');
+ assert.equal((await req('/api/queue/status',{token:'f'.repeat(64)}))[0],404);
+ const [queued2,q2]=await req('/api/queue',{body:{domain:'Ironcrypt'}});assert.equal(queued2,201);assert.equal(q2.status,'matched');
+ const [,matched]=await req('/api/queue/status',{token:q1.ticket});assert.equal(matched.status,'matched');assert.equal(matched.match.room,q2.match.room);assert.notEqual(matched.match.token,q2.match.token);
+ assert.equal((await req('/api/queue/cancel',{token:q1.ticket,body:{}}))[0],409);
+ const matchUrl='/api/rooms/'+matched.match.room;
+ const [,secondView]=await req(matchUrl+'/state',{token:q2.match.token});assert.equal(secondView.active,0);
+ const [surrendered,final]=await req(matchUrl+'/action',{token:q2.match.token,body:{revision:secondView.revision,type:'surrender'}});assert.equal(surrendered,200);assert.equal(final.winner,0);assert.equal(final.phase,'finished');
+ assert.equal((await req(matchUrl+'/action',{token:q2.match.token,body:{revision:final.revision,type:'surrender'}}))[0],409);
+ const [,q3]=await req('/api/queue',{body:{domain:'Abyssal'}});assert.equal(q3.status,'waiting');assert.equal((await req('/api/queue/cancel',{token:q3.ticket,body:{}}))[0],200);assert.equal((await req('/api/queue/status',{token:q3.ticket}))[0],404);
+ console.log('Casual matchmaking, private ticket recovery, cancellation and surrender passed');
  console.log('HTTP private room creation, join, reconnect, hidden information and action validation passed');
 }finally{await new Promise(r=>server.close(r));}

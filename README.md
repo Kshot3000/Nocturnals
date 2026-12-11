@@ -197,3 +197,12 @@ Android includes an origin-restricted native TextToSpeech bridge and requires
 an installed offline English voice. No narration is sent to a remote service.
 The controller and bridge message formats are fixture-tested; actual audio on
 Windows and Android devices still requires verification.
+
+### Casual matchmaking
+
+The private duel page now has a free, first-in-first-out casual matchmaking
+queue. Two waiting players are paired automatically, each receives only their
+own room credential, and a browser session can recover a pending ticket.
+Unmatched tickets may be cancelled; matched players may surrender. Tickets
+expire after two minutes of inactivity. This is still in-memory, unranked,
+and local/LAN-only until a production service and accounts are deployed.

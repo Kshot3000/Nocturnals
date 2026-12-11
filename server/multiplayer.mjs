@@ -16,6 +16,9 @@ export function createMatchServer({rooms=new MatchRooms(cards)}={}){
     const origin=req.headers.origin;if(origin&&(()=>{try{return new URL(origin).host!==req.headers.host;}catch{return true;}})())return json(403,{error:'Cross-origin requests denied'});
     const auth=req.headers.authorization?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];
     const body=async()=>{let n=0,parts=[];for await(const part of req){n+=part.length;if(n>8192)throw Object.assign(Error('Request too large'),{status:413});parts.push(part);}const value=JSON.parse(Buffer.concat(parts).toString()||'{}');if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Invalid body');return value;};
+    if(path==='/api/queue'&&req.method==='POST')return json(201,rooms.enqueue(await body()));
+    if(path==='/api/queue/status'&&req.method==='GET')return json(200,rooms.queueStatus(auth));
+    if(path==='/api/queue/cancel'&&req.method==='POST')return json(200,rooms.cancelQueue(auth));
     if(req.method==='POST'&&path==='/api/rooms')return json(201,rooms.create(await body()));
     const m=path.match(/^\/api\/rooms\/([A-F0-9]{12})\/(join|state|action)$/);
     if(m){const [,id,action]=m;if(action==='join'&&req.method==='POST')return json(200,rooms.join(id,await body()));if(action==='state'&&req.method==='GET')return json(200,rooms.state(id,auth));if(action==='action'&&req.method==='POST')return json(200,rooms.act(id,auth,await body()));}
