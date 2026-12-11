@@ -139,3 +139,5 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .wallet-connections .market-card{margin:0;min-width:0}
 .wallet-connections .battle-controls{flex-wrap:wrap}
 .wallet-connections select{max-width:100%}
+
+#turnClock.clock-urgent{border-color:#e27584;background:#30151f}#turnClockLabel{font-variant-numeric:tabular-nums}#timeoutNotice{font-size:.85rem;color:var(--muted)}

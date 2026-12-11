@@ -206,3 +206,14 @@ own room credential, and a browser session can recover a pending ticket.
 Unmatched tickets may be cancelled; matched players may surrender. Tickets
 expire after two minutes of inactivity. This is still in-memory, unranked,
 and local/LAN-only until a production service and accounts are deployed.
+
+### Match clock (playtest rules)
+
+The server controls a 60-second opening-hand clock and a 90-second turn
+clock. An expired opening timer accepts the hand, a first missed turn
+automatically passes, and two consecutive missed turns by one player
+forfeit the match. A voluntary end turn resets that player's timeout count.
+Actions never extend a deadline; stale revisions are rejected. The server
+checks clocks independently of connected clients. The browser displays
+the authoritative deadline and warns at 15 seconds. These timings are
+playtest defaults, not final ranked settings.

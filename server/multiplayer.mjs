@@ -8,7 +8,7 @@ const cards=(await Promise.all(['first-night','awakening'].map(async set=>JSON.p
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.webmanifest':'application/manifest+json','.md':'text/plain; charset=utf-8'};
 const assets=new Set(['index.html','online.html','online.js','engine.js','app.js','academy-voice.js','style.css','sw.js','manifest.webmanifest']);
 export function createMatchServer({rooms=new MatchRooms(cards)}={}){
- return http.createServer(async(req,res)=>{
+ const server=http.createServer(async(req,res)=>{
   const json=(status,value)=>{res.writeHead(status,{'content-type':'application/json','cache-control':'no-store','x-content-type-options':'nosniff'});res.end(JSON.stringify(value));};
   try{
    const url=new URL(req.url,'http://localhost'),path=url.pathname;
@@ -30,6 +30,7 @@ export function createMatchServer({rooms=new MatchRooms(cards)}={}){
    const bytes=await readFile(full);res.writeHead(200,{'content-type':mime[extname(full)],'x-content-type-options':'nosniff','cache-control':'no-cache'});res.end(req.method==='HEAD'?undefined:bytes);
   }catch(e){json(e.status|| (e.code==='ENOENT'?404:400),{error:e.status?e.message:'Request failed'});}
  });
+ const timer=setInterval(()=>rooms.sweep(),1000);timer.unref();server.once('close',()=>clearInterval(timer));return server;
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const port=Number(process.env.PORT||8080),host=process.env.HOST||'127.0.0.1';

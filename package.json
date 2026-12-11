@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/engine.test.js && node tests/payments.test.js && node tests/wallets.test.js && node tests/receipts.test.js && node tests/multiplayer.test.js && node tests/academy-voice.test.js",
+    "test": "node tests/engine.test.js && node tests/payments.test.js && node tests/wallets.test.js && node tests/receipts.test.js && node tests/multiplayer.test.js && node tests/academy-voice.test.js && node tests/turn-clock.test.js",
     "start": "node server/multiplayer.mjs"
   }
 }

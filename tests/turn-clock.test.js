@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {MatchRooms} from '../server/matches.mjs';
+const cards=['first-night','awakening'].flatMap(n=>JSON.parse(readFileSync(new URL('../data/'+n+'.json',import.meta.url))).cards);
+let now=0;const store=new MatchRooms(cards,{now:()=>now,turnMs:90000,mulliganMs:60000});
+const a=store.create({domain:'Gravebloom'}),b=store.join(a.room,{domain:'Bloodmoon'}),state=x=>store.state(x.room,x.token),act=(x,type,args={})=>store.act(x.room,x.token,{revision:state(x).revision,type,...args});
+assert.equal(state(a).deadline,60000);
+now=60000;store.sweep();assert.equal(state(a).phase,'duel');assert.equal(state(a).deadline,150000);
+const first=state(a);now=149999;assert.equal(state(a).revision,first.revision);
+now=150000;store.sweep();assert.equal(state(b).active,1);assert.equal(state(a).missed[0],1);
+assert.throws(()=>store.act(a.room,a.token,{revision:first.revision,type:'end'}),/Stale/);
+act(b,'end');assert.equal(state(a).active,0);now=240000;store.sweep();assert.equal(state(a).phase,'finished');assert.equal(state(a).winner,1);assert.equal(state(a).deadline,null);assert.equal(state(a).actions,null);
+const c=store.create({domain:'Umbral'}),d=store.join(c.room,{domain:'Ironcrypt'});act(c,'start',{mulligan:[]});now=330000;store.sweep();assert.equal(state(c).missed[0],1);act(d,'end');act(c,'end');assert.equal(state(c).missed[0],0);
+const turn=state(d);now+=10000;assert.equal(state(d).deadline,turn.deadline);act(d,'shard');assert.equal(state(d).deadline,turn.deadline);
+console.log('Authoritative clock: opening timeout, no deadline extension, stale actions, auto-pass, forfeit and reset passed');
