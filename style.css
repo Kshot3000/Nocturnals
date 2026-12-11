@@ -141,3 +141,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .wallet-connections select{max-width:100%}
 
 #turnClock.clock-urgent{border-color:#e27584;background:#30151f}#turnClockLabel{font-variant-numeric:tabular-nums}#timeoutNotice{font-size:.85rem;color:var(--muted)}
+
+/* Original Nightcaller portrait atlas: 3 columns × 2 rows. */
+[data-portrait=gravebloom]{--portrait-x:0%;--portrait-y:0%;--portrait-accent:#79c69d}
+[data-portrait=bloodmoon]{--portrait-x:50%;--portrait-y:0%;--portrait-accent:#f1788d}
+[data-portrait=umbral]{--portrait-x:100%;--portrait-y:0%;--portrait-accent:#bd9fee}
+[data-portrait=abyssal]{--portrait-x:0%;--portrait-y:100%;--portrait-accent:#7bd8dc}
+[data-portrait=stormhowl]{--portrait-x:50%;--portrait-y:100%;--portrait-accent:#b0bdfc}
+[data-portrait=ironcrypt]{--portrait-x:100%;--portrait-y:100%;--portrait-accent:#d7b894}
+.god-portrait,.caller[data-portrait]::before{background-image:url('design/nightcallers.webp');background-size:300% 200%;background-position:var(--portrait-x) var(--portrait-y);background-color:#18121f;border:1px solid var(--portrait-accent);box-shadow:0 0 22px color-mix(in srgb,var(--portrait-accent) 25%,transparent)}
+.god-portrait{aspect-ratio:1;width:100%;max-width:240px;margin:12px auto 18px;border-radius:12px;display:block}
+.caller[data-portrait]{position:relative;min-height:76px;padding:10px 10px 10px 80px;align-content:center;text-align:left;display:grid}
+.caller[data-portrait]::before{content:'';width:60px;height:60px;border-radius:50%;position:absolute;top:50%;left:8px;transform:translateY(-50%)}
+@media(max-width:640px){.caller[data-portrait]{min-height:58px;padding-left:60px;font-size:.82rem}.caller[data-portrait]::before{width:44px;height:44px}}
