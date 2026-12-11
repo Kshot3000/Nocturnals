@@ -1,4 +1,5 @@
 import {gods,domains} from './engine.js';
+import {cardArtNode} from './card-art.js';
 const $=id=>document.getElementById(id);
 const btn=(text,fn,kind='btn btn-ghost')=>{const b=document.createElement('button');b.className=kind;b.textContent=text;b.onclick=fn;return b;};
 for(const d of domains){const o=document.createElement('option');o.value=d;o.textContent=gods[d].name;$('faction').append(o);}
@@ -38,8 +39,8 @@ function render(){const s=state;if(!s)return;updateClock();if(s.phase==='finishe
  $('moon').textContent=s.moonPhase.icon+' '+s.moonPhase.name+' · Round '+s.round+' · '+s.moonPhase.rule;
  $('ownHero').textContent=p.god.name+' · '+p.hp+' HP · '+p.moon+'☾ · '+p.deckCount+' cards left';$('enemyHero').textContent=e.god.name+' · '+e.hp+' HP · '+e.handCount+' cards in hand';
  $('ownHero').dataset.portrait=p.domain.toLowerCase();$('enemyHero').dataset.portrait=e.domain.toLowerCase();
- for(const [id,who] of [['ownBoard',p],['enemyBoard',e]]){const el=$(id);el.replaceChildren();who.board.forEach((m,i)=>{const b=btn(m?m.card.name+' · '+m.atk+'⚔ '+m.hp+'♥':'Empty',()=>{pending={kind:'attack',slot:i};render();},'slot '+(m?'filled':'empty'));b.disabled=id==='enemyBoard'||!a?.attacks[i]?.length;el.append(b);});}
- $('hand').replaceChildren();s.hand.forEach((c,i)=>{const b=btn(c.name+' · '+c.cost+'☾',()=>{pending={kind:'play',hand:i};render();},'hand-card');b.disabled=!a?.plays[i]?.length;b.title=c.text||c.flavour;$('hand').append(b);});
+ for(const [id,who] of [['ownBoard',p],['enemyBoard',e]]){const el=$(id);el.replaceChildren();who.board.forEach((m,i)=>{const b=btn(m?m.card.name+' · '+m.atk+'⚔ '+m.hp+'♥':'Empty',()=>{pending={kind:'attack',slot:i};render();},'slot '+(m?'filled':'empty'));if(m)b.prepend(cardArtNode(m.card));b.disabled=id==='enemyBoard'||!a?.attacks[i]?.length;el.append(b);});}
+ $('hand').replaceChildren();s.hand.forEach((c,i)=>{const b=btn(c.name+' · '+c.cost+'☾',()=>{pending={kind:'play',hand:i};render();},'hand-card');b.prepend(cardArtNode(c));b.disabled=!a?.plays[i]?.length;b.title=c.text||c.flavour;$('hand').append(b);});
  const controls=$('actions');controls.replaceChildren();if(a){if(s.phase==='mulligan')controls.append(btn('Begin duel',()=>act('start',{mulligan:[]}), 'btn btn-blood'));if(a.rites.length)controls.append(btn(p.god.power+' · '+a.riteCost+'☾',()=>{pending={kind:'rite'};render();}));if(a.offerings.length)controls.append(btn('Eclipse offering',()=>{pending={kind:'offer'};render();}));if(a.shard)controls.append(btn('Eclipse shard',()=>act('shard')));if(a.end)controls.append(btn('End turn',()=>act('end'),'btn btn-blood'));}
  const ch=$('choices');ch.replaceChildren();if(!a||!pending)return;
  if(pending.kind==='play'){const {hand}=pending;const c=s.hand[hand];ch.append(document.createTextNode(c.text||c.flavour||''));a.plays[hand].forEach((o,i)=>ch.append(btn((o.label||o.kind)+(o.slot!==undefined?' slot '+(o.slot+1):'')+(o.offering!==undefined?' offer slot '+(o.offering+1):'')+' · '+o.cost+'☾',()=>act('play',{hand,choice:i}))));}

@@ -20,6 +20,14 @@ First pieces (in `design/`, live on the website):
 | Key art — Nightcaller under the blood moon | `design/key-art.webp` | Hero, share card, pack art base |
 | Gravepup (Spawn) | `design/gravepup.webp` | Card art, First Night |
 | The Undertaker Wolf (Dreadform) | `design/undertaker-wolf.webp` | Card art, First Night |
+| Six Nightcallers | `design/nightcallers.webp` | Starter selection and both duel clients |
+| First Night Umbral (FN-001–FN-016) | `design/umbral-cards.webp` | 4×4 illustrated atlas, row-major card ID order |
+
+The shared `card-art.js` renderer maps IDs to committed artwork and is used in
+the collection, marketplace preview, hand, and both duel boards. Unillustrated
+cards retain a domain sigil; these are placeholders, not finished art. Current
+coverage is 18 unique card illustrations, 6 deity portraits, and six vector
+arena environments. The 600-card artwork target remains in progress.
 
 ## 2. Card frame system (built to scale)
 

@@ -1,0 +1,18 @@
+// One shared card-art renderer for offline, online, collection and marketplace.
+const originals=Object.freeze({'FN-033':'design/gravepup.webp','FN-035':'design/undertaker-wolf.webp'});
+const symbols=Object.freeze({Gravebloom:'♰',Bloodmoon:'☽',Umbral:'◐',Abyssal:'≈',Stormhowl:'ϟ',Ironcrypt:'⬢',Moonless:'◇'});
+export function cardArt(id){
+ if(Object.hasOwn(originals,id))return {file:originals[id]};
+ const match=/^FN-(00[1-9]|01[0-6])$/.exec(id);
+ if(!match)return null;
+ const index=Number(match[1])-1;
+ return {file:'design/umbral-cards.webp',columns:4,rows:4,column:index%4,row:Math.floor(index/4)};
+}
+export function cardArtNode(card,{fallback=true}={}){
+ const art=cardArt(card.id);if(!art&&!fallback)return null;
+ const outer=document.createElement('span');outer.className='card-artlet';outer.setAttribute('aria-hidden','true');
+ if(art?.columns){const tile=document.createElement('span');tile.className='card-atlas-tile';tile.style.backgroundImage=`url('${art.file}')`;tile.style.backgroundSize=`${art.columns*100}% ${art.rows*100}%`;tile.style.backgroundPosition=`${100*art.column/(art.columns-1)}% ${100*art.row/(art.rows-1)}%`;outer.append(tile);}
+ else if(art){const img=document.createElement('img');img.src=art.file;img.alt='';outer.append(img);}
+ else outer.textContent=symbols[card.domain]||'✦';
+ return outer;
+}

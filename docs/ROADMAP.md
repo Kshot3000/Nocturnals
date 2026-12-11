@@ -1,5 +1,27 @@
 # ROADMAP — Nocturnal Monsters Master Plan
 
+## Current delivery mandate (Kyle, 2026-12-11)
+
+The first major target is **600 distinct, fully playable original cards**, with
+unique illustrations for every card and evolution form committed to this repository.
+Long-term expansion can continue beyond 600. Prioritize six free Nightcaller gods
+and wallet-free starter decks, six cinematic living arenas, balanced combat with
+Moonwheel and evolution, voiced Academy lessons and story campaigns, private
+multiplayer followed by matchmaking and ranked play, and polished web, Windows
+and Android clients. Preserve free play and fair competition; NFTs are optional.
+
+Optional purchases support Cardano ADA and authentic NIGHT and Midnight native
+NIGHT through Lace, using existing validated treasury addresses unchanged.
+Keep all live sales disabled until secure testnet settlement, independent
+verification, automatic delivery and launch gates are complete. No credentials,
+private keys, spending, mainnet minting, deployment or transactions in engineering
+passes. Native builds require device evidence before being called verified.
+
+Sol's incremental workflow: start from latest main, preserve concurrent work,
+implement and test a meaningful improvement, validate cards, commit real assets
+with their UI integration directly to main, and record limitations and next work.
+Keep artwork backed up in GitHub as it is completed.
+
 **Version:** 0.1 (2026-12-08)
 **Owner decisions stay Kyle's:** pricing, fees, launch, and any mainnet step
 are gated on his approval. Figures below are *draft proposals* for him to

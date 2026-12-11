@@ -1,5 +1,6 @@
 import {game,supported,starter,validateDeck,freeStarters,gods,cardPatron,trainingHint} from './engine.js';
 import {createAcademyVoice} from './academy-voice.js';
+import {cardArtNode} from './card-art.js';
 const $=id=>document.getElementById(id);
 const narrator=createAcademyVoice(globalThis,t=>$('voiceStatus').textContent=t);let currentLesson=null;
 function voiceControls(){ $('voiceToggle').textContent=narrator.enabled?'Mute guide':'Enable voice';$('voiceToggle').setAttribute('aria-pressed',String(narrator.enabled));$('voiceToggle').disabled=!narrator.supported;$('voiceReplay').disabled=!narrator.enabled; }
@@ -7,8 +8,7 @@ const cards=(await Promise.all(['first-night','awakening'].map(set=>fetch('./dat
 let customDeck=null, deckDraft=[], deckDomain='Gravebloom';
 let duel, selected=null, pending=null, swaps=new Set(), mode='ai', milestones=new Set();
 const button=(label,fn,cls='btn btn-ghost')=>{const b=document.createElement('button');b.className=cls;b.textContent=label;b.onclick=fn;return b;};
-const artwork={'FN-033':'design/gravepup.webp','FN-035':'design/undertaker-wolf.webp'};
-function cardNode(c,stats,fn,cls){const b=button('',fn,cls); const a=document.createElement('span');a.className='card-artlet';if(artwork[c.id]){const img=document.createElement('img');img.src=artwork[c.id];img.alt='';a.append(img);}else a.textContent=({Gravebloom:'♰',Bloodmoon:'☽',Umbral:'◐',Abyssal:'≈',Stormhowl:'ϟ',Ironcrypt:'⬢',Moonless:'◇'})[c.domain]||'✦';b.append(a);for(const [cl,t] of [['m-name',c.name],['m-el',c.domain+' · '+(c.form||c.type)],['m-stats',stats]]){const x=document.createElement('span');x.className=cl;x.textContent=t;b.append(x);}b.title=c.text||c.flavour;return b;}
+function cardNode(c,stats,fn,cls){const b=button('',fn,cls);b.append(cardArtNode(c));for(const [cl,t] of [['m-name',c.name],['m-el',c.domain+' · '+(c.form||c.type)],['m-stats',stats]]){const x=document.createElement('span');x.className=cl;x.textContent=t;b.append(x);}b.title=c.text||c.flavour;return b;}
 function fresh(){narrator.stop();mode=$('mode').value;duel=game(cards,$('domain').value,Math.random,customDeck?.domain===$('domain').value?customDeck.ids:null,$('opponent').value||null);selected=pending=null;swaps=new Set();milestones=new Set();render();}
 function act(fn,lesson){if(fn()){if(lesson)milestones.add(lesson);selected=pending=null;render();}}
 function render(){const {s}=duel;const p=s.players[s.active],e=s.players[1-s.active];const mull=s.phase==='mulligan',done=s.phase==='finished';
@@ -52,7 +52,7 @@ function renderStarters(){
  }
 }
 renderStarters();
-function catalog(){const q=$('search').value.toLowerCase(),d=$('filter').value;const matches=cards.filter(c=>(!d||c.domain===d)&&[c.name,c.text,c.flavour,c.type].join(' ').toLowerCase().includes(q));$('count').textContent=matches.length+' / '+cards.length+' cards';$('catalog').replaceChildren();for(const c of matches){const n=document.createElement('article');n.className='catalog-card';const h=document.createElement('h3');h.textContent=c.name+' · '+c.cost+' ☾';const meta=document.createElement('small');meta.textContent=(cardPatron(c)?.name||'Moonless · All gods')+' / '+c.rarity+' / '+c.type;const t=document.createElement('p');t.textContent=c.text||'No special ability';const f=document.createElement('p');f.textContent=c.flavour;const status=document.createElement('small');status.textContent=supported(c)?'Duel enabled':'Collection preview';n.append(h,meta,t,f,status);$('catalog').append(n);}}
+function catalog(){const q=$('search').value.toLowerCase(),d=$('filter').value;const matches=cards.filter(c=>(!d||c.domain===d)&&[c.name,c.text,c.flavour,c.type].join(' ').toLowerCase().includes(q));$('count').textContent=matches.length+' / '+cards.length+' cards';$('catalog').replaceChildren();for(const c of matches){const n=document.createElement('article');n.className='catalog-card';const h=document.createElement('h3');h.textContent=c.name+' · '+c.cost+' ☾';const meta=document.createElement('small');meta.textContent=(cardPatron(c)?.name||'Moonless · All gods')+' / '+c.rarity+' / '+c.type;const t=document.createElement('p');t.textContent=c.text||'No special ability';const f=document.createElement('p');f.textContent=c.flavour;const status=document.createElement('small');status.textContent=supported(c)?'Duel enabled':'Collection preview';n.append(cardArtNode(c),h,meta,t,f,status);$('catalog').append(n);}}
 $('search').oninput=catalog;$('filter').onchange=catalog;catalog();fresh();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn);
 
@@ -64,6 +64,6 @@ function marketRender(){
  const matches=cards.filter(c=>(!q||(c.name+' '+c.domain).toLowerCase().includes(q))&&(!rarity||c.rarity===rarity)&&(!domain||c.domain===domain)&&(!registered||marketRegistry?.assets.some(a=>a.cardId===c.id&&a.network==='mainnet'&&(!chain||a.chain===chain))));
  $('marketCount').textContent=registered&&!marketRegistry?'Registry unavailable':matches.length+' '+(registered?'registered card types · not sale listings':'catalog previews · not minted or listed')+(chain&&!registered?' · network filter applies to registered NFTs only':'');
  $('marketCatalog').replaceChildren();
- for(const c of matches){const a=document.createElement('article');a.className='market-card';const h=document.createElement('h3');h.textContent=c.name;const meta=document.createElement('p');meta.textContent=c.domain+' · '+c.rarity+' · '+c.type;const desc=document.createElement('p');desc.textContent=c.text||c.flavour;const b=button('Not for sale',()=>{});b.disabled=true;a.append(h,meta,desc,b);$('marketCatalog').append(a);}
+ for(const c of matches){const a=document.createElement('article');a.className='market-card';const h=document.createElement('h3');h.textContent=c.name;const meta=document.createElement('p');meta.textContent=c.domain+' · '+c.rarity+' · '+c.type;const desc=document.createElement('p');desc.textContent=c.text||c.flavour;const b=button('Not for sale',()=>{});b.disabled=true;a.append(cardArtNode(c),h,meta,desc,b);$('marketCatalog').append(a);}
 }
 for(const id of ['marketSearch','marketRarity','marketDomain','marketChain','marketView'])$(id).addEventListener('input',marketRender);marketRender();

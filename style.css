@@ -154,3 +154,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .caller[data-portrait]{position:relative;min-height:76px;padding:10px 10px 10px 80px;align-content:center;text-align:left;display:grid}
 .caller[data-portrait]::before{content:'';width:60px;height:60px;border-radius:50%;position:absolute;top:50%;left:8px;transform:translateY(-50%)}
 @media(max-width:640px){.caller[data-portrait]{min-height:58px;padding-left:60px;font-size:.82rem}.caller[data-portrait]::before{width:44px;height:44px}}
+.card-atlas-tile{display:block;width:100%;aspect-ratio:1;background-repeat:no-repeat;align-self:center}
+.catalog-card .card-artlet,.market-card .card-artlet{height:auto;aspect-ratio:1;margin-bottom:12px;border:1px solid var(--line)}
+.catalog-card .card-artlet img,.market-card .card-artlet img{aspect-ratio:1}
+.card-artlet{position:relative}.card-artlet .card-atlas-tile{position:absolute;top:50%;transform:translateY(-50%)}
