@@ -217,3 +217,14 @@ Actions never extend a deadline; stale revisions are rejected. The server
 checks clocks independently of connected clients. The browser displays
 the authoritative deadline and warns at 15 seconds. These timings are
 playtest defaults, not final ranked settings.
+
+### Free guest profiles and match history
+
+Optional anonymous guest profiles save wins, losses, draws and recent
+match results to SQLite with no wallet or email. The development server
+uses `nocturnals-profiles.sqlite` (override with `NOCTURNALS_DB`), and the
+browser stores the guest credential locally. Server-side credentials are
+stored as hashes and match recording is idempotent. Results cover combat,
+surrender and timeout forfeits. These are casual statistics, not ranked
+ratings or rewards; identity recovery, abuse resistance and persistent
+in-progress matches remain future work.

@@ -2,12 +2,13 @@ import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {resolve,extname} from 'node:path';
+import {GuestProfiles} from './profiles.mjs';
 import {MatchRooms} from './matches.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const cards=(await Promise.all(['first-night','awakening'].map(async set=>JSON.parse(await readFile(new URL('../data/'+set+'.json',import.meta.url)))))).flatMap(set=>set.cards);
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.webmanifest':'application/manifest+json','.md':'text/plain; charset=utf-8'};
 const assets=new Set(['index.html','online.html','online.js','engine.js','app.js','academy-voice.js','style.css','sw.js','manifest.webmanifest']);
-export function createMatchServer({rooms=new MatchRooms(cards)}={}){
+export function createMatchServer({profiles=new GuestProfiles(),rooms=new MatchRooms(cards,{profiles})}={}){
  const server=http.createServer(async(req,res)=>{
   const json=(status,value)=>{res.writeHead(status,{'content-type':'application/json','cache-control':'no-store','x-content-type-options':'nosniff'});res.end(JSON.stringify(value));};
   try{
@@ -16,6 +17,8 @@ export function createMatchServer({rooms=new MatchRooms(cards)}={}){
     const origin=req.headers.origin;if(origin&&(()=>{try{return new URL(origin).host!==req.headers.host;}catch{return true;}})())return json(403,{error:'Cross-origin requests denied'});
     const auth=req.headers.authorization?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];
     const body=async()=>{let n=0,parts=[];for await(const part of req){n+=part.length;if(n>8192)throw Object.assign(Error('Request too large'),{status:413});parts.push(part);}const value=JSON.parse(Buffer.concat(parts).toString()||'{}');if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Invalid body');return value;};
+    if(path==='/api/profile'&&req.method==='POST')return json(201,profiles.create());
+    if(path==='/api/profile'&&req.method==='GET')return json(200,profiles.stats(auth));
     if(path==='/api/queue'&&req.method==='POST')return json(201,rooms.enqueue(await body()));
     if(path==='/api/queue/status'&&req.method==='GET')return json(200,rooms.queueStatus(auth));
     if(path==='/api/queue/cancel'&&req.method==='POST')return json(200,rooms.cancelQueue(auth));
@@ -30,9 +33,9 @@ export function createMatchServer({rooms=new MatchRooms(cards)}={}){
    const bytes=await readFile(full);res.writeHead(200,{'content-type':mime[extname(full)],'x-content-type-options':'nosniff','cache-control':'no-cache'});res.end(req.method==='HEAD'?undefined:bytes);
   }catch(e){json(e.status|| (e.code==='ENOENT'?404:400),{error:e.status?e.message:'Request failed'});}
  });
- const timer=setInterval(()=>rooms.sweep(),1000);timer.unref();server.once('close',()=>clearInterval(timer));return server;
+ const timer=setInterval(()=>rooms.sweep(),1000);timer.unref();server.once('close',()=>{clearInterval(timer);profiles.close();});return server;
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const port=Number(process.env.PORT||8080),host=process.env.HOST||'127.0.0.1';
- createMatchServer().listen(port,host,()=>console.log('Nocturnals match server listening on '+host+':'+port));
+ createMatchServer({profiles:new GuestProfiles(process.env.NOCTURNALS_DB||'nocturnals-profiles.sqlite')}).listen(port,host,()=>console.log('Nocturnals match server listening on '+host+':'+port));
 }
