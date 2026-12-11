@@ -53,3 +53,23 @@ for(const faction of domains)for(const opponent of domains){
  assert.equal(d.s.phase,'finished',faction+' vs '+opponent);
 }
 console.log('All 36 ordered faction matchups terminate');
+const {gods,cardPatron}=await import('../engine.js');
+assert.equal(Object.keys(gods).length,6);
+assert.equal(cardPatron(cards.find(c=>c.domain==='Moonless')),null);
+for(const faction of domains){
+ const d=game(cards,faction,()=>.4);d.start();const p=d.s.players[0],e=d.s.players[1];
+ assert.equal(p.god,gods[faction]);p.moon=2;p.hp=20;
+ const card=cards.find(c=>c.id==='FN-033'),monster=()=>({card,hp:1,atk:1,ready:true,stalk:false,armour:0,born:0});
+ p.board[0]=monster();e.board[0]=monster();p.deck.push(card);
+ const opts=d.riteOptions();assert.ok(opts.length);
+ assert.equal(d.rite(999),false);
+ assert.ok(d.rite(0));assert.equal(p.moon,0);assert.equal(d.riteOptions().length,0);
+ if(faction==='Gravebloom')assert.equal(p.hp,21);
+ if(faction==='Bloodmoon'){assert.equal(e.board[0],null);assert.equal(p.hp,22);}
+ if(faction==='Umbral')assert.ok(p.board[0].stalk);
+ if(faction==='Abyssal')assert.equal(e.board[0],null);
+ if(faction==='Stormhowl')assert.equal(e.board[0],null);
+ if(faction==='Ironcrypt')assert.equal(p.board[0].armour,1);
+ for(const c of starter(cards,faction))assert.ok(!cardPatron(c)||cardPatron(c)===gods[faction]);
+}
+console.log('Six deity powers, target legality, once-per-turn and patron restrictions passed');

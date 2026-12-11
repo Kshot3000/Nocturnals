@@ -1,4 +1,4 @@
-import {game,supported,starter,validateDeck,freeStarters} from './engine.js';
+import {game,supported,starter,validateDeck,freeStarters,gods,cardPatron} from './engine.js';
 const $=id=>document.getElementById(id);
 const cards=(await fetch('./data/first-night.json').then(r=>{if(!r.ok)throw Error('Card data unavailable');return r.json()})).cards;
 let customDeck=null, deckDraft=[], deckDomain='Gravebloom';
@@ -10,39 +10,40 @@ function fresh(){mode=$('mode').value;duel=game(cards,$('domain').value,Math.ran
 function act(fn){if(fn()){selected=pending=null;render();}}
 function render(){const {s}=duel;const p=s.players[s.active],e=s.players[1-s.active];const mull=s.phase==='mulligan',done=s.phase==='finished';
 $('enemyHpLabel').textContent=e.hp;$('playerHpLabel').textContent=p.hp;$('moonLabel').textContent=p.moon+'/'+p.max;$('turnLabel').textContent=p.turn;
-$('enemyName').textContent=e.domain+' · '+e.deck.length+' cards left';$('playerName').textContent=p.domain+' · '+p.deck.length+' cards left';
-$('logLine').textContent=done?s.log.at(-1):mull?'Choose cards to replace, then enter the Long Night.':pending==='rite'?'Choose a visible enemy for your Moonrite.':selected!==null?'Choose a highlighted enemy or Nightcaller.':s.log.at(-1)||'Choose an action.';
+$('enemyName').textContent=e.god.name+' · '+e.deck.length+' cards left';$('playerName').textContent=p.god.name+' · '+p.deck.length+' cards left';
+$('logLine').textContent=done?s.log.at(-1):mull?'Choose cards to replace, then enter the Long Night.':pending==='rite'?'Choose a target for '+p.god.power+'.':selected!==null?'Choose a highlighted enemy or Nightcaller.':s.log.at(-1)||'Choose an action.';
 $('history').textContent=s.log.slice(-6).reverse().join('\n');$('endTurnBtn').disabled=mull||done;$('endTurnBtn').textContent='End turn ☾';
-$('startBtn').hidden=!mull;$('riteBtn').textContent=({Gravebloom:'Mulch',Bloodmoon:'Blood strike',Umbral:'Conceal',Abyssal:'Tide shield',Stormhowl:'Lightning',Ironcrypt:'Repair'})[p.domain]+' · 2☾';$('riteBtn').disabled=mull||done||p.rite||p.moon<2;$('shardBtn').hidden=!p.shard||mull||done;
+$('startBtn').hidden=!mull;$('riteBtn').textContent=p.god.power+' · 2☾';$('riteBtn').title=p.god.description;$('riteBtn').disabled=!duel.riteOptions().length;$('shardBtn').hidden=!p.shard||mull||done;
 $('enemyHero').disabled=selected===null||!duel.targets(selected).includes(-1);
-for(const [id,player,enemy] of [['playerLine',p,false],['enemyLine',e,true]]){$(id).replaceChildren();player.board.forEach((m,i)=>{if(!m){const x=document.createElement('span');x.className='slot empty';x.textContent='◇';$(id).append(x);return;}const legal=enemy?(pending==='rite'?!m.stalk:selected!==null&&duel.targets(selected).includes(i)):duel.targets(i).length>0;const b=cardNode(m.card,m.atk+' ⚔ · '+m.hp+' ♥'+(m.armour?' · Armour '+m.armour:'')+(m.stalk?' · Hidden':''),()=>{if(enemy){if(pending==='rite')act(()=>duel.rite(i));else act(()=>duel.attack(selected,i));}else{selected=i;pending=null;render();}},'slot filled '+(legal?'ready ':'')+(!enemy&&selected===i?'chosen':''));b.disabled=!legal||done;$(id).append(b);});}
+for(const [id,player,enemy] of [['playerLine',p,false],['enemyLine',e,true]]){$(id).replaceChildren();player.board.forEach((m,i)=>{if(!m){const x=document.createElement('span');x.className='slot empty';x.textContent='◇';$(id).append(x);return;}const legal=enemy?(selected!==null&&duel.targets(selected).includes(i)):duel.targets(i).length>0;const b=cardNode(m.card,m.atk+' ⚔ · '+m.hp+' ♥'+(m.armour?' · Armour '+m.armour:'')+(m.stalk?' · Hidden':''),()=>{if(enemy){act(()=>duel.attack(selected,i));}else{selected=i;pending=null;render();}},'slot filled '+(legal?'ready ':'')+(!enemy&&selected===i?'chosen':''));b.disabled=!legal||done;$(id).append(b);});}
 $('hand').replaceChildren();p.hand.forEach((c,i)=>{const opts=duel.options(i);const b=cardNode(c,c.cost+' ☾ · '+(c.type==='Monster'?c.attack+' ⚔ · '+c.health+' ♥':c.type),()=>{if(mull){swaps.has(i)?swaps.delete(i):swaps.add(i);render();}else{pending=i;selected=null;render();}},'hand-card '+(swaps.has(i)||pending===i?'chosen':''));b.disabled=done||(!mull&&!opts.length);$('hand').append(b);});
-$('choices').replaceChildren();if(Number.isInteger(pending)){const c=p.hand[pending];$('choices').append(document.createTextNode(c.name+' — '+(c.text||c.flavour)+' '));duel.options(pending).forEach((o,j)=>$('choices').append(button(o.kind==='rite'?o.label+' · '+o.cost+' ☾':o.kind==='summon'?'Summon · '+o.cost+' ☾':'Ascend slot '+(o.slot+1)+' · '+o.cost+' ☾'+(o.offering===undefined?'':' · Offer slot '+(o.offering+1)),()=>act(()=>duel.play(pending,j)))));}
+$('choices').replaceChildren();if(pending==='rite'){$('choices').append(document.createTextNode(p.god.description+' '));duel.riteOptions().forEach((o,j)=>$('choices').append(button(o.label,()=>act(()=>duel.rite(j)))));}if(Number.isInteger(pending)){const c=p.hand[pending];$('choices').append(document.createTextNode(c.name+' — '+(c.text||c.flavour)+' '));duel.options(pending).forEach((o,j)=>$('choices').append(button(o.kind==='rite'?o.label+' · '+o.cost+' ☾':o.kind==='summon'?'Summon · '+o.cost+' ☾':'Ascend slot '+(o.slot+1)+' · '+o.cost+' ☾'+(o.offering===undefined?'':' · Offer slot '+(o.offering+1)),()=>act(()=>duel.play(pending,j)))));}
 }
-$('newBtn').onclick=fresh;$('startBtn').onclick=()=>act(()=>duel.start([...swaps]));$('enemyHero').onclick=()=>act(()=>duel.attack(selected,-1));$('riteBtn').onclick=()=>{if(duel.s.players[duel.s.active].domain==='Bloodmoon'){pending='rite';selected=null;render();}else act(()=>duel.rite());};$('shardBtn').onclick=()=>act(()=>duel.shard());$('endTurnBtn').onclick=()=>{if(duel.end()){if(mode==='ai')duel.ai();selected=pending=null;render();}};
+$('newBtn').onclick=fresh;$('startBtn').onclick=()=>act(()=>duel.start([...swaps]));$('enemyHero').onclick=()=>act(()=>duel.attack(selected,-1));$('riteBtn').onclick=()=>{pending='rite';selected=null;render();};$('shardBtn').onclick=()=>act(()=>duel.shard());$('endTurnBtn').onclick=()=>{if(duel.end()){if(mode==='ai')duel.ai();selected=pending=null;render();}};
 function deckRender(){
  const pool=cards.filter(c=>supported(c)&&(c.domain===deckDomain||c.domain==='Moonless'));
- $('deckCount').textContent=deckDraft.length+' / 30 cards';
+ $('deckCount').textContent=deckDraft.length+' / 30 cards · '+gods[deckDomain].name;
  $('deckPool').replaceChildren();
  for(const c of pool){const count=deckDraft.filter(id=>id===c.id).length;const row=document.createElement('div');row.className='deck-row';const name=document.createElement('span');name.textContent=c.name+' · '+c.cost+' ☾ · '+c.type;const sub=button('−',()=>{deckDraft.splice(deckDraft.indexOf(c.id),1);deckRender();});sub.disabled=count===0;sub.ariaLabel='Remove '+c.name;const qty=document.createElement('span');qty.textContent=count+'/'+c.maxCopies;const add=button('+',()=>{deckDraft.push(c.id);deckRender();});add.disabled=count>=c.maxCopies||deckDraft.length>=30;add.ariaLabel='Add '+c.name;row.append(name,sub,qty,add);$('deckPool').append(row);}
  $('deckApply').disabled=deckDraft.length!==30;
 }
 function deckReset(){deckDomain=$('deckDomain').value;deckDraft=starter(cards,deckDomain).map(c=>c.id);deckRender();}
 $('deckDomain').onchange=deckReset;$('deckReset').onclick=deckReset;$('deckApply').onclick=()=>{try{validateDeck(cards,deckDomain,deckDraft);customDeck={domain:deckDomain,ids:[...deckDraft]};$('domain').value=deckDomain;fresh();$('deckMessage').textContent='Custom deck selected for your next duel.';}catch(e){$('deckMessage').textContent=e.message;}};
+for(const id of ['domain','opponent','deckDomain'])for(const o of $(id).options){const d=o.value;if(gods[d]){o.value=d;o.textContent=gods[d].name+' · '+d;}}
 deckReset();
 function renderStarters(){
  $('starterDecks').replaceChildren();
  for(const entry of freeStarters){
   const deck=starter(cards,entry.domain),a=document.createElement('article');a.className='starter-choice '+entry.domain.toLowerCase();
   const eyebrow=document.createElement('p');eyebrow.className='kicker';eyebrow.textContent=entry.domain+' · FREE';
-  const h=document.createElement('h3');h.textContent=entry.name;
+  const deity=gods[entry.domain],sigil=document.createElement('div');sigil.className='god-sigil';sigil.textContent=deity.sigil;sigil.setAttribute('aria-hidden','true');const h=document.createElement('h3');h.textContent=deity.name;const subtitle=document.createElement('p');subtitle.className='god-title';subtitle.textContent=deity.title;const starterName=document.createElement('strong');starterName.textContent=entry.name;const power=document.createElement('p');power.className='god-power';power.textContent=deity.power+' · 2☾ — '+deity.description;
   const description=document.createElement('p');description.textContent=entry.style;
   const counts=document.createElement('p');counts.textContent=deck.length+' cards · '+deck.filter(c=>c.type==='Monster').length+' monsters · '+deck.filter(c=>c.type==='Rite').length+' Rites';
   const play=button('Play free →',()=>{customDeck=null;$('domain').value=entry.domain;$('mode').value='ai';fresh();$('battle').scrollIntoView({block:'start'});$('startBtn').focus({preventScroll:true});},'btn btn-blood');
-  a.append(eyebrow,h,description,counts,play);$('starterDecks').append(a);
+  a.append(eyebrow,sigil,h,subtitle,starterName,description,power,counts,play);$('starterDecks').append(a);
  }
 }
 renderStarters();
-function catalog(){const q=$('search').value.toLowerCase(),d=$('filter').value;const matches=cards.filter(c=>(!d||c.domain===d)&&[c.name,c.text,c.flavour,c.type].join(' ').toLowerCase().includes(q));$('count').textContent=matches.length+' / '+cards.length+' cards';$('catalog').replaceChildren();for(const c of matches){const n=document.createElement('article');n.className='catalog-card';const h=document.createElement('h3');h.textContent=c.name+' · '+c.cost+' ☾';const meta=document.createElement('small');meta.textContent=c.domain+' / '+c.rarity+' / '+c.type;const t=document.createElement('p');t.textContent=c.text||'No special ability';const f=document.createElement('p');f.textContent=c.flavour;const status=document.createElement('small');status.textContent=supported(c)?'Duel enabled':'Collection preview';n.append(h,meta,t,f,status);$('catalog').append(n);}}
+function catalog(){const q=$('search').value.toLowerCase(),d=$('filter').value;const matches=cards.filter(c=>(!d||c.domain===d)&&[c.name,c.text,c.flavour,c.type].join(' ').toLowerCase().includes(q));$('count').textContent=matches.length+' / '+cards.length+' cards';$('catalog').replaceChildren();for(const c of matches){const n=document.createElement('article');n.className='catalog-card';const h=document.createElement('h3');h.textContent=c.name+' · '+c.cost+' ☾';const meta=document.createElement('small');meta.textContent=(cardPatron(c)?.name||'Moonless · All gods')+' / '+c.rarity+' / '+c.type;const t=document.createElement('p');t.textContent=c.text||'No special ability';const f=document.createElement('p');f.textContent=c.flavour;const status=document.createElement('small');status.textContent=supported(c)?'Duel enabled':'Collection preview';n.append(h,meta,t,f,status);$('catalog').append(n);}}
 $('search').oninput=catalog;$('filter').onchange=catalog;catalog();fresh();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn);

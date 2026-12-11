@@ -143,9 +143,9 @@ All six 30-card starter decks are permanently unlocked in the shared client. No 
 
 Six free domains: Gravebloom, Bloodmoon, Umbral, Abyssal, Stormhowl and Ironcrypt. Their starter pools include selected implemented monsters and Rites; full faction mechanics and balance remain in playtest.
 
-The new faction Moonrites are provisional playtest variants: Umbral conceals
-the first eligible ally, Abyssal shields its Nightcaller for 2 damage,
-Stormhowl pings a random visible enemy, and Ironcrypt repairs the first
-wounded ally. These differ from the original SPEC-1 draft pending targeted
-Moonrite UX and balance. The AI is a baseline opponent, not ranked balance
-evidence. Every ordered faction matchup is exercised in the engine tests.
+All six original Nightcaller deities now have named, targetable Moonrites
+based on SPEC-1. Each god unlocks only their Domain plus neutral Moonless
+cards, and the starter and custom deck builder enforce this rule. The AI
+is a baseline opponent, not ranked balance evidence. Every ordered faction matchup is exercised in the engine tests.
+
+The god selection, battle labels and card codex share the same pantheon data. All six gods remain free.
