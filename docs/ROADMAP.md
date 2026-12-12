@@ -30,6 +30,7 @@ Verified on main at `bfbb995`: `design/nightcallers.webp` (six gods),
 and `design/gravebloom-cards.webp` (16 cards including the existing wolf art via the shared renderer).
 The Abyssal atlas (`design/abyssal-cards.webp`) adds FN-049–FN-064, bringing the integrated total to 64 illustrated card IDs; inspect current main before continuing.
 Next art batch: Stormhowl, then Ironcrypt, Moonless and expansion cards.
+Update: Stormhowl is on main at `e84d6e0`, bringing the illustrated total to 80. The remaining First Night art starts with Ironcrypt. The six-chapter **The Missing Hour** campaign uses free starters, legal encounter decks, and local chapter progress.
 The repository contains canonical game art and documented product ideas. Earlier chat-only visual references and uncommitted concept variants are not assumed to be repository assets.
 Every agent must commit original image files, card-ID mappings, UI integration, offline/native staging and validation together in small batches. Preserve existing canonical artwork; never replace it merely to regenerate a batch. Verify the remote files after each push, avoid force pushes, and record the next unfinished work. Do not rely on chat-only generated images as backups.
 

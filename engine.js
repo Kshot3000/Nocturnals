@@ -36,10 +36,11 @@ export function validateDeck(cards,domain,ids){
  if(!domains.includes(domain)||!Array.isArray(ids)||ids.length!==30)throw Error('Select exactly 30 cards in a supported domain');
  return ids.map(id=>{const c=byId.get(id);if(!c||!supported(c)||(c.domain!==domain&&c.domain!=='Moonless'))throw Error('Invalid card for this domain: '+id);const n=(counts.get(id)||0)+1;counts.set(id,n);if(n>c.maxCopies)throw Error('Too many copies of '+c.name);return c;});
 }
-export function game(cards, domain='Gravebloom', random=Math.random, deckIds=null, opponentDomain=null) {
+export function game(cards, domain='Gravebloom', random=Math.random, deckIds=null, opponentDomain=null, opponentDeckIds=null) {
   const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-  const player=(d,custom=false)=>({domain:d,god:gods[d],hp:30,moon:0,max:0,turn:0,fatigue:0,deck:shuffle(custom&&deckIds?validateDeck(cards,d,deckIds):starter(cards,d)),hand:[],board:Array(5).fill(null),discard:[],rite:false,shard:false});
-  const s={players:[player(domain,true),player(domains.includes(opponentDomain)?opponentDomain:domains[(domains.indexOf(domain)+1)%domains.length])],active:0,winner:null,phase:'mulligan',log:[],serial:0,round:1,moonPhase:phaseForRound(1)};
+  const player=(d,ids)=>({domain:d,god:gods[d],hp:30,moon:0,max:0,turn:0,fatigue:0,deck:shuffle(ids?validateDeck(cards,d,ids):starter(cards,d)),hand:[],board:Array(5).fill(null),discard:[],rite:false,shard:false});
+  const opponent = domains.includes(opponentDomain) ? opponentDomain : domains[(domains.indexOf(domain)+1)%domains.length];
+  const s={players:[player(domain,deckIds),player(opponent,opponentDeckIds)],active:0,winner:null,phase:'mulligan',log:[],serial:0,round:1,moonPhase:phaseForRound(1)};
   const say=m=>{s.log.push(m);if(s.log.length>100)s.log.shift();};
   const heal=(p,n)=>p.hp=Math.min(30,p.hp+n);
   const draw=p=>{if(p.deck.length)p.hand.push(p.deck.pop());else {heroHurt(p,++p.fatigue);say(p.domain+' suffers '+p.fatigue+' fatigue.');}};

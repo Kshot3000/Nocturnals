@@ -31,6 +31,8 @@ Nightcallers for dominion over what remains of the dark.
 
 ## How it plays
 
+**Play The Missing Hour.** In **Story campaign**, choose any of the six free starter decks. Duel Ilsa Stormhowl to recover the first clue, then follow it through five more domains. Each opposing god brings two signature cards from Awakening. Wins unlock chapters on this device. You can replay any cleared chapter, switch starters, and enable local voice narration at the battle table.
+
 - **30-card decks**, built around one of six **Domains** and a Nightcaller
   with a unique, repeatable **Moonrite** ability.
 - **Moonlight mana** that grows each round and unlocks in stages — early

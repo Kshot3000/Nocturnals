@@ -1,18 +1,97 @@
 import {game,supported,starter,validateDeck,freeStarters,gods,cardPatron,trainingHint} from './engine.js';
 import {createAcademyVoice} from './academy-voice.js';
 import {cardArtNode} from './card-art.js';
+import {chapters, createCampaign} from './campaign.js';
 const $=id=>document.getElementById(id);
 const narrator=createAcademyVoice(globalThis,t=>$('voiceStatus').textContent=t);let currentLesson=null;
 function voiceControls(){ $('voiceToggle').textContent=narrator.enabled?'Mute guide':'Enable voice';$('voiceToggle').setAttribute('aria-pressed',String(narrator.enabled));$('voiceToggle').disabled=!narrator.supported;$('voiceReplay').disabled=!narrator.enabled; }
 const cards=(await Promise.all(['first-night','awakening'].map(set=>fetch('./data/'+set+'.json').then(r=>{if(!r.ok)throw Error('Card data unavailable');return r.json();})))).flatMap(set=>set.cards);
 let customDeck=null, deckDraft=[], deckDomain='Gravebloom';
 let duel, selected=null, pending=null, swaps=new Set(), mode='ai', milestones=new Set();
+let storyRun = null;
+let storyPhase = null;
+let storyStorage;
+try { storyStorage = window.localStorage; } catch { /* Session-only play is available. */ }
+const campaign = createCampaign(cards, storyStorage);
 const button=(label,fn,cls='btn btn-ghost')=>{const b=document.createElement('button');b.className=cls;b.textContent=label;b.onclick=fn;return b;};
 function cardNode(c,stats,fn,cls){const b=button('',fn,cls);b.append(cardArtNode(c));for(const [cl,t] of [['m-name',c.name],['m-el',c.domain+' · '+(c.form||c.type)],['m-stats',stats]]){const x=document.createElement('span');x.className=cl;x.textContent=t;b.append(x);}b.title=c.text||c.flavour;return b;}
-function fresh(){narrator.stop();mode=$('mode').value;duel=game(cards,$('domain').value,Math.random,customDeck?.domain===$('domain').value?customDeck.ids:null,$('opponent').value||null);selected=pending=null;swaps=new Set();milestones=new Set();render();}
+function beginDuel(nextMode, nextDuel) {
+  narrator.stop();
+  mode = nextMode;
+  duel = nextDuel;
+  storyPhase = null;
+  selected = pending = null;
+  swaps = new Set();
+  milestones = new Set();
+  render();
+}
+function fresh() {
+  const domain = $('domain').value;
+  storyRun = null;
+  beginDuel($('mode').value, game(cards, domain, Math.random, customDeck?.domain === domain ? customDeck.ids : null, $('opponent').value || null));
+}
+function showChapter() {
+  const index = Number($('storyChapter').value);
+  const chapter = chapters[index];
+  $('storyPortrait').dataset.portrait = chapter.domain.toLowerCase();
+  $('storyOpponent').textContent = gods[chapter.domain].name + ' · ' + chapter.domain;
+  $('storyTitle').textContent = chapter.title;
+  $('storyOpening').textContent = chapter.opening;
+  $('storyStart').textContent = index < campaign.completed() ? 'Replay chapter' : 'Play chapter';
+}
+function refreshChapters(index = Math.min(campaign.completed(), chapters.length - 1)) {
+  const cleared = campaign.completed();
+  const menu = $('storyChapter');
+  menu.replaceChildren();
+  chapters.forEach((chapter, i) => {
+    const status = i < cleared ? ' · Cleared' : i > cleared ? ' · Locked' : '';
+    const option = new Option((i + 1) + '. ' + chapter.title + status, String(i));
+    option.disabled = i > cleared;
+    menu.add(option);
+  });
+  menu.value = String(index);
+  $('storyProgress').textContent = cleared + ' of ' + chapters.length + ' chapters cleared. ' +
+    (campaign.savedOnDevice ? 'Victories are saved on this device.' : 'Progress is available for this session.');
+  showChapter();
+}
+function playChapter(index, domain) {
+  storyRun = campaign.start(index, domain);
+  beginDuel('story', storyRun.duel);
+  $('coachTitle').focus();
+}
+function renderStory() {
+  if (storyPhase === duel.s.phase) return;
+  storyPhase = duel.s.phase;
+  const {chapter, index} = storyRun;
+  const done = storyPhase === 'finished';
+  const won = done && duel.s.winner === 0;
+  let title = chapter.title;
+  let hint = storyPhase === 'mulligan' ? chapter.opening : chapter.tactic;
+  if (done) {
+    storyRun.recordVictory();
+    refreshChapters();
+    title = won ? (index === chapters.length - 1 ? 'The Missing Hour is complete' : 'Chapter cleared') :
+      duel.s.winner === 'draw' ? 'A drawn duel' : 'The chapter is still open';
+    hint = won ? chapter.ending : 'Face ' + gods[chapter.domain].name + ' again with this deck, or choose another free starter in the chapter menu.';
+  }
+  $('coachSection').textContent = 'The Missing Hour · Chapter ' + (index + 1) + ' of ' + chapters.length;
+  $('coachTitle').textContent = title;
+  $('coachHint').textContent = hint;
+  $('coachProgress').textContent = done ? $('storyProgress').textContent : 'Defeat ' + gods[chapter.domain].name + ' with your ' + storyRun.domain + ' starter.';
+  $('storyContinue').hidden = !done;
+  $('storyContinue').textContent = won ? (index < chapters.length - 1 ? 'Play next chapter' : 'Replay finale') : 'Retry chapter';
+  currentLesson = {title, hint};
+  narrator.speak(currentLesson);
+  voiceControls();
+  if (done) $('coachTitle').focus();
+}
 function act(fn,lesson){if(fn()){if(lesson)milestones.add(lesson);selected=pending=null;render();}}
 function render(){const {s}=duel;const p=s.players[s.active],e=s.players[1-s.active];const mull=s.phase==='mulligan',done=s.phase==='finished';
-$('trainingCoach').hidden=mode!=='training';if(mode==='training'){const h=pending==='offer'?{title:'Choose an offering',hint:'Select one of your friendly monsters. It is sacrificed for Moonlight.'}:pending==='rite'?{title:'Choose a divine target',hint:p.god.description}:Number.isInteger(pending)&&!mull?{title:'Choose how to play '+p.hand[pending].name,hint:'Review the available summon, ascension or Rite choices. Choose a legal action.'}:selected!==null?{title:'Choose an attack target',hint:'Select a highlighted enemy monster, or the enemy god when Guard allows.'}:trainingHint(duel);currentLesson=h;narrator.speak(h);voiceControls();$('coachTitle').textContent=h.title;$('coachHint').textContent=h.hint;$('coachProgress').textContent='Practiced: '+(Array.from(milestones).join(' · ')||'none yet')+' | Round '+s.round+' · '+s.moonPhase.name;}
+$('practiceSetup').hidden = mode === 'story';
+$('storyActions').hidden = mode !== 'story';
+$('trainingCoach').hidden = mode !== 'training' && mode !== 'story';
+if (mode === 'story') renderStory();
+if(mode==='training'){$('coachSection').textContent='Nightcaller Academy';const h=pending==='offer'?{title:'Choose an offering',hint:'Select one of your friendly monsters. It is sacrificed for Moonlight.'}:pending==='rite'?{title:'Choose a divine target',hint:p.god.description}:Number.isInteger(pending)&&!mull?{title:'Choose how to play '+p.hand[pending].name,hint:'Review the available summon, ascension or Rite choices. Choose a legal action.'}:selected!==null?{title:'Choose an attack target',hint:'Select a highlighted enemy monster, or the enemy god when Guard allows.'}:trainingHint(duel);currentLesson=h;narrator.speak(h);voiceControls();$('coachTitle').textContent=h.title;$('coachHint').textContent=h.hint;$('coachProgress').textContent='Practiced: '+(Array.from(milestones).join(' · ')||'none yet')+' | Round '+s.round+' · '+s.moonPhase.name;}
 $('table').dataset.player=p.domain.toLowerCase();$('table').dataset.enemy=e.domain.toLowerCase();$('table').dataset.phase=s.moonPhase.name.toLowerCase().replaceAll(' ','-');$('moonPhase').textContent=s.moonPhase.icon+' '+s.moonPhase.name;$('moonRule').textContent=s.moonPhase.rule;$('offerBtn').disabled=!duel.offeringOptions().length;$('offerBtn').hidden=s.moonPhase.name!=='Eclipse';$('roundLabel').textContent=s.round;
 $('enemyHpLabel').textContent=e.hp;$('playerHpLabel').textContent=p.hp;$('moonLabel').textContent=p.moon+'/'+p.max;$('turnLabel').textContent=p.turn;
 $('enemyName').textContent=e.god.name+' · '+e.deck.length+' cards left';$('playerName').textContent=p.god.name+' · '+p.deck.length+' cards left';$('enemyHero').dataset.portrait=e.domain.toLowerCase();$('playerName').parentElement.dataset.portrait=p.domain.toLowerCase();
@@ -27,6 +106,25 @@ $('choices').replaceChildren();if(pending==='offer'){duel.offeringOptions().forE
 $('newBtn').onclick=fresh;$('trainingStart').onclick=()=>{$('mode').value='training';customDeck=null;narrator.setEnabled(true);fresh();$('startBtn').focus();};$('startBtn').onclick=()=>act(()=>duel.start([...swaps]),'Opening hand');$('enemyHero').onclick=()=>act(()=>duel.attack(selected,-1),'Attack');$('offerBtn').onclick=()=>{pending='offer';selected=null;render();};$('riteBtn').onclick=()=>{pending='rite';selected=null;render();};$('shardBtn').onclick=()=>act(()=>duel.shard());$('endTurnBtn').onclick=()=>{if(duel.end()){if(mode!=='hotseat')duel.ai();milestones.add('Turn cycle');selected=pending=null;render();}};
 $('voiceToggle').onclick=()=>{narrator.setEnabled(!narrator.enabled);voiceControls();if(narrator.enabled)narrator.speak(currentLesson,{force:true});};
 $('voiceReplay').onclick=()=>narrator.speak(currentLesson,{force:true});
+for (const deck of freeStarters) $('storyDeck').add(new Option(deck.name + ' · ' + deck.domain, deck.domain));
+refreshChapters();
+$('storyChapter').onchange = showChapter;
+$('storyStart').onclick = () => playChapter(Number($('storyChapter').value), $('storyDeck').value);
+$('storyContinue').onclick = () => {
+  if (!storyRun || duel.s.phase !== 'finished') return;
+  const next = duel.s.winner === 0 ? Math.min(storyRun.index + 1, chapters.length - 1) : storyRun.index;
+  playChapter(next, storyRun.domain);
+};
+$('storyLeave').onclick = () => {
+  fresh();
+  refreshChapters();
+  $('storyChapter').focus();
+};
+window.addEventListener('storage', event => {
+  if (event.storageArea !== storyStorage) return;
+  campaign.refresh();
+  refreshChapters(Number($('storyChapter').value));
+});
 window.addEventListener('pagehide',()=>narrator.stop());document.addEventListener('visibilitychange',()=>{if(document.hidden)narrator.stop();});
 function deckRender(){
  const pool=cards.filter(c=>supported(c)&&(c.domain===deckDomain||c.domain==='Moonless'));

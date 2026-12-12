@@ -158,3 +158,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .catalog-card .card-artlet,.market-card .card-artlet{height:auto;aspect-ratio:1;margin-bottom:12px;border:1px solid var(--line)}
 .catalog-card .card-artlet img,.market-card .card-artlet img{aspect-ratio:1}
 .card-artlet{position:relative}.card-artlet .card-atlas-tile{position:absolute;top:50%;transform:translateY(-50%)}
+[hidden]{display:none!important}
+.story-panel{display:grid;grid-template-columns:minmax(140px,230px) minmax(0,1fr);align-items:center;gap:clamp(1.4rem,4vw,3rem);padding:clamp(1rem,3vw,2.4rem);border:1px solid var(--line);border-radius:18px;background:linear-gradient(120deg,var(--card),var(--bg2))}
+.story-panel .god-portrait{margin:0;justify-self:center}
+.story-page h3{font-size:clamp(1.4rem,3vw,2rem);margin:.3rem 0}
+#storyOpening,#coachHint{max-width:65ch;line-height:1.6}
+.story-page .battle-controls label{min-width:0;max-width:100%}
+#storyActions{display:flex;flex-wrap:wrap;gap:.5rem}
+#trainingCoach{margin:.75rem 0}
+@media(max-width:620px){
+  .story-panel{grid-template-columns:minmax(0,1fr);gap:1rem}
+  .story-panel .god-portrait{width:min(100%,145px);justify-self:start}
+}

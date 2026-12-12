@@ -1,6 +1,6 @@
-const CACHE='nocturnals-first-night-v20';
+const CACHE='nocturnals-first-night-v21';
 const FILES = [
-  './', './index.html', './style.css?v=10', './app.js?v=12', './engine.js', './academy-voice.js', './card-art.js',
+  './', './index.html', './style.css?v=11', './app.js?v=13', './engine.js', './academy-voice.js', './card-art.js', './campaign.js',
   './design/umbral-cards.webp', './design/bloodmoon-cards.webp', './design/gravebloom-cards.webp',
   './design/abyssal-cards.webp', './design/stormhowl-cards.webp', './design/nightcallers.webp',
   './design/arenas/gravebloom.svg', './design/arenas/bloodmoon.svg', './design/arenas/umbral.svg',
