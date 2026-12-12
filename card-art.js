@@ -1,12 +1,15 @@
 // One shared card-art renderer for offline, online, collection and marketplace.
 const originals=Object.freeze({'FN-033':'design/gravepup.webp','FN-035':'design/undertaker-wolf.webp'});
+const firstNightSheets = ['umbral', 'bloodmoon', 'gravebloom', 'abyssal', 'stormhowl'];
 const symbols=Object.freeze({Gravebloom:'♰',Bloodmoon:'☽',Umbral:'◐',Abyssal:'≈',Stormhowl:'ϟ',Ironcrypt:'⬢',Moonless:'◇'});
 export function cardArt(id){
- if(Object.hasOwn(originals,id))return {file:originals[id]};
- const match=/^FN-(00[1-9]|0[1-5][0-9]|06[0-4])$/.exec(id);
- if(!match)return null;
- const idNumber=Number(match[1]);const index=(idNumber-1)%16;
- return {file:`design/${['umbral','bloodmoon','gravebloom','abyssal'][Math.floor((idNumber-1)/16)]}-cards.webp`,columns:4,rows:4,column:index%4,row:Math.floor(index/4)};
+ if (typeof id !== 'string' || !/^FN-\d{3}$/.test(id)) return null;
+ if (Object.hasOwn(originals, id)) return {file: originals[id]};
+ const offset = Number(id.slice(3)) - 1;
+ const sheet = firstNightSheets[Math.floor(offset / 16)];
+ if (!sheet) return null;
+ const tile = offset % 16;
+ return {file: `design/${sheet}-cards.webp`, columns: 4, rows: 4, column: tile % 4, row: Math.floor(tile / 4)};
 }
 export function cardArtNode(card,{fallback=true}={}){
  const art=cardArt(card.id);if(!art&&!fallback)return null;

@@ -25,11 +25,12 @@ First pieces (in `design/`, live on the website):
 | First Night Bloodmoon (FN-017–FN-032) | `design/bloodmoon-cards.webp` | 4×4 illustrated atlas, row-major card ID order |
 | First Night Gravebloom (FN-033–FN-048) | `design/gravebloom-cards.webp` | 4×4 atlas; original Gravepup and Undertaker Wolf remain canonical |
 | First Night Abyssal (FN-049–FN-064) | `design/abyssal-cards.webp` | 4×4 illustrated atlas, row-major card ID order |
+| First Night Stormhowl (FN-065–FN-080) | `design/stormhowl-cards.webp` | 4×4 illustrated atlas, row-major card ID order |
 
 The shared `card-art.js` renderer maps IDs to committed artwork and is used in
 the collection, marketplace preview, hand, and both duel boards. Unillustrated
 cards retain a domain sigil; these are placeholders, not finished art. Current
-coverage is 64 unique card illustrations, 6 deity portraits, and six vector
+coverage is 80 unique illustrated card IDs, 6 deity portraits, and six vector
 arena environments. The 600-card artwork target remains in progress.
 
 ## 2. Card frame system (built to scale)
