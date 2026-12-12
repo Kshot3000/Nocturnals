@@ -1,6 +1,6 @@
 // One shared card-art renderer for offline, online, collection and marketplace.
 const originals=Object.freeze({'FN-033':'design/gravepup.webp','FN-035':'design/undertaker-wolf.webp'});
-const firstNightSheets = ['umbral', 'bloodmoon', 'gravebloom', 'abyssal', 'stormhowl'];
+const firstNightSheets = ['umbral', 'bloodmoon', 'gravebloom', 'abyssal', 'stormhowl', 'ironcrypt'];
 const symbols=Object.freeze({Gravebloom:'♰',Bloodmoon:'☽',Umbral:'◐',Abyssal:'≈',Stormhowl:'ϟ',Ironcrypt:'⬢',Moonless:'◇'});
 export function cardArt(id){
  if (typeof id !== 'string' || !/^FN-\d{3}$/.test(id)) return null;

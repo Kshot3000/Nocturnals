@@ -1,15 +1,18 @@
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
 import {cardArt} from '../card-art.js';
+import {domains} from '../engine.js';
 
 const projectFile = path => new URL('../' + path, import.meta.url);
 const {cards} = JSON.parse(readFileSync(projectFile('data/first-night.json'), 'utf8'));
 const offlineCache = readFileSync(projectFile('sw.js'), 'utf8');
-const illustrated = new Set(['Umbral', 'Bloodmoon', 'Gravebloom', 'Abyssal', 'Stormhowl']);
+const illustrated = new Set(domains);
 const portraits = new Map([['FN-033', 'design/gravepup.webp'], ['FN-035', 'design/undertaker-wolf.webp']]);
 const tiles = new Set();
 
 for (const domain of illustrated) {
+  const master = projectFile('art-source/masters/' + domain.toLowerCase() + '-cards.png');
+  assert.ok(existsSync(master), 'Missing illustration master for ' + domain);
   const faction = cards.filter(c => c.domain === domain).sort((a,b) => a.id.localeCompare(b.id));
   assert.equal(faction.length, 16);
   faction.forEach(({id}, index) => {
@@ -25,7 +28,7 @@ for (const domain of illustrated) {
     tiles.add(JSON.stringify(art));
   });
 }
-assert.equal(tiles.size, 80);
+assert.equal(tiles.size, 96);
 for (const {id, domain} of cards) if (!illustrated.has(domain)) assert.equal(cardArt(id), null);
 for (const id of [null, 'FN-000', 'FN-65', 'FN-0801', 'AW-001', '__proto__']) assert.equal(cardArt(id), null);
-console.log('80 distinct illustrated First Night IDs, atlas positions, assets and offline cache verified');
+console.log('96 illustrated First Night IDs, six faction masters, atlas positions, assets and offline cache verified');

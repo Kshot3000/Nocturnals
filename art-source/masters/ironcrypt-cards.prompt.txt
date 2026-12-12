@@ -1,0 +1,22 @@
+Create a single square production texture atlas for the Ironcrypt faction of Nocturnals, an original gothic fantasy card game. EXACTLY 4 columns by 4 rows, 16 equally sized square paintings edge to edge, at precise quarter boundaries, with zero dividers, gutters, margins, frames, numbers, text, signatures or UI. Each scene has its own centered clear silhouette contained inside its square, vivid glowing focal point within the middle 60 percent, atmosphere full bleed. Paint sophisticated detailed dark fantasy oils, with visible brushwork, cinematic foreshortening, warm ember seams against gunmetal and cold blue crypt haze, antique brass and verdigris. Varied camera angles, readable at thumbnail size. Ironcrypt is a subterranean gothic clockwork necropolis. Subjects in the exact following order, read left to right.
+Top row
+1. Rivetling, squat endearing tiny iron automaton, domed helmet, two round amber glowing eyes, clutching one oversized iron rivet on stone.
+2. Tomb Automaton, a hulking biped grown from this same riveted round helmet with two amber eyes, patrolling a silent tomb, iron shoulder plates like sarcophagus lids.
+3. The Iron Saint, final evolution of the same golem, enormous cathedral knight with golden circular mechanical halo and glowing amber eyes, monumental shoulders in mist, viewed from below.
+4. Lockroach, one small black brass roach whose back is a keyhole, fine curved antennae, perched on a ring of old keys, a macro painting.
+Second row
+1. Vaultbeetle, larger living stag beetle carrying a circular iron vault door with a wheel on its back and great metal mandibles.
+2. The Keykeeper Colossus, colossal six-legged beetle with cathedral vault on its back and rows of dangling keys, strides over a tiny gatehouse.
+3. Relic Squire, solemn adult man in tattered red hood kneeling and presenting an ancient sheathed ceremonial sword on dark velvet before candles.
+4. Chain Warden, imposing hooded jailer with a faceless metal mask and mantle of heavy chains and hundreds of bronze keys, icy rim light.
+Third row
+1. Bronze Mourner, close-up human-shaped bronze funerary statue with copper green tears running down her patinated face, lit by votive candles.
+2. Gear Ghost, eerie translucent cyan specter of a clockmaker flowing out through the teeth of a giant dark gear.
+3. Seal the Tomb, a magical geometric orange seal forming across the centre of tall vertical iron crypt doors, showers of sparks, distant side arches.
+4. Maintenance Prayer, two gloved hands holding a smoking gold censer over a glowing broken automaton being healed by threads of light.
+Bottom row
+1. Rust to Rust, an upright corroded iron gauntlet crumbling into a tornado of copper-red dust against a bright silver sky.
+2. Master Key, a single stunning elaborate antique gold key with an openwork rose window bow, shown diagonally with luminous edges on dark velvet.
+3. Heart of the Vault, a fiery ruby mechanical heart held suspended within a brass rib cage, intricate clockwork valves pumping orange light.
+4. Everything Locks From Inside, a nightmare scene looking down an endless corridor as a vortex of black iron chains and huge interlocking locks closes around one last distant blue glimmer of freedom.
+Ensure all sixteen paintings have identical square dimensions and align in a precise 4x4 grid.
