@@ -3,10 +3,10 @@ const originals=Object.freeze({'FN-033':'design/gravepup.webp','FN-035':'design/
 const symbols=Object.freeze({Gravebloom:'♰',Bloodmoon:'☽',Umbral:'◐',Abyssal:'≈',Stormhowl:'ϟ',Ironcrypt:'⬢',Moonless:'◇'});
 export function cardArt(id){
  if(Object.hasOwn(originals,id))return {file:originals[id]};
- const match=/^FN-(00[1-9]|0[12][0-9]|03[0-2])$/.exec(id);
+ const match=/^FN-(00[1-9]|0[1-3][0-9]|04[0-8])$/.exec(id);
  if(!match)return null;
  const idNumber=Number(match[1]);const index=(idNumber-1)%16;
- return {file:`design/${idNumber<=16?'umbral':'bloodmoon'}-cards.webp`,columns:4,rows:4,column:index%4,row:Math.floor(index/4)};
+ return {file:`design/${['umbral','bloodmoon','gravebloom'][Math.floor((idNumber-1)/16)]}-cards.webp`,columns:4,rows:4,column:index%4,row:Math.floor(index/4)};
 }
 export function cardArtNode(card,{fallback=true}={}){
  const art=cardArt(card.id);if(!art&&!fallback)return null;
