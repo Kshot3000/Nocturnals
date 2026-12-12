@@ -8,7 +8,7 @@ try{
  assert.equal((await req(url+'/state'))[0],401);
  const [joined,b]=await req(url+'/join',{body:{domain:'Bloodmoon'}});assert.equal(joined,200);assert.notEqual(a.token,b.token);
  assert.equal((await req(url+'/join',{body:{domain:'Umbral'}}))[0],409);
- const [,initial]=await req(url+'/state',{token:a.token});assert.equal(initial.hand.length,3);assert.equal(initial.players[1].handCount,4);assert.deepEqual(initial.players[0].relics,[]);assert.equal(initial.players[0].keyUsed,false);assert.ok(!('hand' in initial.players[1]));assert.ok(!('deck' in initial.players[0]));assert.ok(!('log' in initial));
+ const [,initial]=await req(url+'/state',{token:a.token});assert.equal(initial.hand.length,3);assert.equal(initial.players[1].handCount,4);assert.deepEqual(initial.players[0].relics,[]);assert.equal(initial.players[0].keyUsed,false);assert.equal(initial.players[0].nightmareUsed,false);assert.equal(initial.players[0].attackLocked,false);assert.ok(!('hand' in initial.players[1]));assert.ok(!('deck' in initial.players[0]));assert.ok(!('log' in initial));
  assert.equal((await req(url+'/action',{token:b.token,body:{revision:initial.revision,type:'start',mulligan:[]}}))[0],409);
  const [started,s]=await req(url+'/action',{token:a.token,body:{revision:initial.revision,type:'start',mulligan:[]}});assert.equal(started,200);assert.equal(s.phase,'duel');
  assert.equal((await req(url+'/action',{token:a.token,body:{revision:initial.revision,type:'end'}}))[0],409);

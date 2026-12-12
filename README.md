@@ -183,7 +183,7 @@ native clients cannot host the match API.
 
 ## Awakening of the Gods — first expansion wave
 
-The catalog now has 144 cards (120 First Night + 24 Awakening). 116 are
+The catalog now has 144 cards (120 First Night + 24 Awakening). 123 are
 enabled in the playtest engine. Four new cards per god, with 18 monsters
 and six Rites, are available in the free Deck Forge. The original starter
 set remains the source of all six free starters. The expansion has draft
@@ -197,6 +197,12 @@ three-durability Relics; Master Key bypasses Guard once per turn, Heart of the
 Vault grants temporary Moonlight, and existing repair, destruction, locking,
 Tenant and Bronze Mourner effects interact with them. Relics are visible in
 offline and private multiplayer arenas. These rules remain balance candidates.
+
+Seven Nightmares are now legal Deck Forge finishers. Each consumes two of a
+deck's 30 slots and can be unleashed only once per player per game. The six
+faction Nightmares and Moonless `It Knows Your Name` have deterministic offline,
+AI and private-multiplayer effects. `The Rent Is Due` remains disabled until the
+match protocol can securely collect both players' sacrifice-or-Health choices.
 
 ## Voiced Nightcaller Academy
 

@@ -20,9 +20,10 @@ for(let seed=1;seed<=100;seed++){
 }
 console.log('100 seeded complete duels, deck legality and terminal-state checks passed');
 // Exercise distinct Rite behavior and custom-deck validation, beyond simulation.
-const {validateDeck}=await import('../engine.js');
+const {validateDeck,deckWeight}=await import('../engine.js');
 const base=starter(cards,'Gravebloom').map(c=>c.id);
 assert.equal(validateDeck(cards,'Gravebloom',base).length,30);
+assert.equal(deckWeight(validateDeck(cards,'Gravebloom',base)),30);
 assert.throws(()=>validateDeck(cards,'Gravebloom',Array(30).fill('FN-033')));
 assert.throws(()=>validateDeck(cards,'Gravebloom',[...base.slice(0,29),'FN-027']));
 function setup(domain,id){
@@ -94,7 +95,7 @@ assert.equal(trainingHint(lesson).title,'Duel complete');
 console.log('Guided training state checks passed');
 const expansion=JSON.parse(fs.readFileSync(new URL('../data/awakening.json',import.meta.url))).cards;
 const all=[...cards,...expansion];const {supported}=await import('../engine.js');
-assert.equal(all.length,144);assert.equal(all.filter(supported).length,116);
+assert.equal(all.length,144);assert.equal(all.filter(supported).length,123);
 for(const faction of domains){
  const deck=starter(all,faction);assert.ok(deck.every(c=>c.set==='First Night'));
  const ids=deck.map(c=>c.id);const added=expansion.find(c=>c.domain===faction);ids[0]=added.id;
@@ -108,7 +109,7 @@ for(const c of expansion){
 {
  const d=game(all,'Umbral',()=>.5);d.start();const p=d.s.players[0],e=d.s.players[1];const card=id=>all.find(c=>c.id===id),m=id=>({card:card(id),atk:card(id).attack,hp:card(id).health,armour:0,ready:true});p.board[0]=m('FN-001');p.board[1]=m('FN-003');assert.equal(d.attackValue(0,0),p.board[0].atk+1);e.board[0]=m('FN-071');d.s.active=1;assert.equal(d.attackValue(0,0),p.board[0].atk);d.s.active=0;e.board[1]=m('FN-005');p.hand=[card('FN-013')];p.moon=2;assert.equal(d.options(0).length,0);p.moon=3;assert.equal(d.options(0)[0].cost,3);
 }
-console.log('144-card catalog, 116 playable cards, all 24 expansion cards and aura/tax checks passed');
+console.log('144-card catalog, 123 playable cards, all 24 expansion cards and aura/tax checks passed');
 {
  const card=id=>all.find(c=>c.id===id),body=id=>({card:card(id),atk:card(id).attack,hp:card(id).health,armour:0,ready:true,attacked:false,born:0,stalk:false});
  const d=game(all,'Ironcrypt',()=>.5);d.start();const p=d.s.players[0],e=d.s.players[1];p.moon=9;p.hand=[card('FN-094')];e.board[0]=body('FN-051');
@@ -130,3 +131,19 @@ console.log('144-card catalog, 116 playable cards, all 24 expansion cards and au
  assert.ok(d.play(0,1));assert.equal(e.relics[0].locked,0);assert.equal(e.relics[1].locked,2);const durability=e.relics[1].durability;d.end();assert.equal(e.moon,e.max,'locked Heart does not activate');assert.equal(e.relics[1].durability,durability);d.end();d.end();d.end();assert.equal(e.relics[1].locked,0);assert.equal(e.relics[1].durability,durability,'lock lasts two owner upkeeps');
 }
 console.log('Relic durability, repair, destruction, Guard bypass, upkeep and lock tests passed');
+{
+ const nightmare=all.find(c=>c.id==='FN-048'),weighted=[...starter(all,'Gravebloom').slice(0,28).map(c=>c.id),nightmare.id];
+ const deck=validateDeck(all,'Gravebloom',weighted);assert.equal(deck.length,29);assert.equal(deckWeight(deck),30);assert.throws(()=>validateDeck(all,'Gravebloom',[...weighted,'FN-033']));
+}
+{
+ const card=id=>all.find(c=>c.id===id),unit=(id,hp=card(id).health)=>({card:card(id),atk:card(id).attack,hp,armour:0,ready:true,attacked:false,born:0,stalk:false});
+ const cast=(domain,id,prepare=()=>{},choice=0)=>{const d=game(all,domain,()=>.5);d.start();const p=d.s.players[0],e=d.s.players[1];p.hand=[card(id)];p.moon=9;prepare(d,p,e);assert.equal(d.options(0)[choice].kind,'nightmare');assert.ok(d.play(0,choice));assert.equal(p.nightmareUsed,true);p.hand.unshift(card(id));p.moon=9;assert.deepEqual(d.options(0),[],'only one Nightmare per player per game');p.hand.shift();return {d,p,e};};
+ const dark=cast('Umbral','FN-016',(_d,p,e)=>{p.hand.push(card('FN-001'));e.hand=[card('FN-017')];});assert.equal(dark.p.hand.length,2);assert.equal(dark.e.hand.length,2);assert.ok(dark.p.discard.some(c=>c.id==='FN-001'));assert.ok(dark.e.discard.some(c=>c.id==='FN-017'));
+ const bleed=cast('Bloodmoon','FN-032',(_d,p,e)=>{p.board[0]=unit('FN-017',4);e.board[0]=unit('FN-033',2);});assert.equal(bleed.p.board[0].hp,1);assert.equal(bleed.e.board[0],null);
+ const garden=cast('Gravebloom','FN-048',(_d,p,e)=>{p.board[0]=unit('FN-017');e.board[0]=unit('FN-033');p.board[1]=unit('FN-035');});assert.equal(garden.p.board.filter(Boolean).length,2);assert.equal(garden.e.board.filter(Boolean).length,1);assert.ok(garden.p.board.some(m=>m?.token));assert.ok(garden.e.board.some(m=>m?.token));
+ const ocean=cast('Abyssal','FN-064',(_d,p,e)=>{p.board[0]=unit('FN-001');p.board[0].stalk=true;e.board[0]=unit('FN-017');e.board[0].stalk=true;});assert.equal(ocean.p.board[0],null);assert.equal(ocean.e.board[0],null);assert.ok(ocean.p.hand.some(c=>c.id==='FN-001'));assert.ok(ocean.e.hand.some(c=>c.id==='FN-017'));
+ const sky=cast('Stormhowl','FN-080',(_d,p,e)=>{p.board[0]=unit('FN-065',5);e.board[0]=unit('FN-033',4);});assert.equal(sky.p.board[0].hp,5);assert.equal(sky.e.board[0].hp,1);assert.equal(sky.e.hp,27);
+ const lock=cast('Ironcrypt','FN-096',(_d,p,e)=>{e.board[0]=unit('FN-017');});lock.d.end();assert.equal(lock.d.s.active,1);assert.deepEqual(lock.d.targets(0),[]);lock.d.end();assert.equal(lock.e.attackLocked,false);
+ const named=cast('Gravebloom','FN-119',(_d,_p,e)=>{e.hand=[card('FN-017'),card('FN-018')];},1);assert.equal(named.e.hand.length,1);assert.equal(named.e.hand[0].id,'FN-017');assert.equal(named.e.discard.at(-1).id,'FN-018');
+}
+console.log('Seven Nightmares, two-slot decks, once-per-game gate and deterministic effects passed');

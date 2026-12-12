@@ -58,7 +58,7 @@ Use the existing gods and palette as the binding identity. Each living board nee
 - Six faction atlases in `design/*-cards.webp`: 96 unique integrated First Night faction card IDs, with `gravepup.webp` and `undertaker-wolf.webp` retained as canonical for FN-033 and FN-035.
 - `design/arenas/`: six original vector faction environments; not finished cinematic boards.
 - `design/key-art.webp` and app icons: committed original project branding assets.
-- 144 catalog records, 116 duel-enabled cards; the first complete Relic loop is playable, while remaining types/mechanics and expansion art need work.
+- 144 catalog records, 123 duel-enabled cards; the first complete Relic loop and seven deterministic Nightmares are playable, while remaining mechanics and expansion art need work.
 - Automated engine, wallet, receipt, multiplayer, Academy voice, clock, profile and art tests passed locally. Secure production checkout, actual NFT delivery, native-device testing and competitive balance are not verified.
 
 ## Next incremental work

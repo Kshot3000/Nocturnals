@@ -92,7 +92,7 @@
   </div>
   <p class="demo-note">Both gods share a four-phase Moonwheel. Time your summons, ascensions, offerings and divine powers around the changing moon. Select a card to play it or a ready monster to attack. For a private match with another player, open <a href="online.html">Private duels</a>.</p>
 </section>
-<section class="section" id="deckbuilder"><p class="kicker">YOUR WAR HOST</p><h2>Deck Forge</h2><div class="market-card"><p>Build a 30-card deck out of the currently playable cards. Your chosen god grants access to its own Domain and neutral Moonless cards. Free playtest cards are not NFTs.</p><div class="battle-controls"><label>Patron god <select id="deckDomain"><option>Gravebloom</option><option>Bloodmoon</option><option>Umbral</option><option>Abyssal</option><option>Stormhowl</option><option>Ironcrypt</option></select></label><strong id="deckCount"></strong><button class="btn btn-ghost" id="deckReset">Reset starter</button><button class="btn btn-blood" id="deckApply">Play this deck</button></div><div id="deckPool" class="deck-pool"></div><p id="deckMessage" role="status"></p></div></section>
+<section class="section" id="deckbuilder"><p class="kicker">YOUR WAR HOST</p><h2>Deck Forge</h2><div class="market-card"><p>Build a 30-slot deck out of the currently playable cards. Nightmares use two slots and may be unleashed only once per game. Your chosen god grants access to its own Domain and neutral Moonless cards. Free playtest cards are not NFTs.</p><div class="battle-controls"><label>Patron god <select id="deckDomain"><option>Gravebloom</option><option>Bloodmoon</option><option>Umbral</option><option>Abyssal</option><option>Stormhowl</option><option>Ironcrypt</option></select></label><strong id="deckCount"></strong><button class="btn btn-ghost" id="deckReset">Reset starter</button><button class="btn btn-blood" id="deckApply">Play this deck</button></div><div id="deckPool" class="deck-pool"></div><p id="deckMessage" role="status"></p></div></section>
 <section class="section" id="collection"><p class="kicker">THE ARCHIVE</p><h2>First Night & Awakening — card codex</h2><div class="battle-controls"><label>Search <input id="search" type="search" placeholder="Name, ability or lore"></label><label>Domain <select id="filter"><option value="">All domains</option><option>Umbral</option><option>Bloodmoon</option><option>Gravebloom</option><option>Abyssal</option><option>Stormhowl</option><option>Ironcrypt</option><option>Moonless</option></select></label><span id="count"></span></div><div id="catalog" class="catalog" tabindex="0" aria-label="Card collection"></div></section>
 <section id="monsters" class="section">
   <h2>Evolution is a threat <span class="h2-sub">Spawn → Stalker → Dreadform</span></h2>
@@ -157,6 +157,6 @@
 </section>
 
 <footer>NOCTURNALS · Nocturnal Monsters — an original dark TCG on Midnight · Offline prototype, test networks first · © Kshot3000</footer>
-<script type="module" src="app.js?v=14"></script><script type="module" src="ownership/ui.mjs"></script>
+<script type="module" src="app.js?v=15"></script><script type="module" src="ownership/ui.mjs"></script>
 </body>
 </html>

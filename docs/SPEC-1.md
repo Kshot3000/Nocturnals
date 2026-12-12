@@ -249,6 +249,8 @@ Example card (illustrative, balance untested):
    ability paid in Moonlight — which feels better in PROTO-1?
 2. Is 5 frontline slots right, or does 4 speed the game up enough to matter?
 3. Should Nightmares survive the "one per game" limit, or become Epic Rites?
+   Current prototype answer: retain one per game and two deck slots; re-evaluate
+   after recorded balance sessions.
 4. Art direction: painterly horror vs graphic-novel stark — ART-1 decides
    with reference boards before any card art is commissioned or generated.
 5. Ranked ladder at launch of ALPHA-1, or casual-only until CONTRACT-1?
