@@ -26,8 +26,9 @@ Keep artwork backed up in GitHub as it is completed.
 Verified on main at `bfbb995`: `design/nightcallers.webp` (six gods),
 `design/umbral-cards.webp` (16 cards), `design/bloodmoon-cards.webp` (16 cards),
 and `design/gravebloom-cards.webp` (16 cards including the existing wolf art via the shared renderer).
-The 48 illustrated card IDs are the last completed checkpoint; inspect the current main before continuing.
-Next art batch: Abyssal, then Stormhowl, Ironcrypt, Moonless and expansion cards.
+The Abyssal atlas (`design/abyssal-cards.webp`) adds FN-049–FN-064, bringing the integrated total to 64 illustrated card IDs; inspect current main before continuing.
+Next art batch: Stormhowl, then Ironcrypt, Moonless and expansion cards.
+The repository contains canonical game art and documented product ideas. Earlier chat-only visual references and uncommitted concept variants are not assumed to be repository assets.
 Every agent must commit original image files, card-ID mappings, UI integration, offline/native staging and validation together in small batches. Preserve existing canonical artwork; never replace it merely to regenerate a batch. Verify the remote files after each push, avoid force pushes, and record the next unfinished work. Do not rely on chat-only generated images as backups.
 
 **Version:** 0.1 (2026-12-08)
