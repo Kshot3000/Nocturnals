@@ -15,6 +15,8 @@ This is the durable reconstruction of the Nocturnals direction established in th
 
 ## Visual reference reconstruction
 
+The [art archive](../art-source/) preserves the three supplied reference screenshots and recovered original illustration masters. Production art stays in `design/`.
+
 The owner supplied screenshots showing the desired visual benchmark. They depict illustrative outside references, including a branded third-party booster product. The following is our original design brief derived from those references; external photographs, game screenshots and brand graphics are **not** canonical Nocturnals assets and must not be copied into production or represented as our artwork.
 
 | Reference concept | Original Nocturnals execution | Status |
