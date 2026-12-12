@@ -9,7 +9,7 @@
 <meta property="og:description" content="The dark TCG on Midnight. Collect. Evolve. Corrupt. Duel.">
 <meta property="og:image" content="design/key-art.webp">
 <meta name="theme-color" content="#100b19"><link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <div class="moon-glow" aria-hidden="true"></div>
@@ -81,9 +81,11 @@
   <div class="table" id="table">
     <div class="lunar-banner"><span id="moonPhase">Waxing Moon</span><span id="moonRule">First summon costs 1 less.</span><span>Round <strong id="roundLabel">1</strong></span></div>
     <div class="table-top"><button class="caller enemy" id="enemyHero"><span id="enemyName"></span><strong class="hp"><span id="enemyHpLabel">30</span> HP</strong></button><div class="moon-meter">☾ <strong id="moonLabel">0</strong> · Round <strong id="turnLabel">0</strong></div></div>
+    <div class="relic-row enemy-relics" id="enemyRelics" hidden></div>
     <div class="frontline enemy-line" id="enemyLine"></div>
     <div class="table-mid" role="status" id="logLine"></div>
     <div class="frontline player-line" id="playerLine"></div>
+    <div class="relic-row player-relics" id="playerRelics" hidden></div>
     <div class="table-bottom"><div class="caller player"><span id="playerName"></span><strong class="hp"><span id="playerHpLabel">30</span> HP</strong></div><div class="actions"><button class="btn btn-ghost" id="riteBtn">Moonrite · 2☾</button><button class="btn btn-ghost" id="offerBtn" hidden>Blood offering · +2☾</button><button class="btn btn-ghost" id="shardBtn">Eclipse shard</button><button class="btn btn-blood" id="startBtn">Start duel</button><button class="btn btn-blood" id="endTurnBtn">End turn</button></div></div>
     <div id="hand" class="hand"></div><div id="choices" class="actions"></div>
     <details><summary>Battle chronicle</summary><pre id="history"></pre></details>
@@ -155,6 +157,6 @@
 </section>
 
 <footer>NOCTURNALS · Nocturnal Monsters — an original dark TCG on Midnight · Offline prototype, test networks first · © Kshot3000</footer>
-<script type="module" src="app.js?v=13"></script><script type="module" src="ownership/ui.mjs"></script>
+<script type="module" src="app.js?v=14"></script><script type="module" src="ownership/ui.mjs"></script>
 </body>
 </html>

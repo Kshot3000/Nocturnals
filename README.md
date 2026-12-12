@@ -183,7 +183,7 @@ native clients cannot host the match API.
 
 ## Awakening of the Gods — first expansion wave
 
-The catalog now has 144 cards (120 First Night + 24 Awakening). 111 are
+The catalog now has 144 cards (120 First Night + 24 Awakening). 116 are
 enabled in the playtest engine. Four new cards per god, with 18 monsters
 and six Rites, are available in the free Deck Forge. The original starter
 set remains the source of all six free starters. The expansion has draft
@@ -191,6 +191,12 @@ balance and placeholder visuals; no expansion NFTs are minted or listed.
 Fifteen formerly disabled First Night abilities are also now enabled,
 including aura, cost, armour, and spell effects. This is an incremental
 step toward the 600-card target, not a finished competitive card pool.
+
+Ironcrypt now has its first playable Relic loop: players may equip up to two
+three-durability Relics; Master Key bypasses Guard once per turn, Heart of the
+Vault grants temporary Moonlight, and existing repair, destruction, locking,
+Tenant and Bronze Mourner effects interact with them. Relics are visible in
+offline and private multiplayer arenas. These rules remain balance candidates.
 
 ## Voiced Nightcaller Academy
 

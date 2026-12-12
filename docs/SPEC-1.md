@@ -140,6 +140,11 @@ Dreadform), and card text.
 | **Relic** | A persistent object with its own durability; sits beside the frontline (max 2 in play). |
 | **Nightmare** | A powerful Rite subtype: once per game per player, with a deck-building cost (a Nightmare counts as 2 deck slots). |
 
+Prototype durability is 3. A Relic spends 1 durability whenever its recurring
+effect triggers and is destroyed at 0; a player can control at most 2. A locked
+Relic does nothing and spends no durability during the lock. These numbers are
+playtest values, not final competitive balance.
+
 ---
 
 ## 8. Rarity and fairness

@@ -1,6 +1,6 @@
 import {game,supported,starter,validateDeck,freeStarters,gods,cardPatron,trainingHint} from './engine.js';
 import {createAcademyVoice} from './academy-voice.js';
-import {cardArtNode} from './card-art.js';
+import {cardArtNode,renderRelics} from './card-art.js';
 import {chapters, createCampaign} from './campaign.js';
 const $=id=>document.getElementById(id);
 const narrator=createAcademyVoice(globalThis,t=>$('voiceStatus').textContent=t);let currentLesson=null;
@@ -87,11 +87,12 @@ function renderStory() {
 }
 function act(fn,lesson){if(fn()){if(lesson)milestones.add(lesson);selected=pending=null;render();}}
 function render(){const {s}=duel;const p=s.players[s.active],e=s.players[1-s.active];const mull=s.phase==='mulligan',done=s.phase==='finished';
+renderRelics($('playerRelics'),p);renderRelics($('enemyRelics'),e);
 $('practiceSetup').hidden = mode === 'story';
 $('storyActions').hidden = mode !== 'story';
 $('trainingCoach').hidden = mode !== 'training' && mode !== 'story';
 if (mode === 'story') renderStory();
-if(mode==='training'){$('coachSection').textContent='Nightcaller Academy';const h=pending==='offer'?{title:'Choose an offering',hint:'Select one of your friendly monsters. It is sacrificed for Moonlight.'}:pending==='rite'?{title:'Choose a divine target',hint:p.god.description}:Number.isInteger(pending)&&!mull?{title:'Choose how to play '+p.hand[pending].name,hint:'Review the available summon, ascension or Rite choices. Choose a legal action.'}:selected!==null?{title:'Choose an attack target',hint:'Select a highlighted enemy monster, or the enemy god when Guard allows.'}:trainingHint(duel);currentLesson=h;narrator.speak(h);voiceControls();$('coachTitle').textContent=h.title;$('coachHint').textContent=h.hint;$('coachProgress').textContent='Practiced: '+(Array.from(milestones).join(' · ')||'none yet')+' | Round '+s.round+' · '+s.moonPhase.name;}
+if(mode==='training'){$('coachSection').textContent='Nightcaller Academy';const h=pending==='offer'?{title:'Choose an offering',hint:'Select one of your friendly monsters. It is sacrificed for Moonlight.'}:pending==='rite'?{title:'Choose a divine target',hint:p.god.description}:Number.isInteger(pending)&&!mull?{title:'Choose how to play '+p.hand[pending].name,hint:'Review the available summon, ascension, Relic or Rite choices. Choose a legal action.'}:selected!==null?{title:'Choose an attack target',hint:'Select a highlighted enemy monster, or the enemy god when Guard allows.'}:trainingHint(duel);currentLesson=h;narrator.speak(h);voiceControls();$('coachTitle').textContent=h.title;$('coachHint').textContent=h.hint;$('coachProgress').textContent='Practiced: '+(Array.from(milestones).join(' · ')||'none yet')+' | Round '+s.round+' · '+s.moonPhase.name;}
 $('table').dataset.player=p.domain.toLowerCase();$('table').dataset.enemy=e.domain.toLowerCase();$('table').dataset.phase=s.moonPhase.name.toLowerCase().replaceAll(' ','-');$('moonPhase').textContent=s.moonPhase.icon+' '+s.moonPhase.name;$('moonRule').textContent=s.moonPhase.rule;$('offerBtn').disabled=!duel.offeringOptions().length;$('offerBtn').hidden=s.moonPhase.name!=='Eclipse';$('roundLabel').textContent=s.round;
 $('enemyHpLabel').textContent=e.hp;$('playerHpLabel').textContent=p.hp;$('moonLabel').textContent=p.moon+'/'+p.max;$('turnLabel').textContent=p.turn;
 $('enemyName').textContent=e.god.name+' · '+e.deck.length+' cards left';$('playerName').textContent=p.god.name+' · '+p.deck.length+' cards left';$('enemyHero').dataset.portrait=e.domain.toLowerCase();$('playerName').parentElement.dataset.portrait=p.domain.toLowerCase();
@@ -101,7 +102,17 @@ $('startBtn').hidden=!mull;$('riteBtn').textContent=p.god.power+' · '+duel.rite
 $('enemyHero').disabled=selected===null||!duel.targets(selected).includes(-1);
 for(const [id,player,enemy] of [['playerLine',p,false],['enemyLine',e,true]]){$(id).replaceChildren();player.board.forEach((m,i)=>{if(!m){const x=document.createElement('span');x.className='slot empty';x.textContent='◇';$(id).append(x);return;}const legal=enemy?(selected!==null&&duel.targets(selected).includes(i)):duel.targets(i).length>0;const b=cardNode(m.card,duel.attackValue(enemy?1-s.active:s.active,i)+' ⚔ · '+m.hp+' ♥'+(m.armour?' · Armour '+m.armour:'')+(m.stalk?' · Hidden':''),()=>{if(enemy){act(()=>duel.attack(selected,i),'Attack');}else{selected=i;pending=null;render();}},'slot filled '+(legal?'ready ':'')+(!enemy&&selected===i?'chosen':''));b.disabled=!legal||done;$(id).append(b);});}
 $('hand').replaceChildren();p.hand.forEach((c,i)=>{const opts=duel.options(i);const b=cardNode(c,c.cost+' ☾ · '+(c.type==='Monster'?c.attack+' ⚔ · '+c.health+' ♥':c.type),()=>{if(mull){swaps.has(i)?swaps.delete(i):swaps.add(i);render();}else{pending=i;selected=null;render();}},'hand-card '+(swaps.has(i)||pending===i?'chosen':''));b.disabled=done||(!mull&&!opts.length);$('hand').append(b);});
-$('choices').replaceChildren();if(pending==='offer'){duel.offeringOptions().forEach(o=>$('choices').append(button('Offer '+o.label+' · +2☾',()=>act(()=>duel.offer(o.slot),'Eclipse offering'))));}if(pending==='rite'){$('choices').append(document.createTextNode(p.god.description+' '));duel.riteOptions().forEach((o,j)=>$('choices').append(button(o.label,()=>act(()=>duel.rite(j),'Divine power'))));}if(Number.isInteger(pending)){const c=p.hand[pending];$('choices').append(document.createTextNode(c.name+' — '+(c.text||c.flavour)+' '));duel.options(pending).forEach((o,j)=>$('choices').append(button(o.kind==='rite'?o.label+' · '+o.cost+' ☾':o.kind==='summon'?'Summon · '+o.cost+' ☾':'Ascend slot '+(o.slot+1)+' · '+o.cost+' ☾'+(o.offering===undefined?'':' · Offer slot '+(o.offering+1)),()=>act(()=>duel.play(pending,j),o.kind==='ascend'?'Evolution':o.kind==='rite'?'Rite':'Summon'))));}
+$('choices').replaceChildren();
+if(pending==='offer')duel.offeringOptions().forEach(o=>$('choices').append(button('Offer '+o.label+' · +2☾',()=>act(()=>duel.offer(o.slot),'Eclipse offering'))));
+if(pending==='rite'){$('choices').append(document.createTextNode(p.god.description+' '));duel.riteOptions().forEach((o,j)=>$('choices').append(button(o.label,()=>act(()=>duel.rite(j),'Divine power'))));}
+if(Number.isInteger(pending)){
+ const c=p.hand[pending];$('choices').append(document.createTextNode(c.name+' — '+(c.text||c.flavour)+' '));
+ duel.options(pending).forEach((o,j)=>{
+  const label=o.kind==='rite'?o.label+' · '+o.cost+' ☾':o.kind==='summon'?(o.label||'Summon')+' · '+o.cost+' ☾':o.kind==='relic'?'Equip Relic · '+o.cost+' ☾':'Ascend slot '+(o.slot+1)+' · '+o.cost+' ☾'+(o.offering===undefined?'':' · Offer slot '+(o.offering+1));
+  const lesson=o.kind==='ascend'?'Evolution':o.kind==='rite'?'Rite':o.kind==='relic'?'Relic':'Summon';
+  $('choices').append(button(label,()=>act(()=>duel.play(pending,j),lesson)));
+ });
+}
 }
 $('newBtn').onclick=fresh;$('trainingStart').onclick=()=>{$('mode').value='training';customDeck=null;narrator.setEnabled(true);fresh();$('startBtn').focus();};$('startBtn').onclick=()=>act(()=>duel.start([...swaps]),'Opening hand');$('enemyHero').onclick=()=>act(()=>duel.attack(selected,-1),'Attack');$('offerBtn').onclick=()=>{pending='offer';selected=null;render();};$('riteBtn').onclick=()=>{pending='rite';selected=null;render();};$('shardBtn').onclick=()=>act(()=>duel.shard());$('endTurnBtn').onclick=()=>{if(duel.end()){if(mode!=='hotseat')duel.ai();milestones.add('Turn cycle');selected=pending=null;render();}};
 $('voiceToggle').onclick=()=>{narrator.setEnabled(!narrator.enabled);voiceControls();if(narrator.enabled)narrator.speak(currentLesson,{force:true});};

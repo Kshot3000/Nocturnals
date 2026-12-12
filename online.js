@@ -1,5 +1,5 @@
 import {gods,domains} from './engine.js';
-import {cardArtNode} from './card-art.js';
+import {cardArtNode,renderRelics} from './card-art.js';
 const $=id=>document.getElementById(id);
 const btn=(text,fn,kind='btn btn-ghost')=>{const b=document.createElement('button');b.className=kind;b.textContent=text;b.onclick=fn;return b;};
 for(const d of domains){const o=document.createElement('option');o.value=d;o.textContent=gods[d].name;$('faction').append(o);}
@@ -33,6 +33,7 @@ $('create').onclick=()=>enter(false);$('join').onclick=()=>enter(true);
 $('leave').onclick=()=>{clearInterval(timer);clearInterval(clockTimer);session=state=pending=null;try{sessionStorage.removeItem('nocturnals-room');}catch{}$('lobby').hidden=false;$('match').hidden=true;$('arena').hidden=true;msg('Local session ended. The room expires automatically.');};
 $('copyRoom').onclick=async()=>{try{await navigator.clipboard.writeText(session.room);msg('Room code copied.');}catch{msg('Share room code '+session.room+' manually.');}};
 function render(){const s=state;if(!s)return;updateClock();if(s.phase==='finished')refreshProfile();$('surrender').hidden=s.phase==='waiting'||s.phase==='finished';$('arena').hidden=s.phase==='waiting';if(s.phase==='waiting'){$('matchStatus').textContent='Waiting for another player. Share your room code.';return;}
+ renderRelics($('ownRelics'),s.players[s.seat]);renderRelics($('enemyRelics'),s.players[1-s.seat]);
  const p=s.players[s.seat],e=s.players[1-s.seat],a=s.actions;
  $('matchStatus').textContent=s.phase==='finished'?(s.winner==='draw'?'Draw':s.winner===s.seat?'Victory':'Defeat')+(s.notice?' · '+s.notice:''):s.active===s.seat?'Your turn':'Opponent’s turn';
  $('arena').dataset.player=p.domain.toLowerCase();$('arena').dataset.enemy=e.domain.toLowerCase();$('arena').dataset.phase=s.moonPhase.name.toLowerCase().replaceAll(' ','-');

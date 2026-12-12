@@ -94,7 +94,7 @@ assert.equal(trainingHint(lesson).title,'Duel complete');
 console.log('Guided training state checks passed');
 const expansion=JSON.parse(fs.readFileSync(new URL('../data/awakening.json',import.meta.url))).cards;
 const all=[...cards,...expansion];const {supported}=await import('../engine.js');
-assert.equal(all.length,144);assert.equal(all.filter(supported).length,111);
+assert.equal(all.length,144);assert.equal(all.filter(supported).length,116);
 for(const faction of domains){
  const deck=starter(all,faction);assert.ok(deck.every(c=>c.set==='First Night'));
  const ids=deck.map(c=>c.id);const added=expansion.find(c=>c.domain===faction);ids[0]=added.id;
@@ -108,4 +108,25 @@ for(const c of expansion){
 {
  const d=game(all,'Umbral',()=>.5);d.start();const p=d.s.players[0],e=d.s.players[1];const card=id=>all.find(c=>c.id===id),m=id=>({card:card(id),atk:card(id).attack,hp:card(id).health,armour:0,ready:true});p.board[0]=m('FN-001');p.board[1]=m('FN-003');assert.equal(d.attackValue(0,0),p.board[0].atk+1);e.board[0]=m('FN-071');d.s.active=1;assert.equal(d.attackValue(0,0),p.board[0].atk);d.s.active=0;e.board[1]=m('FN-005');p.hand=[card('FN-013')];p.moon=2;assert.equal(d.options(0).length,0);p.moon=3;assert.equal(d.options(0)[0].cost,3);
 }
-console.log('144-card catalog, 111 playable cards, all 24 expansion cards and aura/tax checks passed');
+console.log('144-card catalog, 116 playable cards, all 24 expansion cards and aura/tax checks passed');
+{
+ const card=id=>all.find(c=>c.id===id),body=id=>({card:card(id),atk:card(id).attack,hp:card(id).health,armour:0,ready:true,attacked:false,born:0,stalk:false});
+ const d=game(all,'Ironcrypt',()=>.5);d.start();const p=d.s.players[0],e=d.s.players[1];p.moon=9;p.hand=[card('FN-094')];e.board[0]=body('FN-051');
+ assert.equal(d.options(0)[0].kind,'relic');assert.equal(d.options(0)[0].cost,4,'monster-only tax does not affect Relics');e.board[0]=null;assert.ok(d.play(0));assert.equal(p.relics[0].durability,3);
+ p.relics.push({card:card('FN-095'),durability:3,locked:0});p.hand=[card('FN-095')];assert.deepEqual(d.options(0),[],'at most two Relics may be controlled');p.relics.pop();p.hand=[];
+ p.board[0]=body('FN-089');p.board[1]=body('FN-081');e.board[0]=body('FN-026');const deckBefore=p.deck.length;
+ for(let use=0;use<3;use++){p.keyUsed=false;p.board[1].ready=true;assert.ok(d.targets(1).includes(-1));assert.ok(d.attack(1,-1));}
+ assert.equal(p.relics.length,0);assert.equal(p.discard.at(-1).id,'FN-094');assert.equal(p.deck.length,deckBefore-1,'Bronze Mourner draws when the Key breaks');
+}
+{
+ const card=id=>all.find(c=>c.id===id);const d=game(all,'Ironcrypt',()=>.5);d.start();const p=d.s.players[0],e=d.s.players[1];
+ p.relics=[{card:card('FN-095'),durability:3,locked:0}];p.board[0]={card:card('FN-100'),atk:4,hp:4,armour:0,ready:false,born:0,stalk:false};const hp=e.hp;
+ d.end();d.end();assert.equal(p.relics[0].durability,2);assert.equal(p.moon,p.max+1);assert.equal(e.hp,hp-1);
+ p.relics[0].durability=1;p.hand=[card('FN-092')];p.moon=9;const repair=d.options(0).findIndex(o=>o.relic);assert.ok(repair>=0);assert.ok(d.play(0,repair));assert.equal(p.relics[0].durability,3);
+ e.relics=[{card:card('FN-094'),durability:3,locked:0}];p.hand=[card('FN-093')];p.moon=9;const rust=d.options(0).findIndex(o=>o.relic);assert.ok(rust>=0);assert.ok(d.play(0,rust));assert.equal(e.relics.length,0);
+}
+{
+ const card=id=>all.find(c=>c.id===id);const d=game(all,'Ironcrypt',()=>.5);d.start();const p=d.s.players[0],e=d.s.players[1];e.relics=[{card:card('FN-094'),durability:3,locked:0},{card:card('FN-095'),durability:3,locked:0}];p.hand=[card('FN-086')];p.moon=9;
+ assert.ok(d.play(0,1));assert.equal(e.relics[0].locked,0);assert.equal(e.relics[1].locked,2);const durability=e.relics[1].durability;d.end();assert.equal(e.moon,e.max,'locked Heart does not activate');assert.equal(e.relics[1].durability,durability);d.end();d.end();d.end();assert.equal(e.relics[1].locked,0);assert.equal(e.relics[1].durability,durability,'lock lasts two owner upkeeps');
+}
+console.log('Relic durability, repair, destruction, Guard bypass, upkeep and lock tests passed');

@@ -19,3 +19,13 @@ export function cardArtNode(card,{fallback=true}={}){
  else outer.textContent=symbols[card.domain]||'✦';
  return outer;
 }
+export function renderRelics(container,player){
+ if(!container)return;
+ container.replaceChildren();
+ for(const relic of player.relics||[]){
+  const item=document.createElement('div');item.className='relic'+(relic.locked?' locked':'');
+  item.append(cardArtNode(relic.card));
+  const copy=document.createElement('span');copy.innerHTML=`<strong></strong><small></small>`;copy.querySelector('strong').textContent=relic.card.name;copy.querySelector('small').textContent=relic.locked?`Locked · ${relic.locked} turn${relic.locked===1?'':'s'}`:`Durability ${relic.durability}/3`;item.append(copy);container.append(item);
+ }
+ container.hidden=!container.childElementCount;
+}

@@ -55,15 +55,15 @@ Use the existing gods and palette as the binding identity. Each living board nee
 ## Verified checkpoint (main before this handoff)
 
 - `design/nightcallers.webp`: six original deity portraits.
-- `design/umbral-cards.webp`, `design/bloodmoon-cards.webp`, `design/gravebloom-cards.webp`, `design/abyssal-cards.webp`: 64 unique integrated First Night card IDs, with `gravepup.webp` and `undertaker-wolf.webp` retained as canonical for FN-033 and FN-035.
+- Six faction atlases in `design/*-cards.webp`: 96 unique integrated First Night faction card IDs, with `gravepup.webp` and `undertaker-wolf.webp` retained as canonical for FN-033 and FN-035.
 - `design/arenas/`: six original vector faction environments; not finished cinematic boards.
 - `design/key-art.webp` and app icons: committed original project branding assets.
-- 144 catalog records, 111 duel-enabled cards at checkpoint `3f92ce2`; remaining types/mechanics and expansion art need work.
+- 144 catalog records, 116 duel-enabled cards; the first complete Relic loop is playable, while remaining types/mechanics and expansion art need work.
 - Automated engine, wallet, receipt, multiplayer, Academy voice, clock, profile and art tests passed locally. Secure production checkout, actual NFT delivery, native-device testing and competitive balance are not verified.
 
 ## Next incremental work
 
-1. Complete Stormhowl, Ironcrypt, 24 Moonless cards, and Awakening illustrations. Then expand the playable catalog toward 600, using original designs and testable effects.
+1. Complete the 24 Moonless and Awakening illustrations. Then expand the playable catalog toward 600, using original designs and testable effects.
 2. Build the original cinematic arena package, including ambient animation, clear gameplay layers and faction-specific effects; add premium shared frames, summoning/evolution transitions and pack-reveal prototype.
 3. Expand voiced Academy and stories. Strengthen matchmaking, rankings, reconnect/persistence, anti-abuse, and balance evidence.
 4. Complete secure testnet commerce and ownership gates, then verified native builds and release preparation. Preserve free play throughout.
