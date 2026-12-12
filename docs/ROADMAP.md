@@ -22,6 +22,14 @@ implement and test a meaningful improvement, validate cards, commit real assets
 with their UI integration directly to main, and record limitations and next work.
 Keep artwork backed up in GitHub as it is completed.
 
+### Artwork continuity checkpoint (2026-12-11)
+Verified on main at `bfbb995`: `design/nightcallers.webp` (six gods),
+`design/umbral-cards.webp` (16 cards), `design/bloodmoon-cards.webp` (16 cards),
+and `design/gravebloom-cards.webp` (16 cards including the existing wolf art via the shared renderer).
+The 48 illustrated card IDs are the last completed checkpoint; inspect the current main before continuing.
+Next art batch: Abyssal, then Stormhowl, Ironcrypt, Moonless and expansion cards.
+Every agent must commit original image files, card-ID mappings, UI integration, offline/native staging and validation together in small batches. Preserve existing canonical artwork; never replace it merely to regenerate a batch. Verify the remote files after each push, avoid force pushes, and record the next unfinished work. Do not rely on chat-only generated images as backups.
+
 **Version:** 0.1 (2026-12-08)
 **Owner decisions stay Kyle's:** pricing, fees, launch, and any mainnet step
 are gated on his approval. Figures below are *draft proposals* for him to
