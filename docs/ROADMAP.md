@@ -2,6 +2,8 @@
 
 ## Current delivery mandate (Kyle, 2026-12-11)
 
+See [VISUAL-HANDOFF.md](VISUAL-HANDOFF.md) for the preserved conversation design decisions, reference-screen reconstruction, cinematic visual direction, current artwork inventory and cross-agent acceptance criteria.
+
 The first major target is **600 distinct, fully playable original cards**, with
 unique illustrations for every card and evolution form committed to this repository.
 Long-term expansion can continue beyond 600. Prioritize six free Nightcaller gods

@@ -45,6 +45,8 @@ Nightcallers for dominion over what remains of the dark.
 
 Full rules: **[SPEC-1 — Game Design Document](docs/SPEC-1.md)**
 
+Creative continuity: **[VISUAL-HANDOFF — original design and artwork checkpoint](docs/VISUAL-HANDOFF.md)** · **[ROADMAP — master development plan](docs/ROADMAP.md)**.
+
 ## The six Domains
 
 | Domain | Theme | Play identity |
