@@ -95,7 +95,7 @@ assert.equal(trainingHint(lesson).title,'Duel complete');
 console.log('Guided training state checks passed');
 const expansion=JSON.parse(fs.readFileSync(new URL('../data/awakening.json',import.meta.url))).cards;
 const all=[...cards,...expansion];const {supported}=await import('../engine.js');
-assert.equal(all.length,156);assert.equal(all.filter(supported).length,135);
+assert.equal(all.length,156);assert.equal(all.filter(supported).length,141);
 for(const faction of domains){
  const deck=starter(all,faction);assert.ok(deck.every(c=>c.set==='First Night'));
  const ids=deck.map(c=>c.id);const added=expansion.find(c=>c.domain===faction);ids[0]=added.id;
@@ -109,7 +109,7 @@ for(const c of expansion){
 {
  const d=game(all,'Umbral',()=>.5);d.start();const p=d.s.players[0],e=d.s.players[1];const card=id=>all.find(c=>c.id===id),m=id=>({card:card(id),atk:card(id).attack,hp:card(id).health,armour:0,ready:true});p.board[0]=m('FN-001');p.board[1]=m('FN-003');assert.equal(d.attackValue(0,0),p.board[0].atk+1);e.board[0]=m('FN-071');d.s.active=1;assert.equal(d.attackValue(0,0),p.board[0].atk);d.s.active=0;e.board[1]=m('FN-005');p.hand=[card('FN-013')];p.moon=2;assert.equal(d.options(0).length,0);p.moon=3;assert.equal(d.options(0)[0].cost,3);
 }
-console.log('156-card catalog, 135 playable cards, all 36 expansion cards and aura/tax checks passed');
+console.log('156-card catalog, 141 playable cards, all 36 expansion cards and aura/tax checks passed');
 {
  const card=id=>all.find(c=>c.id===id),body=id=>({card:card(id),atk:card(id).attack,hp:card(id).health,armour:0,ready:true,attacked:false,born:0,stalk:false});
  const d=game(all,'Ironcrypt',()=>.5);d.start();const p=d.s.players[0],e=d.s.players[1];p.moon=9;p.hand=[card('FN-094')];e.board[0]=body('FN-051');
@@ -194,3 +194,78 @@ for(const c of expansion.slice(24)){
    assert.deepEqual(d.targets(0),[0]);
  }
 }
+
+// Forge Relics use the same rules for either seat.
+{
+ const get=id=>all.find(c=>c.id===id);
+ const equip=(p,id)=>{const r={card:get(id),durability:3,locked:0};p.relics.push(r);return r;};
+ for(const id of ['FN-014','FN-030','FN-031','FN-047','FN-063','FN-118']){
+  const c=get(id),domain=c.domain==='Moonless'?'Umbral':c.domain;
+  const ids=starter(all,domain).map(x=>x.id);
+  assert.ok(!ids.includes(id));
+  ids[0]=id;
+  validateDeck(all,domain,ids);
+  const {d,p}=setup(domain,id);
+  assert.equal(trainingHint(d).title,'Equip a Relic');
+  assert.ok(d.play(0));
+  assert.equal(p.relics[0].card.id,id);
+ }
+ {
+  const {d,p}=setup('Umbral','AW-003');
+  p.hand=[get('AW-003')];
+  const r=equip(p,'FN-014');
+  assert.equal(d.options(0)[0].cost,3);
+  assert.equal(r.durability,3);
+  r.locked=1;
+  assert.equal(d.options(0)[0].cost,4);
+  r.locked=0;
+  d.play(0);
+  assert.equal(r.durability,2);
+ }
+ {
+  const {d,p,enemy}=setup('Bloodmoon','FN-032');
+  const bell=equip(p,'FN-030');
+  for(const player of [p,enemy])player.board[0]={card:get('FN-017'),hp:1,armour:0};
+  d.play(0);
+  assert.deepEqual([p.hp,enemy.hp,bell.durability],[29,29,1]);
+ }
+ {
+  const {d,p}=setup('Bloodmoon','AW-028');
+  const cup=equip(p,'FN-031');
+  p.hp=10;p.hand=[get('AW-028')];
+  d.play(0);assert.ok(d.attack(0,-1));
+  assert.equal(p.hp,18);assert.equal(cup.durability,2);
+ }
+ {
+  const {d,p}=setup('Gravebloom','FN-047');
+  d.play(0);const top=p.deck.at(-1);
+  d.end();d.end();
+  assert.equal(p.discard.at(-1),top);
+  assert.equal(p.relics[0].durability,2);
+ }
+ {
+  const {d,p,enemy}=setup('Bloodmoon','FN-029');
+  const chain=equip(enemy,'FN-063');
+  p.hand.unshift(get('AW-004'));
+  d.play(0);d.play(0);
+  assert.deepEqual(d.targets(0),[]);
+  assert.equal(chain.durability,2);
+  d.end();d.end();
+  assert.ok(d.targets(0).includes(-1));
+ }
+ {
+  const {d,p,enemy}=setup('Bloodmoon','FN-027');
+  enemy.hp=2;enemy.shield=1;
+  equip(enemy,'FN-118');
+  const unit=()=>({card:get('FN-017'),atk:3,hp:2,ready:true});
+  p.board[0]=unit();
+  assert.deepEqual(d.winningStrikes(),[]);
+  p.board[1]=unit();
+  assert.equal(d.winningStrikes().length,2);
+  d.attack(0,-1);
+  assert.equal(enemy.hp,2);assert.equal(enemy.relics.length,0);
+  assert.equal(enemy.discard.at(-1).id,'FN-118');
+  d.attack(1,-1);assert.equal(d.s.winner,0);
+ }
+}
+console.log('Six additional Forge Relics passed');

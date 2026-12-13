@@ -183,7 +183,7 @@ native clients cannot host the match API.
 
 ## Awakening of the Gods — first expansion wave
 
-The catalog now has 156 cards (120 First Night + 36 Awakening). 135 are
+The catalog now has 156 cards (120 First Night + 36 Awakening). 141 are
 enabled in the playtest engine. Six new cards per god, with 30 monsters
 and six Rites, are available in the free Deck Forge. The original starter
 set remains the source of all six free starters. The expansion has draft
@@ -244,3 +244,18 @@ stored as hashes and match recording is idempotent. Results cover combat,
 surrender and timeout forfeits. These are casual statistics, not ranked
 ratings or rewards; identity recovery, abuse resistance and persistent
 in-progress matches remain future work.
+
+### Deck Forge Relics
+
+Search for these cards in Deck Forge to try them in custom decks. The free starters stay unchanged.
+
+| Relic | Playtest effect |
+|---|---|
+| Candle of the Last Room | Reduces a Stalk summon by one Moonlight after the lunar discount, to a minimum of zero. |
+| Butcher's Bell | Each fallen monster costs its controller one Health, including your own monsters. |
+| Chalice of First Blood | Doubles Drain healing during attacks and retaliation. |
+| Seed Vault | Sends the top card to the Mulch before your regular draw. |
+| Anchor Chain | Stops an enemy monster from gaining an immediate attack on its entry turn. |
+| Last Candle | Breaks to prevent one fatal hit after shields absorb damage. |
+
+A repeating effect spends one durability per trigger. Locked Relics cannot trigger. Multiple Bells and Vaults trigger independently. The first available Chalice or discount Candle handles each eligible event.

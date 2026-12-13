@@ -1,4 +1,4 @@
-const CACHE='nocturnals-first-night-v30';
+const CACHE='nocturnals-first-night-v31';
 const FILES = [
   './design/twelve-beasts.webp',
   './', './index.html', './style.css?v=15', './app.js?v=19', './engine.js', './academy-voice.js', './card-art.js', './campaign.js',
