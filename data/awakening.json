@@ -418,7 +418,7 @@
       "cost": 3,
       "rarity": "Common",
       "keywords": [],
-      "text": "Return a monster to its owner\u2019s hand.",
+      "text": "Return a monster to its owner’s hand.",
       "flavour": "Even the deep gives back what it takes.",
       "maxCopies": 2
     },
@@ -453,6 +453,253 @@
       "text": "Restore 3 Health to a monster.",
       "flavour": "Repair is a form of prayer.",
       "maxCopies": 2
+    },
+    {
+      "id": "AW-025",
+      "name": "Mirrorfen Vixen",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [
+        "Stalk",
+        "Drain"
+      ],
+      "text": "Stalk. Drain.",
+      "flavour": "Each reflection leaves a smaller wound.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 2
+    },
+    {
+      "id": "AW-026",
+      "name": "Owl of the Ninth Bell",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Moon"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [
+        "Stalk",
+        "Armoured 1"
+      ],
+      "text": "Stalk. Armoured 1.",
+      "flavour": "The ninth toll belongs to the listener.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 5
+    },
+    {
+      "id": "AW-027",
+      "name": "Briarwing",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [
+        "Drain"
+      ],
+      "text": "Drain.",
+      "flavour": "The roses open at its call.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 1
+    },
+    {
+      "id": "AW-028",
+      "name": "Vowhunter Stag-Hound",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 5,
+      "rarity": "Rare",
+      "keywords": [
+        "Frenzy",
+        "Drain"
+      ],
+      "text": "Frenzy. Drain.",
+      "flavour": "It follows broken promises through stone.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 3
+    },
+    {
+      "id": "AW-029",
+      "name": "Ossuary Terrapin",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Bone"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [
+        "Guard",
+        "Armoured 1"
+      ],
+      "text": "Guard. Armoured 1.",
+      "flavour": "A cemetery travels on its back.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 6
+    },
+    {
+      "id": "AW-030",
+      "name": "Sporeveil Heron",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "It fishes for the names of the dead.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 2
+    },
+    {
+      "id": "AW-031",
+      "name": "Chapel-Lure Devourer",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "The last light a diver sees is often warm.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 3
+    },
+    {
+      "id": "AW-032",
+      "name": "Cathedral Reefwalker",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Frost"
+      ],
+      "cost": 6,
+      "rarity": "Rare",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "A choir sings inside its shell.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 7
+    },
+    {
+      "id": "AW-033",
+      "name": "Skywire Kestrel",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "The thunder arrives three wingbeats late.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 1
+    },
+    {
+      "id": "AW-034",
+      "name": "Cloudbreak Lynx",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 5,
+      "rarity": "Rare",
+      "keywords": [
+        "Frenzy",
+        "Armoured 1"
+      ],
+      "text": "Frenzy. Armoured 1.",
+      "flavour": "Its footprints glow on the underside of clouds.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 4
+    },
+    {
+      "id": "AW-035",
+      "name": "Belfry Brasswing",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [
+        "Guard",
+        "Armoured 1"
+      ],
+      "text": "Guard. Armoured 1.",
+      "flavour": "Rain stopped wearing it down centuries ago.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3
+    },
+    {
+      "id": "AW-036",
+      "name": "Vaultback Colossus",
+      "set": "Awakening of the Gods",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 7,
+      "rarity": "Rare",
+      "keywords": [
+        "Guard",
+        "Armoured 2"
+      ],
+      "text": "Guard. Armoured 2.",
+      "flavour": "The dynasty fell. Its treasury walked away.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 8
     }
   ]
 }

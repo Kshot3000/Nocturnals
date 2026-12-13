@@ -1,5 +1,6 @@
-const CACHE='nocturnals-first-night-v29';
+const CACHE='nocturnals-first-night-v30';
 const FILES = [
+  './design/twelve-beasts.webp',
   './', './index.html', './style.css?v=15', './app.js?v=19', './engine.js', './academy-voice.js', './card-art.js', './campaign.js',
   './design/umbral-cards.webp', './design/bloodmoon-cards.webp', './design/gravebloom-cards.webp',
   './design/abyssal-cards.webp', './design/stormhowl-cards.webp', './design/ironcrypt-cards.webp',
