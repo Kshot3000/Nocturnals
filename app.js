@@ -87,6 +87,9 @@ function renderStory() {
 }
 function act(fn,lesson){if(fn()){if(lesson)milestones.add(lesson);selected=pending=null;render();}}
 function render(){const {s}=duel;const p=s.players[s.active],e=s.players[1-s.active];const mull=s.phase==='mulligan',done=s.phase==='finished';
+$('inspectBattle').disabled=!p.hand.length&&!p.board.some(Boolean)&&!e.board.some(Boolean);
+$('cancelWrap').hidden=selected===null&&pending===null&&!swaps.size;
+$('cancelMove').textContent=mull?'Keep all cards':'Cancel selection';
 renderRelics($('playerRelics'),p);renderRelics($('enemyRelics'),e);
 $('practiceSetup').hidden = mode === 'story';
 $('storyActions').hidden = mode !== 'story';
@@ -149,20 +152,63 @@ function deckReset(){deckDomain=$('deckDomain').value;deckDraft=starter(cards,de
 $('deckDomain').onchange=deckReset;$('deckReset').onclick=deckReset;$('deckApply').onclick=()=>{try{validateDeck(cards,deckDomain,deckDraft);customDeck={domain:deckDomain,ids:[...deckDraft]};$('domain').value=deckDomain;fresh();$('deckMessage').textContent='Custom deck selected for your next duel.';}catch(e){$('deckMessage').textContent=e.message;}};
 for(const id of ['domain','opponent','deckDomain'])for(const o of $(id).options){const d=o.value;if(gods[d]){o.value=d;o.textContent=gods[d].name+' · '+d;}}
 deckReset();
+function showCard(card,context='',live=''){
+ const name=document.createElement('h2');
+ name.id='featuredName';
+ name.textContent=card.name;
+ const detail=document.createElement('p');
+ detail.textContent=[card.domain,card.form||card.type,card.rarity,card.cost==null?null:card.cost+' ☾ base'].filter(Boolean).join(' · ');
+ const stats=document.createElement('p');
+ stats.textContent=live||(card.attack!=null?card.attack+' attack · '+card.health+' health':'');
+ const rules=document.createElement('p');
+ rules.textContent=card.text||'No special ability';
+ const flavour=document.createElement('em');
+ flavour.textContent=card.flavour||'';
+ const label=document.createElement('p');
+ label.textContent=context;
+ label.setAttribute('aria-live','polite');
+ $('browseCards').hidden=!context;
+ $('featuredDetail').replaceChildren(label,cardArtNode(card),name,detail,stats,rules,flavour);
+ const viewer=$('cardViewer');
+ if(!viewer.open)viewer.showModal();
+ viewer.scrollTop=0;
+}
+$('inspectBattle').onclick=()=>{
+ const {active,players,phase}=duel.s;
+ const entries=players[active].hand.map((card,i)=>{
+  const costs=duel.options(i).map(o=>o.cost);
+  const status=phase==='mulligan'?(swaps.has(i)?'Replace':'Keep'):
+   phase==='finished'?'Duel over':costs.length?'Playable from '+Math.min(...costs)+' ☾':'No legal play';
+  return {card,where:'Hand '+(i+1)+' · '+status};
+ });
+ for(const side of [active,1-active]){
+  players[side].board.forEach((m,i)=>{
+   if(!m)return;
+   const where=(side===active?'Your':'Enemy')+' slot '+(i+1);
+   const live=[duel.attackValue(side,i)+' attack',m.hp+' health',m.armour&&m.armour+' armour',m.stalk&&'Hidden'].filter(Boolean).join(' · ');
+   entries.push({card:m.card,where,live});
+  });
+ }
+ if(!entries.length)return;
+ let index=0;
+ function browse(step){
+  index=(index+step+entries.length)%entries.length;
+  const {card,where,live}=entries[index];
+  showCard(card,(index+1)+' / '+entries.length+' · '+where,live);
+ }
+ $('prevCard').onclick=()=>browse(-1);
+ $('nextCard').onclick=()=>browse(1);
+ $('prevCard').disabled=$('nextCard').disabled=entries.length===1;
+ browse(0);
+};
+$('cancelMove').onclick=()=>{
+ selected=pending=null;
+ swaps.clear();
+ render();
+ $('inspectBattle').focus();
+};
 function previewCard(card){
- const item=button('',()=>{
-  const name=document.createElement('h2');
-  name.id='featuredName';
-  name.textContent=card.name;
-  const detail=document.createElement('p');
-  detail.textContent=[card.domain,card.form,card.rarity,card.cost+' ☾'].join(' · ');
-  const rules=document.createElement('p');
-  rules.textContent=card.attack+' attack · '+card.health+' health — '+(card.text||'No special ability');
-  const flavour=document.createElement('em');
-  flavour.textContent=card.flavour;
-  $('featuredDetail').replaceChildren(cardArtNode(card),name,detail,rules,flavour);
-  $('cardViewer').showModal();
- },'preview-card');
+ const item=button('',()=>showCard(card),'preview-card');
  item.dataset.portrait=card.domain.toLowerCase();
  item.setAttribute('aria-label','Inspect '+card.name);
  const name=document.createElement('strong');

@@ -9,7 +9,7 @@
 <meta property="og:description" content="The dark TCG on Midnight. Collect. Evolve. Corrupt. Duel.">
 <meta property="og:image" content="design/key-art.webp">
 <meta name="theme-color" content="#100b19"><link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <div class="moon-glow" aria-hidden="true"></div>
@@ -43,7 +43,7 @@
   </div>
 </section>
 
-<dialog id="cardViewer" aria-labelledby="featuredName"><form method="dialog"><button aria-label="Close card">×</button></form><div id="featuredDetail"></div></dialog>
+<dialog id="cardViewer" aria-labelledby="featuredName"><form method="dialog"><button aria-label="Close card">×</button></form><div id="featuredDetail"></div><div id="browseCards" hidden><button class="btn btn-ghost" id="prevCard">← Previous</button> <button class="btn btn-ghost" id="nextCard">Next →</button></div></dialog>
 <section id="starters" class="section"><p class="kicker">FREE FOREVER / NO WALLET NEEDED</p><h2>Choose your god</h2><p class="demo-note">All six starter decks are unlocked for everyone. Choose a Nightcaller deity and its faction deck to start a duel immediately, or customize your free cards in the Deck Forge. Collectible NFTs are optional.</p><div id="starterDecks" class="starter-grid" aria-label="Free starter decks"></div></section>
 
 <section id="campaign" class="section" aria-labelledby="campaignHeading">
@@ -89,6 +89,7 @@
     <div class="frontline player-line" id="playerLine"></div>
     <div class="relic-row player-relics" id="playerRelics" hidden></div>
     <div class="table-bottom"><div class="caller player"><span id="playerName"></span><strong class="hp"><span id="playerHpLabel">30</span> HP</strong></div><div class="actions"><button class="btn btn-ghost" id="riteBtn">Moonrite · 2☾</button><button class="btn btn-ghost" id="offerBtn" hidden>Blood offering · +2☾</button><button class="btn btn-ghost" id="shardBtn">Eclipse shard</button><button class="btn btn-blood" id="startBtn">Start duel</button><button class="btn btn-blood" id="endTurnBtn">End turn</button></div></div>
+    <div class="actions"><button class="btn btn-ghost" id="inspectBattle">Inspect cards</button><span id="cancelWrap" hidden><button class="btn btn-ghost" id="cancelMove">Cancel selection</button></span></div>
     <div id="hand" class="hand"></div><div id="choices" class="actions"></div>
     <details><summary>Battle chronicle</summary><pre id="history"></pre></details>
   </div>
@@ -159,6 +160,6 @@
 </section>
 
 <footer>NOCTURNALS · Nocturnal Monsters — an original dark TCG on Midnight · Offline prototype, test networks first · © Kshot3000</footer>
-<script type="module" src="app.js?v=16"></script><script type="module" src="ownership/ui.mjs"></script>
+<script type="module" src="app.js?v=17"></script><script type="module" src="ownership/ui.mjs"></script>
 </body>
 </html>

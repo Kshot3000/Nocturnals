@@ -194,8 +194,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .preview-card:is(:hover,:focus-visible){z-index:2;translate:0 -8px;outline:2px solid var(--gold)}
 #cardViewer{background:#15101d;color:var(--ink);text-align:center;width:min(410px,94vw);border:1px solid var(--gold);border-radius:15px}
 #cardViewer::backdrop{background:#04020bee}
-#cardViewer button{position:absolute;right:6px;top:6px;z-index:1;border:1px solid var(--gold);border-radius:50%;background:#100b19;color:white;width:44px;height:44px;font-size:26px;cursor:pointer}
+#cardViewer form button{position:absolute;right:6px;top:6px;z-index:1;border:1px solid var(--gold);border-radius:50%;background:#100b19;color:white;width:44px;height:44px;font-size:26px;cursor:pointer}
 #featuredDetail .card-artlet{height:auto;aspect-ratio:1;position:relative}
+#browseCards{margin-top:1rem}
+#browseCards button{padding:.65rem .9rem}
 #featuredDetail h2{margin-bottom:0;color:var(--gold)}
 @media(max-width:820px){
  .nav{gap:12px;padding:12px}
