@@ -147,3 +147,27 @@ console.log('Relic durability, repair, destruction, Guard bypass, upkeep and loc
  const named=cast('Gravebloom','FN-119',(_d,_p,e)=>{e.hand=[card('FN-017'),card('FN-018')];},1);assert.equal(named.e.hand.length,1);assert.equal(named.e.hand[0].id,'FN-017');assert.equal(named.e.discard.at(-1).id,'FN-018');
 }
 console.log('Seven Nightmares, two-slot decks, once-per-game gate and deterministic effects passed');
+
+// Academy and AI use the same legal, shield-aware direct attack plan.
+{
+ const {d,p,enemy}=setup('Bloodmoon','FN-027');
+ const unit=atk=>({card:cards.find(c=>c.id==='FN-024'),hp:4,atk,ready:true});
+ p.board[0]=unit(2);p.board[2]=unit(5);
+ enemy.hp=5;enemy.shield=2;
+ const before=JSON.stringify(d.s);
+ assert.equal(trainingHint(d).title,'Win in 2 strikes');
+ assert.match(trainingHint(d).hint,/slot 3/);
+ assert.equal(JSON.stringify(d.s),before);
+ enemy.shield=3;assert.deepEqual(d.winningStrikes(),[]);
+ enemy.shield=0;enemy.immune=true;assert.deepEqual(d.winningStrikes(),[]);
+ enemy.immune=false;p.attackLocked=true;assert.deepEqual(d.winningStrikes(),[]);
+ p.attackLocked=false;enemy.board[0]={...unit(2),card:cards.find(c=>c.id==='FN-026')};
+ assert.deepEqual(d.winningStrikes(),[]);
+ enemy.board[0]=null;
+ d.s.active=1;d.s.players.reverse();
+ const hand=p.hand.slice();
+ d.ai();
+ assert.equal(d.s.winner,1);
+ assert.equal(p.board[0].ready,true);
+ assert.deepEqual(p.hand,hand);
+}
