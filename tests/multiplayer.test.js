@@ -1,8 +1,30 @@
+import {readFile} from 'node:fs/promises';
+import {starter} from '../engine.js';
 import assert from 'node:assert/strict';
 import {createMatchServer} from '../server/multiplayer.mjs';
 const server=createMatchServer();await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
 async function req(path,{body,token}={}){const r=await fetch(base+path,{method:body===undefined?'GET':'POST',headers:{...(body===undefined?{}:{'content-type':'application/json'}),...(token?{authorization:'Bearer '+token}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});return [r.status,await r.json()];}
 try{
+ const cards=(await Promise.all(['first-night','awakening'].map(async set=>
+  JSON.parse(await readFile(new URL('../data/'+set+'.json',import.meta.url)))))).flatMap(set=>set.cards);
+ const deck=starter(cards,'Gravebloom').slice(0,28).map(c=>c.id).concat('FN-048');
+ const custom={domain:'Gravebloom',deck};
+ const invalid={domain:'Gravebloom',deck:deck.slice(1)};
+ assert.equal((await req('/api/queue',{body:invalid}))[0],400);
+ const [,host]=await req('/api/rooms',{body:custom});
+ const path='/api/rooms/'+host.room;
+ assert.equal((await req(path+'/join',{body:invalid}))[0],400);
+ const [,guest]=await req(path+'/join',{body:custom});
+ for(const seat of [host,guest]){
+  const [,view]=await req(path+'/state',{token:seat.token});
+  assert.equal(view.hand.length,seat.seat===0?3:4);
+  for(const player of view.players){
+   assert.equal(player.deckCount+player.handCount,29);
+   assert.equal(player.deck,undefined);
+   assert.equal(player.hand,undefined);
+  }
+ }
+ console.log('Weighted custom decks validated for both seats without exposing lists');
  const [status,a]=await req('/api/rooms',{body:{domain:'Gravebloom'}});assert.equal(status,201);const url='/api/rooms/'+a.room;
  assert.equal((await req(url+'/state',{token:a.token}))[1].phase,'waiting');
  assert.equal((await req(url+'/state'))[0],401);

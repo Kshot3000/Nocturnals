@@ -1,4 +1,4 @@
-import {gods,domains} from './engine.js';
+import {gods,domains,starter,validateDeck,deckWeight} from './engine.js';
 import {cardArtNode,renderRelics,showCard} from './card-art.js';
 const $=id=>document.getElementById(id);
 const btn=(text,fn,kind='btn btn-ghost')=>{const b=document.createElement('button');b.className=kind;b.textContent=text;b.onclick=fn;return b;};
@@ -9,7 +9,64 @@ async function request(path,body,auth=session?.token,base='./api/rooms'){
  const res=await fetch(base+path,{method:body===undefined?'GET':'POST',headers:{...(body===undefined?{}:{'content-type':'application/json'}),...(auth?{authorization:'Bearer '+auth}:{})},...(body===undefined?{}:{body:JSON.stringify(body)}),cache:'no-store'});
  let data;try{data=await res.json();}catch{throw Error('Multiplayer server unavailable on this host.');}if(!res.ok)throw Error(data.error||'Request failed');return data;
 }
-function profileBody(){return {domain:$('faction').value,...(profile?.token?{profileToken:profile.token}:{})};}
+let library=[];
+let savedIds=null;
+function updateDeck(){
+ const domain=$('faction').value;
+ const saved=$('deckChoice').value==='saved';
+ const list=$('deckRoster');
+ list.replaceChildren();
+ savedIds=null;
+ if(!library.length){
+  $('deckSummary').textContent='Card data unavailable. Free starters are still available.';
+  return;
+ }
+ try{
+  let deck;
+  if(saved){
+   const raw=localStorage.getItem('nocturnals.deck.v1.'+domain);
+   if(raw===null){
+    $('deckSummary').textContent='No saved deck for '+domain+' on this device. Save one in Deck Forge or choose the free starter.';
+    return;
+   }
+   const ids=JSON.parse(raw);
+   deck=validateDeck(library,domain,ids);
+   savedIds=ids;
+  }else deck=starter(library,domain);
+  const monsters=deck.filter(c=>c.type==='Monster').length;
+  $('deckSummary').textContent=domain+' · '+deck.length+' cards · '+deckWeight(deck)+' slots · '+monsters+' monsters';
+  for(const card of new Set(deck)){
+   const count=deck.filter(c=>c.id===card.id).length;
+   const item=btn('',()=>{$('inspectClock').textContent='';showCard(card);},'forge-card');
+   item.append(cardArtNode(card),count+' × '+card.name+' · '+card.cost+' ☾');
+   const row=document.createElement('div');
+   row.className='deck-row';
+   item.style.gridColumn='1 / -1';
+   row.append(item);
+   list.append(row);
+  }
+ }catch{
+  savedIds=null;
+  $('deckSummary').textContent='Could not load this deck. Check Deck Forge or choose the free starter.';
+ }
+}
+function profileBody(){
+ const body={domain:$('faction').value,...(profile?.token?{profileToken:profile.token}:{})};
+ if($('deckChoice').value==='saved'){
+  if(!savedIds)throw Error('Select a valid saved deck or the free starter.');
+  body.deck=savedIds;
+ }
+ return body;
+}
+$('faction').onchange=$('deckChoice').onchange=updateDeck;
+window.addEventListener('storage',event=>{
+ if(!session&&!$('faction').disabled&&(!event.key||event.key.startsWith('nocturnals.deck.v1.')))updateDeck();
+});
+Promise.all(['first-night','awakening'].map(async set=>{
+ const result=await fetch('./data/'+set+'.json');
+ if(!result.ok)throw Error('Card data unavailable');
+ return (await result.json()).cards;
+})).then(sets=>{library=sets.flat();}).catch(()=>{}).finally(updateDeck);
 async function refreshProfile(){if(!profile)return;try{const record=await request('',undefined,profile.token,'./api/profile');$('profileStats').textContent=record.played+' played · '+record.wins+' wins · '+record.losses+' losses · '+record.draws+' draws';$('profileHistory').replaceChildren();for(const m of record.recent.slice(0,5)){const item=document.createElement('p');item.textContent=(m.winner===-1?'Draw':m.winner===m.seat?'Victory':'Defeat')+' · '+m.first_domain+' vs '+m.second_domain+' · '+m.reason;$('profileHistory').append(item);}$('profileCreate').hidden=true;$('profileRefresh').hidden=false;}catch(e){$('profileStats').textContent='Record unavailable: '+e.message;}}
 $('profileCreate').onclick=async()=>{if(profile)return;$('profileCreate').disabled=true;try{profile=await request('',{},null,'./api/profile');try{localStorage.setItem('nocturnals-profile',JSON.stringify(profile));}catch{}await refreshProfile();}catch(e){$('profileStats').textContent=e.message;}finally{$('profileCreate').disabled=false;}};
 $('profileRefresh').onclick=refreshProfile;
@@ -17,20 +74,20 @@ try{profile=JSON.parse(localStorage.getItem('nocturnals-profile'));if(profile?.t
 function storeSession(value){session=value;try{sessionStorage.setItem('nocturnals-room',JSON.stringify(value));}catch{}}
 function syncClock(s){if(Number.isFinite(s.serverNow))clockOffset=s.serverNow-Date.now();updateClock();}
 function updateClock(){const visible=!!(state?.deadline&&state.phase!=='finished');$('turnClock').hidden=!visible;if(!visible)return;const seconds=Math.max(0,Math.ceil((state.deadline-(Date.now()+clockOffset))/1000));$('turnClockLabel').textContent=(state.active===state.seat?'Your':'Opponent’s')+' clock · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');$('inspectClock').textContent=$('turnClockLabel').textContent;$('turnClock').classList.toggle('clock-urgent',seconds<=15);$('timeoutNotice').textContent=state.notice||'Two consecutive missed turns cause a forfeit.';}
-function open(value){storeSession(value);$('lobby').hidden=true;$('match').hidden=false;$('roomLabel').textContent='Room '+session.room;refresh();clearInterval(timer);timer=setInterval(refresh,1500);clearInterval(clockTimer);clockTimer=setInterval(updateClock,250);}
+function open(value){resetView();storeSession(value);$('lobby').hidden=true;$('match').hidden=false;$('roomLabel').textContent='Room '+session.room;refresh();clearInterval(timer);timer=setInterval(refresh,1500);clearInterval(clockTimer);clockTimer=setInterval(updateClock,250);}
 async function refresh(){if(!session||busy)return;const current=session;try{const next=await request('/'+session.room+'/state');if(current!==session||busy)return;if(!state||next.revision>state.revision){resetView();state=next;render();}syncClock(next);msg('');}catch(e){if(current===session)msg(e.message+' · reconnecting');}}
 async function act(type,args={}){if(!session||!state||busy)return;busy=true;const current=session;try{const next=await request('/'+session.room+'/action',{revision:state.revision,type,...args});if(current===session){resetView();state=next;render();syncClock(next);msg('');}}catch(e){msg(e.message);}finally{busy=false;refresh();}}
 async function enter(join){if(busy)return;busy=true;try{const code=$('room').value.trim().toUpperCase();if(join&&!/^[A-F0-9]{12}$/.test(code))throw Error('Enter a valid room code');const result=await request(join?'/'+code+'/join':'',profileBody(),null);busy=false;open(result);}catch(e){msg(e.message);}finally{busy=false;}}
-function queueControls(waiting){for(const id of ['quickMatch','create','join','faction','room'])$(id).disabled=waiting;$('cancelQueue').hidden=!waiting;}
+function queueControls(waiting){for(const id of ['quickMatch','create','join','faction','deckChoice','room'])$(id).disabled=waiting;$('cancelQueue').hidden=!waiting;}
 function rememberQueue(ticket){queueTicket=ticket;try{if(ticket)sessionStorage.setItem('nocturnals-queue',ticket);else sessionStorage.removeItem('nocturnals-queue');}catch{}}
-function stopQueue(){clearInterval(queueTimer);rememberQueue(null);queueControls(false);}
+function stopQueue(){clearInterval(queueTimer);rememberQueue(null);queueControls(false);updateDeck();}
 function matched(match){stopQueue();open(match);}
 async function queuePoll(){if(!queueTicket||queueBusy)return;queueBusy=true;const ticket=queueTicket;try{const q=await request('/status',undefined,ticket,'./api/queue');if(ticket!==queueTicket)return;if(q.match)matched(q.match);else msg('Searching for a casual opponent…');}catch(e){if(ticket===queueTicket){msg(e.message);if(e.message.includes('expired'))stopQueue();}}finally{queueBusy=false;}}
 $('quickMatch').onclick=async()=>{if(queueBusy||session)return;queueBusy=true;queueControls(true);try{const q=await request('',profileBody(),null,'./api/queue');rememberQueue(q.ticket);if(q.match)matched(q.match);else{msg('Searching for a casual opponent…');queueTimer=setInterval(queuePoll,1500);}}catch(e){stopQueue();msg(e.message);}finally{queueBusy=false;}};
 $('cancelQueue').onclick=async()=>{if(!queueTicket||queueBusy)return;queueBusy=true;try{await request('/cancel',{},queueTicket,'./api/queue');stopQueue();msg('Matchmaking cancelled.');}catch(e){msg(e.message);}finally{queueBusy=false;queuePoll();}};
 $('surrender').onclick=()=>{if(confirm('Surrender this duel?'))act('surrender');};
 $('create').onclick=()=>enter(false);$('join').onclick=()=>enter(true);
-$('leave').onclick=()=>{clearInterval(timer);clearInterval(clockTimer);resetView();session=state=null;try{sessionStorage.removeItem('nocturnals-room');}catch{}$('lobby').hidden=false;$('match').hidden=true;$('arena').hidden=true;msg('Local session ended. The room expires automatically.');};
+$('leave').onclick=()=>{clearInterval(timer);clearInterval(clockTimer);resetView();session=state=null;try{sessionStorage.removeItem('nocturnals-room');}catch{}$('lobby').hidden=false;updateDeck();$('match').hidden=true;$('arena').hidden=true;msg('Local session ended. The room expires automatically.');};
 $('copyRoom').onclick=async()=>{try{await navigator.clipboard.writeText(session.room);msg('Room code copied.');}catch{msg('Share room code '+session.room+' manually.');}};
 const swaps=new Set();
 function resetView(){
