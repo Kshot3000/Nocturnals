@@ -190,8 +190,26 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
   function offer(slot){const p=s.players[s.active];if(!offeringOptions().some(o=>o.slot===slot))return false;p.offered=true;p.moon=Math.min(9,p.moon+2);const name=p.board[slot].card.name;p.board[slot].hp=0;say(p.god.name+' offers '+name+' to the Eclipse');cleanup();return true;}
   function shard(){const p=s.players[s.active];if(s.phase!=='duel'||!p.shard)return false;p.shard=false;p.moon++;return true;}
   function end(){if(s.phase!=='duel')return false;const p=s.players[s.active];for(const m of p.board)if(m?.card.id==='FN-072')ping(s.players[1-s.active],stormDamage(p,1));else if(m?.card.id==='FN-057')s.players.forEach(mill);else if(m?.card.id==='FN-108')for(const ally of p.board)if(ally)ally.hp=Math.min(ally.card.health,ally.hp+1);for(const x of s.players)for(const m of x.board)if(m?.tempAtk){m.atk=Math.max(0,m.atk-m.tempAtk);m.tempAtk=0;}for(const relic of p.relics)if(relic.locked>0)relic.locked--;p.attackLocked=false;p.frenzy=false;p.immune=false;if(p.debt)heroHurt(p,p.debt);p.debt=0;cleanup();if(s.phase==='duel')begin(1-s.active);return true;}
-  function ai(){if(s.active!==1||s.phase!=='duel')return;shard();const gifts=offeringOptions();if(gifts.length&&s.players[1].moon<=2&&s.players[1].hand.some(c=>c.cost>s.players[1].moon&&c.cost<=s.players[1].moon+2)){gifts.sort((a,b)=>s.players[1].board[a.slot].atk-s.players[1].board[b.slot].atk);offer(gifts[0].slot);}for(let n=0;n<30&&s.phase==='duel';n++){let plays=s.players[1].hand.flatMap((c,i)=>options(i).map((o,j)=>({i,j,o,c}))).sort((a,b)=>(b.o.kind==='ascend'?5:0)+b.c.cost-(a.o.kind==='ascend'?5:0)-a.c.cost);if(!plays.length)break;play(plays[0].i,plays[0].j);}for(let i=0;i<5&&s.phase==='duel';i++){const t=targets(i);if(t.length)attack(i,t.includes(-1)?-1:t[0]);}if(s.phase==='duel'){rite(0);end();}}
-  return {s,attackValue:(seat,slot)=>{const p=s.players[seat],m=p.board[slot];return m?attackValue(m,p,s.players[1-seat]):0;},start,options,play,targets,attack,riteOptions,riteCost,rite,offeringOptions,offer,shard,end,ai};
+  // Direct attacks leave board bonuses intact. A Guard bypass lasts one strike.
+  function winningStrikes(){
+    const p=s.players[s.active],e=s.players[1-s.active];
+    if(s.phase!=='duel'||e.immune)return [];
+    const strikes=p.board.flatMap((m,slot)=>targets(slot).includes(-1)?
+      [{slot,power:attackValue(m,p,e)}]:[]).sort((a,b)=>b.power-a.power);
+    if(visible(e).some(m=>has(m,'Guard')))strikes.splice(1);
+    let remaining=e.hp+(e.shield||0);
+    for(const [i,strike] of strikes.entries()){
+      remaining-=strike.power;
+      if(remaining<=0)return strikes.slice(0,i+1);
+    }
+    return [];
+  }
+  function takeWin(){
+    for(const {slot} of winningStrikes())attack(slot,-1);
+    return s.phase==='finished';
+  }
+  function ai(){if(s.active!==1||s.phase!=='duel'||takeWin())return;shard();const gifts=offeringOptions();if(gifts.length&&s.players[1].moon<=2&&s.players[1].hand.some(c=>c.cost>s.players[1].moon&&c.cost<=s.players[1].moon+2)){gifts.sort((a,b)=>s.players[1].board[a.slot].atk-s.players[1].board[b.slot].atk);offer(gifts[0].slot);}for(let n=0;n<30&&s.phase==='duel';n++){let plays=s.players[1].hand.flatMap((c,i)=>options(i).map((o,j)=>({i,j,o,c}))).sort((a,b)=>(b.o.kind==='ascend'?5:0)+b.c.cost-(a.o.kind==='ascend'?5:0)-a.c.cost);if(!plays.length)break;play(plays[0].i,plays[0].j);if(takeWin())return;}for(let i=0;i<5&&s.phase==='duel';i++){const t=targets(i);if(t.length)attack(i,t.includes(-1)?-1:t[0]);}if(s.phase==='duel'){rite(0);end();}}
+  return {s,winningStrikes,attackValue:(seat,slot)=>{const p=s.players[seat],m=p.board[slot];return m?attackValue(m,p,s.players[1-seat]):0;},start,options,play,targets,attack,riteOptions,riteCost,rite,offeringOptions,offer,shard,end,ai};
 }
 
 // Coach observes the same legal actions as the duel UI; it never changes the rules.
@@ -199,6 +217,13 @@ export function trainingHint(duel){
  const {s}=duel,p=s.players[s.active];
  if(s.phase==='finished')return {title:'Duel complete',hint:'Review the battle chronicle, then start another training duel to practice a new god.'};
  if(s.phase==='mulligan')return {title:'Prepare your hand',hint:'Keep inexpensive monsters for early turns. Select unwanted cards to replace them, then Start duel.'};
+ const strikes=duel.winningStrikes();
+ if(strikes.length){
+   const first=strikes[0],shield=s.players[1-s.active].shield||0;
+   return {title:'Win in '+strikes.length+(strikes.length===1?' strike':' strikes'),
+     hint:'Attack the enemy Nightcaller with '+p.board[first.slot].card.name+' in slot '+(first.slot+1)+
+       ' for '+first.power+' attack.'+(shield?' Their shield absorbs '+Math.min(first.power,shield)+'.':'')};
+ }
  const choices=p.hand.flatMap((c,i)=>duel.options(i).map(o=>({c,o})));
  const ascend=choices.find(x=>x.o.kind==='ascend');
  if(ascend)return {title:'Evolve a monster',hint:'Select '+ascend.c.name+' and choose Ascend. Evolution keeps your monster on the battlefield.'};
