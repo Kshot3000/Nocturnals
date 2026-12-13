@@ -73,7 +73,9 @@ $('profileRefresh').onclick=refreshProfile;
 try{profile=JSON.parse(localStorage.getItem('nocturnals-profile'));if(profile?.token)refreshProfile();else profile=null;}catch{profile=null;}
 function storeSession(value){session=value;try{sessionStorage.setItem('nocturnals-room',JSON.stringify(value));}catch{}}
 function syncClock(s){if(Number.isFinite(s.serverNow))clockOffset=s.serverNow-Date.now();updateClock();}
-function updateClock(){const visible=!!(state?.deadline&&state.phase!=='finished');$('turnClock').hidden=!visible;if(!visible)return;const seconds=Math.max(0,Math.ceil((state.deadline-(Date.now()+clockOffset))/1000));$('turnClockLabel').textContent=(state.active===state.seat?'Your':'Opponent’s')+' clock · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');$('inspectClock').textContent=$('turnClockLabel').textContent;$('turnClock').classList.toggle('clock-urgent',seconds<=15);$('timeoutNotice').textContent=state.notice||'Two consecutive missed turns cause a forfeit.';}
+function updateClock(){
+ if(state?.offer&&$('offerTime'))$('offerTime').textContent=Math.max(0,Math.ceil((state.offer.expires-Date.now()-clockOffset)/1000))+'s';
+ const visible=!!(state?.deadline&&state.phase!=='finished');$('turnClock').hidden=!visible;if(!visible)return;const seconds=Math.max(0,Math.ceil((state.deadline-(Date.now()+clockOffset))/1000));$('turnClockLabel').textContent=(state.active===state.seat?'Your':'Opponent’s')+' clock · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');$('inspectClock').textContent=$('turnClockLabel').textContent;$('turnClock').classList.toggle('clock-urgent',seconds<=15);$('timeoutNotice').textContent=state.notice||'Two consecutive missed turns cause a forfeit.';}
 function open(value){resetView();storeSession(value);$('lobby').hidden=true;$('match').hidden=false;$('roomLabel').textContent='Room '+session.room;refresh();clearInterval(timer);timer=setInterval(refresh,1500);clearInterval(clockTimer);clockTimer=setInterval(updateClock,250);}
 async function refresh(){if(!session||busy)return;const current=session;try{const next=await request('/'+session.room+'/state');if(current!==session||busy)return;if(!state||next.revision>state.revision){resetView();state=next;render();}syncClock(next);msg('');}catch(e){if(current===session)msg(e.message+' · reconnecting');}}
 async function act(type,args={}){if(!session||!state||busy)return;busy=true;const current=session;try{const next=await request('/'+session.room+'/action',{revision:state.revision,type,...args});if(current===session){resetView();state=next;render();syncClock(next);msg('');}}catch(e){msg(e.message);}finally{busy=false;refresh();}}
@@ -87,7 +89,7 @@ $('quickMatch').onclick=async()=>{if(queueBusy||session)return;queueBusy=true;qu
 $('cancelQueue').onclick=async()=>{if(!queueTicket||queueBusy)return;queueBusy=true;try{await request('/cancel',{},queueTicket,'./api/queue');stopQueue();msg('Matchmaking cancelled.');}catch(e){msg(e.message);}finally{queueBusy=false;queuePoll();}};
 $('surrender').onclick=()=>{if(confirm('Surrender this duel?'))act('surrender');};
 $('create').onclick=()=>enter(false);$('join').onclick=()=>enter(true);
-$('leave').onclick=()=>{clearInterval(timer);clearInterval(clockTimer);resetView();session=state=null;try{sessionStorage.removeItem('nocturnals-room');}catch{}$('lobby').hidden=false;updateDeck();$('match').hidden=true;$('arena').hidden=true;msg('Local session ended. The room expires automatically.');};
+$('leave').onclick=async()=>{if(busy)return;if(state?.offer){await act('dismissRematch');if(state?.offer||state?.phase!=='finished')return;}clearInterval(timer);clearInterval(clockTimer);resetView();session=state=null;try{sessionStorage.removeItem('nocturnals-room');}catch{}$('lobby').hidden=false;updateDeck();$('match').hidden=true;$('arena').hidden=true;msg('Local session ended. The room expires automatically.');};
 $('copyRoom').onclick=async()=>{try{await navigator.clipboard.writeText(session.room);msg('Room code copied.');}catch{msg('Share room code '+session.room+' manually.');}};
 const swaps=new Set();
 function resetView(){
@@ -128,7 +130,28 @@ $('inspectBattle').onclick=()=>{
  $('prevCard').disabled=$('nextCard').disabled=entries.length===1;
  browse(0);
 };
-function render(){const s=state;if(!s)return;updateClock();if(s.phase==='finished')refreshProfile();$('surrender').hidden=s.phase==='waiting'||s.phase==='finished';$('arena').hidden=s.phase==='waiting';if(s.phase==='waiting'){$('matchStatus').textContent='Waiting for another player. Share your room code.';return;}
+function renderSeries(s){
+ const panel=$('series');
+ panel.replaceChildren();
+ if(!s.series)return;
+ const score=document.createElement('strong');
+ score.textContent='Room score · You '+s.series.you+' – '+s.series.opponent+' Opponent · '+s.series.draws+' drawn';
+ panel.append(score);
+ if(s.phase!=='finished')return;
+ if(!s.offer){
+  panel.append(btn('Request rematch',()=>act('requestRematch'),'btn btn-blood'));
+  return;
+ }
+ const mine=s.offer.from===s.seat;
+ const note=document.createElement('span');
+ note.textContent=mine?'Waiting for opponent':'Rematch offered';
+ const countdown=document.createElement('span');
+ countdown.id='offerTime';
+ panel.append(note,countdown,document.createTextNode('Same decks · '+(s.seat===1?'You go first':'Opponent goes first')));
+ if(!mine)panel.append(btn('Accept rematch',()=>act('acceptRematch'),'btn btn-blood'));
+ panel.append(btn(mine?'Cancel offer':'Decline',()=>act('dismissRematch')));
+}
+function render(){const s=state;if(!s)return;renderSeries(s);updateClock();if(s.phase==='finished')refreshProfile();$('surrender').hidden=s.phase==='waiting'||s.phase==='finished';$('arena').hidden=s.phase==='waiting';if(s.phase==='waiting'){$('matchStatus').textContent='Waiting for another player. Share your room code.';return;}
  renderRelics($('ownRelics'),s.players[s.seat]);renderRelics($('enemyRelics'),s.players[1-s.seat]);
  const p=s.players[s.seat],e=s.players[1-s.seat],a=s.actions;
  $('matchStatus').textContent=s.phase==='finished'?(s.winner==='draw'?'Draw':s.winner===s.seat?'Victory':'Defeat')+(s.notice?' · '+s.notice:''):s.active===s.seat?'Your turn':'Opponent’s turn';
