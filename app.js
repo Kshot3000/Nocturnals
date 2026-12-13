@@ -140,18 +140,101 @@ window.addEventListener('storage', event => {
   refreshChapters(Number($('storyChapter').value));
 });
 window.addEventListener('pagehide',()=>narrator.stop());document.addEventListener('visibilitychange',()=>{if(document.hidden)narrator.stop();});
+const drafts=new Map();
+const deckKey=()=> 'nocturnals.deck.v1.'+deckDomain;
+function loadDeck(){
+ const raw=localStorage.getItem(deckKey());
+ if(raw===null)return null;
+ const ids=JSON.parse(raw);
+ validateDeck(cards,deckDomain,ids);
+ return ids;
+}
+function switchDeck(){
+ deckDomain=$('deckDomain').value;
+ $('deckSearch').value='';
+ $('ownedOnly').checked=false;
+ let message='';
+ deckDraft=drafts.get(deckDomain);
+ if(!deckDraft){
+  try{
+   deckDraft=loadDeck();
+   if(deckDraft)message='Loaded your saved '+deckDomain+' deck.';
+  }catch{message='Could not read this saved deck. Showing the starter.';}
+ }
+ deckDraft??=starter(cards,deckDomain).map(c=>c.id);
+ $('deckMessage').textContent=message;
+ deckRender();
+}
 function deckRender(){
- const pool=cards.filter(c=>supported(c)&&(c.domain===deckDomain||c.domain==='Moonless'));
+ drafts.set(deckDomain,deckDraft);
+ const query=$('deckSearch').value.trim().toLowerCase();
+ const pool=cards.filter(c=>supported(c)&&(c.domain===deckDomain||c.domain==='Moonless')
+  && (!$('ownedOnly').checked||deckDraft.includes(c.id))
+  && [c.name,c.type,c.text,c.domain].join(' ').toLowerCase().includes(query));
  const selected=deckDraft.map(id=>cards.find(c=>c.id===id)),weight=deckWeight(selected);
  $('deckCount').textContent=weight+' / 30 deck slots · '+deckDraft.length+' cards · '+gods[deckDomain].name;
  $('deckPool').replaceChildren();
- for(const c of pool){const count=deckDraft.filter(id=>id===c.id).length,slots=c.type==='Nightmare'?2:1;const row=document.createElement('div');row.className='deck-row';const name=document.createElement('span');name.textContent=c.name+' · '+c.cost+' ☾ · '+c.type+(slots===2?' · 2 slots':'');const sub=button('−',()=>{deckDraft.splice(deckDraft.indexOf(c.id),1);deckRender();});sub.disabled=count===0;sub.ariaLabel='Remove '+c.name;const qty=document.createElement('span');qty.textContent=count+'/'+c.maxCopies;const add=button('+',()=>{deckDraft.push(c.id);deckRender();});add.disabled=count>=c.maxCopies||weight+slots>30;add.ariaLabel='Add '+c.name;row.append(name,sub,qty,add);$('deckPool').append(row);}
- $('deckApply').disabled=weight!==30;
+ if(!pool.length)$('deckPool').textContent='No matching cards. Try another search or show all cards.';
+ for(const c of pool){
+  const count=deckDraft.filter(id=>id===c.id).length,slots=c.type==='Nightmare'?2:1;
+  const row=document.createElement('div');
+  row.className='deck-row';
+  const name=button('',()=>showCard(c),'forge-card');
+  name.append(cardArtNode(c),c.name+' · '+c.cost+' ☾ · '+c.type+(slots===2?' · 2 slots':''));
+  const sub=button('−',()=>edit(-1)),add=button('+',()=>edit(1));
+  function edit(delta){
+   if(delta===1)deckDraft.push(c.id);
+   else deckDraft.splice(deckDraft.indexOf(c.id),1);
+   $('deckMessage').textContent='Unsaved changes for '+deckDomain+'.';
+   deckRender();
+  }
+  sub.disabled=count===0;
+  sub.ariaLabel='Remove '+c.name;
+  add.disabled=count>=c.maxCopies||weight+slots>30;
+  add.ariaLabel='Add '+c.name;
+  const qty=document.createElement('span');
+  qty.textContent=count+'/'+c.maxCopies;
+  row.append(name,sub,qty,add);
+  $('deckPool').append(row);
+ }
+ $('deckSave').disabled=$('deckApply').disabled=weight!==30;
 }
-function deckReset(){deckDomain=$('deckDomain').value;deckDraft=starter(cards,deckDomain).map(c=>c.id);deckRender();}
-$('deckDomain').onchange=deckReset;$('deckReset').onclick=deckReset;$('deckApply').onclick=()=>{try{validateDeck(cards,deckDomain,deckDraft);customDeck={domain:deckDomain,ids:[...deckDraft]};$('domain').value=deckDomain;fresh();$('deckMessage').textContent='Custom deck selected for your next duel.';}catch(e){$('deckMessage').textContent=e.message;}};
+$('deckDomain').onchange=switchDeck;
+$('deckSearch').oninput=deckRender;
+$('ownedOnly').onchange=deckRender;
+$('deckReset').onclick=()=>{
+ deckDraft=starter(cards,deckDomain).map(c=>c.id);
+ deckRender();
+ $('deckMessage').textContent='Starter restored. Your saved deck is unchanged.';
+};
+$('deckSave').onclick=()=>{
+ try{
+  validateDeck(cards,deckDomain,deckDraft);
+  localStorage.setItem(deckKey(),JSON.stringify(deckDraft));
+  $('deckMessage').textContent=deckDomain+' deck saved on this device.';
+ }catch{$('deckMessage').textContent='Save failed. Check device storage. Your draft is still available here.';}
+};
+$('deckLoad').onclick=()=>{
+ try{
+  const ids=loadDeck();
+  if(!ids){$('deckMessage').textContent='No saved deck for '+deckDomain+'.';return;}
+  deckDraft=ids;
+  deckRender();
+  $('deckMessage').textContent='Loaded your saved '+deckDomain+' deck.';
+ }catch{$('deckMessage').textContent='Could not load this deck. Your draft is unchanged.';}
+};
+$('deckApply').onclick=()=>{
+ try{
+  validateDeck(cards,deckDomain,deckDraft);
+  customDeck={domain:deckDomain,ids:[...deckDraft]};
+  $('domain').value=deckDomain;
+  fresh();
+  $('battle').scrollIntoView({block:'start'});
+  $('startBtn').focus({preventScroll:true});
+ }catch(e){$('deckMessage').textContent=e.message;}
+};
 for(const id of ['domain','opponent','deckDomain'])for(const o of $(id).options){const d=o.value;if(gods[d]){o.value=d;o.textContent=gods[d].name+' · '+d;}}
-deckReset();
+switchDeck();
 $('inspectBattle').onclick=()=>{
  const {active,players,phase}=duel.s;
  const entries=players[active].hand.map((card,i)=>{

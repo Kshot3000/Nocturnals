@@ -217,3 +217,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .starter-choice::before{content:"";position:absolute;inset:0 0 auto;height:320px;background:linear-gradient(transparent 55%,#111019),var(--player-arena) center/cover;z-index:-1;mask-image:linear-gradient(black 70%,transparent)}
 .fan .preview-card:first-child strong{padding-right:12%}
 .fan .preview-card:last-child strong{padding-left:12%}
+
+.forge-card{display:flex;align-items:center;gap:8px;text-align:left;min-width:0;overflow-wrap:anywhere;background:transparent;color:var(--ink);font:inherit;font-size:.88rem;border:0;padding:0;cursor:pointer}
+.forge-card:hover{color:var(--gold)}
+.deck-row .forge-card .card-artlet{position:relative;flex:0 0 50px;width:50px;height:50px;margin:0}
+#deckSearch{max-width:100%;padding:.6rem;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+#deckMessage{color:var(--gold);min-height:1.5em}
+@media(max-width:450px){#deckbuilder .market-card{padding:9px}.deck-row{gap:3px;padding:5px}.deck-row .forge-card .card-artlet{flex-basis:36px;width:36px;height:36px}}
