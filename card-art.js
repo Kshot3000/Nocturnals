@@ -3,6 +3,10 @@ const originals=Object.freeze({'FN-033':'design/gravepup.webp','FN-035':'design/
 const firstNightSheets = ['umbral', 'bloodmoon', 'gravebloom', 'abyssal', 'stormhowl', 'ironcrypt'];
 const symbols=Object.freeze({Gravebloom:'♰',Bloodmoon:'☽',Umbral:'◐',Abyssal:'≈',Stormhowl:'ϟ',Ironcrypt:'⬢',Moonless:'◇'});
 export function cardArt(id){
+ if(typeof id==="string" && /^AW-0(2[5-9]|3[0-6])$/.test(id)){
+  const tile=Number(id.slice(3))-25;
+  return {file:"design/twelve-beasts.webp",columns:3,rows:4,column:tile%3,row:Math.floor(tile/3)};
+ }
  if (typeof id !== 'string' || !/^FN-\d{3}$/.test(id)) return null;
  if (Object.hasOwn(originals, id)) return {file: originals[id]};
  const offset = Number(id.slice(3)) - 1;

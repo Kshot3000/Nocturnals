@@ -32,3 +32,10 @@ assert.equal(tiles.size, 96);
 for (const {id, domain} of cards) if (!illustrated.has(domain)) assert.equal(cardArt(id), null);
 for (const id of [null, 'FN-000', 'FN-65', 'FN-0801', 'AW-001', '__proto__']) assert.equal(cardArt(id), null);
 console.log('96 illustrated First Night IDs, six faction masters, atlas positions, assets and offline cache verified');
+for(let i=0;i<12;i++){
+ const art=cardArt('AW-0'+(25+i));
+ assert.deepEqual(art,{file:'design/twelve-beasts.webp',columns:3,rows:4,column:i%3,row:Math.floor(i/3)});
+ assert.ok(existsSync(projectFile(art.file)));
+ assert.ok(offlineCache.includes("'./"+art.file+"'"));
+}
+assert.equal(cardArt('AW-037'),null);
