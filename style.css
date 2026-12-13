@@ -112,12 +112,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .starter-choice{--patron:#c7a86c;min-width:0;isolation:isolate}.starter-choice.gravebloom{--patron:#79c69d}.starter-choice.bloodmoon{--patron:#f1788d}.starter-choice.umbral{--patron:#bd9fee}.starter-choice.abyssal{--patron:#7bd8dc}.starter-choice.stormhowl{--patron:#b0bdfc}.starter-choice.ironcrypt{--patron:#d7b894}.god-sigil{margin:14px auto 18px;display:grid;place-items:center;width:104px;height:104px;border:1px solid var(--patron);border-radius:50%;color:var(--patron);font:64px Georgia,serif;box-shadow:0 0 30px color-mix(in srgb,var(--patron) 20%,transparent),inset 0 0 32px #0009;background:radial-gradient(circle,#ffffff0d,#0004);position:relative}.god-sigil:after{content:"";position:absolute;inset:7px;border:1px dashed var(--patron);border-radius:50%;opacity:.45}.god-title{color:var(--patron);font-family:Georgia,serif;font-style:italic}.god-power{border-left:2px solid var(--patron);padding:10px 12px;background:#0004;font-size:.9rem;line-height:1.5}.battle-controls select{max-width:100%}.caller{max-width:100%;overflow-wrap:anywhere}
 /* Each side of the arena has its own original faction environment. */
 .table{--player-color:#80b992;--enemy-color:#df7b8d;--player-arena:url('design/arenas/gravebloom.svg');--enemy-arena:url('design/arenas/bloodmoon.svg')}
-.table[data-player=gravebloom]{--player-color:#80b992;--player-arena:url('design/arenas/gravebloom.svg')}
-.table[data-player=bloodmoon]{--player-color:#df7b8d;--player-arena:url('design/arenas/bloodmoon.svg')}
-.table[data-player=umbral]{--player-color:#b798e8;--player-arena:url('design/arenas/umbral.svg')}
-.table[data-player=abyssal]{--player-color:#77d2d8;--player-arena:url('design/arenas/abyssal.svg')}
-.table[data-player=stormhowl]{--player-color:#a9bbff;--player-arena:url('design/arenas/stormhowl.svg')}
-.table[data-player=ironcrypt]{--player-color:#cfb28b;--player-arena:url('design/arenas/ironcrypt.svg')}
+.starter-choice.gravebloom,.table[data-player=gravebloom]{--player-color:#80b992;--player-arena:url('design/arenas/gravebloom.svg')}
+.starter-choice.bloodmoon,.table[data-player=bloodmoon]{--player-color:#df7b8d;--player-arena:url('design/arenas/bloodmoon.svg')}
+.starter-choice.umbral,.table[data-player=umbral]{--player-color:#b798e8;--player-arena:url('design/arenas/umbral.svg')}
+.starter-choice.abyssal,.table[data-player=abyssal]{--player-color:#77d2d8;--player-arena:url('design/arenas/abyssal.svg')}
+.starter-choice.stormhowl,.table[data-player=stormhowl]{--player-color:#a9bbff;--player-arena:url('design/arenas/stormhowl.svg')}
+.starter-choice.ironcrypt,.table[data-player=ironcrypt]{--player-color:#cfb28b;--player-arena:url('design/arenas/ironcrypt.svg')}
 .table[data-enemy=gravebloom]{--enemy-color:#80b992;--enemy-arena:url('design/arenas/gravebloom.svg')}
 .table[data-enemy=bloodmoon]{--enemy-color:#df7b8d;--enemy-arena:url('design/arenas/bloodmoon.svg')}
 .table[data-enemy=umbral]{--enemy-color:#b798e8;--enemy-arena:url('design/arenas/umbral.svg')}
@@ -171,3 +171,47 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .story-panel{grid-template-columns:minmax(0,1fr);gap:1rem}
   .story-panel .god-portrait{width:min(100%,145px);justify-self:start}
 }
+
+/* First Night showcase */
+.nav nav{order:3;width:100%;justify-content:space-between;gap:.6rem}
+.hero{display:flex;align-items:flex-end;min-height:600px;isolation:isolate;border:1px solid #dcc19a40}
+.hero-art,.hero-shade{position:absolute;inset:0;height:100%;z-index:-2}
+.hero-shade{z-index:-1;background:linear-gradient(90deg,#090711ed,transparent 65%),linear-gradient(transparent 40%,#090711ed)}
+.hero-copy{position:static;text-align:left;width:53%}
+.hero-copy h1{font-size:clamp(2rem,5.6vw,4.3rem);letter-spacing:.035em}
+.hero-ctas{justify-content:flex-start}
+.hero-note{max-width:45ch}
+.fan{position:absolute;right:5%;bottom:14%;width:39%;display:flex;justify-content:center;align-items:center}
+.preview-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:pointer;min-width:0;color:#fff1db;background:linear-gradient(155deg,var(--portrait-accent),#100c17 60%);padding:5px;border:1px solid #dfbf8d;border-radius:9px;box-shadow:0 8px 22px #000b;font: bold .75rem Georgia,serif}
+.preview-card .card-artlet{width:100%;height:auto;aspect-ratio:1;position:relative}
+.preview-card strong{margin:auto;padding:.6em .1em;overflow-wrap:anywhere}
+.preview-cost{position:absolute;left:-4px;top:-5px;border-radius:50%;background:#150e22;border:1px solid var(--gold);padding:.38em;color:var(--gold)}
+.fan .preview-card{flex:0 0 35%;font-size:clamp(.8rem,1.4vw,1.05rem);aspect-ratio:.74}
+.fan .preview-card:first-child{transform:rotate(-9deg) translateY(9%)}
+.fan .preview-card:last-child{transform:rotate(9deg) translateY(9%)}
+.fan .preview-card:nth-child(2){z-index:1;margin:0 -3%}
+.deck-samples{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:18px 0}
+.preview-card:is(:hover,:focus-visible){z-index:2;translate:0 -8px;outline:2px solid var(--gold)}
+#cardViewer{background:#15101d;color:var(--ink);text-align:center;width:min(410px,94vw);border:1px solid var(--gold);border-radius:15px}
+#cardViewer::backdrop{background:#04020bee}
+#cardViewer button{position:absolute;right:6px;top:6px;z-index:1;border:1px solid var(--gold);border-radius:50%;background:#100b19;color:white;width:44px;height:44px;font-size:26px;cursor:pointer}
+#featuredDetail .card-artlet{height:auto;aspect-ratio:1;position:relative}
+#featuredDetail h2{margin-bottom:0;color:var(--gold)}
+@media(max-width:820px){
+ .nav{gap:12px;padding:12px}
+ .nav nav{flex-wrap:nowrap;overflow:auto;white-space:nowrap;gap:18px;padding:6px 0}
+ .hero{flex-direction:column;align-items:center;padding-top:165px}
+ .hero-art{height:450px;object-position:center top}
+ .hero-shade{background:linear-gradient(transparent 150px,#090711 445px)}
+ .fan{position:static;width:min(80%,350px)}
+ .hero-copy{text-align:center;width:100%;padding:3rem .8rem 1rem}
+ .hero-copy h1{font-size:clamp(2rem,11vw,3.6rem)}
+ .hero-ctas{justify-content:center}
+ .hero-note{margin-inline:auto}
+ .hero .btn{padding:.75rem .9rem;font-size:.9rem}
+}
+@media(prefers-reduced-motion:no-preference){.preview-card{transition:translate .2s}}
+.starter-choice{isolation:isolate}
+.starter-choice::before{content:"";position:absolute;inset:0 0 auto;height:320px;background:linear-gradient(transparent 55%,#111019),var(--player-arena) center/cover;z-index:-1;mask-image:linear-gradient(black 70%,transparent)}
+.fan .preview-card:first-child strong{padding-right:12%}
+.fan .preview-card:last-child strong{padding-left:12%}

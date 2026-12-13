@@ -149,6 +149,33 @@ function deckReset(){deckDomain=$('deckDomain').value;deckDraft=starter(cards,de
 $('deckDomain').onchange=deckReset;$('deckReset').onclick=deckReset;$('deckApply').onclick=()=>{try{validateDeck(cards,deckDomain,deckDraft);customDeck={domain:deckDomain,ids:[...deckDraft]};$('domain').value=deckDomain;fresh();$('deckMessage').textContent='Custom deck selected for your next duel.';}catch(e){$('deckMessage').textContent=e.message;}};
 for(const id of ['domain','opponent','deckDomain'])for(const o of $(id).options){const d=o.value;if(gods[d]){o.value=d;o.textContent=gods[d].name+' · '+d;}}
 deckReset();
+function previewCard(card){
+ const item=button('',()=>{
+  const name=document.createElement('h2');
+  name.id='featuredName';
+  name.textContent=card.name;
+  const detail=document.createElement('p');
+  detail.textContent=[card.domain,card.form,card.rarity,card.cost+' ☾'].join(' · ');
+  const rules=document.createElement('p');
+  rules.textContent=card.attack+' attack · '+card.health+' health — '+(card.text||'No special ability');
+  const flavour=document.createElement('em');
+  flavour.textContent=card.flavour;
+  $('featuredDetail').replaceChildren(cardArtNode(card),name,detail,rules,flavour);
+  $('cardViewer').showModal();
+ },'preview-card');
+ item.dataset.portrait=card.domain.toLowerCase();
+ item.setAttribute('aria-label','Inspect '+card.name);
+ const name=document.createElement('strong');
+ name.textContent=card.name;
+ const cost=document.createElement('span');
+ cost.className='preview-cost';
+ cost.textContent=card.cost+'☾';
+ item.append(cardArtNode(card),name,cost);
+ return item;
+}
+for(const id of ['FN-003','FN-019','FN-067']){
+ $('featuredCards').append(previewCard(cards.find(card=>card.id===id)));
+}
 function renderStarters(){
  $('starterDecks').replaceChildren();
  for(const entry of freeStarters){
@@ -158,7 +185,13 @@ function renderStarters(){
   const description=document.createElement('p');description.textContent=entry.style;
   const counts=document.createElement('p');counts.textContent=deck.length+' cards · '+deck.filter(c=>c.type==='Monster').length+' monsters · '+deck.filter(c=>c.type==='Rite').length+' Rites';
   const play=button('Play free →',()=>{customDeck=null;$('domain').value=entry.domain;$('mode').value='ai';fresh();$('battle').scrollIntoView({block:'start'});$('startBtn').focus({preventScroll:true});},'btn btn-blood');
-  a.append(eyebrow,sigil,h,subtitle,starterName,description,power,counts,play);$('starterDecks').append(a);
+  const samples=document.createElement("div");
+  samples.className="deck-samples";
+  const monsters=deck.filter(c=>c.type==="Monster" && c.domain===entry.domain);
+  for(const card of [...new Set(monsters.map(c=>c.id))].slice(0,3)){
+   samples.append(previewCard(monsters.find(c=>c.id===card)));
+  }
+  a.append(eyebrow,sigil,h,subtitle,samples,starterName,description,power,counts,play);$('starterDecks').append(a);
  }
 }
 renderStarters();
