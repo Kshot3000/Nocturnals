@@ -1,6 +1,6 @@
 import {game,supported,starter,validateDeck,deckWeight,freeStarters,gods,cardPatron,trainingHint} from './engine.js';
 import {createAcademyVoice} from './academy-voice.js';
-import {cardArtNode,renderRelics} from './card-art.js';
+import {cardArtNode,renderRelics,showCard} from './card-art.js';
 import {chapters, createCampaign} from './campaign.js';
 const $=id=>document.getElementById(id);
 const narrator=createAcademyVoice(globalThis,t=>$('voiceStatus').textContent=t);let currentLesson=null;
@@ -152,27 +152,6 @@ function deckReset(){deckDomain=$('deckDomain').value;deckDraft=starter(cards,de
 $('deckDomain').onchange=deckReset;$('deckReset').onclick=deckReset;$('deckApply').onclick=()=>{try{validateDeck(cards,deckDomain,deckDraft);customDeck={domain:deckDomain,ids:[...deckDraft]};$('domain').value=deckDomain;fresh();$('deckMessage').textContent='Custom deck selected for your next duel.';}catch(e){$('deckMessage').textContent=e.message;}};
 for(const id of ['domain','opponent','deckDomain'])for(const o of $(id).options){const d=o.value;if(gods[d]){o.value=d;o.textContent=gods[d].name+' · '+d;}}
 deckReset();
-function showCard(card,context='',live=''){
- const name=document.createElement('h2');
- name.id='featuredName';
- name.textContent=card.name;
- const detail=document.createElement('p');
- detail.textContent=[card.domain,card.form||card.type,card.rarity,card.cost==null?null:card.cost+' ☾ base'].filter(Boolean).join(' · ');
- const stats=document.createElement('p');
- stats.textContent=live||(card.attack!=null?card.attack+' attack · '+card.health+' health':'');
- const rules=document.createElement('p');
- rules.textContent=card.text||'No special ability';
- const flavour=document.createElement('em');
- flavour.textContent=card.flavour||'';
- const label=document.createElement('p');
- label.textContent=context;
- label.setAttribute('aria-live','polite');
- $('browseCards').hidden=!context;
- $('featuredDetail').replaceChildren(label,cardArtNode(card),name,detail,stats,rules,flavour);
- const viewer=$('cardViewer');
- if(!viewer.open)viewer.showModal();
- viewer.scrollTop=0;
-}
 $('inspectBattle').onclick=()=>{
  const {active,players,phase}=duel.s;
  const entries=players[active].hand.map((card,i)=>{

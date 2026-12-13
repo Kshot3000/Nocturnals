@@ -1,5 +1,5 @@
 import {gods,domains} from './engine.js';
-import {cardArtNode,renderRelics} from './card-art.js';
+import {cardArtNode,renderRelics,showCard} from './card-art.js';
 const $=id=>document.getElementById(id);
 const btn=(text,fn,kind='btn btn-ghost')=>{const b=document.createElement('button');b.className=kind;b.textContent=text;b.onclick=fn;return b;};
 for(const d of domains){const o=document.createElement('option');o.value=d;o.textContent=gods[d].name;$('faction').append(o);}
@@ -16,10 +16,10 @@ $('profileRefresh').onclick=refreshProfile;
 try{profile=JSON.parse(localStorage.getItem('nocturnals-profile'));if(profile?.token)refreshProfile();else profile=null;}catch{profile=null;}
 function storeSession(value){session=value;try{sessionStorage.setItem('nocturnals-room',JSON.stringify(value));}catch{}}
 function syncClock(s){if(Number.isFinite(s.serverNow))clockOffset=s.serverNow-Date.now();updateClock();}
-function updateClock(){const visible=!!(state?.deadline&&state.phase!=='finished');$('turnClock').hidden=!visible;if(!visible)return;const seconds=Math.max(0,Math.ceil((state.deadline-(Date.now()+clockOffset))/1000));$('turnClockLabel').textContent=(state.active===state.seat?'Your':'Opponent’s')+' clock · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');$('turnClock').classList.toggle('clock-urgent',seconds<=15);$('timeoutNotice').textContent=state.notice||'Two consecutive missed turns cause a forfeit.';}
+function updateClock(){const visible=!!(state?.deadline&&state.phase!=='finished');$('turnClock').hidden=!visible;if(!visible)return;const seconds=Math.max(0,Math.ceil((state.deadline-(Date.now()+clockOffset))/1000));$('turnClockLabel').textContent=(state.active===state.seat?'Your':'Opponent’s')+' clock · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');$('inspectClock').textContent=$('turnClockLabel').textContent;$('turnClock').classList.toggle('clock-urgent',seconds<=15);$('timeoutNotice').textContent=state.notice||'Two consecutive missed turns cause a forfeit.';}
 function open(value){storeSession(value);$('lobby').hidden=true;$('match').hidden=false;$('roomLabel').textContent='Room '+session.room;refresh();clearInterval(timer);timer=setInterval(refresh,1500);clearInterval(clockTimer);clockTimer=setInterval(updateClock,250);}
-async function refresh(){if(!session||busy)return;const current=session;try{const next=await request('/'+session.room+'/state');if(current!==session||busy)return;if(!state||next.revision>state.revision){pending=null;state=next;render();}syncClock(next);msg('');}catch(e){if(current===session)msg(e.message+' · reconnecting');}}
-async function act(type,args={}){if(!session||!state||busy)return;busy=true;const current=session;try{const next=await request('/'+session.room+'/action',{revision:state.revision,type,...args});if(current===session){state=next;pending=null;render();syncClock(next);msg('');}}catch(e){msg(e.message);}finally{busy=false;refresh();}}
+async function refresh(){if(!session||busy)return;const current=session;try{const next=await request('/'+session.room+'/state');if(current!==session||busy)return;if(!state||next.revision>state.revision){resetView();state=next;render();}syncClock(next);msg('');}catch(e){if(current===session)msg(e.message+' · reconnecting');}}
+async function act(type,args={}){if(!session||!state||busy)return;busy=true;const current=session;try{const next=await request('/'+session.room+'/action',{revision:state.revision,type,...args});if(current===session){resetView();state=next;render();syncClock(next);msg('');}}catch(e){msg(e.message);}finally{busy=false;refresh();}}
 async function enter(join){if(busy)return;busy=true;try{const code=$('room').value.trim().toUpperCase();if(join&&!/^[A-F0-9]{12}$/.test(code))throw Error('Enter a valid room code');const result=await request(join?'/'+code+'/join':'',profileBody(),null);busy=false;open(result);}catch(e){msg(e.message);}finally{busy=false;}}
 function queueControls(waiting){for(const id of ['quickMatch','create','join','faction','room'])$(id).disabled=waiting;$('cancelQueue').hidden=!waiting;}
 function rememberQueue(ticket){queueTicket=ticket;try{if(ticket)sessionStorage.setItem('nocturnals-queue',ticket);else sessionStorage.removeItem('nocturnals-queue');}catch{}}
@@ -30,8 +30,47 @@ $('quickMatch').onclick=async()=>{if(queueBusy||session)return;queueBusy=true;qu
 $('cancelQueue').onclick=async()=>{if(!queueTicket||queueBusy)return;queueBusy=true;try{await request('/cancel',{},queueTicket,'./api/queue');stopQueue();msg('Matchmaking cancelled.');}catch(e){msg(e.message);}finally{queueBusy=false;queuePoll();}};
 $('surrender').onclick=()=>{if(confirm('Surrender this duel?'))act('surrender');};
 $('create').onclick=()=>enter(false);$('join').onclick=()=>enter(true);
-$('leave').onclick=()=>{clearInterval(timer);clearInterval(clockTimer);session=state=pending=null;try{sessionStorage.removeItem('nocturnals-room');}catch{}$('lobby').hidden=false;$('match').hidden=true;$('arena').hidden=true;msg('Local session ended. The room expires automatically.');};
+$('leave').onclick=()=>{clearInterval(timer);clearInterval(clockTimer);resetView();session=state=null;try{sessionStorage.removeItem('nocturnals-room');}catch{}$('lobby').hidden=false;$('match').hidden=true;$('arena').hidden=true;msg('Local session ended. The room expires automatically.');};
 $('copyRoom').onclick=async()=>{try{await navigator.clipboard.writeText(session.room);msg('Room code copied.');}catch{msg('Share room code '+session.room+' manually.');}};
+const swaps=new Set();
+function resetView(){
+ pending=null;
+ swaps.clear();
+ $('cardViewer').close();
+ $('featuredDetail').replaceChildren();
+ $('prevCard').onclick=$('nextCard').onclick=null;
+}
+$('inspectBattle').onclick=()=>{
+ const s=state;
+ const entries=s.hand.map((card,i)=>{
+  const options=s.actions?.plays[i]||[];
+  let status='Waiting';
+  if(s.phase==='finished')status='Duel over';
+  else if(s.actions&&s.phase==='mulligan')status=swaps.has(i)?'Replace':'Keep';
+  else if(s.actions)status=options.length?'Playable from '+Math.min(...options.map(o=>o.cost))+' ☾':'No legal play';
+  return {card,where:'Hand '+(i+1)+' · '+status};
+ });
+ for(const side of [s.seat,1-s.seat]){
+  s.players[side].board.forEach((m,i)=>{
+   if(!m)return;
+   const where=(side===s.seat?'Your':'Enemy')+' slot '+(i+1);
+   const live=[m.atk+' attack',m.hp+' health',m.armour&&m.armour+' armour',m.stalk&&'Hidden'].filter(Boolean).join(' · ');
+   entries.push({card:m.card,where,live});
+  });
+ }
+ if(!entries.length)return;
+ let index=0;
+ function browse(step){
+  index=(index+step+entries.length)%entries.length;
+  const {card,where,live}=entries[index];
+  showCard(card,(index+1)+' / '+entries.length+' · '+where,live);
+  $('inspectClock').textContent=$('turnClock').hidden?'':$('turnClockLabel').textContent;
+ }
+ $('prevCard').onclick=()=>browse(-1);
+ $('nextCard').onclick=()=>browse(1);
+ $('prevCard').disabled=$('nextCard').disabled=entries.length===1;
+ browse(0);
+};
 function render(){const s=state;if(!s)return;updateClock();if(s.phase==='finished')refreshProfile();$('surrender').hidden=s.phase==='waiting'||s.phase==='finished';$('arena').hidden=s.phase==='waiting';if(s.phase==='waiting'){$('matchStatus').textContent='Waiting for another player. Share your room code.';return;}
  renderRelics($('ownRelics'),s.players[s.seat]);renderRelics($('enemyRelics'),s.players[1-s.seat]);
  const p=s.players[s.seat],e=s.players[1-s.seat],a=s.actions;
@@ -41,8 +80,29 @@ function render(){const s=state;if(!s)return;updateClock();if(s.phase==='finishe
  $('ownHero').textContent=p.god.name+' · '+p.hp+' HP · '+p.moon+'☾ · '+p.deckCount+' cards left';$('enemyHero').textContent=e.god.name+' · '+e.hp+' HP · '+e.handCount+' cards in hand';
  $('ownHero').dataset.portrait=p.domain.toLowerCase();$('enemyHero').dataset.portrait=e.domain.toLowerCase();
  for(const [id,who] of [['ownBoard',p],['enemyBoard',e]]){const el=$(id);el.replaceChildren();who.board.forEach((m,i)=>{const b=btn(m?m.card.name+' · '+m.atk+'⚔ '+m.hp+'♥':'Empty',()=>{pending={kind:'attack',slot:i};render();},'slot '+(m?'filled':'empty'));if(m)b.prepend(cardArtNode(m.card));b.disabled=id==='enemyBoard'||!a?.attacks[i]?.length;el.append(b);});}
- $('hand').replaceChildren();s.hand.forEach((c,i)=>{const b=btn(c.name+' · '+c.cost+'☾',()=>{pending={kind:'play',hand:i};render();},'hand-card');b.prepend(cardArtNode(c));b.disabled=!a?.plays[i]?.length;b.title=c.text||c.flavour;$('hand').append(b);});
- const controls=$('actions');controls.replaceChildren();if(a){if(s.phase==='mulligan')controls.append(btn('Begin duel',()=>act('start',{mulligan:[]}), 'btn btn-blood'));if(a.rites.length)controls.append(btn(p.god.power+' · '+a.riteCost+'☾',()=>{pending={kind:'rite'};render();}));if(a.offerings.length)controls.append(btn('Eclipse offering',()=>{pending={kind:'offer'};render();}));if(a.shard)controls.append(btn('Eclipse shard',()=>act('shard')));if(a.end)controls.append(btn('End turn',()=>act('end'),'btn btn-blood'));}
+ const opening=s.phase==='mulligan'&&!!a;
+ $('inspectBattle').disabled=!s.hand.length&&!p.board.some(Boolean)&&!e.board.some(Boolean);
+ $('openingHint').textContent=opening?'Select up to three cards to replace. '+swaps.size+' selected.':'';
+ $('hand').replaceChildren();
+ s.hand.forEach((c,i)=>{
+  const marked=swaps.has(i);
+  const b=btn((marked?'Replace · ':'')+c.name+' · '+c.cost+'☾',()=>{
+   if(busy)return;
+   if(opening){
+    if(marked)swaps.delete(i);
+    else if(swaps.size<3)swaps.add(i);
+   }else pending={kind:'play',hand:i};
+   render();
+   $('hand').children[i]?.focus({preventScroll:true});
+  },'hand-card'+(marked||pending?.hand===i?' chosen':''));
+  if(opening)b.setAttribute('aria-pressed',String(marked));
+  b.prepend(cardArtNode(c));
+  b.disabled=opening?!marked&&swaps.size>=3:!a?.plays[i]?.length;
+  b.title=c.text||c.flavour;
+  $('hand').append(b);
+ });
+ const controls=$('actions');controls.replaceChildren();if(a){if(s.phase==='mulligan')controls.append(btn(swaps.size?'Replace '+swaps.size+' and begin':'Keep all and begin',()=>act('start',{mulligan:[...swaps]}), 'btn btn-blood'));if(a.rites.length)controls.append(btn(p.god.power+' · '+a.riteCost+'☾',()=>{pending={kind:'rite'};render();}));if(a.offerings.length)controls.append(btn('Eclipse offering',()=>{pending={kind:'offer'};render();}));if(a.shard)controls.append(btn('Eclipse shard',()=>act('shard')));if(a.end)controls.append(btn('End turn',()=>act('end'),'btn btn-blood'));}
+ if(pending||swaps.size)controls.append(btn('Cancel selection',()=>{pending=null;swaps.clear();render();}));
  const ch=$('choices');ch.replaceChildren();if(!a||!pending)return;
  if(pending.kind==='play'){const {hand}=pending;const c=s.hand[hand];ch.append(document.createTextNode(c.text||c.flavour||''));a.plays[hand].forEach((o,i)=>ch.append(btn((o.label||o.kind)+(o.slot!==undefined?' slot '+(o.slot+1):'')+(o.offering!==undefined?' offer slot '+(o.offering+1):'')+' · '+o.cost+'☾',()=>act('play',{hand,choice:i}))));}
  if(pending.kind==='attack')for(const target of a.attacks[pending.slot])ch.append(btn(target===-1?'Attack enemy god':'Attack '+e.board[target].card.name,()=>act('attack',{slot:pending.slot,target})));

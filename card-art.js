@@ -29,3 +29,26 @@ export function renderRelics(container,player){
  }
  container.hidden=!container.childElementCount;
 }
+
+export function showCard(card,context='',live=''){
+ const $=id=>document.getElementById(id);
+ const name=document.createElement('h2');
+ name.id='featuredName';
+ name.textContent=card.name;
+ const detail=document.createElement('p');
+ detail.textContent=[card.domain,card.form||card.type,card.rarity,card.cost==null?null:card.cost+' ☾ base'].filter(Boolean).join(' · ');
+ const stats=document.createElement('p');
+ stats.textContent=live||(card.attack!=null?card.attack+' attack · '+card.health+' health':'');
+ const rules=document.createElement('p');
+ rules.textContent=card.text||'No special ability';
+ const flavour=document.createElement('em');
+ flavour.textContent=card.flavour||'';
+ const label=document.createElement('p');
+ label.textContent=context;
+ label.setAttribute('aria-live','polite');
+ $('browseCards').hidden=!context;
+ $('featuredDetail').replaceChildren(label,cardArtNode(card),name,detail,stats,rules,flavour);
+ const viewer=$('cardViewer');
+ if(!viewer.open)viewer.showModal();
+ viewer.scrollTop=0;
+}
