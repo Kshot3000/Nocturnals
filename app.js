@@ -1,3 +1,4 @@
+import {findCards} from './codex.js';
 import {game,supported,starter,validateDeck,deckWeight,freeStarters,gods,cardPatron,trainingHint} from './engine.js';
 import {createAcademyVoice} from './academy-voice.js';
 import {cardArtNode,renderRelics,showCard} from './card-art.js';
@@ -303,8 +304,60 @@ function renderStarters(){
  }
 }
 renderStarters();
-function catalog(){const q=$('search').value.toLowerCase(),d=$('filter').value;const matches=cards.filter(c=>(!d||c.domain===d)&&[c.name,c.text,c.flavour,c.type].join(' ').toLowerCase().includes(q));$('count').textContent=matches.length+' / '+cards.length+' cards';$('catalog').replaceChildren();for(const c of matches){const n=document.createElement('article');n.className='catalog-card';const h=document.createElement('h3');h.textContent=c.name+' · '+c.cost+' ☾';const meta=document.createElement('small');meta.textContent=(cardPatron(c)?.name||'Moonless · All gods')+' / '+c.rarity+' / '+c.type;const t=document.createElement('p');t.textContent=c.text||'No special ability';const f=document.createElement('p');f.textContent=c.flavour;const status=document.createElement('small');status.textContent=supported(c)?'Duel enabled':'Collection preview';n.append(cardArtNode(c),h,meta,t,f,status);$('catalog').append(n);}}
-$('search').oninput=catalog;$('filter').onchange=catalog;catalog();fresh();
+const codexFields=['search','filter','codexType','codexStatus'];
+for(const type of new Set(cards.map(c=>c.type))) $('codexType').add(new Option(type,type));
+let previousScroll=0, previousCard='';
+function catalog(line=''){
+ const grid=$('catalog');
+ const matches=findCards(cards,{query:$('search').value,domain:$('filter').value,
+   type:$('codexType').value,status:$('codexStatus').value,line});
+ $('lineView').hidden=!line;
+ $('lineTitle').textContent=line;
+ $('count').textContent=line ? line+' · '+matches.length+' forms' : matches.length+' / '+cards.length+' cards';
+ grid.replaceChildren();
+ if(!matches.length) grid.textContent='No matching cards. Try resetting the filters.';
+ for(const c of matches){
+   const n=document.createElement('article');
+   n.className='catalog-card';
+   function add(tag,text){
+     const el=document.createElement(tag);
+     el.textContent=text;
+     n.append(el);
+     return el;
+   }
+   n.append(cardArtNode(c));
+   add('h3',c.name+' · '+c.cost+' ☾');
+   add('small',(cardPatron(c)?.name||'Moonless · All gods')+' / '+c.rarity+' / '+c.type);
+   if(c.attack!=null) add('div',[c.form,c.attack+' ATK',c.health+' HP'].filter(Boolean).join(' · ')).className='codex-stats';
+   add('p',c.text||'No special ability');
+   add('p',c.flavour||'');
+   add('small',c.id+' · '+(supported(c)?'Duel enabled':'Collection preview'));
+   if(c.line && !line){
+     const button=add('button','Compare '+c.line);
+     button.id='compare-'+c.id;
+     button.onclick=()=>{
+       previousScroll=grid.scrollTop;
+       previousCard=button.id;
+       catalog(c.line);
+       $('backCodex').focus();
+     };
+   }
+ }
+ grid.scrollTop=0;
+}
+$('backCodex').onclick=()=>{
+ catalog();
+ $('catalog').scrollTop=previousScroll;
+ $(previousCard)?.focus({preventScroll:true});
+};
+$('clearCodex').onclick=()=>{
+ for(const id of codexFields) $(id).value='';
+ catalog();
+ $('search').focus();
+};
+for(const id of codexFields) $(id).oninput=()=>catalog();
+catalog();
+fresh();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn);
 
 // Catalog previews are never presented as active sale listings.

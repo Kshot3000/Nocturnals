@@ -224,3 +224,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 #deckSearch{max-width:100%;padding:.6rem;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px}
 #deckMessage{color:var(--gold);min-height:1.5em}
 @media(max-width:450px){#deckbuilder .market-card{padding:9px}.deck-row{gap:3px;padding:5px}.deck-row .forge-card .card-artlet{flex-basis:36px;width:36px;height:36px}}
+
+#collection .battle-controls{flex-wrap:wrap}
+#lineView{margin:12px 0;color:var(--gold)}
+.codex-stats{color:var(--moon);font-weight:700;margin-top:8px}
+.catalog-card button{display:block;margin-top:12px;width:100%}
+#lineView:not([hidden]) + .catalog{grid-template-columns:repeat(3,minmax(0,1fr));max-height:none}
+@media(max-width:700px){#lineView:not([hidden]) + .catalog{grid-template-columns:1fr}}
