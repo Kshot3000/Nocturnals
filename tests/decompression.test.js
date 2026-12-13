@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {game,starter,validateDeck} from '../engine.js';
+import {MatchRooms} from '../server/matches.mjs';
+
+const cards=JSON.parse(readFileSync(new URL('../data/first-night.json',import.meta.url))).cards;
+const card=id=>cards.find(c=>c.id==='FN-'+id);
+const deck=starter(cards,'Abyssal').map(c=>c.id);
+assert.ok(deck.includes('FN-061')&&!deck.includes('FN-060'));
+deck[deck.indexOf('FN-061')]='FN-060';
+validateDeck(cards,'Abyssal',deck);
+
+// Exercise authoritative options and resolution, including a token born off-turn.
+const rooms=new MatchRooms(cards);
+const a=rooms.create({domain:'Abyssal'}),b=rooms.join(a.room,{domain:'Gravebloom'});
+const state=x=>rooms.state(x.room,x.token);
+const act=(x,type,args={})=>rooms.act(x.room,x.token,{revision:state(x).revision,type,...args});
+const play=(x,choice=0)=>act(x,'play',{hand:0,choice});
+act(a,'start',{mulligan:[]});
+const [p,e]=rooms.rooms.get(a.room).duel.s.players;
+p.hand=[card('053')];p.moon=9;
+play(a);
+act(a,'end');
+e.hand=[card('034')];e.moon=9;
+play(b);
+act(b,'end');
+p.hand=[card('060')];p.moon=9;
+const choices=()=>state(a).actions.plays[0];
+assert.deepEqual(choices(),[]);
+assert.throws(()=>play(a));
+assert.equal(p.moon,9);
+act(a,'attack',{slot:0,target:0});
+assert.ok(e.board[0].token);
+assert.deepEqual(choices().map(o=>[o.side,o.target]),[[1,0]]);
+e.board[0].stalk=true;
+assert.deepEqual(choices(),[]);
+e.board[0].stalk=false;
+e.board[0].armour=5;
+play(a);
+assert.equal(p.moon,6);
+assert.equal(e.board[0],null);
+assert.deepEqual(e.discard.map(c=>c.id),['FN-034']);
+assert.equal(p.discard.at(-1).id,'FN-060');
+
+// Friendly targets are legal, but Academy should never destroy its own fresh unit.
+const d=game(cards,'Abyssal',()=>0.5);
+d.start();
+const [human,bot]=d.s.players;
+human.hand=[card('049'),card('060')];human.moon=9;
+d.play(0);
+assert.equal(d.options(0)[0].side,0);
+d.end();
+bot.hand=[card('049'),card('060')];bot.moon=9;
+d.ai();
+assert.ok(bot.board[0]);
+assert.ok(bot.hand.some(c=>c.id==='FN-060'));
+human.moon=9;
+assert.equal(d.s.active,0);
+assert.ok(human.board[0]);
+assert.deepEqual(d.options(0),[]);
+console.log('Decompression timing, online targeting, token cleanup and Academy passed');
