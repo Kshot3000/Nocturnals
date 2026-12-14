@@ -58,3 +58,24 @@ rows.forEach((names, row) => names.forEach((name, column) => {
   assert.deepEqual(cardArt(id), {file, columns: 3, rows: 4, column, row});
 }));
 console.log('AW-001 through AW-012 portrait names, tile placement, master and cache verified');
+
+const second = [
+  ['Sparksnout', 'Cinderwing', 'Voltback Charger'],
+  ['Bronze Scarab', 'Cryptgate Sentinel', 'Adamant Behemoth'],
+  ['Silence the Watch', 'Crimson Bargain', 'Roots of Remembrance'],
+  ['Receding Tide', 'Forked Lightning', 'Gilded Restoration']
+];
+const secondFile = 'design/awakening-02.webp';
+const png = readFileSync(projectFile('art-source/masters/awakening-02.png'));
+assert.equal(png.readUInt32BE(16)/3, png.readUInt32BE(20)/4);
+assert.ok(existsSync(projectFile(secondFile)));
+assert.ok(offlineCache.includes("'./" + secondFile + "'"));
+second.forEach((names, row) => names.forEach((name, column) => {
+  const id = 'AW-0' + (13 + row * 3 + column);
+  assert.equal(awakening.find(c => c.id === id)?.name, name);
+  assert.deepEqual(cardArt(id), {file:secondFile, columns:3, rows:4, column, row});
+}));
+const artKeys = awakening.map(c => JSON.stringify(cardArt(c.id)));
+assert.ok(!artKeys.includes('null'));
+assert.equal(new Set(artKeys).size, awakening.length);
+console.log('All Awakening cards have distinct illustrations');
