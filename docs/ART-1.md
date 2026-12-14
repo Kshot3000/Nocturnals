@@ -27,11 +27,14 @@ First pieces (in `design/`, live on the website):
 | First Night Abyssal (FN-049–FN-064) | `design/abyssal-cards.webp` | 4×4 illustrated atlas, row-major card ID order |
 | First Night Stormhowl (FN-065–FN-080) | `design/stormhowl-cards.webp` | 4×4 illustrated atlas, row-major card ID order |
 | First Night Ironcrypt (FN-081–FN-096) | `design/ironcrypt-cards.webp` | 4×4 illustrated atlas, row-major card ID order |
+| Moonless monsters (FN-097–FN-108) | `design/moonless-1.webp` | 3×4 in card ID order |
+| Moonless Rites, Relics and Nightmares (FN-109–FN-120) | `design/moonless-2.webp` | 3×4 in card ID order |
+| Awakening (AW-001–AW-036) | `design/awakening-01.webp`, `design/awakening-02.webp`, `design/twelve-beasts.webp` | Three 3×4 sheets in card ID order |
 
 The shared `card-art.js` renderer maps IDs to committed artwork and is used in
 the collection, marketplace preview, hand, and both duel boards. Unillustrated
 cards retain a domain sigil; these are placeholders, not finished art. Current
-coverage is 96 unique illustrated card IDs, 6 deity portraits, and six vector
+coverage is 156 unique illustrated card IDs, 6 deity portraits, and six vector
 arena environments. The 600-card artwork target remains in progress.
 
 ## 2. Card frame system (built to scale)

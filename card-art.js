@@ -12,6 +12,11 @@ export function cardArt(id){
  if (typeof id !== 'string' || !/^FN-\d{3}$/.test(id)) return null;
  if (Object.hasOwn(originals, id)) return {file: originals[id]};
  const offset = Number(id.slice(3)) - 1;
+ if (offset >= 96 && offset < 120) {
+   const tile = (offset - 96) % 12;
+   const file = offset < 108 ? 'design/moonless-1.webp' : 'design/moonless-2.webp';
+   return {file, columns: 3, rows: 4, column: tile % 3, row: Math.floor(tile / 3)};
+ }
  const sheet = firstNightSheets[Math.floor(offset / 16)];
  if (!sheet) return null;
  const tile = offset % 16;

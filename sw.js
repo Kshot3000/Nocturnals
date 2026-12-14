@@ -1,6 +1,7 @@
-const CACHE='nocturnals-first-night-v34';
+const CACHE='nocturnals-first-night-v35';
 const FILES = [
   './codex.js',
+  './design/moonless-1.webp', './design/moonless-2.webp',
   './design/awakening-01.webp',
   './design/awakening-02.webp',
   './design/twelve-beasts.webp',

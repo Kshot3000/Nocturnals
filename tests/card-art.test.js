@@ -29,8 +29,7 @@ for (const domain of illustrated) {
   });
 }
 assert.equal(tiles.size, 96);
-for (const {id, domain} of cards) if (!illustrated.has(domain)) assert.equal(cardArt(id), null);
-for (const id of [null, 'FN-000', 'FN-65', 'FN-0801', 'AW-000', 'AW-01', 'AW-0010', '__proto__']) assert.equal(cardArt(id), null);
+for (const id of [null, "FN-121", "FN-999", 'FN-000', 'FN-65', 'FN-0801', 'AW-000', 'AW-01', 'AW-0010', '__proto__']) assert.equal(cardArt(id), null);
 console.log('96 illustrated First Night IDs, six faction masters, atlas positions, assets and offline cache verified');
 for(let i=0;i<12;i++){
  const art=cardArt('AW-0'+(25+i));
@@ -79,3 +78,34 @@ const artKeys = awakening.map(c => JSON.stringify(cardArt(c.id)));
 assert.ok(!artKeys.includes('null'));
 assert.equal(new Set(artKeys).size, awakening.length);
 console.log('All Awakening cards have distinct illustrations');
+
+const moonless = [
+  ['Doorstep Cat', 'Nameless Guest', 'Polite Skeleton'],
+  ['The Tenant', 'Road Ghost', 'Seventh Child'],
+  ['Blank Page Imp', 'Cold Spot', 'The Understudy'],
+  ['Mirror Twin', 'Lost Umbrella Beast', 'Janitor of the Dark'],
+  ['Salt Line', 'Knock Twice', 'Leave a Light On'],
+  ["Don't Answer", 'Borrowed Time', 'Small Hours'],
+  ['Rule of Three', 'House Key to Nowhere', 'Guest Book'],
+  ['Last Candle', 'It Knows Your Name', 'The Rent Is Due']
+];
+for (const sheet of [1,2]) {
+  const source = readFileSync(projectFile('art-source/masters/moonless-' + sheet + '.png'));
+  assert.equal(source.readUInt32BE(16)/3, source.readUInt32BE(20)/4);
+  const file = 'design/moonless-' + sheet + '.webp';
+  assert.ok(existsSync(projectFile(file)));
+  assert.ok(offlineCache.includes("'./" + file + "'"));
+  moonless.slice((sheet-1)*4, sheet*4).forEach((names,row) => names.forEach((name,column) => {
+    const id = 'FN-' + String(97 + (sheet-1)*12 + row*3 + column).padStart(3,'0');
+    assert.equal(cards.find(c => c.id === id)?.name,name);
+    assert.deepEqual(cardArt(id),{file,columns:3,rows:4,column,row});
+  }));
+}
+const catalog = [...cards,...awakening];
+const assignments = catalog.map(({id}) => {
+  const art = cardArt(id);
+  assert.ok(art, 'Missing artwork for ' + id);
+  return JSON.stringify(art);
+});
+assert.equal(new Set(assignments).size,catalog.length);
+console.log(catalog.length + ' distinct catalog illustrations verified');
