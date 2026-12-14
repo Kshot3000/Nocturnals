@@ -113,7 +113,7 @@ $('inspectBattle').onclick=()=>{
   s.players[side].board.forEach((m,i)=>{
    if(!m)return;
    const where=(side===s.seat?'Your':'Enemy')+' slot '+(i+1);
-   const live=[m.atk+' attack',m.hp+' health',m.armour&&m.armour+' armour',m.stalk&&'Hidden'].filter(Boolean).join(' · ');
+   const live=[m.atk+' attack',m.hp+' health',m.bellBonus&&'Bell +'+m.bellBonus+' max HP',m.armour&&m.armour+' armour',m.stalk&&'Hidden'].filter(Boolean).join(' · ');
    entries.push({card:m.card,where,live});
   });
  }
