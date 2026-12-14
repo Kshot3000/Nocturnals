@@ -187,7 +187,7 @@ The catalog now has 156 cards (120 First Night + 36 Awakening). 142 are
 enabled in the playtest engine. Six new cards per god, with 30 monsters
 and six Rites, are available in the free Deck Forge. The original starter
 set remains the source of all six free starters. The expansion has draft
-balance and 24 remaining placeholder portraits; no expansion NFTs are minted or listed.
+balance and 12 remaining placeholder portraits; no expansion NFTs are minted or listed.
 Fifteen formerly disabled First Night abilities are also now enabled,
 including aura, cost, armour, and spell effects. This is an incremental
 step toward the 600-card target, not a finished competitive card pool.

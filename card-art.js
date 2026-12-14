@@ -3,6 +3,10 @@ const originals=Object.freeze({'FN-033':'design/gravepup.webp','FN-035':'design/
 const firstNightSheets = ['umbral', 'bloodmoon', 'gravebloom', 'abyssal', 'stormhowl', 'ironcrypt'];
 const symbols=Object.freeze({Gravebloom:'♰',Bloodmoon:'☽',Umbral:'◐',Abyssal:'≈',Stormhowl:'ϟ',Ironcrypt:'⬢',Moonless:'◇'});
 export function cardArt(id){
+ if(typeof id==="string" && /^AW-0(0[1-9]|1[0-2])$/.test(id)){
+  const tile=Number(id.slice(3))-1;
+  return {file:"design/awakening-01.webp",columns:3,rows:4,column:tile%3,row:Math.floor(tile/3)};
+ }
  if(typeof id==="string" && /^AW-0(2[5-9]|3[0-6])$/.test(id)){
   const tile=Number(id.slice(3))-25;
   return {file:"design/twelve-beasts.webp",columns:3,rows:4,column:tile%3,row:Math.floor(tile/3)};
