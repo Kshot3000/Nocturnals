@@ -113,7 +113,7 @@ if(pending==='rite'){$('choices').append(document.createTextNode(p.god.descripti
 if(Number.isInteger(pending)){
  const c=p.hand[pending];$('choices').append(document.createTextNode(c.name+' — '+(c.text||c.flavour)+' '));
  duel.options(pending).forEach((o,j)=>{
-  const label=o.kind==='rite'||o.kind==='nightmare'?o.label+' · '+o.cost+' ☾':o.kind==='summon'?(o.label||'Summon')+' · '+o.cost+' ☾':o.kind==='relic'?'Equip Relic · '+o.cost+' ☾':'Ascend slot '+(o.slot+1)+' · '+o.cost+' ☾'+(o.offering===undefined?'':' · Offer slot '+(o.offering+1));
+  const label=o.kind==='rite'||o.kind==='nightmare'?o.label+' · '+o.cost+' ☾':o.kind==='summon'?(o.label||'Summon')+' · '+o.cost+' ☾':o.kind==='relic'?(o.label||'Equip Relic')+' · '+o.cost+' ☾':'Ascend slot '+(o.slot+1)+' · '+o.cost+' ☾'+(o.offering===undefined?'':' · Offer slot '+(o.offering+1));
   const lesson=o.kind==='ascend'?'Evolution':o.kind==='nightmare'?'Nightmare':o.kind==='rite'?'Rite':o.kind==='relic'?'Relic':'Summon';
   $('choices').append(button(label,()=>act(()=>duel.play(pending,j),lesson)));
  });

@@ -32,7 +32,7 @@ export function starter(cards, domain) {
   return validateDeck(cards,domain,deck.map(c=>c.id));
 }
 const allowed = new Set(['AW-001','AW-002','AW-003','AW-004','AW-005','AW-006','AW-007','AW-008','AW-009','AW-010','AW-011','AW-012','AW-013','AW-014','AW-015','AW-016','AW-017','AW-018','AW-019','AW-020','AW-021','AW-022','AW-023','AW-024','FN-003','FN-005','FN-006','FN-037','FN-038','FN-051','FN-057','FN-067','FN-071','FN-074','FN-083','FN-102','FN-109','FN-113','FN-115','FN-001','FN-002','FN-004','FN-010','FN-007','FN-008','FN-009','FN-011','FN-012','FN-013','FN-049','FN-052','FN-054','FN-053','FN-055','FN-056','FN-058','FN-059','FN-061','FN-065','FN-066','FN-070','FN-068','FN-069','FN-072','FN-073','FN-075','FN-076','FN-081','FN-082','FN-084','FN-085','FN-087','FN-088','FN-089','FN-090','FN-091','FN-092','FN-027','FN-028','FN-029','FN-043','FN-044','FN-045','FN-110','FN-111','FN-114','FN-017','FN-018','FN-019','FN-020','FN-021','FN-022','FN-023','FN-024','FN-026','FN-033','FN-034','FN-035','FN-036','FN-039','FN-040','FN-041','FN-042','FN-097','FN-098','FN-099','FN-101','FN-103','FN-104','FN-107','FN-108']);
-for(const id of ['FN-117','FN-105','FN-116','FN-106','FN-062','FN-050','FN-060','FN-014','FN-030','FN-031','FN-047','FN-063','FN-118','FN-016','FN-032','FN-048','FN-064','FN-080','FN-086','FN-093','FN-094','FN-095','FN-096','FN-100','FN-119'])allowed.add(id);
+for(const id of ['FN-078','FN-117','FN-105','FN-116','FN-106','FN-062','FN-050','FN-060','FN-014','FN-030','FN-031','FN-047','FN-063','FN-118','FN-016','FN-032','FN-048','FN-064','FN-080','FN-086','FN-093','FN-094','FN-095','FN-096','FN-100','FN-119'])allowed.add(id);
 for(let i=25;i<=36;i++)allowed.add('AW-0'+i);
 export const supported = c=>allowed.has(c.id);
 export const deckWeight = deck=>deck.reduce((total,c)=>total+(c.type==='Nightmare'?2:1),0);
@@ -102,6 +102,14 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
   const hurt=(m,n)=>{const shield=m.armour??0;const blocked=Math.min(shield,n);m.armour=shield-blocked;m.hp-=n-blocked;return n-blocked;};
   function heroHurt(p,n){
     if(p.immune)return 0;
+    // Lightning Rod Halo takes the first damage to its Nightcaller each turn.
+    const turn=s.players[0].turn+s.players[1].turn;
+    const halo=n>0&&p.relics.find(r=>r.card.id==='FN-078'&&!r.locked&&r.usedTurn!==turn&&p.board.some(m=>m?.id===r.bearer));
+    if(halo){
+      const bearer=p.board.find(m=>m?.id===halo.bearer);halo.usedTurn=turn;
+      hurt(bearer,n);say(halo.card.name+' draws '+n+' damage into '+bearer.card.name+'.');
+      spendDurability(p,halo);return 0;
+    }
     const absorbed=Math.min(p.shield||0,n);
     p.shield=(p.shield||0)-absorbed;
     const hit=n-absorbed;
@@ -184,7 +192,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
   let turnStartSerial=0;
   function begin(i){
     turnStartSerial=s.serial;
-    s.active=i;const p=s.players[i],e=s.players[1-i];p.turn++;s.round=Math.max(...s.players.map(x=>x.turn));s.moonPhase=phaseForRound(s.round);p.summoned=false;p.offered=false;p.played=0;p.immune=false;p.debt=0;p.max=Math.min(9,p.max+1);p.moon=p.max;p.rite=false;p.keyUsed=false;for(const x of s.players)for(const m of x.board)if(m){m.armour=Math.max(armour(m),m.extraArmour||0,x.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);}for(const m of p.board)if(m){delete m.anchored;m.ready=true;m.attacked=false;if(m.stalkUntil===p.turn){m.stalk=false;delete m.stalkUntil;}if(m.armourUntil===p.turn){m.extraArmour=0;m.armour=armour(m);delete m.armourUntil;}}for(const deity of p.board.filter(m=>m?.card.id==='FN-006')){const target=p.board.find(m=>m&&m!==deity&&!m.stalk);if(target)target.stalk=true;}relicUpkeep(p,e);if(s.phase==='finished')return;if(p.skipDraw)p.skipDraw=false;else draw(p);say(p.domain+' · turn '+p.turn);finish();}
+    s.active=i;const p=s.players[i],e=s.players[1-i];p.turn++;s.round=Math.max(...s.players.map(x=>x.turn));s.moonPhase=phaseForRound(s.round);p.summoned=false;p.offered=false;p.played=0;p.immune=false;p.debt=0;p.max=Math.min(9,p.max+1);p.moon=p.max;p.rite=false;p.keyUsed=false;for(const x of s.players)for(const m of x.board)if(m){m.armour=Math.max(armour(m),m.extraArmour||0,x.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);}for(const m of p.board)if(m){delete m.anchored;m.ready=true;m.attacked=false;if(m.stalkUntil===p.turn){m.stalk=false;delete m.stalkUntil;}if(m.armourUntil===p.turn){m.extraArmour=0;m.armour=armour(m);delete m.armourUntil;}}for(const deity of p.board.filter(m=>m?.card.id==='FN-006')){const target=p.board.find(m=>m&&m!==deity&&!m.stalk);if(target)target.stalk=true;}relicUpkeep(p,e);if(s.phase==='finished')return;if(p.skipDraw)p.skipDraw=false;else draw(p);say(p.domain+' · turn '+p.turn);cleanup();}
   for(let i=0;i<3;i++)draw(s.players[0]);for(let i=0;i<4;i++)draw(s.players[1]);s.players[1].shard=true;
   function start(indices=[]){if(s.phase!=='mulligan')return false;const p=s.players[0];const chosen=[...new Set(indices)].filter(i=>Number.isInteger(i)&&i>=0&&i<p.hand.length).sort((a,b)=>b-a);const returned=chosen.map(i=>p.hand.splice(i,1)[0]);for(const c of returned)draw(p);p.deck=shuffle([...p.deck,...returned]);s.phase='duel';begin(0);return true;}
   function spellOptions(c,p,e){
@@ -264,12 +272,12 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
    return choices.length?choices:[{kind:'summon',cost,label:'Summon · No eligible target'}];
  }
  function options(i){const p=s.players[s.active],e=s.players[1-s.active],c=p.hand[i];if(s.phase!=='duel'||!c)return [];if(c.type==='Rite'||c.type==='Nightmare'){if(c.type==='Nightmare'&&p.nightmareUsed)return [];return spellOptions(c,p,e).filter(o=>o.cost<=p.moon).map(o=>c.type==='Nightmare'?{...o,kind:'nightmare'}:o);}const out=[];const tax=c.type==='Monster'?e.board.filter(m=>m?.card.id==='FN-051').length:0;const discount=c.type==='Monster'&&c.keywords.includes('Stalk')&&activeRelic(p,'FN-014')?1:0;
-    const price=Math.max(0,(c.type==='Monster'&&s.moonPhase.name==='Waxing Moon'&&!p.summoned?Math.max(1,c.cost-1):c.cost)+tax-discount);if(c.type==='Relic'){if(p.moon>=price&&p.relics.length<2)out.push({kind:'relic',cost:price});return out;}if(p.moon>=price&&p.board.includes(null)){
+    const price=Math.max(0,(c.type==='Monster'&&s.moonPhase.name==='Waxing Moon'&&!p.summoned?Math.max(1,c.cost-1):c.cost)+tax-discount);if(c.type==='Relic'){if(p.moon>=price&&p.relics.length<2){if(c.id==='FN-078')p.board.forEach((m,bearer)=>{if(m)out.push({kind:'relic',cost:price,bearer,label:'Equip · Bearer '+m.card.name+' · slot '+(bearer+1)});});else out.push({kind:'relic',cost:price});}return out;}if(p.moon>=price&&p.board.includes(null)){
       if(c.id==='FN-050')out.push(...deepcallerOptions(p,e,price));
       else if(c.id==='FN-106')out.push(...mirrorTwinOptions(e,price));
       else if(c.id==='FN-086'&&e.relics.length)e.relics.forEach((r,relic)=>out.push({kind:'summon',cost:price,relic,label:'Lock '+r.card.name}));else out.push({kind:'summon',cost:price,discount});}
     p.board.forEach((m,slot)=>{if(!m||!c.line||c.line!==m.card.line||forms.indexOf(c.form)!==forms.indexOf(m.card.form)+1||m.born>=p.turn)return;const cost=Math.max(1,c.cost-m.card.cost-(s.moonPhase.name==='Full Moon'?1:0));if(cost>p.moon)return;if(c.form!=='Dreadform'||p.turn>=6)out.push({kind:'ascend',slot,cost});else p.board.forEach((other,offering)=>{if(other&&offering!==slot)out.push({kind:'ascend',slot,cost,offering});});});return out;}
-  function play(i,choice=0){const p=s.players[s.active],c=p.hand[i],o=options(i)[choice];if(!o)return false;p.moon-=o.cost;p.hand.splice(i,1);p.played=(p.played||0)+1;if(o.kind==='rite'||o.kind==='nightmare'){cast(c,o,p,s.players[1-s.active]);if(o.kind==='nightmare')p.nightmareUsed=true;stormTrigger(p,c);say(p.domain+(o.kind==='nightmare'?' unleashes ':' casts ')+c.name);cleanup();return true;}if(o.kind==='relic'){p.relics.push({card:c,durability:relicDurability,locked:0});syncBells(p);say(p.domain+' equips '+c.name);return true;}if(o.kind==='summon'){p.summoned=true;if(o.discount)spendDurability(p,activeRelic(p,'FN-014'));const born=p.board.indexOf(null);summon(p,c);const e=s.players[1-s.active];
+  function play(i,choice=0){const p=s.players[s.active],c=p.hand[i],o=options(i)[choice];if(!o)return false;p.moon-=o.cost;p.hand.splice(i,1);p.played=(p.played||0)+1;if(o.kind==='rite'||o.kind==='nightmare'){cast(c,o,p,s.players[1-s.active]);if(o.kind==='nightmare')p.nightmareUsed=true;stormTrigger(p,c);say(p.domain+(o.kind==='nightmare'?' unleashes ':' casts ')+c.name);cleanup();return true;}if(o.kind==='relic'){p.relics.push({card:c,durability:relicDurability,locked:0,...(o.bearer!==undefined?{bearer:p.board[o.bearer].id}:{})});syncBells(p);say(p.domain+' equips '+c.name);return true;}if(o.kind==='summon'){p.summoned=true;if(o.discount)spendDurability(p,activeRelic(p,'FN-014'));const born=p.board.indexOf(null);summon(p,c);const e=s.players[1-s.active];
       if(c.id==='FN-106' && o.target!==undefined && p.board[born]){
         const model=e.board[o.target].card;
         becomeCopy(p,p.board[born],model);

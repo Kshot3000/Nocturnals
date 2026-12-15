@@ -1,9 +1,9 @@
 # Nocturnals collection roadmap
 
-With Guest Book enabled, 148 of 156 cards pass the duel support check. The renderer assigns art to 120 First Night and 36 Awakening cards. Playability and art coverage overlap.
+With Lightning Rod Halo enabled, 149 of 156 cards pass the duel support check. The renderer assigns art to 120 First Night and 36 Awakening cards. Playability and art coverage overlap.
 
 1. All 36 Awakening cards now have artwork. Preserve source art and test each tile assignment.
-2. Implement and test the 8 remaining preview cards, including online resolution, before enabling them.
+2. Implement and test the 7 remaining preview cards, including online resolution, before enabling them.
 3. Expand to 600 with 444 additional designs. Test each batch against all six starters, check evolution paths and ship original art with each form.
 
 ## Saint Line
@@ -29,3 +29,7 @@ When one or more friendly monsters die, each surviving Understudy becomes a copy
 ## Guest Book
 
 While an unlocked Guest Book is in play, the first enemy monster to enter the board, including tokens, makes its controller discard a random card to the Mulch. This happens once per game for each opponent and spends 1 durability. A locked Book or an empty hand does not use up the signature. Ascending is not entering.
+
+## Lightning Rod Halo
+
+Equipping it requires a friendly monster as its bearer. The first damage its Nightcaller would take each turn, on either player's turn and from any source including fatigue, is dealt to the bearer instead (armour applies) and spends 1 durability. Immunity is checked first. While the bearer is gone or the Halo is locked, it does nothing. Turn starts now run a full cleanup, so a bearer killed by fatigue falls at once.
