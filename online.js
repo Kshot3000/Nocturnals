@@ -1,5 +1,6 @@
 import {gods,domains,starter,validateDeck,deckWeight} from './engine.js';
 import {cardArtNode,renderRelics,showCard} from './card-art.js';
+import {mountArena,renderZones,updateArena} from './board.js';
 const $=id=>document.getElementById(id);
 const btn=(text,fn,kind='btn btn-ghost')=>{const b=document.createElement('button');b.className=kind;b.textContent=text;b.onclick=fn;return b;};
 for(const d of domains){const o=document.createElement('option');o.value=d;o.textContent=gods[d].name;$('faction').append(o);}
@@ -155,7 +156,7 @@ function render(){const s=state;if(!s)return;renderSeries(s);updateClock();if(s.
  renderRelics($('ownRelics'),s.players[s.seat]);renderRelics($('enemyRelics'),s.players[1-s.seat]);
  const p=s.players[s.seat],e=s.players[1-s.seat],a=s.actions;
  $('matchStatus').textContent=s.phase==='finished'?(s.winner==='draw'?'Draw':s.winner===s.seat?'Victory':'Defeat')+(s.notice?' · '+s.notice:''):s.active===s.seat?'Your turn':'Opponent’s turn';
- $('arena').dataset.player=p.domain.toLowerCase();$('arena').dataset.enemy=e.domain.toLowerCase();$('arena').dataset.phase=s.moonPhase.name.toLowerCase().replaceAll(' ','-');
+ mountArena($('arena'));updateArena($('arena'),p,e);renderZones($('ownZones'),p,{side:'player'});renderZones($('enemyZones'),e,{side:'enemy'});$('arena').dataset.phase=s.moonPhase.name.toLowerCase().replaceAll(' ','-');
  $('moon').textContent=s.moonPhase.icon+' '+s.moonPhase.name+' · Round '+s.round+' · '+s.moonPhase.rule;
  $('ownHero').textContent=p.god.name+' · '+p.hp+' HP · '+p.moon+'☾ · '+p.deckCount+' cards left';$('enemyHero').textContent=e.god.name+' · '+e.hp+' HP · '+e.handCount+' cards in hand';
  $('ownHero').dataset.portrait=p.domain.toLowerCase();$('enemyHero').dataset.portrait=e.domain.toLowerCase();

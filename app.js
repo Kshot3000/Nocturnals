@@ -2,6 +2,7 @@ import {findCards} from './codex.js';
 import {game,supported,starter,validateDeck,deckWeight,freeStarters,gods,cardPatron,trainingHint} from './engine.js';
 import {createAcademyVoice} from './academy-voice.js';
 import {cardArtNode,renderRelics,showCard} from './card-art.js';
+import {mountArena,renderZones,updateArena} from './board.js';
 import {chapters, createCampaign} from './campaign.js';
 const $=id=>document.getElementById(id);
 const narrator=createAcademyVoice(globalThis,t=>$('voiceStatus').textContent=t);let currentLesson=null;
@@ -97,7 +98,7 @@ $('storyActions').hidden = mode !== 'story';
 $('trainingCoach').hidden = mode !== 'training' && mode !== 'story';
 if (mode === 'story') renderStory();
 if(mode==='training'){$('coachSection').textContent='Nightcaller Academy';const h=pending==='offer'?{title:'Choose an offering',hint:'Select one of your friendly monsters. It is sacrificed for Moonlight.'}:pending==='rite'?{title:'Choose a divine target',hint:p.god.description}:Number.isInteger(pending)&&!mull?{title:'Choose how to play '+p.hand[pending].name,hint:'Review the available summon, ascension, Relic, Rite or once-per-game Nightmare choice.'}:selected!==null?{title:'Choose an attack target',hint:'Select a highlighted enemy monster, or the enemy god when Guard allows.'}:trainingHint(duel);currentLesson=h;narrator.speak(h);voiceControls();$('coachTitle').textContent=h.title;$('coachHint').textContent=h.hint;$('coachProgress').textContent='Practiced: '+(Array.from(milestones).join(' · ')||'none yet')+' | Round '+s.round+' · '+s.moonPhase.name;}
-$('table').dataset.player=p.domain.toLowerCase();$('table').dataset.enemy=e.domain.toLowerCase();$('table').dataset.phase=s.moonPhase.name.toLowerCase().replaceAll(' ','-');$('moonPhase').textContent=s.moonPhase.icon+' '+s.moonPhase.name;$('moonRule').textContent=s.moonPhase.rule;$('offerBtn').disabled=!duel.offeringOptions().length;$('offerBtn').hidden=s.moonPhase.name!=='Eclipse';$('roundLabel').textContent=s.round;
+mountArena($('table'));updateArena($('table'),p,e);renderZones($('playerZones'),p,{side:'player'});renderZones($('enemyZones'),e,{side:'enemy'});$('table').dataset.phase=s.moonPhase.name.toLowerCase().replaceAll(' ','-');$('moonPhase').textContent=s.moonPhase.icon+' '+s.moonPhase.name;$('moonRule').textContent=s.moonPhase.rule;$('offerBtn').disabled=!duel.offeringOptions().length;$('offerBtn').hidden=s.moonPhase.name!=='Eclipse';$('roundLabel').textContent=s.round;
 $('enemyHpLabel').textContent=e.hp;$('playerHpLabel').textContent=p.hp;$('moonLabel').textContent=p.moon+'/'+p.max;$('turnLabel').textContent=p.turn;
 $('enemyName').textContent=e.god.name+' · '+e.deck.length+' cards left';$('playerName').textContent=p.god.name+' · '+p.deck.length+' cards left';$('enemyHero').dataset.portrait=e.domain.toLowerCase();$('playerName').parentElement.dataset.portrait=p.domain.toLowerCase();
 $('logLine').textContent=done?s.log.at(-1):mull?'Choose cards to replace, then enter the Long Night.':pending==='offer'?'Choose a friendly monster to offer.':pending==='rite'?'Choose a target for '+p.god.power+'.':selected!==null?'Choose a highlighted enemy or Nightcaller.':s.log.at(-1)||'Choose an action.';
