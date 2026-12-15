@@ -1,9 +1,9 @@
 # Nocturnals collection roadmap
 
-With The Understudy enabled, 147 of 156 cards pass the duel support check. The renderer assigns art to 120 First Night and 36 Awakening cards. Playability and art coverage overlap.
+With Guest Book enabled, 148 of 156 cards pass the duel support check. The renderer assigns art to 120 First Night and 36 Awakening cards. Playability and art coverage overlap.
 
 1. All 36 Awakening cards now have artwork. Preserve source art and test each tile assignment.
-2. Implement and test the 9 remaining preview cards, including online resolution, before enabling them.
+2. Implement and test the 8 remaining preview cards, including online resolution, before enabling them.
 3. Expand to 600 with 444 additional designs. Test each batch against all six starters, check evolution paths and ship original art with each form.
 
 ## Saint Line
@@ -25,3 +25,7 @@ On your turn, each unlocked House Key may return one friendly Spawn to its owner
 ## The Understudy
 
 When one or more friendly monsters die, each surviving Understudy becomes a copy of the last one to fall in that batch until the end of the current turn, on either player's turn. It keeps its own damage, so a role with less health can kill it. It keeps its readiness: a role never makes it attack twice, and an already-ready Understudy does not trip Anchor Chain again. Enemy deaths and its own death do not trigger it. Mirror Twin and The Understudy share the same copy and revert rules, and both stay out of the free starters.
+
+## Guest Book
+
+While an unlocked Guest Book is in play, the first enemy monster to enter the board, including tokens, makes its controller discard a random card to the Mulch. This happens once per game for each opponent and spends 1 durability. A locked Book or an empty hand does not use up the signature. Ascending is not entering.
