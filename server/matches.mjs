@@ -72,7 +72,7 @@ export class MatchRooms{
  // Never send the other hand or either deck order. Omit internal chronicle
  // because some card effects reveal private information there.
  const publicPlayer=p=>({domain:p.domain,god:p.god,hp:p.hp,moon:p.moon,max:p.max,turn:p.turn,board:p.board.map((m,i)=>m?{...clone(m),atk:d.attackValue(s.players.indexOf(p),i)}:null),relics:clone(p.relics),keyUsed:p.keyUsed,nightmareUsed:p.nightmareUsed,attackLocked:p.attackLocked,handCount:p.hand.length,deckCount:p.deck.length,discardCount:p.discard.length});
- const actions=active&&s.phase!=='finished'?{plays:own.hand.map((_,i)=>d.options(i)),attacks:own.board.map((_,i)=>d.targets(i)),rites:d.riteOptions(),riteCost:d.riteCost(),offerings:d.offeringOptions(),shard:s.phase==='duel'&&own.shard,end:s.phase==='duel'}:null;
+ const actions=active&&s.phase!=='finished'?{plays:own.hand.map((_,i)=>d.options(i)),attacks:own.board.map((_,i)=>d.targets(i)),rites:d.riteOptions(),riteCost:d.riteCost(),relicUses:d.relicActions(),offerings:d.offeringOptions(),shard:s.phase==='duel'&&own.shard,end:s.phase==='duel'}:null;
  return {series:{you:r.seats[seat].wins,opponent:r.seats[1-seat].wins,draws:r.draws},offer:r.offer&&{...r.offer},room:id,seat,revision:r.revision,phase:s.phase,active:s.active,winner:s.winner,round:s.round,moonPhase:s.moonPhase,players:s.players.map(publicPlayer),hand:clone(own.hand),actions,deadline:r.deadline,serverNow:this.now(),missed:clone(r.missed),notice:r.notice};
  }
  act(id,t,{revision,type,hand,choice,slot,target,mulligan}={}){
@@ -88,6 +88,7 @@ export class MatchRooms{
  case 'play':if(integer(hand)&&integer(choice)&&hand>=0&&choice>=0)ok=d.play(hand,choice);break;
  case 'attack':if(integer(slot)&&integer(target)&&slot>=0&&slot<5&&target>=-1&&target<5)ok=d.attack(slot,target);break;
  case 'rite':if(integer(choice)&&choice>=0)ok=d.rite(choice);break;
+ case 'relic':if(integer(choice)&&choice>=0)ok=d.useRelic(choice);break;
  case 'offer':if(integer(slot)&&slot>=0&&slot<5)ok=d.offer(slot);break;
  case 'shard':ok=d.shard();break;
  case 'end':ok=d.end();break;

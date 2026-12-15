@@ -32,7 +32,7 @@ export function starter(cards, domain) {
   return validateDeck(cards,domain,deck.map(c=>c.id));
 }
 const allowed = new Set(['AW-001','AW-002','AW-003','AW-004','AW-005','AW-006','AW-007','AW-008','AW-009','AW-010','AW-011','AW-012','AW-013','AW-014','AW-015','AW-016','AW-017','AW-018','AW-019','AW-020','AW-021','AW-022','AW-023','AW-024','FN-003','FN-005','FN-006','FN-037','FN-038','FN-051','FN-057','FN-067','FN-071','FN-074','FN-083','FN-102','FN-109','FN-113','FN-115','FN-001','FN-002','FN-004','FN-010','FN-007','FN-008','FN-009','FN-011','FN-012','FN-013','FN-049','FN-052','FN-054','FN-053','FN-055','FN-056','FN-058','FN-059','FN-061','FN-065','FN-066','FN-070','FN-068','FN-069','FN-072','FN-073','FN-075','FN-076','FN-081','FN-082','FN-084','FN-085','FN-087','FN-088','FN-089','FN-090','FN-091','FN-092','FN-027','FN-028','FN-029','FN-043','FN-044','FN-045','FN-110','FN-111','FN-114','FN-017','FN-018','FN-019','FN-020','FN-021','FN-022','FN-023','FN-024','FN-026','FN-033','FN-034','FN-035','FN-036','FN-039','FN-040','FN-041','FN-042','FN-097','FN-098','FN-099','FN-101','FN-103','FN-104','FN-107','FN-108']);
-for(const id of ['FN-106','FN-062','FN-050','FN-060','FN-014','FN-030','FN-031','FN-047','FN-063','FN-118','FN-016','FN-032','FN-048','FN-064','FN-080','FN-086','FN-093','FN-094','FN-095','FN-096','FN-100','FN-119'])allowed.add(id);
+for(const id of ['FN-116','FN-106','FN-062','FN-050','FN-060','FN-014','FN-030','FN-031','FN-047','FN-063','FN-118','FN-016','FN-032','FN-048','FN-064','FN-080','FN-086','FN-093','FN-094','FN-095','FN-096','FN-100','FN-119'])allowed.add(id);
 for(let i=25;i<=36;i++)allowed.add('AW-0'+i);
 export const supported = c=>allowed.has(c.id);
 export const deckWeight = deck=>deck.reduce((total,c)=>total+(c.type==='Nightmare'?2:1),0);
@@ -284,6 +284,24 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
       case 'Ironcrypt':targets(0,m=>Math.max(armour(m),m.extraArmour||0)<1);break;
     }return opts;
   }
+  // House Key: each unlocked Key may return one friendly Spawn per turn,
+  // spending 1 durability. Hidden allies count; a token dissolves.
+  function relicActions(){
+    const p=s.players[s.active];if(s.phase!=='duel')return [];
+    const out=[];
+    p.relics.forEach((r,relic)=>{
+      if(r.card.id!=='FN-116'||r.locked||r.usedTurn===p.turn)return;
+      p.board.forEach((m,slot)=>{if(m&&m.card.form==='Spawn')out.push({relic,slot,label:r.card.name+' · Return '+m.card.name+' · slot '+(slot+1)});});
+    });
+    return out;
+  }
+  function useRelic(choice=0){
+    const p=s.players[s.active],o=relicActions()[choice];if(!o)return false;
+    const key=p.relics[o.relic],m=p.board[o.slot];
+    key.usedTurn=p.turn;bounce(p,m);
+    say(m.token?m.card.name+' dissolves.':key.card.name+' returns '+m.card.name+' to hand.');
+    spendDurability(p,key);cleanup();return true;
+  }
   function rite(choice=0){
     const p=s.players[s.active],e=s.players[1-s.active],o=riteOptions()[choice];if(!o)return false;
     const price=riteCost();const owner=o.side===null?null:[p,e][o.side],m=o.slot>=0&&owner?owner.board[o.slot]:null;
@@ -331,7 +349,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
       .filter(({c,o})=>c.id!=='FN-060'||o.side===1)
       .filter(({c,o})=>c.id!=='FN-050'||o.side!==0)
       .sort((a,b)=>(b.o.kind==='ascend'?5:0)+b.c.cost-(a.o.kind==='ascend'?5:0)-a.c.cost);if(!plays.length)break;play(plays[0].i,plays[0].j);if(takeWin())return;}for(let i=0;i<5&&s.phase==='duel';i++){const t=targets(i);if(t.length)attack(i,t.includes(-1)?-1:t[0]);}if(s.phase==='duel'){rite(0);end();}}
-  return {s,winningStrikes,attackValue:(seat,slot)=>{const p=s.players[seat],m=p.board[slot];return m?attackValue(m,p,s.players[1-seat]):0;},start,options,play,targets,attack,riteOptions,riteCost,rite,offeringOptions,offer,shard,end,ai};
+  return {s,winningStrikes,attackValue:(seat,slot)=>{const p=s.players[seat],m=p.board[slot];return m?attackValue(m,p,s.players[1-seat]):0;},start,options,play,targets,attack,riteOptions,riteCost,rite,relicActions,useRelic,offeringOptions,offer,shard,end,ai};
 }
 
 // Coach observes the same legal actions as the duel UI; it never changes the rules.

@@ -1,9 +1,9 @@
 # Nocturnals collection roadmap
 
-With Mirror Twin enabled, 145 of 156 cards pass the duel support check. The renderer assigns art to 120 First Night and 36 Awakening cards. Playability and art coverage overlap.
+With House Key to Nowhere enabled, 146 of 156 cards pass the duel support check. The renderer assigns art to 120 First Night and 36 Awakening cards. Playability and art coverage overlap.
 
 1. All 36 Awakening cards now have artwork. Preserve source art and test each tile assignment.
-2. Implement and test the 11 remaining preview cards, including online resolution, before enabling them.
+2. Implement and test the 10 remaining preview cards, including online resolution, before enabling them.
 3. Expand to 600 with 444 additional designs. Test each batch against all six starters, check evolution paths and ship original art with each form.
 
 ## Saint Line
@@ -17,3 +17,7 @@ Each unlocked Bell adds one current and maximum Health to its controller's Abyss
 ## Mirror Twin
 
 When summoned with a visible enemy monster on the board, Mirror Twin becomes a copy of that monster's printed card until the end of its controller's turn. Hidden enemies cannot be chosen. The copy takes the printed attack, health, keywords and cost, not damage or buffs. Copying a Frenzy monster lets it attack at once. When-played effects of the copied card do not trigger. At end of turn it reverts and keeps the damage it took, so it can die on reverting. If it is returned to hand or dies while copied, Mirror Twin itself goes to hand or the Mulch. It stays out of the free starters and is available in Deck Forge.
+
+## House Key to Nowhere
+
+On your turn, each unlocked House Key may return one friendly Spawn to its owner's hand. Using it costs no Moonlight and spends 1 durability, so a Key lasts three uses. Hidden allies count. A returned token dissolves. A copy is judged by its current form, and Mirror Twin returns as itself. The **Use Relic** button appears in local and online duels when a Key has a legal target. The practice AI does not use Keys yet.

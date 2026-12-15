@@ -181,11 +181,12 @@ function render(){const s=state;if(!s)return;renderSeries(s);updateClock();if(s.
   b.title=c.text||c.flavour;
   $('hand').append(b);
  });
- const controls=$('actions');controls.replaceChildren();if(a){if(s.phase==='mulligan')controls.append(btn(swaps.size?'Replace '+swaps.size+' and begin':'Keep all and begin',()=>act('start',{mulligan:[...swaps]}), 'btn btn-blood'));if(a.rites.length)controls.append(btn(p.god.power+' · '+a.riteCost+'☾',()=>{pending={kind:'rite'};render();}));if(a.offerings.length)controls.append(btn('Eclipse offering',()=>{pending={kind:'offer'};render();}));if(a.shard)controls.append(btn('Eclipse shard',()=>act('shard')));if(a.end)controls.append(btn('End turn',()=>act('end'),'btn btn-blood'));}
+ const controls=$('actions');controls.replaceChildren();if(a){if(s.phase==='mulligan')controls.append(btn(swaps.size?'Replace '+swaps.size+' and begin':'Keep all and begin',()=>act('start',{mulligan:[...swaps]}), 'btn btn-blood'));if(a.rites.length)controls.append(btn(p.god.power+' · '+a.riteCost+'☾',()=>{pending={kind:'rite'};render();}));if(a.offerings.length)controls.append(btn('Eclipse offering',()=>{pending={kind:'offer'};render();}));if(a.relicUses?.length)controls.append(btn('Use Relic',()=>{pending={kind:'relic'};render();}));if(a.shard)controls.append(btn('Eclipse shard',()=>act('shard')));if(a.end)controls.append(btn('End turn',()=>act('end'),'btn btn-blood'));}
  if(pending||swaps.size)controls.append(btn('Cancel selection',()=>{pending=null;swaps.clear();render();}));
  const ch=$('choices');ch.replaceChildren();if(!a||!pending)return;
  if(pending.kind==='play'){const {hand}=pending;const c=s.hand[hand];ch.append(document.createTextNode(c.text||c.flavour||''));a.plays[hand].forEach((o,i)=>ch.append(btn((o.label||o.kind)+(o.slot!==undefined?' slot '+(o.slot+1):'')+(o.offering!==undefined?' offer slot '+(o.offering+1):'')+' · '+o.cost+'☾',()=>act('play',{hand,choice:i}))));}
  if(pending.kind==='attack')for(const target of a.attacks[pending.slot])ch.append(btn(target===-1?'Attack enemy god':'Attack '+e.board[target].card.name,()=>act('attack',{slot:pending.slot,target})));
+ if(pending.kind==='relic')a.relicUses.forEach((o,i)=>ch.append(btn(o.label,()=>act('relic',{choice:i}))));
  if(pending.kind==='rite')a.rites.forEach((o,i)=>ch.append(btn(o.label,()=>act('rite',{choice:i}))));
  if(pending.kind==='offer')a.offerings.forEach(o=>ch.append(btn('Offer '+o.label,()=>act('offer',{slot:o.slot}))));
 }
