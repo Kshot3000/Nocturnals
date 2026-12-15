@@ -319,6 +319,7 @@ function catalog(line=''){
  for(const c of matches){
    const n=document.createElement('article');
    n.className='catalog-card';
+   grid.append(n);
    function add(tag,text){
      const el=document.createElement(tag);
      el.textContent=text;

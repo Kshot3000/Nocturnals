@@ -10,8 +10,10 @@
 <meta property="og:image" content="design/key-art.webp">
 <meta name="theme-color" content="#100b19"><link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="design/theme.css?v=1">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to the game</a>
 <div class="moon-glow" aria-hidden="true"></div>
 
 <header class="nav">
@@ -26,7 +28,7 @@
   <a class="nav-cta" href="#join">Join the Night</a>
 </header>
 
-<section class="hero">
+<section class="hero" id="main" tabindex="-1">
   <img class="hero-art" src="design/key-art.webp" alt="A Nightcaller under a blood moon, surrounded by nocturnal monsters">
   <div class="hero-shade"></div>
   <div class="fan" id="featuredCards" role="group" aria-label="Featured monsters"></div>
@@ -171,6 +173,6 @@
 </section>
 
 <footer>NOCTURNALS · Nocturnal Monsters — an original dark TCG on Midnight · Offline prototype, test networks first · © Kshot3000</footer>
-<script type="module" src="app.js?v=21"></script><script type="module" src="ownership/ui.mjs"></script>
+<script type="module" src="app.js?v=22"></script><script type="module" src="ownership/ui.mjs"></script>
 </body>
 </html>
