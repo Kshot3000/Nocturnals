@@ -183,7 +183,7 @@ native clients cannot host the match API.
 
 ## Awakening of the Gods — first expansion wave
 
-The catalog now has 156 cards (120 First Night + 36 Awakening). 154 are
+The catalog now has 156 cards (120 First Night + 36 Awakening). 155 are
 enabled in the playtest engine. Six new cards per god, with 30 monsters
 and six Rites, are available in the free Deck Forge. The original starter
 set remains the source of all six free starters. The expansion has draft

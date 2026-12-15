@@ -1,9 +1,9 @@
 # Nocturnals collection roadmap
 
-With Skysplit and The Rent Is Due enabled, 154 of 156 cards pass the duel support check. The renderer assigns art to 120 First Night and 36 Awakening cards. Playability and art coverage overlap.
+With Weathervane Crown enabled, 155 of 156 cards pass the duel support check. The renderer assigns art to 120 First Night and 36 Awakening cards. Playability and art coverage overlap.
 
 1. All 36 Awakening cards now have artwork. Preserve source art and test each tile assignment.
-2. Implement and test the 2 remaining preview cards, including online resolution, before enabling them.
+2. Spade of the Patient is the last preview card. No current effect counts Mulch size, so enabling it would do nothing; it waits for a design decision (add cards that count the Mulch, or rewrite its text).
 3. Expand to 600 with 444 additional designs. Test each batch against all six starters, check evolution paths and ship original art with each form.
 
 ## Saint Line
@@ -53,3 +53,7 @@ Some effects now pause the duel for a decision. While one is open, nobody can pl
 **Skysplit** deals its damage one point at a time (4, plus Storm boosts). Each point goes to any visible enemy monster, any friendly monster, or either Nightcaller, and falls take effect between points.
 
 **The Rent Is Due** asks the caster first, then the opponent: pay 4 Health (not damage, so shields, Halos and Last Candle do not help) or sacrifice one of your monsters, which triggers Last Scream. A Nightcaller with no monsters pays automatically, and paying can be lethal. Against the practice AI, the AI answers for itself and waits for your answer when it casts the Rent.
+
+## Weathervane Crown
+
+Random damage effects only hit monsters, and a duel has no pause inside an effect, so the Crown re-rolls for its owner automatically. Once per turn, when its owner's random damage would hit a target without killing it and another target exists, the target is rolled again and the new result stands. This spends 1 durability. Lethal rolls are kept, and a locked Crown does nothing.

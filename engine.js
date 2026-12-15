@@ -32,7 +32,7 @@ export function starter(cards, domain) {
   return validateDeck(cards,domain,deck.map(c=>c.id));
 }
 const allowed = new Set(['AW-001','AW-002','AW-003','AW-004','AW-005','AW-006','AW-007','AW-008','AW-009','AW-010','AW-011','AW-012','AW-013','AW-014','AW-015','AW-016','AW-017','AW-018','AW-019','AW-020','AW-021','AW-022','AW-023','AW-024','FN-003','FN-005','FN-006','FN-037','FN-038','FN-051','FN-057','FN-067','FN-071','FN-074','FN-083','FN-102','FN-109','FN-113','FN-115','FN-001','FN-002','FN-004','FN-010','FN-007','FN-008','FN-009','FN-011','FN-012','FN-013','FN-049','FN-052','FN-054','FN-053','FN-055','FN-056','FN-058','FN-059','FN-061','FN-065','FN-066','FN-070','FN-068','FN-069','FN-072','FN-073','FN-075','FN-076','FN-081','FN-082','FN-084','FN-085','FN-087','FN-088','FN-089','FN-090','FN-091','FN-092','FN-027','FN-028','FN-029','FN-043','FN-044','FN-045','FN-110','FN-111','FN-114','FN-017','FN-018','FN-019','FN-020','FN-021','FN-022','FN-023','FN-024','FN-026','FN-033','FN-034','FN-035','FN-036','FN-039','FN-040','FN-041','FN-042','FN-097','FN-098','FN-099','FN-101','FN-103','FN-104','FN-107','FN-108']);
-for(const id of ['FN-077','FN-120','FN-025','FN-112','FN-015','FN-078','FN-117','FN-105','FN-116','FN-106','FN-062','FN-050','FN-060','FN-014','FN-030','FN-031','FN-047','FN-063','FN-118','FN-016','FN-032','FN-048','FN-064','FN-080','FN-086','FN-093','FN-094','FN-095','FN-096','FN-100','FN-119'])allowed.add(id);
+for(const id of ['FN-079','FN-077','FN-120','FN-025','FN-112','FN-015','FN-078','FN-117','FN-105','FN-116','FN-106','FN-062','FN-050','FN-060','FN-014','FN-030','FN-031','FN-047','FN-063','FN-118','FN-016','FN-032','FN-048','FN-064','FN-080','FN-086','FN-093','FN-094','FN-095','FN-096','FN-100','FN-119'])allowed.add(id);
 for(let i=25;i<=36;i++)allowed.add('AW-0'+i);
 export const supported = c=>allowed.has(c.id);
 export const deckWeight = deck=>deck.reduce((total,c)=>total+(c.type==='Nightmare'?2:1),0);
@@ -125,7 +125,21 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
   const visible=(x)=>x.board.filter(m=>m&&!m.stalk);
   const stormDamage=(p,n)=>n+p.board.filter(m=>m?.card.id==='FN-074').length;
   const mill=p=>{if(p.deck.length)p.discard.push(p.deck.pop());};
-  const ping=(x,n)=>{const a=visible(x);if(a.length)hurt(a[Math.floor(random()*a.length)],n);};
+  // Weathervane Crown: once per turn its owner re-rolls a random hit that
+  // would not be lethal, when another target exists. The new roll stands.
+  const lethal=(m,n)=>n-Math.min(m.armour??0,n)>=m.hp;
+  const ping=(x,n)=>{
+    const a=visible(x);if(!a.length)return;
+    let target=a[Math.floor(random()*a.length)];
+    const owner=s.players[1-s.players.indexOf(x)],turn=s.players[0].turn+s.players[1].turn;
+    const crown=owner.relics.find(r=>r.card.id==='FN-079'&&!r.locked&&r.usedTurn!==turn);
+    if(crown&&a.length>1&&!lethal(target,n)){
+      crown.usedTurn=turn;target=a[Math.floor(random()*a.length)];
+      say(crown.card.name+' turns; the strike veers to '+target.card.name+'.');
+      spendDurability(owner,crown);
+    }
+    hurt(target,n);
+  };
   const bounce=(x,m)=>{x.board[x.board.indexOf(m)]=null;if(!m.token)x.hand.push(m.mirror||m.card);};
   const has=(m,k)=>m && (m.card.keywords.includes(k)||(k==='Guard'&&m.card.id==='FN-026'));
   const destroyRelic=(owner,relic)=>{const i=owner.relics.indexOf(relic);if(i<0)return false;owner.relics.splice(i,1);syncBells(owner);owner.discard.push(relic.card);say(relic.card.name+' breaks.');for(const m of owner.board)if(m?.card.id==='FN-089')draw(owner);return true;};
