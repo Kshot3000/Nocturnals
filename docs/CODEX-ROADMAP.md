@@ -1,9 +1,9 @@
 # Nocturnals collection roadmap
 
-With House Key to Nowhere enabled, 146 of 156 cards pass the duel support check. The renderer assigns art to 120 First Night and 36 Awakening cards. Playability and art coverage overlap.
+With The Understudy enabled, 147 of 156 cards pass the duel support check. The renderer assigns art to 120 First Night and 36 Awakening cards. Playability and art coverage overlap.
 
 1. All 36 Awakening cards now have artwork. Preserve source art and test each tile assignment.
-2. Implement and test the 10 remaining preview cards, including online resolution, before enabling them.
+2. Implement and test the 9 remaining preview cards, including online resolution, before enabling them.
 3. Expand to 600 with 444 additional designs. Test each batch against all six starters, check evolution paths and ship original art with each form.
 
 ## Saint Line
@@ -21,3 +21,7 @@ When summoned with a visible enemy monster on the board, Mirror Twin becomes a c
 ## House Key to Nowhere
 
 On your turn, each unlocked House Key may return one friendly Spawn to its owner's hand. Using it costs no Moonlight and spends 1 durability, so a Key lasts three uses. Hidden allies count. A returned token dissolves. A copy is judged by its current form, and Mirror Twin returns as itself. The **Use Relic** button appears in local and online duels when a Key has a legal target. The practice AI does not use Keys yet.
+
+## The Understudy
+
+When one or more friendly monsters die, each surviving Understudy becomes a copy of the last one to fall in that batch until the end of the current turn, on either player's turn. It keeps its own damage, so a role with less health can kill it. It keeps its readiness: a role never makes it attack twice, and an already-ready Understudy does not trip Anchor Chain again. Enemy deaths and its own death do not trigger it. Mirror Twin and The Understudy share the same copy and revert rules, and both stay out of the free starters.

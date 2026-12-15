@@ -22,7 +22,7 @@ export function phaseForRound(round){return moonPhases[(Math.max(1,round)-1)%moo
 const forms = ['Spawn','Stalker','Dreadform'];
 export function starter(cards, domain) {
   // Start with monsters, add supported faction Rites and neutral reinforcements; no unsupported text is silently enabled.
-  const pool = cards.filter(c=>c.set==='First Night'&&c.type==='Monster' && (c.domain===domain || c.domain==='Moonless') && (c.id!=='FN-100'||domain==='Ironcrypt') && c.id!=='FN-106' && supported(c));
+  const pool = cards.filter(c=>c.set==='First Night'&&c.type==='Monster' && (c.domain===domain || c.domain==='Moonless') && (c.id!=='FN-100'||domain==='Ironcrypt') && !['FN-105','FN-106'].includes(c.id) && supported(c));
   const deck=[];
   const rites=cards.filter(c=>c.set==='First Night'&&c.type==='Rite'&&c.domain===domain&&c.id!=='FN-060'&&supported(c)).slice(0,2).flatMap(c=>[c,c]);
   const relics=cards.filter(c=>c.set==='First Night'&&c.type==='Relic'&&c.domain===domain&&['FN-094','FN-095'].includes(c.id));
@@ -32,7 +32,7 @@ export function starter(cards, domain) {
   return validateDeck(cards,domain,deck.map(c=>c.id));
 }
 const allowed = new Set(['AW-001','AW-002','AW-003','AW-004','AW-005','AW-006','AW-007','AW-008','AW-009','AW-010','AW-011','AW-012','AW-013','AW-014','AW-015','AW-016','AW-017','AW-018','AW-019','AW-020','AW-021','AW-022','AW-023','AW-024','FN-003','FN-005','FN-006','FN-037','FN-038','FN-051','FN-057','FN-067','FN-071','FN-074','FN-083','FN-102','FN-109','FN-113','FN-115','FN-001','FN-002','FN-004','FN-010','FN-007','FN-008','FN-009','FN-011','FN-012','FN-013','FN-049','FN-052','FN-054','FN-053','FN-055','FN-056','FN-058','FN-059','FN-061','FN-065','FN-066','FN-070','FN-068','FN-069','FN-072','FN-073','FN-075','FN-076','FN-081','FN-082','FN-084','FN-085','FN-087','FN-088','FN-089','FN-090','FN-091','FN-092','FN-027','FN-028','FN-029','FN-043','FN-044','FN-045','FN-110','FN-111','FN-114','FN-017','FN-018','FN-019','FN-020','FN-021','FN-022','FN-023','FN-024','FN-026','FN-033','FN-034','FN-035','FN-036','FN-039','FN-040','FN-041','FN-042','FN-097','FN-098','FN-099','FN-101','FN-103','FN-104','FN-107','FN-108']);
-for(const id of ['FN-116','FN-106','FN-062','FN-050','FN-060','FN-014','FN-030','FN-031','FN-047','FN-063','FN-118','FN-016','FN-032','FN-048','FN-064','FN-080','FN-086','FN-093','FN-094','FN-095','FN-096','FN-100','FN-119'])allowed.add(id);
+for(const id of ['FN-105','FN-116','FN-106','FN-062','FN-050','FN-060','FN-014','FN-030','FN-031','FN-047','FN-063','FN-118','FN-016','FN-032','FN-048','FN-064','FN-080','FN-086','FN-093','FN-094','FN-095','FN-096','FN-100','FN-119'])allowed.add(id);
 for(let i=25;i<=36;i++)allowed.add('AW-0'+i);
 export const supported = c=>allowed.has(c.id);
 export const deckWeight = deck=>deck.reduce((total,c)=>total+(c.type==='Nightmare'?2:1),0);
@@ -69,10 +69,11 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
   // copy keeps its own unit, takes Bell bonuses for the copied domain and
   // reverts at end of turn with its damage carried over.
   function becomeCopy(p,m,c){
-    m.mirror=m.mirror||m.card;m.card=c;m.atk=c.attack;m.hp=c.health+(m.bellBonus||0);
-    m.stalk=c.keywords.includes('Stalk');m.ready=!!p.frenzy||c.keywords.includes('Frenzy');
+    const damage=maxHealth(m)-m.hp,wasReady=m.ready;
+    m.mirror=m.mirror||m.card;m.card=c;m.atk=c.attack+(m.tempAtk||0);m.hp=c.health+(m.bellBonus||0)-damage;
+    m.stalk=c.keywords.includes('Stalk')&&!m.attacked;m.ready=m.ready||(!m.attacked&&(!!p.frenzy||c.keywords.includes('Frenzy')));
     m.armour=Math.max(armour(m),p.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);
-    syncBells(p);checkChain(p,m);
+    syncBells(p);if(!wasReady)checkChain(p,m);
   }
   function revertCopies(){
     for(const p of s.players)for(const m of p.board){
@@ -160,6 +161,13 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
       for(const g of p.board)if(g?.card.id==='FN-040')draw(p);
       for(const g of e.board)if(g?.card.id==='FN-019')heal(e,2);else if(g?.card.id==='FN-069')draw(e);
     }
+    // The Understudy takes the role of the last friendly monster to fall in
+    // the batch, keeping its own damage, until end of turn.
+    for(const [pi,p] of s.players.entries()){
+      const fallen=dead.filter(x=>x.pi===pi).at(-1);if(!fallen)continue;
+      for(const u of p.board)if(u&&u.hp>0&&(u.mirror||u.card).id==='FN-105'){becomeCopy(p,u,fallen.m.card);say('The Understudy takes the role of '+fallen.m.card.name+'.');}
+    }
+    if(s.players.some(p=>p.board.some(m=>m&&m.hp<=0)))return cleanup();
     finish();
   }
   // A turn spans both boards. Ascending keeps the same unit ID, unlike a fresh summon.
