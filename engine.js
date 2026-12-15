@@ -37,8 +37,9 @@ for(const id of ['FN-062','FN-050','FN-060','FN-014','FN-030','FN-031','FN-047',
 for(let i=25;i<=36;i++)allowed.add('AW-0'+i);
 // The Witching Hour uses only generic stats, keywords and evolution lines.
 for(let i=1;i<=120;i++)allowed.add('WH-'+String(i).padStart(3,'0'));
-// The Long Procession uses only generic keywords and data-driven effects (effects.js).
-for(let i=1;i<=120;i++)allowed.add('LP-'+String(i).padStart(3,'0'));
+// The Long Procession, The Lantern Fair and Before Dawn use only generic
+// keywords and data-driven effects (effects.js).
+for(const [prefix,count] of [['LP',120],['LF',120],['BD',84]])for(let i=1;i<=count;i++)allowed.add(prefix+'-'+String(i).padStart(3,'0'));
 export const supported = c=>allowed.has(c.id);
 export const deckWeight = deck=>deck.reduce((total,c)=>total+(c.type==='Nightmare'?2:1),0);
 export function validateDeck(cards,domain,ids){

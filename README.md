@@ -181,6 +181,14 @@ Ranked matchmaking, secure account recovery, second-player mulligan and
 durable cross-device reconnect remain open. Static GitHub Pages and offline
 native clients cannot host the match API.
 
+## 600 cards — The Lantern Fair and Before Dawn
+
+The Lantern Fair (`LF-001`–`LF-120`) and Before Dawn (`BD-001`–`BD-084`) bring
+the catalog to **600 designed cards**. All 444 cards added after Awakening are
+duel-enabled offline, in the Deck Forge and in private multiplayer. Their
+illustrations are still to come. See
+[docs/LANTERN-FAIR-AND-BEFORE-DAWN.md](docs/LANTERN-FAIR-AND-BEFORE-DAWN.md).
+
 ## The Long Procession — fourth card wave
 
 120 more cards (`LP-001`–`LP-120`) bring the catalog to 396, with 384

@@ -103,6 +103,8 @@ EFFECT_KINDS = json.loads(subprocess.run(
 WAVES = [  # file, set name, id prefix, cards per god, Moonless cards, effects allowed
     ("witching-hour", "The Witching Hour", "WH", 18, 12, False),
     ("long-procession", "The Long Procession", "LP", 18, 12, True),
+    ("lantern-fair", "The Lantern Fair", "LF", 18, 12, True),
+    ("before-dawn", "Before Dawn", "BD", 12, 12, True),
 ]
 waves = {f: json.loads((ROOT / "data" / (f + ".json")).read_text())["cards"] for f, *_ in WAVES}
 catalog = cards + awakening + [c for w in waves.values() for c in w]

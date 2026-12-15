@@ -62,7 +62,7 @@ $('faction').onchange=$('deckChoice').onchange=updateDeck;
 window.addEventListener('storage',event=>{
  if(!session&&!$('faction').disabled&&(!event.key||event.key.startsWith('nocturnals.deck.v1.')))updateDeck();
 });
-Promise.all(['first-night','awakening','witching-hour','long-procession'].map(async set=>{
+Promise.all(['first-night','awakening','witching-hour','long-procession','lantern-fair','before-dawn'].map(async set=>{
  const result=await fetch('./data/'+set+'.json');
  if(!result.ok)throw Error('Card data unavailable');
  return (await result.json()).cards;

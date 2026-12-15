@@ -48,7 +48,7 @@ try{
    if(current.phase==='duel')await act('end');
  }
  assert.equal(current.phase,'finished');
- assert.equal((await fetch(base+'/online.html')).status,200);
+ assert.equal((await fetch(base+'/online.html')).status,200);for(const file of ['effects.js','data/witching-hour.json','data/long-procession.json','data/lantern-fair.json','data/before-dawn.json'])assert.equal((await fetch(base+'/'+file)).status,200,file);
  const [queued,q1]=await req('/api/queue',{body:{domain:'Umbral'}});assert.equal(queued,201);assert.equal(q1.status,'waiting');
  assert.equal((await req('/api/queue/status',{token:'f'.repeat(64)}))[0],404);
  const [queued2,q2]=await req('/api/queue',{body:{domain:'Ironcrypt'}});assert.equal(queued2,201);assert.equal(q2.status,'matched');

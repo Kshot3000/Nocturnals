@@ -11,7 +11,7 @@ const FILES = [
   './design/nightcallers.webp',
   './design/arenas/gravebloom.svg', './design/arenas/bloodmoon.svg', './design/arenas/umbral.svg',
   './design/arenas/abyssal.svg', './design/arenas/stormhowl.svg', './design/arenas/ironcrypt.svg',
-  './data/first-night.json', './data/awakening.json', './data/witching-hour.json', './data/long-procession.json', './design/key-art.webp',
+  './data/first-night.json', './data/awakening.json', './data/witching-hour.json', './data/long-procession.json', './data/lantern-fair.json', './data/before-dawn.json', './design/key-art.webp',
   './design/gravepup.webp', './design/undertaker-wolf.webp', './design/icon-192.png', './design/icon-512.png',
   './manifest.webmanifest', './ownership/ui.mjs', './ownership/wallets.mjs', './ownership/registry.json',
   './payments/config.json', './payments/validate.mjs'
