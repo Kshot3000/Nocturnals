@@ -4,7 +4,7 @@ With Diving Bell enabled, 144 of 156 cards pass the duel support check. The rend
 
 1. All 36 Awakening cards now have artwork. Preserve source art and test each tile assignment.
 2. Implement and test the 12 preview cards, including online resolution, before enabling them.
-3. Expand to 600 with 444 additional designs. Test each batch against all six starters, check evolution paths and ship original art with each form.
+3. Expand to 600 with 444 additional designs. The Witching Hour adds 120 playable monsters (see [WITCHING-HOUR.md](WITCHING-HOUR.md)), so 324 designs remain. Its art is still pending. Test each batch against all six starters, check evolution paths and ship original art with each form.
 
 ## Saint Line
 

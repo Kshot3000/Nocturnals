@@ -6,7 +6,7 @@ import {chapters, createCampaign} from './campaign.js';
 const $=id=>document.getElementById(id);
 const narrator=createAcademyVoice(globalThis,t=>$('voiceStatus').textContent=t);let currentLesson=null;
 function voiceControls(){ $('voiceToggle').textContent=narrator.enabled?'Mute guide':'Enable voice';$('voiceToggle').setAttribute('aria-pressed',String(narrator.enabled));$('voiceToggle').disabled=!narrator.supported;$('voiceReplay').disabled=!narrator.enabled; }
-const cards=(await Promise.all(['first-night','awakening'].map(set=>fetch('./data/'+set+'.json').then(r=>{if(!r.ok)throw Error('Card data unavailable');return r.json();})))).flatMap(set=>set.cards);
+const cards=(await Promise.all(['first-night','awakening','witching-hour'].map(set=>fetch('./data/'+set+'.json').then(r=>{if(!r.ok)throw Error('Card data unavailable');return r.json();})))).flatMap(set=>set.cards);
 let customDeck=null, deckDraft=[], deckDomain='Gravebloom';
 let duel, selected=null, pending=null, swaps=new Set(), mode='ai', milestones=new Set();
 let storyRun = null;

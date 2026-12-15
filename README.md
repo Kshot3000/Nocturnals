@@ -181,6 +181,15 @@ Ranked matchmaking, secure account recovery, second-player mulligan and
 durable cross-device reconnect remain open. Static GitHub Pages and offline
 native clients cannot host the match API.
 
+## The Witching Hour — third card wave
+
+120 new monsters (`WH-001`–`WH-120`) bring the catalog to 276 cards, 264 of
+them duel-enabled. Each god gets two new evolution lines and 12 standalone
+monsters, plus 12 Moonless monsters. Every card uses only generic stats,
+keywords and evolution, so all of them work offline, in the Deck Forge and in
+private multiplayer. Free starters are unchanged. Balance is a draft and the
+illustrations are still to come. See [docs/WITCHING-HOUR.md](docs/WITCHING-HOUR.md).
+
 ## Awakening of the Gods — first expansion wave
 
 The catalog now has 156 cards (120 First Night + 36 Awakening). 144 are

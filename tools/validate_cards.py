@@ -90,3 +90,67 @@ for c in awakening:
     else:
         assert "attack" not in c and "health" not in c
 print("Awakening: 36 unique cards; 6 per god; structural checks passed")
+
+# Third wave: The Witching Hour. Every card must be playable through generic
+# engine rules alone, so text must be exactly its keywords and keywords must
+# come from the engine-supported list.
+witching = json.loads((ROOT / "data" / "witching-hour.json").read_text())["cards"]
+GENERIC_KEYWORDS = {"Guard", "Stalk", "Frenzy", "Drain", "Armoured 1", "Armoured 2"}
+catalog = cards + awakening + witching
+werr = []
+if len(witching) != 120: werr.append(f"Witching Hour: expected 120 cards, got {len(witching)}")
+if len({c["id"] for c in catalog}) != len(catalog): werr.append("duplicate ids across sets")
+if len({c["name"] for c in catalog}) != len(catalog): werr.append("duplicate names across sets")
+wh_domains = collections.Counter(c["domain"] for c in witching)
+for d in DOMAINS:
+    want = 12 if d == "Moonless" else 18
+    if wh_domains[d] != want: werr.append(f"Witching Hour {d}: expected {want}, got {wh_domains[d]}")
+for i, c in enumerate(witching, 1):
+    cid = c.get("id", "?")
+    if cid != f"WH-{i:03d}": werr.append(f"{cid}: ids must run WH-001..WH-120 in order")
+    for f in ["id","name","set","type","domain","elements","cost","rarity","keywords","text","flavour","maxCopies"]:
+        if f not in c: werr.append(f"{cid}: missing {f}")
+    if c["set"] != "The Witching Hour" or c["type"] != "Monster": werr.append(f"{cid}: wrong set or type")
+    if not (1 <= c["cost"] <= 9): werr.append(f"{cid}: cost out of range")
+    if not (1 <= len(c["elements"]) <= 2 and set(c["elements"]) <= ELEMENTS): werr.append(f"{cid}: bad elements")
+    if c["maxCopies"] != (1 if c["rarity"] == "Mythic" else 2): werr.append(f"{cid}: wrong maxCopies")
+    if not (0 <= c["attack"] <= 9 and 1 <= c["health"] <= 12): werr.append(f"{cid}: stats out of range")
+    if c["attack"] + c["health"] > 2 * c["cost"] + 4: werr.append(f"{cid}: stat total too high")
+    if not set(c["keywords"]) <= GENERIC_KEYWORDS: werr.append(f"{cid}: keyword needs engine code")
+    if c["text"] != " ".join(k + "." for k in c["keywords"]): werr.append(f"{cid}: text must match keywords")
+    if len(c["flavour"]) < 4: werr.append(f"{cid}: missing flavour")
+# New lines: unique names across the catalog, three forms, ascending costs.
+old_lines = {c["line"] for c in cards + awakening if "line" in c}
+wh_lines = collections.defaultdict(list)
+for c in witching:
+    if "line" in c: wh_lines[c["line"]].append(c)
+for line, members in wh_lines.items():
+    if line in old_lines: werr.append(f"{line}: line name already used")
+    if len({m["domain"] for m in members}) != 1: werr.append(f"{line}: mixed domains")
+    if sorted(m["form"] for m in members) != ["Dreadform","Spawn","Stalker"]: werr.append(f"{line}: bad forms")
+    elif not (lambda k: k["Spawn"] < k["Stalker"] < k["Dreadform"])({m["form"]: m["cost"] for m in members}):
+        werr.append(f"{line}: evolution costs not ascending")
+for d in DOMAINS[:6]:
+    if sum(1 for ms in wh_lines.values() if ms[0]["domain"] == d) != 2: werr.append(f"Witching Hour {d}: expected 2 lines")
+# Fairness rule across the whole catalog wherever a Witching Hour card is involved.
+# A card the earlier sets already leave strictly dominated is existing balance
+# debt: report it as a warning instead of blocking every new design at that cost.
+all_monsters = [c for c in catalog if c["type"] == "Monster"]
+def dominates(a, b):
+    return (a is not b and a["cost"] == b["cost"]
+            and RARITY_ORDER[a["rarity"]] > RARITY_ORDER[b["rarity"]]
+            and a["attack"] >= b["attack"] and a["health"] >= b["health"]
+            and a["attack"] + a["health"] > b["attack"] + b["health"]
+            and set(b["keywords"]) <= set(a["keywords"]))
+older = [c for c in all_monsters if not c["id"].startswith("WH-")]
+debt = {b["id"] for b in older if any(dominates(a, b) for a in older)}
+for d in sorted(debt): print("WARNING: already dominated before The Witching Hour:", d)
+for a in all_monsters:
+    for b in all_monsters:
+        if "WH" not in (a["id"][:2], b["id"][:2]) or b["id"] in debt: continue
+        if dominates(a, b):
+            werr.append(f"strict dominance: {a['name']} ({a['rarity']}) over {b['name']} ({b['rarity']}) at cost {a['cost']}")
+for e in werr: print("ERROR:", e)
+if werr: sys.exit(1)
+print("Witching Hour:", len(witching), "cards;", dict(collections.Counter(c["rarity"] for c in witching)),
+      f"; {len(wh_lines)} lines; catalog {len(catalog)}")
