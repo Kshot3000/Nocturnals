@@ -1,4 +1,5 @@
 // Nocturnals First Night — deterministic, UI-independent offline duel.
+import {cardEffects} from './effects.js';
 export const domains = ['Gravebloom','Bloodmoon','Umbral','Abyssal','Stormhowl','Ironcrypt'];
 export const relicDurability = 3;
 export const freeStarters = Object.freeze([Object.freeze({domain:'Gravebloom',name:'What the Garden Keeps',style:'Attrition · rebirth · evolution'}),Object.freeze({domain:'Bloodmoon',name:'The Hunt Begins',style:'Aggression · frenzy · drain'}),Object.freeze({domain:'Umbral',name:'The Unseen Court',style:'Stalk · disruption · concealment'}),Object.freeze({domain:'Abyssal',name:'Below the Black Tide',style:'Control · guard · resource denial'}),Object.freeze({domain:'Stormhowl',name:'The Gathering Tempest',style:'Direct damage · speed · frenzy'}),Object.freeze({domain:'Ironcrypt',name:'The Eternal Vault',style:'Armour · guard · endurance'})]);
@@ -36,6 +37,8 @@ for(const id of ['FN-062','FN-050','FN-060','FN-014','FN-030','FN-031','FN-047',
 for(let i=25;i<=36;i++)allowed.add('AW-0'+i);
 // The Witching Hour uses only generic stats, keywords and evolution lines.
 for(let i=1;i<=120;i++)allowed.add('WH-'+String(i).padStart(3,'0'));
+// The Long Procession uses only generic keywords and data-driven effects (effects.js).
+for(let i=1;i<=120;i++)allowed.add('LP-'+String(i).padStart(3,'0'));
 export const supported = c=>allowed.has(c.id);
 export const deckWeight = deck=>deck.reduce((total,c)=>total+(c.type==='Nightmare'?2:1),0);
 export function validateDeck(cards,domain,ids){
@@ -113,6 +116,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     if(m.anchored)m.ready=false;
   }
   function relicUpkeep(p,e){
+    fx.upkeep(p,e);
     for(const vault of [...p.relics]){
       if(vault.card.id==='FN-047'&&!vault.locked&&p.deck.length){
         mill(p);
@@ -146,6 +150,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     }
     finish();
   }
+  const fx=cardEffects({s,random,say,hurt,heroHurt,heal,draw,bounce,visible,maxHealth,spendDurability,stormDamage,cleanup});
   // A turn spans both boards. Ascending keeps the same unit ID, unlike a fresh summon.
   let turnStartSerial=0;
   function begin(i){
@@ -173,6 +178,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
  case 'FN-029':case 'FN-043':case 'FN-110':case 'FN-114':add('Cast rite');break;
  case 'AW-021':case 'FN-044':case 'FN-045':p.discard.forEach((m,i)=>{if(m.type==='Monster'&&((c.id==='FN-044'||c.id==='AW-021')||(m.form==='Spawn'&&p.board.includes(null))))add(m.name+' · Mulch',i);});break;
  case 'FN-111':monsters(()=>true);add('Restore 2 Health');break;
+ default:if(c.effect)for(const o of fx.options(c,p,e))add(o.label,o.target,o.side);
  }return out;
  }
  function cast(c,o,p,e){
@@ -208,6 +214,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
  case 'FN-110':draw(p);draw(p);if(p.hand.length)p.discard.push(p.hand.splice(Math.floor(random()*p.hand.length),1)[0]);break;
  case 'FN-111':if(m)hurt(m,1);else heal(p,2);break;
  case 'FN-114':s.players.forEach(draw);break;
+ default:if(c.effect)fx.cast(c,o,p,e);
  }p.discard.push(c);
  }
  // A direct summon must choose a legal target if one exists. Ascension
@@ -235,7 +242,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
         bounce(owner,unit);
         say(unit.token?unit.card.name+' dissolves.':'Deepcaller returns '+unit.card.name+' to hand.');
       }
-      if(c.id==='FN-004'&&p.deck.length)say('Dustmoth sees '+p.deck.at(-1).name);if(c.id==='FN-008'&&visible(e).length)say('Mirror Imp echoes: '+visible(e)[0].card.flavour);if(c.id==='FN-010')for(const m of e.board)if(m)m.stalk=false;if(c.id==='FN-083')for(const m of p.board)if(m&&m.card.id!=='FN-083')m.armour=Math.max(m.armour||0,1);if(c.id==='FN-086'&&e.relics.length){const target=e.relics[o.relic??0];target.locked=2;syncBells(e);say(c.name+' locks '+target.card.name+' for 2 turns.');}if(c.id==='FN-054')e.skipDraw=true;if(c.id==='FN-068')ping(e,stormDamage(p,1));if(c.id==='FN-070')for(const m of e.board)if(m&&m.card.cost<=3)hurt(m,stormDamage(p,2));if(c.id==='FN-098')s.players.forEach(draw);if(c.id==='FN-103'){if(p.hand.length)p.discard.push(p.hand.splice(Math.floor(random()*p.hand.length),1)[0]);draw(p);}}else{const m=p.board[o.slot];const damage=maxHealth(m)-m.hp;m.card=c;m.hp=maxHealth(m)-damage;m.atk=c.attack+(m.tempAtk||0);m.armour=Math.max(armour(m),p.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);if(c.id==='FN-083')for(const z of p.board)if(z&&z!==m)z.armour=Math.max(z.armour||0,1);m.born=p.turn;m.stalk=c.keywords.includes('Stalk');if(o.offering!==undefined)p.board[o.offering].hp=0;}stormTrigger(p,c);say(p.domain+' '+(o.kind==='summon'?'summons ':'ascends to ')+c.name);cleanup();return true;}
+      if(c.id==='FN-004'&&p.deck.length)say('Dustmoth sees '+p.deck.at(-1).name);if(c.id==='FN-008'&&visible(e).length)say('Mirror Imp echoes: '+visible(e)[0].card.flavour);if(c.id==='FN-010')for(const m of e.board)if(m)m.stalk=false;if(c.id==='FN-083')for(const m of p.board)if(m&&m.card.id!=='FN-083')m.armour=Math.max(m.armour||0,1);if(c.id==='FN-086'&&e.relics.length){const target=e.relics[o.relic??0];target.locked=2;syncBells(e);say(c.name+' locks '+target.card.name+' for 2 turns.');}if(c.id==='FN-054')e.skipDraw=true;if(c.id==='FN-068')ping(e,stormDamage(p,1));if(c.id==='FN-070')for(const m of e.board)if(m&&m.card.cost<=3)hurt(m,stormDamage(p,2));if(c.id==='FN-098')s.players.forEach(draw);if(c.id==='FN-103'){if(p.hand.length)p.discard.push(p.hand.splice(Math.floor(random()*p.hand.length),1)[0]);draw(p);}if(c.effect)fx.summoned(c,p,e);}else{const m=p.board[o.slot];const damage=maxHealth(m)-m.hp;m.card=c;m.hp=maxHealth(m)-damage;m.atk=c.attack+(m.tempAtk||0);m.armour=Math.max(armour(m),p.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);if(c.id==='FN-083')for(const z of p.board)if(z&&z!==m)z.armour=Math.max(z.armour||0,1);m.born=p.turn;m.stalk=c.keywords.includes('Stalk');if(o.offering!==undefined)p.board[o.offering].hp=0;}stormTrigger(p,c);say(p.domain+' '+(o.kind==='summon'?'summons ':'ascends to ')+c.name);cleanup();return true;}
   function stormTrigger(p,c){if(c.elements.includes('Storm'))for(const m of p.board.filter(m=>m?.card.id==='FN-067'))ping(s.players[1-s.active],stormDamage(p,1));}
   function targets(slot){const p=s.players[s.active],e=s.players[1-s.active],m=p.board[slot];if(s.phase!=='duel'||p.attackLocked||!m?.ready||attackValue(m,p,e)<=0)return [];const visible=e.board.flatMap((v,i)=>v&&!v.stalk?[i]:[]);const guards=visible.filter(i=>has(e.board[i],'Guard'));const key=activeRelic(p,'FN-094');return guards.length&&(!key||p.keyUsed)?guards:[...visible,-1];}
   const wheel=['Shadow','Spirit','Bone','Iron','Frost','Moon','Ember','Venom','Grave','Abyss','Storm','Blood'];

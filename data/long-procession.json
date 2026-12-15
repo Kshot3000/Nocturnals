@@ -1,0 +1,2497 @@
+{
+  "set": "The Long Procession",
+  "version": "0.1",
+  "cards": [
+    {
+      "id": "LP-001",
+      "name": "Lanternless Page",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "He carries the procession's train and never once looks up.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 1,
+      "line": "Train Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "LP-002",
+      "name": "Veilbearer",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "The veil she carries has a face pressed against it from the inside.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 2,
+      "line": "Train Line",
+      "form": "Stalker"
+    },
+    {
+      "id": "LP-003",
+      "name": "The Mourner Without a Face",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow",
+        "Spirit"
+      ],
+      "cost": 6,
+      "rarity": "Epic",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "Everyone at the funeral remembers her. Nobody invited her.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 6,
+      "line": "Train Line",
+      "form": "Dreadform"
+    },
+    {
+      "id": "LP-004",
+      "name": "Tallow Mouse",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It eats the candle stubs left at the roadside shrines.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 2
+    },
+    {
+      "id": "LP-005",
+      "name": "Procession Shade",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "It walks at the back, where nobody counts.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 2
+    },
+    {
+      "id": "LP-006",
+      "name": "Black-Veil Heron",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It stands in the ditch and watches the coffins pass.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 3
+    },
+    {
+      "id": "LP-007",
+      "name": "Ash-Rosary Wraith",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "Each bead is a name. It has run out of string.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 4
+    },
+    {
+      "id": "LP-008",
+      "name": "Dusk Cantor",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Moon"
+      ],
+      "cost": 5,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "He leads the hymn in a key the living cannot reach.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 5
+    },
+    {
+      "id": "LP-009",
+      "name": "Rumour Moth",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, draw 1 card.",
+      "flavour": "It flutters from ear to ear along the line of mourners.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 2,
+      "effect": {
+        "do": "draw",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LP-010",
+      "name": "Graveside Whisperer",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk. When summoned, deal 1 damage to a random enemy monster.",
+      "flavour": "She tells you what the dead were too polite to say.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 2,
+      "effect": {
+        "do": "ping",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LP-011",
+      "name": "Keeper of Closed Eyes",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "When summoned, draw 1 card.",
+      "flavour": "It closes the eyes of the dead. Then it opens yours.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 3,
+      "effect": {
+        "do": "draw",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LP-012",
+      "name": "The Last Witness",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow",
+        "Moon"
+      ],
+      "cost": 7,
+      "rarity": "Mythic",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk. When summoned, draw 2 cards.",
+      "flavour": "It saw everything. It is saving it for the right moment.",
+      "maxCopies": 1,
+      "attack": 5,
+      "health": 6,
+      "effect": {
+        "do": "draw",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LP-013",
+      "name": "Hood Up",
+      "set": "The Long Procession",
+      "type": "Rite",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Give a friendly monster Stalk until your next turn.",
+      "flavour": "Lower your eyes. Keep walking.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "stalk"
+      }
+    },
+    {
+      "id": "LP-014",
+      "name": "Read the Eulogy",
+      "set": "The Long Procession",
+      "type": "Rite",
+      "domain": "Umbral",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Draw 2 cards. Your Nightcaller takes 2 damage.",
+      "flavour": "Every kind word costs a little.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "draw",
+        "amount": 2,
+        "selfDamage": 2
+      }
+    },
+    {
+      "id": "LP-015",
+      "name": "Lost in the Crowd",
+      "set": "The Long Procession",
+      "type": "Rite",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 2,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "Return an enemy monster with cost 3 or less to its owner’s hand.",
+      "flavour": "One moment it was there. Then the procession moved on.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "bounce",
+        "maxCost": 3
+      }
+    },
+    {
+      "id": "LP-016",
+      "name": "Snuff the Candle",
+      "set": "The Long Procession",
+      "type": "Rite",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "Destroy an enemy monster with cost 2 or less.",
+      "flavour": "Pinch the wick. Do not look at what was standing in the light.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "destroy",
+        "maxCost": 2
+      }
+    },
+    {
+      "id": "LP-017",
+      "name": "The Unread Will",
+      "set": "The Long Procession",
+      "type": "Relic",
+      "domain": "Umbral",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 4,
+      "rarity": "Epic",
+      "keywords": [],
+      "text": "At the start of your turn, draw 1 card.",
+      "flavour": "Every night another page is legible.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "draw",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LP-018",
+      "name": "Everyone Knows",
+      "set": "The Long Procession",
+      "type": "Nightmare",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 5,
+      "rarity": "Mythic",
+      "keywords": [],
+      "text": "Draw 3 cards.",
+      "flavour": "The secret spreads down the line faster than the coffin.",
+      "maxCopies": 1,
+      "effect": {
+        "do": "draw",
+        "amount": 3
+      }
+    },
+    {
+      "id": "LP-019",
+      "name": "Wake Leech",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [
+        "Drain"
+      ],
+      "text": "Drain.",
+      "flavour": "It attends every wake. It is never offered a drink.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 2,
+      "line": "Wake Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "LP-020",
+      "name": "Graveside Gorger",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Drain"
+      ],
+      "text": "Drain.",
+      "flavour": "It weeps at funerals, between courses.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 4,
+      "line": "Wake Line",
+      "form": "Stalker"
+    },
+    {
+      "id": "LP-021",
+      "name": "The Feast After",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 7,
+      "rarity": "Mythic",
+      "keywords": [
+        "Drain",
+        "Frenzy"
+      ],
+      "text": "Drain. Frenzy.",
+      "flavour": "When the mourners go home, it sets the table.",
+      "maxCopies": 1,
+      "attack": 6,
+      "health": 7,
+      "line": "Wake Line",
+      "form": "Dreadform"
+    },
+    {
+      "id": "LP-022",
+      "name": "Pallbearer Hound",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It carries the coffin by one handle, in its teeth.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 2
+    },
+    {
+      "id": "LP-023",
+      "name": "Red Veil Bride",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "She is walking down the wrong aisle very quickly.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 3
+    },
+    {
+      "id": "LP-024",
+      "name": "Thornwreath Boar",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Venom"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "Someone hung a funeral wreath on its tusks. It kept it.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 3
+    },
+    {
+      "id": "LP-025",
+      "name": "Bloodbell Ringer",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 5,
+      "rarity": "Rare",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "He rings the bell with his forehead.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 4
+    },
+    {
+      "id": "LP-026",
+      "name": "Crimson Abbess",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 6,
+      "rarity": "Rare",
+      "keywords": [
+        "Drain"
+      ],
+      "text": "Drain.",
+      "flavour": "Her convent takes a tithe in the old currency.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 6
+    },
+    {
+      "id": "LP-027",
+      "name": "Lancet Bat",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy. When summoned, deal 1 damage to the enemy Nightcaller.",
+      "flavour": "It opens a vein on the way past and does not stop.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 1,
+      "effect": {
+        "do": "shock",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LP-028",
+      "name": "Hungry Mourner",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, restore 2 Health to your Nightcaller.",
+      "flavour": "She brought a casserole. She is eating it herself.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 2,
+      "effect": {
+        "do": "heal",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LP-029",
+      "name": "Vein-Reader",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Venom"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "When summoned, deal 2 damage to a random enemy monster.",
+      "flavour": "It reads your future in the shape of your bruises.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 3,
+      "effect": {
+        "do": "ping",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LP-030",
+      "name": "Sister of the Open Wound",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 5,
+      "rarity": "Epic",
+      "keywords": [
+        "Drain"
+      ],
+      "text": "Drain. When summoned, deal 2 damage to the enemy Nightcaller.",
+      "flavour": "Her blessing is a cut that never quite closes.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 4,
+      "effect": {
+        "do": "shock",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LP-031",
+      "name": "Bite the Lip",
+      "set": "The Long Procession",
+      "type": "Rite",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "A friendly monster gains +3 Attack this turn.",
+      "flavour": "Taste it. Remember why you are here.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "buff",
+        "attack": 3
+      }
+    },
+    {
+      "id": "LP-032",
+      "name": "Toast to the Dead",
+      "set": "The Long Procession",
+      "type": "Rite",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Deal 2 damage to the enemy Nightcaller and restore 2 Health to yours.",
+      "flavour": "Drink deep. They would have wanted you to.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "drain",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LP-033",
+      "name": "Bleed the Procession",
+      "set": "The Long Procession",
+      "type": "Rite",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Venom"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "Deal 3 damage to an enemy monster.",
+      "flavour": "Every mourner leaves a little behind on the road.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "damage",
+        "amount": 3
+      }
+    },
+    {
+      "id": "LP-034",
+      "name": "Red Hymn",
+      "set": "The Long Procession",
+      "type": "Rite",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 2,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "Your monsters gain +1 Attack this turn.",
+      "flavour": "Everyone knows the words. Everyone sings them louder.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "rally",
+        "attack": 1
+      }
+    },
+    {
+      "id": "LP-035",
+      "name": "Leaking Chalice",
+      "set": "The Long Procession",
+      "type": "Relic",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 2,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "At the start of your turn, deal 1 damage to the enemy Nightcaller.",
+      "flavour": "It is never empty, and it is never yours.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "shock",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LP-036",
+      "name": "The Long Red Night",
+      "set": "The Long Procession",
+      "type": "Nightmare",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood",
+        "Moon"
+      ],
+      "cost": 6,
+      "rarity": "Mythic",
+      "keywords": [],
+      "text": "Deal 5 damage to the enemy Nightcaller and restore 5 Health to yours.",
+      "flavour": "The moon bleeds onto the road, and the road drinks.",
+      "maxCopies": 1,
+      "effect": {
+        "do": "drain",
+        "amount": 5
+      }
+    },
+    {
+      "id": "LP-037",
+      "name": "Wreathling",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "It was a funeral wreath until somebody watered it.",
+      "maxCopies": 2,
+      "attack": 0,
+      "health": 3,
+      "line": "Wreath Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "LP-038",
+      "name": "Garland Golem",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "It is woven from every flower ever laid on a grave.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 6,
+      "line": "Wreath Line",
+      "form": "Stalker"
+    },
+    {
+      "id": "LP-039",
+      "name": "The Evergreen Widow",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave",
+        "Spirit"
+      ],
+      "cost": 7,
+      "rarity": "Mythic",
+      "keywords": [
+        "Guard",
+        "Drain"
+      ],
+      "text": "Guard. Drain.",
+      "flavour": "She never stops mourning. She never stops growing.",
+      "maxCopies": 1,
+      "attack": 5,
+      "health": 9,
+      "line": "Wreath Line",
+      "form": "Dreadform"
+    },
+    {
+      "id": "LP-040",
+      "name": "Shovel Toad",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It digs graves for fun and fills them for company.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3
+    },
+    {
+      "id": "LP-041",
+      "name": "Coffin Moss",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "It grows thickest on the coffins that are opened most.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 6
+    },
+    {
+      "id": "LP-042",
+      "name": "Mulberry Ghoul",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It eats only fruit that falls on graves.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 5
+    },
+    {
+      "id": "LP-043",
+      "name": "Barrowback Ox",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Bone"
+      ],
+      "cost": 5,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It pulls the hearse without a driver.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 7
+    },
+    {
+      "id": "LP-044",
+      "name": "Lychgate Ent",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 6,
+      "rarity": "Rare",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "It is the gate. It decides who comes in.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 8
+    },
+    {
+      "id": "LP-045",
+      "name": "Seedpod Sprite",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, restore 2 Health to your Nightcaller.",
+      "flavour": "It plants itself on the fresh mound and waits for spring.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 1,
+      "effect": {
+        "do": "heal",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LP-046",
+      "name": "Gravedigger's Daughter",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Bone"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "When summoned, restore 1 Health to each friendly monster.",
+      "flavour": "She learned the trade young. She has never been afraid.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3,
+      "effect": {
+        "do": "mend",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LP-047",
+      "name": "Compost Prior",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "When summoned, restore 3 Health to your Nightcaller.",
+      "flavour": "He blesses the soil, and the soil blesses him back.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 4,
+      "effect": {
+        "do": "heal",
+        "amount": 3
+      }
+    },
+    {
+      "id": "LP-048",
+      "name": "Sister Bloom",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave",
+        "Spirit"
+      ],
+      "cost": 5,
+      "rarity": "Epic",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard. When summoned, restore 2 Health to each friendly monster.",
+      "flavour": "Where she kneels, the grass grows back greener.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 6,
+      "effect": {
+        "do": "mend",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LP-049",
+      "name": "Tend the Plot",
+      "set": "The Long Procession",
+      "type": "Rite",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Restore 4 Health to a friendly monster.",
+      "flavour": "A little water, a little patience, a little blood.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "mend",
+        "amount": 4
+      }
+    },
+    {
+      "id": "LP-050",
+      "name": "Flowers for the Living",
+      "set": "The Long Procession",
+      "type": "Rite",
+      "domain": "Gravebloom",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Restore 3 Health to your Nightcaller.",
+      "flavour": "Someone should have brought them sooner.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "heal",
+        "amount": 3
+      }
+    },
+    {
+      "id": "LP-051",
+      "name": "What the Earth Returns",
+      "set": "The Long Procession",
+      "type": "Rite",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 2,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "Return a monster from your Mulch to your hand.",
+      "flavour": "Nothing buried here stays buried for long.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "raise"
+      }
+    },
+    {
+      "id": "LP-052",
+      "name": "Reclaimed by Roots",
+      "set": "The Long Procession",
+      "type": "Rite",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "Destroy an enemy monster with cost 3 or less.",
+      "flavour": "The roots take it gently, and they do not let go.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "destroy",
+        "maxCost": 3
+      }
+    },
+    {
+      "id": "LP-053",
+      "name": "Watering Can of the Wake",
+      "set": "The Long Procession",
+      "type": "Relic",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 2,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "At the start of your turn, restore 1 Health to each friendly monster.",
+      "flavour": "Its water is always warm, and it is never clean.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "mend",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LP-054",
+      "name": "The Field Turns Over",
+      "set": "The Long Procession",
+      "type": "Nightmare",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 5,
+      "rarity": "Mythic",
+      "keywords": [],
+      "text": "Deal 2 damage to every monster.",
+      "flavour": "Every grave opens at once, just to breathe.",
+      "maxCopies": 1,
+      "effect": {
+        "do": "sweep",
+        "amount": 2,
+        "side": "all"
+      }
+    },
+    {
+      "id": "LP-055",
+      "name": "Bilgelamp Fry",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It glows the colour of a drowning lantern.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 2,
+      "line": "Lantern-Fish Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "LP-056",
+      "name": "Wakelight Angler",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "It dangles a funeral candle in the deep and waits.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 3,
+      "line": "Lantern-Fish Line",
+      "form": "Stalker"
+    },
+    {
+      "id": "LP-057",
+      "name": "The Drowned Procession",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss",
+        "Spirit"
+      ],
+      "cost": 6,
+      "rarity": "Epic",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "They walked into the sea singing. They are still walking.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 7,
+      "line": "Lantern-Fish Line",
+      "form": "Dreadform"
+    },
+    {
+      "id": "LP-058",
+      "name": "Shroud Jelly",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "It drifts like a burial sheet and stings like a regret.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 4
+    },
+    {
+      "id": "LP-059",
+      "name": "Tidewalker Monk",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "He is walking to the island at low tide. The tide is coming in.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 5
+    },
+    {
+      "id": "LP-060",
+      "name": "Barnacle Pallbearer",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "The coffin he carries has been at sea for a century.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 6
+    },
+    {
+      "id": "LP-061",
+      "name": "Fogbound Ferryman",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Frost"
+      ],
+      "cost": 5,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "He takes payment in coins left on the eyes.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 6
+    },
+    {
+      "id": "LP-062",
+      "name": "Sunken Steeple Eel",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 6,
+      "rarity": "Rare",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "It lives in the bell tower of the drowned church.",
+      "maxCopies": 2,
+      "attack": 6,
+      "health": 5
+    },
+    {
+      "id": "LP-063",
+      "name": "Undertow Imp",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, deal 1 damage to a random enemy monster.",
+      "flavour": "It tugs at your ankles to show you something.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 2,
+      "effect": {
+        "do": "ping",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LP-064",
+      "name": "Saltwater Nun",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, restore 2 Health to your Nightcaller.",
+      "flavour": "She prays for the drowned, and the drowned pray back.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 4,
+      "effect": {
+        "do": "heal",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LP-065",
+      "name": "Pearl-Eyed Augur",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Frost"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "When summoned, draw 1 card.",
+      "flavour": "Its eyes were pearls. Its visions are wet.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 4,
+      "effect": {
+        "do": "draw",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LP-066",
+      "name": "Abbess of the Black Tide",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 7,
+      "rarity": "Mythic",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard. When summoned, draw 2 cards.",
+      "flavour": "She keeps the tide charts, and she changes them.",
+      "maxCopies": 1,
+      "attack": 5,
+      "health": 8,
+      "effect": {
+        "do": "draw",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LP-067",
+      "name": "Low Tide",
+      "set": "The Long Procession",
+      "type": "Rite",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Return an enemy monster with cost 2 or less to its owner’s hand.",
+      "flavour": "The water goes out and takes what was standing in it.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "bounce",
+        "maxCost": 2
+      }
+    },
+    {
+      "id": "LP-068",
+      "name": "Undertow",
+      "set": "The Long Procession",
+      "type": "Rite",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "Return an enemy monster with cost 4 or less to its owner’s hand.",
+      "flavour": "It does not drag. It invites.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "bounce",
+        "maxCost": 4
+      }
+    },
+    {
+      "id": "LP-069",
+      "name": "Brine Burial",
+      "set": "The Long Procession",
+      "type": "Rite",
+      "domain": "Abyssal",
+      "elements": [
+        "Frost"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Deal 2 damage to an enemy monster.",
+      "flavour": "Sewn into sailcloth, weighted with stones.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "damage",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LP-070",
+      "name": "Read the Wreck",
+      "set": "The Long Procession",
+      "type": "Rite",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Draw 2 cards.",
+      "flavour": "Every drowned ship keeps a logbook.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "draw",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LP-071",
+      "name": "Lighthouse Bell",
+      "set": "The Long Procession",
+      "type": "Relic",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 2,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "At the start of your turn, restore 2 Health to your Nightcaller.",
+      "flavour": "It rings to warn the living away and the dead home.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "heal",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LP-072",
+      "name": "High Water",
+      "set": "The Long Procession",
+      "type": "Nightmare",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss",
+        "Frost"
+      ],
+      "cost": 6,
+      "rarity": "Mythic",
+      "keywords": [],
+      "text": "Deal 2 damage to every enemy monster.",
+      "flavour": "The procession reaches the shore and keeps going.",
+      "maxCopies": 1,
+      "effect": {
+        "do": "sweep",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LP-073",
+      "name": "Thunder Lamb",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "Its first bleat was a thunderclap.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 1,
+      "line": "Herald Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "LP-074",
+      "name": "Stormcrier",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "It announces the storm by becoming it.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 2,
+      "line": "Herald Line",
+      "form": "Stalker"
+    },
+    {
+      "id": "LP-075",
+      "name": "The Thunder Herald",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 6,
+      "rarity": "Epic",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "Every procession has one. This one carries lightning in its trumpet.",
+      "maxCopies": 2,
+      "attack": 7,
+      "health": 4,
+      "line": "Herald Line",
+      "form": "Dreadform"
+    },
+    {
+      "id": "LP-076",
+      "name": "Ember Acolyte",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Ember"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "He swings the censer too hard and sets the hymnals alight.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3
+    },
+    {
+      "id": "LP-077",
+      "name": "Gale Jackdaw",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "It steals the funeral coins in a gust of wind.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 3
+    },
+    {
+      "id": "LP-078",
+      "name": "Charred Saint",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Ember"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "They tried to burn her. She tried to burn back.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 4
+    },
+    {
+      "id": "LP-079",
+      "name": "Squall Rider",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 5,
+      "rarity": "Common",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "He rides the leading edge of every cloudburst.",
+      "maxCopies": 2,
+      "attack": 6,
+      "health": 3
+    },
+    {
+      "id": "LP-080",
+      "name": "Pyre Sentinel",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Ember"
+      ],
+      "cost": 6,
+      "rarity": "Rare",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "It guards the bonfire until the last ember dies.",
+      "maxCopies": 2,
+      "attack": 6,
+      "health": 5
+    },
+    {
+      "id": "LP-081",
+      "name": "Sparkcatcher",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, deal 1 damage to a random enemy monster.",
+      "flavour": "It catches lightning in a jar and lets it go at you.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 2,
+      "effect": {
+        "do": "ping",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LP-082",
+      "name": "Bonfire Imp",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Ember"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, deal 1 damage to the enemy Nightcaller.",
+      "flavour": "It brings its own kindling.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 2,
+      "effect": {
+        "do": "shock",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LP-083",
+      "name": "Lightning Psalmist",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "When summoned, deal 2 damage to a random enemy monster.",
+      "flavour": "His hymn has one long note, and it strikes.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 3,
+      "effect": {
+        "do": "ping",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LP-084",
+      "name": "The Storm Cortège",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm",
+        "Ember"
+      ],
+      "cost": 8,
+      "rarity": "Mythic",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy. When summoned, deal 3 damage to the enemy Nightcaller.",
+      "flavour": "The carriages roll on thunder and the horses are made of rain.",
+      "maxCopies": 1,
+      "attack": 7,
+      "health": 6,
+      "effect": {
+        "do": "shock",
+        "amount": 3
+      }
+    },
+    {
+      "id": "LP-085",
+      "name": "Spark the Pyre",
+      "set": "The Long Procession",
+      "type": "Rite",
+      "domain": "Stormhowl",
+      "elements": [
+        "Ember"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Deal 1 damage to an enemy monster or the enemy Nightcaller.",
+      "flavour": "A small flame. A large crowd.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "damage",
+        "amount": 1,
+        "hero": true
+      }
+    },
+    {
+      "id": "LP-086",
+      "name": "Call the Bolt",
+      "set": "The Long Procession",
+      "type": "Rite",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Deal 2 damage to an enemy monster or the enemy Nightcaller.",
+      "flavour": "Point. Wait. Duck.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "damage",
+        "amount": 2,
+        "hero": true
+      }
+    },
+    {
+      "id": "LP-087",
+      "name": "Funeral Pyre",
+      "set": "The Long Procession",
+      "type": "Rite",
+      "domain": "Stormhowl",
+      "elements": [
+        "Ember"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "Deal 4 damage to an enemy monster.",
+      "flavour": "Send them off brightly.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "damage",
+        "amount": 4
+      }
+    },
+    {
+      "id": "LP-088",
+      "name": "Squall Line",
+      "set": "The Long Procession",
+      "type": "Rite",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "Deal 1 damage to every enemy monster.",
+      "flavour": "The wind arrives first. The rain is only an afterthought.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "sweep",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LP-089",
+      "name": "Lightning Censer",
+      "set": "The Long Procession",
+      "type": "Relic",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 3,
+      "rarity": "Epic",
+      "keywords": [],
+      "text": "At the start of your turn, deal 2 damage to a random enemy monster.",
+      "flavour": "It swings on its own when the sky darkens.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "ping",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LP-090",
+      "name": "The Heavens Weep Fire",
+      "set": "The Long Procession",
+      "type": "Nightmare",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm",
+        "Ember"
+      ],
+      "cost": 6,
+      "rarity": "Mythic",
+      "keywords": [],
+      "text": "Deal 3 damage to every enemy monster.",
+      "flavour": "The storm comes to every funeral eventually.",
+      "maxCopies": 1,
+      "effect": {
+        "do": "sweep",
+        "amount": 3
+      }
+    },
+    {
+      "id": "LP-091",
+      "name": "Nailbiter",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [
+        "Armoured 1"
+      ],
+      "text": "Armoured 1.",
+      "flavour": "It eats coffin nails and grows a shell of them.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 1,
+      "line": "Hearse Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "LP-092",
+      "name": "Iron Hearse-Hound",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Armoured 1"
+      ],
+      "text": "Armoured 1.",
+      "flavour": "It pulls the iron hearse when the horses refuse.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 4,
+      "line": "Hearse Line",
+      "form": "Stalker"
+    },
+    {
+      "id": "LP-093",
+      "name": "The Iron Hearse",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron",
+        "Bone"
+      ],
+      "cost": 7,
+      "rarity": "Mythic",
+      "keywords": [
+        "Guard",
+        "Armoured 2"
+      ],
+      "text": "Guard. Armoured 2.",
+      "flavour": "It has carried every king. It is waiting for you.",
+      "maxCopies": 1,
+      "attack": 4,
+      "health": 9,
+      "line": "Hearse Line",
+      "form": "Dreadform"
+    },
+    {
+      "id": "LP-094",
+      "name": "Ossuary Clerk",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Bone"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "He catalogues the bones and loses none of them.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3
+    },
+    {
+      "id": "LP-095",
+      "name": "Riveted Pallbearer",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "His shoulders are bolted to the coffin.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 5
+    },
+    {
+      "id": "LP-096",
+      "name": "Tomb Bulldog",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It guards the crypt gate and never learned to stop.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 5
+    },
+    {
+      "id": "LP-097",
+      "name": "Brass Psalter",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 5,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "It sings the hymn on a brass reed and never misses a note.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 6
+    },
+    {
+      "id": "LP-098",
+      "name": "Coffinwright",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 6,
+      "rarity": "Rare",
+      "keywords": [
+        "Armoured 1"
+      ],
+      "text": "Armoured 1.",
+      "flavour": "Every coffin it builds fits someone in the room.",
+      "maxCopies": 2,
+      "attack": 6,
+      "health": 5
+    },
+    {
+      "id": "LP-099",
+      "name": "Tinker Ghoul",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, restore 1 Health to each friendly monster.",
+      "flavour": "It fixes your armour and keeps the spare parts.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 2,
+      "effect": {
+        "do": "mend",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LP-100",
+      "name": "Chapel Smith",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, restore 2 Health to your Nightcaller.",
+      "flavour": "He hammers the funeral bell back into shape between rings.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3,
+      "effect": {
+        "do": "heal",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LP-101",
+      "name": "Vault Confessor",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron",
+        "Bone"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [
+        "Armoured 1"
+      ],
+      "text": "Armoured 1. When summoned, restore 2 Health to your Nightcaller.",
+      "flavour": "Tell it everything. It is made to keep secrets.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 4,
+      "effect": {
+        "do": "heal",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LP-102",
+      "name": "Reliquary Warden",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 5,
+      "rarity": "Epic",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard. When summoned, restore 2 Health to each friendly monster.",
+      "flavour": "It keeps the saint's finger bones polished.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 6,
+      "effect": {
+        "do": "mend",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LP-103",
+      "name": "Bolted Shut",
+      "set": "The Long Procession",
+      "type": "Rite",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Give a friendly monster Armoured 2 until your next turn.",
+      "flavour": "Some doors are not meant to open from either side.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "armour",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LP-104",
+      "name": "Plate the Dead",
+      "set": "The Long Procession",
+      "type": "Rite",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "Give a friendly monster Armoured 3 until your next turn.",
+      "flavour": "Iron for the journey.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "armour",
+        "amount": 3
+      }
+    },
+    {
+      "id": "LP-105",
+      "name": "Forge Prayer",
+      "set": "The Long Procession",
+      "type": "Rite",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Restore 5 Health to a friendly monster.",
+      "flavour": "Strike the anvil three times and name what you need.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "mend",
+        "amount": 5
+      }
+    },
+    {
+      "id": "LP-106",
+      "name": "March in Step",
+      "set": "The Long Procession",
+      "type": "Rite",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "Your monsters gain +2 Attack this turn.",
+      "flavour": "Left. Right. Left. Grave.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "rally",
+        "attack": 2
+      }
+    },
+    {
+      "id": "LP-107",
+      "name": "Iron Lantern",
+      "set": "The Long Procession",
+      "type": "Relic",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "At the start of your turn, restore 3 Health to your Nightcaller.",
+      "flavour": "Its light is cold, and it never goes out.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "heal",
+        "amount": 3
+      }
+    },
+    {
+      "id": "LP-108",
+      "name": "The Iron Procession",
+      "set": "The Long Procession",
+      "type": "Nightmare",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron",
+        "Bone"
+      ],
+      "cost": 5,
+      "rarity": "Mythic",
+      "keywords": [],
+      "text": "Your monsters gain +3 Attack this turn.",
+      "flavour": "The dead march in armour, and the road rings under them.",
+      "maxCopies": 1,
+      "effect": {
+        "do": "rally",
+        "attack": 3
+      }
+    },
+    {
+      "id": "LP-109",
+      "name": "Roadside Saint",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "Someone built a shrine to her. She has started to answer.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 4
+    },
+    {
+      "id": "LP-110",
+      "name": "Lost Mourner",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "He followed the wrong procession and was too polite to leave.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 4
+    },
+    {
+      "id": "LP-111",
+      "name": "Milestone Golem",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Bone"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It counts the miles to the graveyard and is never wrong.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 5
+    },
+    {
+      "id": "LP-112",
+      "name": "Hollow Coachman",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Moon"
+      ],
+      "cost": 5,
+      "rarity": "Common",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "His coach arrives for you whether you called or not.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 5
+    },
+    {
+      "id": "LP-113",
+      "name": "Candle Urchin",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, restore 1 Health to your Nightcaller.",
+      "flavour": "It sells candles to the mourners and steals them back.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 1,
+      "effect": {
+        "do": "heal",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LP-114",
+      "name": "Wayside Oracle",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Moon"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "When summoned, draw 1 card.",
+      "flavour": "She tells you where the road ends. It is always nearby.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3,
+      "effect": {
+        "do": "draw",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LP-115",
+      "name": "Night Bell-Ringer",
+      "set": "The Long Procession",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Bone"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, deal 1 damage to a random enemy monster.",
+      "flavour": "He rings it once for each soul that passes.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 4,
+      "effect": {
+        "do": "ping",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LP-116",
+      "name": "Light a Candle",
+      "set": "The Long Procession",
+      "type": "Rite",
+      "domain": "Moonless",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Restore 3 Health to your Nightcaller.",
+      "flavour": "One for them. One for you.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "heal",
+        "amount": 3
+      }
+    },
+    {
+      "id": "LP-117",
+      "name": "Throw a Stone",
+      "set": "The Long Procession",
+      "type": "Rite",
+      "domain": "Moonless",
+      "elements": [
+        "Bone"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Deal 1 damage to an enemy monster.",
+      "flavour": "Old custom. Older aim.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "damage",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LP-118",
+      "name": "Walk With Me",
+      "set": "The Long Procession",
+      "type": "Rite",
+      "domain": "Moonless",
+      "elements": [
+        "Moon"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Draw 2 cards.",
+      "flavour": "The road is shorter with company.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "draw",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LP-119",
+      "name": "Lantern on a Pole",
+      "set": "The Long Procession",
+      "type": "Relic",
+      "domain": "Moonless",
+      "elements": [
+        "Moon"
+      ],
+      "cost": 2,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "At the start of your turn, deal 1 damage to a random enemy monster.",
+      "flavour": "It sways ahead of the procession, looking for trouble.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "ping",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LP-120",
+      "name": "Shrine of Small Mercies",
+      "set": "The Long Procession",
+      "type": "Relic",
+      "domain": "Moonless",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "At the start of your turn, restore 1 Health to your Nightcaller.",
+      "flavour": "Leave a coin. Take a breath.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "heal",
+        "amount": 1
+      }
+    }
+  ]
+}

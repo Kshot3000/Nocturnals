@@ -42,7 +42,7 @@
       "flavour": "It repeats your secrets to the next room.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 3,
+      "health": 2,
       "line": "Hush Line",
       "form": "Stalker"
     },
@@ -64,7 +64,7 @@
       "text": "Stalk.",
       "flavour": "A hundred mouths, and not one of them has ever made a sound.",
       "maxCopies": 2,
-      "attack": 6,
+      "attack": 5,
       "health": 5,
       "line": "Hush Line",
       "form": "Dreadform"
@@ -106,7 +106,7 @@
       "text": "Stalk.",
       "flavour": "Her veil is the soot on every chimney glass.",
       "maxCopies": 2,
-      "attack": 4,
+      "attack": 3,
       "health": 3,
       "line": "Lamplight Line",
       "form": "Stalker"
@@ -130,7 +130,7 @@
       "text": "Stalk. Frenzy.",
       "flavour": "Every lamp she passes forgets how to be lit.",
       "maxCopies": 1,
-      "attack": 7,
+      "attack": 6,
       "health": 5,
       "line": "Lamplight Line",
       "form": "Dreadform"
@@ -248,7 +248,7 @@
       "text": "Frenzy.",
       "flavour": "It was never here. You must be imagining things.",
       "maxCopies": 2,
-      "attack": 3,
+      "attack": 2,
       "health": 2
     },
     {
@@ -287,7 +287,7 @@
       "text": "Stalk. Frenzy.",
       "flavour": "The hallway is longer at night. Something lives in the extra.",
       "maxCopies": 2,
-      "attack": 4,
+      "attack": 3,
       "health": 2
     },
     {
@@ -307,7 +307,7 @@
       "text": "Stalk.",
       "flavour": "Soft hands. Patient hands.",
       "maxCopies": 2,
-      "attack": 6,
+      "attack": 5,
       "health": 3
     },
     {
@@ -349,7 +349,7 @@
       "flavour": "She files every nightmare under the dreamer's name.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 7
+      "health": 6
     },
     {
       "id": "WH-018",
@@ -368,7 +368,7 @@
       "text": "Stalk.",
       "flavour": "Every house has one. Every house is hiding it.",
       "maxCopies": 1,
-      "attack": 8,
+      "attack": 7,
       "health": 7
     },
     {
@@ -410,7 +410,7 @@
       "text": "Frenzy.",
       "flavour": "It leaves a trail of red thorns and redder footprints.",
       "maxCopies": 2,
-      "attack": 4,
+      "attack": 3,
       "health": 2,
       "line": "Thorn Line",
       "form": "Stalker"
@@ -434,7 +434,7 @@
       "text": "Frenzy. Drain.",
       "flavour": "Her hedge maze has only one exit, and she is standing in it.",
       "maxCopies": 2,
-      "attack": 6,
+      "attack": 5,
       "health": 5,
       "line": "Thorn Line",
       "form": "Dreadform"
@@ -480,7 +480,7 @@
       "flavour": "Its armour is swollen from the last siege.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 5,
+      "health": 4,
       "line": "Harvest Line",
       "form": "Stalker"
     },
@@ -503,7 +503,7 @@
       "flavour": "Every autumn she counts the village. Every spring there are fewer.",
       "maxCopies": 1,
       "attack": 6,
-      "health": 7,
+      "health": 6,
       "line": "Harvest Line",
       "form": "Dreadform"
     },
@@ -603,7 +603,7 @@
       "text": "Frenzy. Drain.",
       "flavour": "It lights its way with what it has already taken.",
       "maxCopies": 2,
-      "attack": 3,
+      "attack": 2,
       "health": 2
     },
     {
@@ -641,7 +641,7 @@
       "text": "Frenzy.",
       "flavour": "It charges at the first scent of a wound.",
       "maxCopies": 2,
-      "attack": 5,
+      "attack": 4,
       "health": 2
     },
     {
@@ -680,7 +680,7 @@
       "flavour": "Her blessing stings. Her blessing lasts.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 5
+      "health": 4
     },
     {
       "id": "WH-034",
@@ -720,7 +720,7 @@
       "text": "Frenzy. Drain.",
       "flavour": "The river ran red for a week. Then the river moved.",
       "maxCopies": 2,
-      "attack": 6,
+      "attack": 5,
       "health": 4
     },
     {
@@ -741,7 +741,7 @@
       "text": "Frenzy. Drain.",
       "flavour": "He says grace before every meal. The meal says it too.",
       "maxCopies": 1,
-      "attack": 8,
+      "attack": 7,
       "health": 7
     },
     {
@@ -784,7 +784,7 @@
       "flavour": "She tends the newest graves like a nursery.",
       "maxCopies": 2,
       "attack": 1,
-      "health": 6,
+      "health": 5,
       "line": "Lily Line",
       "form": "Stalker"
     },
@@ -807,7 +807,7 @@
       "flavour": "Its petals weep, and the weeping waters the field.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 8,
+      "health": 7,
       "line": "Lily Line",
       "form": "Dreadform"
     },
@@ -849,7 +849,7 @@
       "flavour": "It has learned to wear its meals.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 4,
+      "health": 3,
       "line": "Ossuary Line",
       "form": "Stalker"
     },
@@ -873,7 +873,7 @@
       "flavour": "The trees grow in rows of ribs, and the fruit is never ripe.",
       "maxCopies": 1,
       "attack": 6,
-      "health": 8,
+      "health": 7,
       "line": "Ossuary Line",
       "form": "Dreadform"
     },
@@ -951,7 +951,7 @@
       "flavour": "Its shell is engraved with someone else's dates.",
       "maxCopies": 2,
       "attack": 1,
-      "health": 6
+      "health": 5
     },
     {
       "id": "WH-047",
@@ -988,7 +988,7 @@
       "text": "Frenzy.",
       "flavour": "It rings the bell for funerals that have not happened yet.",
       "maxCopies": 2,
-      "attack": 3,
+      "attack": 2,
       "health": 2
     },
     {
@@ -1009,7 +1009,7 @@
       "flavour": "It is mostly damp, and entirely patient.",
       "maxCopies": 2,
       "attack": 1,
-      "health": 8
+      "health": 7
     },
     {
       "id": "WH-050",
@@ -1109,7 +1109,7 @@
       "flavour": "Everything planted eventually returns to her.",
       "maxCopies": 1,
       "attack": 7,
-      "health": 11
+      "health": 10
     },
     {
       "id": "WH-055",
@@ -1149,7 +1149,7 @@
       "flavour": "It grinds shipwrecks into sand.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 4,
+      "health": 3,
       "line": "Brine Line",
       "form": "Stalker"
     },
@@ -1172,7 +1172,7 @@
       "flavour": "He baptises by full immersion, and he does not let go.",
       "maxCopies": 1,
       "attack": 5,
-      "health": 9,
+      "health": 8,
       "line": "Brine Line",
       "form": "Dreadform"
     },
@@ -1216,7 +1216,7 @@
       "flavour": "It swims through ice the way others swim through water.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 5,
+      "health": 4,
       "line": "Rime Line",
       "form": "Stalker"
     },
@@ -1240,7 +1240,7 @@
       "flavour": "When it surfaces, the harbour freezes around it.",
       "maxCopies": 2,
       "attack": 5,
-      "health": 7,
+      "health": 6,
       "line": "Rime Line",
       "form": "Dreadform"
     },
@@ -1338,7 +1338,7 @@
       "flavour": "It is flat because the deep pressed it that way.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 3
+      "health": 2
     },
     {
       "id": "WH-066",
@@ -1378,7 +1378,7 @@
       "flavour": "She walked into the sea in winter, and the sea kept her well.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 4
+      "health": 3
     },
     {
       "id": "WH-068",
@@ -1416,7 +1416,7 @@
       "flavour": "He still plays for the flooded cathedral. The fish attend.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 7
+      "health": 6
     },
     {
       "id": "WH-070",
@@ -1456,7 +1456,7 @@
       "flavour": "Nobody has seen all of it at once.",
       "maxCopies": 2,
       "attack": 7,
-      "health": 9
+      "health": 8
     },
     {
       "id": "WH-072",
@@ -1478,7 +1478,7 @@
       "flavour": "It takes the shoreline and leaves no memory of the town.",
       "maxCopies": 1,
       "attack": 7,
-      "health": 10
+      "health": 9
     },
     {
       "id": "WH-073",
@@ -1520,7 +1520,7 @@
       "flavour": "Its hooves strike before you hear them.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 3,
+      "health": 2,
       "line": "Gale Line",
       "form": "Stalker"
     },
@@ -1541,7 +1541,7 @@
       "text": "Frenzy.",
       "flavour": "It is not a storm with a wolf in it. It is a wolf made of storm.",
       "maxCopies": 1,
-      "attack": 8,
+      "attack": 7,
       "health": 5,
       "line": "Gale Line",
       "form": "Dreadform"
@@ -1583,7 +1583,7 @@
       "text": "Frenzy.",
       "flavour": "Its mane leaves scorch marks on the doorframe.",
       "maxCopies": 2,
-      "attack": 4,
+      "attack": 3,
       "health": 3,
       "line": "Cinder Line",
       "form": "Stalker"
@@ -1607,7 +1607,7 @@
       "text": "Frenzy. Armoured 1.",
       "flavour": "Its crown was fired in lightning and cooled in rain.",
       "maxCopies": 2,
-      "attack": 6,
+      "attack": 5,
       "health": 4,
       "line": "Cinder Line",
       "form": "Dreadform"
@@ -1707,7 +1707,7 @@
       "flavour": "It rides the wind you cannot feel yet.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 2
+      "health": 1
     },
     {
       "id": "WH-084",
@@ -1784,7 +1784,7 @@
       "text": "Drain.",
       "flavour": "He feeds the flame and the flame feeds him.",
       "maxCopies": 2,
-      "attack": 5,
+      "attack": 4,
       "health": 4
     },
     {
@@ -1826,7 +1826,7 @@
       "flavour": "It drags the thunderheads across the sky like a plough.",
       "maxCopies": 2,
       "attack": 6,
-      "health": 6
+      "health": 5
     },
     {
       "id": "WH-090",
@@ -1845,7 +1845,7 @@
       "text": "Frenzy.",
       "flavour": "At the centre, it is perfectly calm, and it is looking at you.",
       "maxCopies": 1,
-      "attack": 9,
+      "attack": 8,
       "health": 7
     },
     {
@@ -1889,7 +1889,7 @@
       "flavour": "It guards the crypt door from both sides.",
       "maxCopies": 2,
       "attack": 1,
-      "health": 5,
+      "health": 4,
       "line": "Rivet Line",
       "form": "Stalker"
     },
@@ -1912,7 +1912,7 @@
       "flavour": "His vows are bolted on.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 6,
+      "health": 5,
       "line": "Rivet Line",
       "form": "Dreadform"
     },
@@ -1954,7 +1954,7 @@
       "text": "Armoured 1.",
       "flavour": "It was buried in full armour, and it intends to use it.",
       "maxCopies": 2,
-      "attack": 4,
+      "attack": 3,
       "health": 3,
       "line": "Coffin Line",
       "form": "Stalker"
@@ -1978,7 +1978,7 @@
       "text": "Guard. Armoured 2.",
       "flavour": "His tomb was built to keep thieves out. It was not built to keep him in.",
       "maxCopies": 1,
-      "attack": 7,
+      "attack": 6,
       "health": 6,
       "line": "Coffin Line",
       "form": "Dreadform"
@@ -2059,7 +2059,7 @@
       "flavour": "It sits so still that the pigeons trust it. Briefly.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 5
+      "health": 4
     },
     {
       "id": "WH-101",
@@ -2098,7 +2098,7 @@
       "flavour": "You hear its links rattle a moment too late.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 3
+      "health": 2
     },
     {
       "id": "WH-103",
@@ -2136,7 +2136,7 @@
       "flavour": "It lifts the gate for nobody, and it lowers it on everybody.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 7
+      "health": 6
     },
     {
       "id": "WH-105",
@@ -2156,7 +2156,7 @@
       "flavour": "Saints' bones rattle inside its chest.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 6
+      "health": 5
     },
     {
       "id": "WH-106",
@@ -2177,7 +2177,7 @@
       "flavour": "He blesses every blade by striking it.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 6
+      "health": 5
     },
     {
       "id": "WH-107",
@@ -2198,7 +2198,7 @@
       "flavour": "It stopped growing flesh centuries ago. It never stopped growing.",
       "maxCopies": 2,
       "attack": 7,
-      "health": 8
+      "health": 7
     },
     {
       "id": "WH-108",
@@ -2219,7 +2219,7 @@
       "flavour": "Behind it is the end of every key.",
       "maxCopies": 1,
       "attack": 6,
-      "health": 11
+      "health": 10
     },
     {
       "id": "WH-109",
@@ -2354,7 +2354,7 @@
       "flavour": "Follow it, and you will find exactly what it wants you to find.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 2
+      "health": 1
     },
     {
       "id": "WH-116",
@@ -2374,7 +2374,7 @@
       "flavour": "The bridge is free. Crossing back is not.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 7
+      "health": 6
     },
     {
       "id": "WH-117",
@@ -2393,7 +2393,7 @@
       "text": "Frenzy.",
       "flavour": "It arrives at the hour that is not on any clock.",
       "maxCopies": 2,
-      "attack": 4,
+      "attack": 3,
       "health": 3
     },
     {
@@ -2413,7 +2413,7 @@
       "text": "Stalk.",
       "flavour": "Count the chairs. Count the guests. Count again.",
       "maxCopies": 2,
-      "attack": 5,
+      "attack": 4,
       "health": 3
     },
     {
@@ -2435,7 +2435,7 @@
       "flavour": "It drinks from the reflection, never the water.",
       "maxCopies": 2,
       "attack": 5,
-      "health": 6
+      "health": 5
     },
     {
       "id": "WH-120",
@@ -2456,7 +2456,7 @@
       "flavour": "When it strikes, every clock in the world stops to listen.",
       "maxCopies": 1,
       "attack": 7,
-      "health": 7
+      "health": 6
     }
   ]
 }

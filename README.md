@@ -181,6 +181,16 @@ Ranked matchmaking, secure account recovery, second-player mulligan and
 durable cross-device reconnect remain open. Static GitHub Pages and offline
 native clients cannot host the match API.
 
+## The Long Procession — fourth card wave
+
+120 more cards (`LP-001`–`LP-120`) bring the catalog to 396, with 384
+duel-enabled. This wave adds 79 monsters, 27 Rites, 8 Relics and 6
+Nightmares. It introduces `effects.js`, a small data-driven effect system: a
+card's `effect` field names one generic action (damage, destroy, return,
+buff, rally, mend, armour, Stalk, draw, heal, drain, sweep or raise), and its
+rules text is generated from that field. New cards need data and tests, not
+engine code. See [docs/LONG-PROCESSION.md](docs/LONG-PROCESSION.md).
+
 ## The Witching Hour — third card wave
 
 120 new monsters (`WH-001`–`WH-120`) bring the catalog to 276 cards, 264 of

@@ -38,12 +38,13 @@ deck per god from the new cards, plays that deck against all six free
 starters from both seats (72 seeded duels, each must finish), and plays a new
 card through the online rules server.
 
-Balance is a draft. In a quick bot simulation, a 30-card deck of only
-Witching Hour monsters beat the free starters in about 73% of games, and beat
-an all-monster deck from the best earlier monsters in about 65%. The stat
-curve matches First Night (average ATK+HP per cost within half a point), so the
-gap mostly comes from a full curve of monsters with no situational cards.
-Playtesting should decide whether to trim stats.
+Balance is a draft. In a first bot simulation, a 30-card deck of only
+Witching Hour monsters beat the free starters in about 76% of games. Sixty
+monsters costing 3 or more then lost one point of Attack or Health (the larger
+stat), wherever that kept the fairness rule intact, which brought it to about
+68% against starters and 58% against a Long Procession deck. The fairness rule
+stops commons going lower while older Rares at the same cost stay as they are.
+Playtesting should decide the rest.
 
 ## Art
 
