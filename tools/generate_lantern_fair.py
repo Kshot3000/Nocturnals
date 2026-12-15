@@ -101,7 +101,7 @@ CARDS = {
  ("M","Tightrope Hawk","Storm",3,4,3,"Common","","It walks the wire in a thunderstorm, for fun.",None),
  ("M","Thunder Drummer","Storm",4,5,3,"Common","","His drum is a stormcloud stretched on a hoop.",None),
  ("M","Cannonball Bear","Storm",5,4,6,"Rare","Guard","Shot from the cannon, landed in the front row, stayed.",None),
- ("M","Storm Ringmaster","Storm",7,7,5,"Epic","Frenzy","He cracks the whip and the sky answers.",None),
+ ("M","Storm Ringmaster","Storm",7,8,4,"Epic","Frenzy","He cracks the whip and the sky answers.",None),
  ("M","Firecracker Imp","Ember",1,1,1,"Common","","It lights itself and throws the rest.",E("ping",1)),
  ("M","Roman Candle Wisp","Ember",3,2,2,"Common","","One, two, three, four, five, six. Duck.",E("ping",2)),
  ("M","Lightning Barker","Storm",4,3,3,"Rare","","Step right up and get struck.",E("shock",2)),

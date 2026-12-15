@@ -8,7 +8,16 @@ const load=set=>JSON.parse(readFileSync(new URL('../data/'+set+'.json',import.me
 const wave=load('long-procession');
 const all=[...load('first-night'),...load('awakening'),...load('witching-hour'),...wave];
 const byName=new Map(all.map(c=>[c.name,c]));
-const card=name=>{const c=byName.get(name);assert.ok(c,name);return c;};
+// Reference monsters get pinned test stats, so First Night balance changes
+// don't move these effect checks.
+const pinned={'Alley Wraith':[2,2],'Mulch Golem':[4,6],'Murkling':[1,1],'Curtain Creeper':[4,3]};
+const cache=new Map();
+const card=name=>{
+  const c=byName.get(name);assert.ok(c,name);
+  if(!pinned[name])return c;
+  if(!cache.has(name))cache.set(name,{...c,attack:pinned[name][0],health:pinned[name][1]});
+  return cache.get(name);
+};
 
 assert.equal(wave.length,120);
 assert.equal(all.length,396);

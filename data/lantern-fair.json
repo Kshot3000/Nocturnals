@@ -1656,8 +1656,8 @@
       "text": "Frenzy.",
       "flavour": "He cracks the whip and the sky answers.",
       "maxCopies": 2,
-      "attack": 7,
-      "health": 5
+      "attack": 8,
+      "health": 4
     },
     {
       "id": "LF-081",
