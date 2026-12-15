@@ -249,7 +249,7 @@ $('inspectBattle').onclick=()=>{
   players[side].board.forEach((m,i)=>{
    if(!m)return;
    const where=(side===active?'Your':'Enemy')+' slot '+(i+1);
-   const live=[duel.attackValue(side,i)+' attack',m.hp+' health',m.bellBonus&&'Bell +'+m.bellBonus+' max HP',m.mirror&&'Copy · reverts to '+m.mirror.name+' at end of turn',m.armour&&m.armour+' armour',m.stalk&&'Hidden'].filter(Boolean).join(' · ');
+   const live=[duel.attackValue(side,i)+' attack',m.hp+' health',m.bellBonus&&'Bell +'+m.bellBonus+' max HP',m.mirror&&'Copy · reverts to '+m.mirror.name+' at end of turn',m.huntedOn&&'Hunted · must attack on turn '+m.huntedOn,m.armour&&m.armour+' armour',m.stalk&&'Hidden'].filter(Boolean).join(' · ');
    entries.push({card:m.card,where,live});
   });
  }

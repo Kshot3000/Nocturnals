@@ -1,9 +1,9 @@
 # Nocturnals collection roadmap
 
-With Don't Answer enabled, 151 of 156 cards pass the duel support check. The renderer assigns art to 120 First Night and 36 Awakening cards. Playability and art coverage overlap.
+With Huntcaller Doe enabled, 152 of 156 cards pass the duel support check. The renderer assigns art to 120 First Night and 36 Awakening cards. Playability and art coverage overlap.
 
 1. All 36 Awakening cards now have artwork. Preserve source art and test each tile assignment.
-2. Implement and test the 5 remaining preview cards, including online resolution, before enabling them.
+2. Implement and test the 4 remaining preview cards, including online resolution, before enabling them.
 3. Expand to 600 with 444 additional designs. Test each batch against all six starters, check evolution paths and ship original art with each form.
 
 ## Saint Line
@@ -41,3 +41,7 @@ Once per turn, when an enemy casts a Rite (not a Nightmare), the Mirror's owner 
 ## Don't Answer
 
 Duels have no reaction window, so Don't Answer is cast on your own turn and waits. The next enemy Rite with a printed cost of 3 or less is countered: its Moonlight is spent and it has no effect, and nothing else triggers from it. It waits across turns until used, and several copies stack. Nightmares and costlier Rites pass without using it up. The chronicle announces the cast, so the waiting counter is not hidden.
+
+## Huntcaller Doe
+
+When summoned, choose a wounded, visible enemy monster. On its controller's next turn, if it is able to attack and has not attacked by the time they end the turn, it is driven to attack: the enemy Nightcaller if that is a legal target, otherwise the first legal target, usually a Guard. A monster that cannot attack (not ready, locked or no targets) is not forced. With no wounded prey, the Doe summons plainly. It stays out of the Bloodmoon starter so the free decks are unchanged.
