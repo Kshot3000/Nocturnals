@@ -36,7 +36,9 @@ export function zoneModel(player) {
     hand: size(player?.hand, player?.handCount),
     mulch: size(player?.discard, player?.discardCount),
     mulchTop,
-    relics: Array.isArray(player?.relics) ? player.relics.length : 0
+    relics: Array.isArray(player?.relics) ? player.relics.length : 0,
+    shield: Math.max(0, player?.shield ?? 0),
+    immune: !!player?.immune
   };
 }
 
@@ -49,6 +51,7 @@ export function moonPips(moon, max) {
 function zone(doc, kind, label, value, detail) {
   const box = doc.createElement('div');
   box.className = 'zone zone-' + kind;
+  box.setAttribute('role', 'group');
   const name = doc.createElement('span');
   name.className = 'zone-label';
   name.textContent = label;
@@ -66,17 +69,21 @@ function zone(doc, kind, label, value, detail) {
 export function renderZones(el, player, {side = 'player', doc = globalThis.document} = {}) {
   const z = zoneModel(player);
   el.replaceChildren();
+  el.setAttribute('role', 'group');
   el.dataset.side = side;
   el.dataset.domain = z.domain.toLowerCase();
   const who = side === 'enemy' ? 'Opponent' : 'Your';
 
-  const health = zone(doc, 'health', 'Health', String(z.hp));
+  const shown = Math.max(0, z.hp);
+  const ward = [z.shield ? 'Shield ' + z.shield : '', z.immune ? 'Immune' : ''].filter(Boolean).join(' · ');
+  const health = zone(doc, 'health', 'Health', String(shown), ward || null);
   health.classList.toggle('danger', z.danger);
   const bar = doc.createElement('span');
   bar.className = 'hp-bar';
   bar.style.setProperty('--hp', z.hpPercent + '%');
   health.append(bar);
-  health.setAttribute('aria-label', `${who} Nightcaller health ${z.hp} of ${STARTING_HEALTH}`);
+  health.classList.toggle('warded', !!ward);
+  health.setAttribute('aria-label', `${who} Nightcaller health ${shown} of ${STARTING_HEALTH}` + (z.shield ? `, shield prevents the next ${z.shield} damage` : '') + (z.immune ? ', immune to damage' : ''));
 
   const moon = zone(doc, 'moon', 'Moonlight', z.moon + '/' + z.max);
   const pips = doc.createElement('span');

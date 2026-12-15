@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {arenas, arenaFor, moonPips, zoneModel, STARTING_HEALTH} from '../board.js';
+import {arenas, arenaFor, moonPips, renderZones, zoneModel, STARTING_HEALTH} from '../board.js';
 import {domains, game} from '../engine.js';
 import {MatchRooms} from '../server/matches.mjs';
 import {arenaKeys, arenaSvg, arenaTitles} from '../tools/generate-arenas.mjs';
@@ -54,6 +54,11 @@ assert.equal(zoneModel(own).fatigue, true);
 own.hp = 40;
 assert.equal(zoneModel(own).hpPercent, 100, 'health above the start fills the bar');
 assert.equal(zoneModel(enemy).scene, 'The Howling Spires');
+own.shield = 3;
+own.immune = true;
+assert.equal(zoneModel(own).shield, 3, 'Still Water shield is shown');
+assert.equal(zoneModel(own).immune, true);
+delete own.immune;
 
 // Online: the server sends counts and the public top of each Mulch, never the
 // opponent's hand or deck order, and the board reads them the same way.
@@ -75,6 +80,30 @@ assert.equal(remote.hand, gravePlayer.hand.length);
 assert.equal(remote.mulch, 1);
 assert.equal(remote.mulchTop, gravePlayer.discard[0].name);
 assert.equal(zoneModel(view.players[1]).mulchTop, null);
+gravePlayer.shield = 3;
+const shielded = rooms.state(host.room, guest.token).players[0];
+assert.equal(shielded.shield, 3, 'server sends the public Nightcaller shield');
+assert.equal(zoneModel(shielded).shield, 3);
+assert.equal(shielded.immune, false);
+
+// renderZones builds labelled groups; negative engine health reads as 0.
+class Node {
+  constructor(tag) { this.tag = tag; this.children = []; this.attrs = {}; this.dataset = {}; this.textContent = ''; const set = new Set(); this.classList = {toggle: (c, on) => on ? set.add(c) : set.delete(c), contains: c => set.has(c)}; this.style = {setProperty: (k, v) => { this.style[k] = v; }}; }
+  set className(v) { this._class = v; } get className() { return this._class; }
+  append(...n) { this.children.push(...n); } replaceChildren() { this.children = []; }
+  setAttribute(k, v) { this.attrs[k] = v; }
+}
+const doc = {createElement: tag => new Node(tag)};
+const rail = new Node('div');
+renderZones(rail, {...zoneModel(own), domain: 'Abyssal', hp: -3, shield: 2, deckCount: 5, handCount: 2, discardCount: 0}, {side: 'enemy', doc});
+assert.equal(rail.attrs.role, 'group');
+assert.equal(rail.children.length, 6);
+const healthBox = rail.children[0];
+assert.equal(healthBox.attrs.role, 'group');
+assert.equal(healthBox.children[1].textContent, '0');
+assert.match(healthBox.attrs['aria-label'], /health 0 of 30, shield prevents the next 2 damage/);
+assert.equal(healthBox.classList.contains('warded'), true);
+assert.equal(healthBox.children[2].textContent, 'Shield 2');
 
 // Both clients mount the board, and it ships with the offline cache, the
 // match server's static files and native staging.
