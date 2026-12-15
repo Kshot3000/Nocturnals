@@ -18,7 +18,7 @@ CARDS = {
  ("M","Porcelain Mask","Spirit",3,2,4,"Rare","Stalk","Behind it there is nothing, and the nothing is smiling.",None,"Mask Line","Stalker"),
  ("M","The Face Behind the Fair","Shadow/Spirit",6,6,4,"Epic","Stalk, Frenzy","Every mask at the fair is one of its faces.",None,"Mask Line","Dreadform"),
  ("M","Ticket Taker Shade","Shadow",2,2,3,"Common","","Admit one. It never says one what.",None),
- ("M","Mirror Maze Lurker","Shadow",3,4,2,"Common","Stalk","Every reflection is it. Only one of them bites.",None),
+ ("M","Mirror Maze Lurker","Shadow",3,3,4,"Common","Stalk","Every reflection is it. Only one of them bites.",None),
  ("M","Funhouse Glimmer","Spirit",4,3,4,"Rare","Stalk","It lives in the warped glass and prefers you shorter.",None),
  ("M","Velvet Rope Wraith","Shadow",5,4,6,"Common","Guard","Nobody gets past the rope. Nobody leaves past it either.",None),
  ("M","Ringmaster of Hush","Shadow/Moon",7,7,5,"Mythic","Stalk","The show begins when the audience stops breathing.",None),

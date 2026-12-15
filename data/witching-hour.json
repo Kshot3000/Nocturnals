@@ -228,7 +228,7 @@
       "text": "Stalk.",
       "flavour": "It waits behind the shutters you swore you closed.",
       "maxCopies": 2,
-      "attack": 4,
+      "attack": 5,
       "health": 2
     },
     {

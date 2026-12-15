@@ -30,7 +30,7 @@ CARDS = {
  ("Coat-Rack Stranger","Shadow",2,2,1,"Common","Stalk","Count the coats in the hall. Now count them again."),
  ("Drapery Moth","Spirit",2,1,3,"Common","Guard","It hides in the folds you never shake out."),
  ("Vespertine Scribe","Moon",3,3,4,"Common","","It writes down what the dark says, word for word."),
- ("Shuttered Hound","Shadow",3,4,2,"Common","Stalk","It waits behind the shutters you swore you closed."),
+ ("Shuttered Hound","Shadow",3,5,2,"Common","Stalk","It waits behind the shutters you swore you closed."),
  ("Gaslight Shade","Spirit",3,2,2,"Rare","Frenzy","It was never here. You must be imagining things."),
  ("Penumbra Fox","Shadow",4,5,4,"Common","","Half of it is always somewhere else."),
  ("Unlit Hallway Thing","Shadow",4,3,2,"Rare","Stalk, Frenzy","The hallway is longer at night. Something lives in the extra."),

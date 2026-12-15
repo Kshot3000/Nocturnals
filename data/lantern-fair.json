@@ -103,8 +103,8 @@
       "text": "Stalk.",
       "flavour": "Every reflection is it. Only one of them bites.",
       "maxCopies": 2,
-      "attack": 4,
-      "health": 2
+      "attack": 3,
+      "health": 4
     },
     {
       "id": "LF-006",
