@@ -30,6 +30,9 @@ cast();
 assert.deepEqual(state(a).peek.cards,[rite.name,card('017').name],'once per turn');
 assert.equal(owner.relics[0].durability,2);
 
+// The glimpse lasts until the end of the owner's next turn.
+act(b,'end');assert.ok(state(a).peek);act(a,'end');assert.equal(state(a).peek,null);
+
 function setup(){
   const d=game(cards,'Umbral',()=>.5);d.start();
   const [me,foe]=d.s.players;me.relics.push({card:card('015'),durability:3,locked:0});d.end();

@@ -17,4 +17,5 @@ function setup(mulch,hp=20){
 {const {d,me}=setup(9);me.relics[0].locked=2;d.end();assert.equal(me.hp,20);}
 {const {d,me}=setup(9);me.relics[0].durability=1;d.end();assert.equal(me.hp,21);assert.equal(me.relics.length,0);assert.equal(me.discard.at(-1).id,'FN-046');}
 {const {d,me}=setup(9);d.end();const [,foe]=d.s.players;foe.hp=20;d.end();assert.equal(foe.hp,20,'only on its owner\'s turn');}
+{const {d,me}=setup(9);me.relics.push({card:spade,durability:3,locked:0});d.end();assert.equal(me.hp,22,'each Spade heals');assert.deepEqual(me.relics.map(r=>r.durability),[2,2]);}
 console.log('Spade of the Patient Mulch threshold, full Health, locks, durability and owner turn passed');

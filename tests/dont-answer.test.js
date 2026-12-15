@@ -27,6 +27,7 @@ act(b,'play',{hand:0,choice:riteChoice(state(b).actions.plays[0])});
 assert.equal(e.moon,5-cheap.cost,'Moonlight is still spent');
 assert.equal(e.debt||0,0,'no effect');
 assert.equal(p.answers,0);
+assert.equal(e.discard.at(-1).id,cheap.id,'a countered Rite goes to the Mulch');
 assert.equal(e.hand.length,1);
 e.moon=9;act(b,'play',{hand:0,choice:riteChoice(state(b).actions.plays[0])});
 assert.equal(e.debt,2,'only one Rite is countered');

@@ -83,5 +83,27 @@ function setup(){
   assert.equal(state(a).players[0].board[0].card.id,big.id);
   assert.equal(state(b).players[0].board[0].mirror.id,'FN-105');
 }
+// A copy cannot ascend, so no ascension card is lost when it reverts.
+{
+  const d=game(cards,'Umbral',()=>.5);d.start();d.end();d.end();
+  const [me]=d.s.players;
+  me.board[0]=unit(understudy);me.board[1]=unit(card('001'),{hp:0});me.board[2]=unit(card('017'));
+  assert.ok(d.attack(2,-1));
+  assert.equal(me.board[0].card.id,'FN-001');
+  me.hand=[card('002')];me.moon=9;
+  assert.ok(!d.options(0).some(o=>o.kind==='ascend'&&o.slot===0),'no ascension while copied');
+  d.end();assert.equal(me.board[0].card.id,'FN-105');assert.ok(me.hand.some(c=>c.id==='FN-002'));
+}
+// A role taken from an end-of-turn death still ends with that turn.
+{
+  const d=game(cards,'Stormhowl',()=>0,null,'Bloodmoon');d.start();
+  const [drummerSide,understudySide]=d.s.players;
+  drummerSide.board[0]=unit(card('072'));
+  understudySide.board[0]=unit(understudy);understudySide.board[1]=unit(card('017'));understudySide.board[0].stalk=true;
+  d.end();
+  assert.equal(understudySide.board[1],null,'Rain Drummer killed the 1-Health ally');
+  assert.equal(understudySide.board[0].card.id,'FN-105','the role ended with the turn');
+  assert.equal(understudySide.board[0].mirror,undefined);
+}
 assert.ok(!starter(cards,'Bloodmoon').some(c=>c.id==='FN-105'));
 console.log('Understudy role copies, damage carry-over, revert, lethal roles, Anchor Chain and multiplayer passed');

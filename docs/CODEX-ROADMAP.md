@@ -24,7 +24,7 @@ On your turn, each unlocked House Key may return one friendly Spawn to its owner
 
 ## The Understudy
 
-When one or more friendly monsters die, each surviving Understudy becomes a copy of the last one to fall in that batch until the end of the current turn, on either player's turn. It keeps its own damage, so a role with less health can kill it. It keeps its readiness: a role never makes it attack twice, and an already-ready Understudy does not trip Anchor Chain again. Enemy deaths and its own death do not trigger it. Mirror Twin and The Understudy share the same copy and revert rules, and both stay out of the free starters.
+When one or more friendly monsters die, each surviving Understudy becomes a copy of the last one to fall in that batch until the end of the current turn, on either player's turn. It keeps its own damage, so a role with less health can kill it. It keeps its readiness: a role never makes it attack twice, and an already-ready Understudy does not trip Anchor Chain again. Enemy deaths and its own death do not trigger it. Mirror Twin and The Understudy share the same copy and revert rules, and both stay out of the free starters. A copy cannot ascend. Copies revert only after every end-of-turn death has resolved, so a role taken during end of turn still ends with that turn.
 
 ## Guest Book
 
@@ -36,11 +36,11 @@ Equipping it requires a friendly monster as its bearer. The first damage its Nig
 
 ## One-Way Mirror
 
-Once per turn, when an enemy casts a Rite (not a Nightmare), the Mirror's owner sees the names of the cards left in the caster's hand, and it spends 1 durability. The reveal shows beside the enemy Nightcaller until the next one replaces it. The server sends it only to the owner, and the chronicle does not name the cards. A locked Mirror sees nothing.
+Once per turn, when an enemy casts a Rite (not a Nightmare), the Mirror's owner sees the names of the cards left in the caster's hand, and it spends 1 durability. The reveal shows beside the enemy Nightcaller until the end of the owner's next turn. The server sends it only to the owner, and the chronicle does not name the cards. A locked Mirror sees nothing.
 
 ## Don't Answer
 
-Duels have no reaction window, so Don't Answer is cast on your own turn and waits. The next enemy Rite with a printed cost of 3 or less is countered: its Moonlight is spent and it has no effect, and nothing else triggers from it. It waits across turns until used, and several copies stack. Nightmares and costlier Rites pass without using it up. The chronicle announces the cast, so the waiting counter is not hidden.
+Duels have no reaction window, so Don't Answer is cast on your own turn and waits. The next enemy Rite with a printed cost of 3 or less is countered: its Moonlight is spent, it goes to the Mulch with no effect, and nothing else triggers from it. It waits across turns until used, and several copies stack. Nightmares and costlier Rites pass without using it up. The chronicle announces the cast, so the waiting counter is not hidden.
 
 ## Huntcaller Doe
 
@@ -60,4 +60,4 @@ Random damage effects only hit monsters, and a duel has no pause inside an effec
 
 ## Spade of the Patient (rewritten)
 
-The original text, "Your Mulch counts as 2 cards larger for effects that care", did nothing because no card counts the Mulch. It now reads: "At the end of your turn, if your Mulch has 5 or more cards, heal 1." Each heal spends 1 durability, and it does not trigger at full Health or while locked. If later sets add cards that count the Mulch, the original text can come back.
+The original text, "Your Mulch counts as 2 cards larger for effects that care", did nothing because no card counts the Mulch. It now reads: "At the end of your turn, if your Mulch has 5 or more cards, heal 1." Each heal spends 1 durability, and it does not trigger at full Health or while locked. Each Spade heals separately, the same as Seed Vault. If later sets add cards that count the Mulch, the original text can come back.
