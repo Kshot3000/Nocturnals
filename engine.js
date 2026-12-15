@@ -461,10 +461,23 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     for(const {slot} of winningStrikes())attack(slot,-1);
     return s.phase==='finished';
   }
+  // Practice AI attacks: race when the enemy Nightcaller is in reach,
+  // otherwise take trades that kill a monster and survive, or that trade
+  // up into a costlier monster. Anything else goes face when it can.
+  function aiTarget(slot,t){
+    const p=s.players[s.active],e=s.players[1-s.active],a=p.board[slot];
+    const reach=p.board.reduce((sum,m,i)=>sum+(m&&targets(i).includes(-1)?attackValue(m,p,e):0),0);
+    if(t.includes(-1)&&reach>=e.hp)return -1;
+    const trades=t.filter(i=>i>=0).map(i=>{const b=e.board[i];const dealt=damage(a,b,p,e)-(b.armour??0),back=damage(b,a,e,p)-(a.armour??0);
+      return {i,kills:dealt>=b.hp,survives:back<a.hp,gain:b.card.cost-(back>=a.hp?a.card.cost:0),threat:attackValue(b,e,p)};})
+      .filter(x=>x.kills&&(x.survives||x.gain>0)).sort((x,y)=>y.gain-x.gain||y.threat-x.threat);
+    if(trades.length)return trades[0].i;
+    return t.includes(-1)?-1:t[0];
+  }
   function ai(){if(s.active!==1||s.phase!=='duel')return;settle(1);if(s.pending||s.phase!=='duel'||takeWin())return;shard();const gifts=offeringOptions();if(gifts.length&&s.players[1].moon<=2&&s.players[1].hand.some(c=>c.cost>s.players[1].moon&&c.cost<=s.players[1].moon+2)){gifts.sort((a,b)=>s.players[1].board[a.slot].atk-s.players[1].board[b.slot].atk);offer(gifts[0].slot);}for(let n=0;n<30&&s.phase==='duel';n++){let plays=s.players[1].hand.flatMap((c,i)=>options(i).map((o,j)=>({i,j,o,c})))
       .filter(({c,o})=>c.id!=='FN-060'||o.side===1)
       .filter(({c,o})=>c.id!=='FN-050'||o.side!==0)
-      .sort((a,b)=>(b.o.kind==='ascend'?5:0)+b.c.cost-(a.o.kind==='ascend'?5:0)-a.c.cost);if(!plays.length)break;play(plays[0].i,plays[0].j);settle(1);if(s.pending||s.phase!=='duel')return;if(takeWin())return;}for(let i=0;i<5&&s.phase==='duel';i++){const t=targets(i);if(t.length)attack(i,t.includes(-1)?-1:t[0]);}if(s.phase==='duel'){rite(0);end();}}
+      .sort((a,b)=>(b.o.kind==='ascend'?5:0)+b.c.cost-(a.o.kind==='ascend'?5:0)-a.c.cost);if(!plays.length)break;play(plays[0].i,plays[0].j);settle(1);if(s.pending||s.phase!=='duel')return;if(takeWin())return;}for(let i=0;i<5&&s.phase==='duel';i++){const t=targets(i);if(t.length)attack(i,aiTarget(i,t));}if(s.phase==='duel'){rite(0);end();}}
   return {s,winningStrikes,attackValue:(seat,slot)=>{const p=s.players[seat],m=p.board[slot];return m?attackValue(m,p,s.players[1-seat]):0;},start,options,play,targets,attack,riteOptions,riteCost,rite,relicActions,useRelic,pendingOptions,choose,settle,offeringOptions,offer,shard,end,ai};
 }
 
