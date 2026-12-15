@@ -208,7 +208,19 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     turnStartSerial=s.serial;
     s.active=i;const p=s.players[i],e=s.players[1-i];p.turn++;s.round=Math.max(...s.players.map(x=>x.turn));s.moonPhase=phaseForRound(s.round);p.summoned=false;p.offered=false;p.played=0;p.immune=false;p.debt=0;p.max=Math.min(9,p.max+1);p.moon=p.max;p.rite=false;p.keyUsed=false;for(const x of s.players)for(const m of x.board)if(m){m.armour=Math.max(armour(m),m.extraArmour||0,x.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);}for(const m of p.board)if(m){delete m.anchored;m.ready=true;m.attacked=false;if(m.stalkUntil===p.turn){m.stalk=false;delete m.stalkUntil;}if(m.armourUntil===p.turn){m.extraArmour=0;m.armour=armour(m);delete m.armourUntil;}}for(const deity of p.board.filter(m=>m?.card.id==='FN-006')){const target=p.board.find(m=>m&&m!==deity&&!m.stalk);if(target)target.stalk=true;}relicUpkeep(p,e);if(s.phase==='finished')return;if(p.skipDraw)p.skipDraw=false;else draw(p);say(p.domain+' · turn '+p.turn);cleanup();}
   for(let i=0;i<3;i++)draw(s.players[0]);for(let i=0;i<4;i++)draw(s.players[1]);s.players[1].shard=true;
-  function start(indices=[]){if(s.phase!=='mulligan')return false;const p=s.players[0];const chosen=[...new Set(indices)].filter(i=>Number.isInteger(i)&&i>=0&&i<p.hand.length).sort((a,b)=>b-a);const returned=chosen.map(i=>p.hand.splice(i,1)[0]);for(const c of returned)draw(p);p.deck=shuffle([...p.deck,...returned]);s.phase='duel';begin(0);return true;}
+  // Seat 0 replaces up to three opening cards before the duel. Seat 1
+  // may do the same once, off-turn, until its own first turn begins;
+  // otherwise it keeps its hand.
+  s.mulled=[false,false];
+  function swapOpening(p,indices){
+    const chosen=[...new Set(indices)].filter(i=>Number.isInteger(i)&&i>=0&&i<p.hand.length).sort((a,b)=>b-a).slice(0,3);
+    const returned=chosen.map(i=>p.hand.splice(i,1)[0]);for(const c of returned)draw(p);p.deck=shuffle([...p.deck,...returned]);
+  }
+  function mulligan(indices=[]){
+    const p=s.players[1];if(s.phase!=='duel'||s.mulled[1]||p.turn>0||!Array.isArray(indices))return false;
+    swapOpening(p,indices);s.mulled[1]=true;say(p.domain+' replaces '+Math.min(3,new Set(indices).size)+' opening cards.');return true;
+  }
+  function start(indices=[]){if(s.phase!=='mulligan')return false;swapOpening(s.players[0],indices);s.mulled[0]=true;s.phase='duel';begin(0);return true;}
   function spellOptions(c,p,e){
  const out=[],add=(label,target=null,side=null,relic=false)=>out.push({kind:'rite',cost:c.cost+e.board.filter(m=>m?.card.id==='FN-005').length,label,target,side,relic});
  const monsters=(predicate)=>[p,e].forEach((x,side)=>x.board.forEach((m,i)=>{if(m&&(side===0||!m.stalk)&&predicate(m))add(m.card.name+' · '+(side===0?'friendly':'enemy')+' slot '+(i+1),i,side);}));
@@ -478,7 +490,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
       .filter(({c,o})=>c.id!=='FN-060'||o.side===1)
       .filter(({c,o})=>c.id!=='FN-050'||o.side!==0)
       .sort((a,b)=>(b.o.kind==='ascend'?5:0)+b.c.cost-(a.o.kind==='ascend'?5:0)-a.c.cost);if(!plays.length)break;play(plays[0].i,plays[0].j);settle(1);if(s.pending||s.phase!=='duel')return;if(takeWin())return;}for(let i=0;i<5&&s.phase==='duel';i++){const t=targets(i);if(t.length)attack(i,aiTarget(i,t));}if(s.phase==='duel'){rite(0);end();}}
-  return {s,winningStrikes,attackValue:(seat,slot)=>{const p=s.players[seat],m=p.board[slot];return m?attackValue(m,p,s.players[1-seat]):0;},start,options,play,targets,attack,riteOptions,riteCost,rite,relicActions,useRelic,pendingOptions,choose,settle,offeringOptions,offer,shard,end,ai};
+  return {s,mulligan,winningStrikes,attackValue:(seat,slot)=>{const p=s.players[seat],m=p.board[slot];return m?attackValue(m,p,s.players[1-seat]):0;},start,options,play,targets,attack,riteOptions,riteCost,rite,relicActions,useRelic,pendingOptions,choose,settle,offeringOptions,offer,shard,end,ai};
 }
 
 // Coach observes the same legal actions as the duel UI; it never changes the rules.

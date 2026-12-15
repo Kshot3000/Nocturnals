@@ -177,8 +177,9 @@ This is a local/LAN development preview, not a deployed public service.
 Set HOST explicitly for LAN testing. For internet deployment, use HTTPS,
 rate limiting, persistence, operational monitoring, accounts, and abuse
 controls; rooms currently live only in memory and expire after inactivity.
-Ranked matchmaking, secure account recovery, second-player mulligan and
-durable cross-device reconnect remain open. Static GitHub Pages and offline
+The second player may replace up to three opening cards during the first
+player's opening turn, until their own first turn begins. Ranked matchmaking,
+secure account recovery and durable cross-device reconnect remain open. Static GitHub Pages and offline
 native clients cannot host the match API.
 
 ## Awakening of the Gods — first expansion wave
