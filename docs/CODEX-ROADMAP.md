@@ -1,9 +1,9 @@
 # Nocturnals collection roadmap
 
-With One-Way Mirror enabled, 150 of 156 cards pass the duel support check. The renderer assigns art to 120 First Night and 36 Awakening cards. Playability and art coverage overlap.
+With Don't Answer enabled, 151 of 156 cards pass the duel support check. The renderer assigns art to 120 First Night and 36 Awakening cards. Playability and art coverage overlap.
 
 1. All 36 Awakening cards now have artwork. Preserve source art and test each tile assignment.
-2. Implement and test the 6 remaining preview cards, including online resolution, before enabling them.
+2. Implement and test the 5 remaining preview cards, including online resolution, before enabling them.
 3. Expand to 600 with 444 additional designs. Test each batch against all six starters, check evolution paths and ship original art with each form.
 
 ## Saint Line
@@ -37,3 +37,7 @@ Equipping it requires a friendly monster as its bearer. The first damage its Nig
 ## One-Way Mirror
 
 Once per turn, when an enemy casts a Rite (not a Nightmare), the Mirror's owner sees the names of the cards left in the caster's hand, and it spends 1 durability. The reveal shows beside the enemy Nightcaller until the next one replaces it. The server sends it only to the owner, and the chronicle does not name the cards. A locked Mirror sees nothing.
+
+## Don't Answer
+
+Duels have no reaction window, so Don't Answer is cast on your own turn and waits. The next enemy Rite with a printed cost of 3 or less is countered: its Moonlight is spent and it has no effect, and nothing else triggers from it. It waits across turns until used, and several copies stack. Nightmares and costlier Rites pass without using it up. The chronicle announces the cast, so the waiting counter is not hidden.
