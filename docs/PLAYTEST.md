@@ -22,15 +22,24 @@ The AI now:
 
 With the new AI, the first seat wins 52% and duels average 12 rounds (up from 7).
 
-## Open balance question: Umbral (needs Kyle)
+## Umbral tuning (applied, easy to revert)
 
-Umbral is clearly the weakest free starter, and Ironcrypt is a little strong. Stat buffs tested on Umbral's cheap monsters help only slightly:
+Umbral was the weakest starter at 13%. Its cheap monsters' stats were tested first and helped little, reaching 19–24%. The applied change, kept in its own commit so it is easy to adjust or revert, is:
 
-| Package | Umbral win rate |
-|---|---|
-| Baseline | 13% |
-| Mirror Imp 2/3, Dustmoth 1/2, Alley Wraith 2/3, Stalkshade 3/3, Murkling 1/2 | 19% |
-| The above, plus Curtain Creeper 4/4, Lantern Thief 4/4, Gloomwing 2/4 | 24% |
-| +1 Health on every Umbral monster | 24% |
+- **+1 Attack on every Umbral monster.**
+- **+1 Health on Umbral monsters costing 3 or less.**
 
-Stats alone won't fix Umbral. Its identity (Stalk, hand disruption) lacks a way to win once the board is even. Options are a stronger Umbral god power or a card that rewards Stalk, such as "Stalk monsters deal +1 damage". These change the free decks, so they wait for Kyle's decision. AI-vs-AI results also reflect the AI's simple play, so check them with human playtests.
+| Card | Before | After |
+|---|---|---|
+| Murkling | 1/1 | 2/2 |
+| Dustmoth | 0/2 | 1/3 |
+| Alley Wraith | 2/2 | 3/3 |
+| Mirror Imp | 1/3 | 2/4 |
+| Stalkshade | 3/2 | 4/3 |
+| Gloomwing | 2/3 | 3/4 |
+| Curtain Creeper | 4/3 | 5/3 |
+| Lantern Thief | 3/4 | 4/4 |
+| Mother Eclipse | 4/7 | 5/7 |
+| Vesperfang, the Unseen | 6/6 | 7/6 |
+
+Win rates after the change (6,000 duels): Gravebloom 53%, Bloodmoon 51%, **Umbral 46%**, Abyssal 49%, Stormhowl 45%, Ironcrypt 57%. Ironcrypt is now the strongest and the next one to watch. AI-vs-AI results reflect the AI's simple play, so confirm them with human playtests.

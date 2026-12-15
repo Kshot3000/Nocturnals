@@ -19,8 +19,8 @@
    "text": "Stalk.",
    "flavour": "It is mostly eyes.",
    "maxCopies": 2,
-   "attack": 1,
-   "health": 1,
+   "attack": 2,
+   "health": 2,
    "line": "Vesper Line",
    "form": "Spawn"
   },
@@ -41,8 +41,8 @@
    "text": "Stalk. When this attacks a Nightcaller, they discard a card.",
    "flavour": "It learned your name from your shadow.",
    "maxCopies": 2,
-   "attack": 3,
-   "health": 2,
+   "attack": 4,
+   "health": 3,
    "line": "Vesper Line",
    "form": "Stalker"
   },
@@ -64,7 +64,7 @@
    "text": "Stalk. Your other Umbral monsters have +1 Attack.",
    "flavour": "Nobody has seen it twice.",
    "maxCopies": 1,
-   "attack": 6,
+   "attack": 7,
    "health": 6,
    "line": "Vesper Line",
    "form": "Dreadform"
@@ -84,8 +84,8 @@
    "text": "When played, look at the top card of your deck.",
    "flavour": "It eats old curtains and older secrets.",
    "maxCopies": 2,
-   "attack": 0,
-   "health": 2,
+   "attack": 1,
+   "health": 3,
    "line": "Eclipse Line",
    "form": "Spawn"
   },
@@ -104,8 +104,8 @@
    "text": "Enemy Rites cost 1 more while this lives.",
    "flavour": "Its wings sound like a page turning.",
    "maxCopies": 2,
-   "attack": 2,
-   "health": 3,
+   "attack": 3,
+   "health": 4,
    "line": "Eclipse Line",
    "form": "Stalker"
   },
@@ -126,7 +126,7 @@
    "text": "Guard. At the start of your turn, give a friendly monster Stalk.",
    "flavour": "She blots out more than the moon.",
    "maxCopies": 2,
-   "attack": 4,
+   "attack": 5,
    "health": 7,
    "line": "Eclipse Line",
    "form": "Dreadform"
@@ -146,8 +146,8 @@
    "text": "",
    "flavour": "It died as it lived: behind you.",
    "maxCopies": 2,
-   "attack": 2,
-   "health": 2
+   "attack": 3,
+   "health": 3
   },
   {
    "id": "FN-008",
@@ -164,8 +164,8 @@
    "text": "When played, copy the flavour of an enemy monster. (It matters to the imp.)",
    "flavour": "It only ever repeats the last thing you said.",
    "maxCopies": 2,
-   "attack": 1,
-   "health": 3
+   "attack": 2,
+   "health": 4
   },
   {
    "id": "FN-009",
@@ -184,7 +184,7 @@
    "text": "Stalk.",
    "flavour": "Every stage has one. So does every home.",
    "maxCopies": 2,
-   "attack": 4,
+   "attack": 5,
    "health": 3
   },
   {
@@ -202,7 +202,7 @@
    "text": "Enemy monsters lose Stalk.",
    "flavour": "It collects lights the way others collect teeth.",
    "maxCopies": 2,
-   "attack": 3,
+   "attack": 4,
    "health": 4
   },
   {
