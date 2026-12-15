@@ -1,9 +1,9 @@
 # Nocturnals collection roadmap
 
-With Diving Bell enabled, 144 of 156 cards pass the duel support check. The renderer assigns art to 120 First Night and 36 Awakening cards. Playability and art coverage overlap.
+With Mirror Twin enabled, 145 of 156 cards pass the duel support check. The renderer assigns art to 120 First Night and 36 Awakening cards. Playability and art coverage overlap.
 
 1. All 36 Awakening cards now have artwork. Preserve source art and test each tile assignment.
-2. Implement and test the 12 preview cards, including online resolution, before enabling them.
+2. Implement and test the 11 remaining preview cards, including online resolution, before enabling them.
 3. Expand to 600 with 444 additional designs. Test each batch against all six starters, check evolution paths and ship original art with each form.
 
 ## Saint Line
@@ -13,3 +13,7 @@ The free Abyssal starter includes Drownling, Deepcaller and The Drowned Saint. S
 ## Diving Bell of St. Sorrow
 
 Each unlocked Bell adds one current and maximum Health to its controller's Abyssal monsters, including new summons. Damage carries through evolution, locking and unlocking. Losing the last point of Health when a Bell breaks or locks causes a normal death. Returning to hand removes the bonus. The continuous effect spends no durability.
+
+## Mirror Twin
+
+When summoned with a visible enemy monster on the board, Mirror Twin becomes a copy of that monster's printed card until the end of its controller's turn. Hidden enemies cannot be chosen. The copy takes the printed attack, health, keywords and cost, not damage or buffs. Copying a Frenzy monster lets it attack at once. When-played effects of the copied card do not trigger. At end of turn it reverts and keeps the damage it took, so it can die on reverting. If it is returned to hand or dies while copied, Mirror Twin itself goes to hand or the Mulch. It stays out of the free starters and is available in Deck Forge.

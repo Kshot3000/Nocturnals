@@ -22,7 +22,7 @@ export function phaseForRound(round){return moonPhases[(Math.max(1,round)-1)%moo
 const forms = ['Spawn','Stalker','Dreadform'];
 export function starter(cards, domain) {
   // Start with monsters, add supported faction Rites and neutral reinforcements; no unsupported text is silently enabled.
-  const pool = cards.filter(c=>c.set==='First Night'&&c.type==='Monster' && (c.domain===domain || c.domain==='Moonless') && (c.id!=='FN-100'||domain==='Ironcrypt') && supported(c));
+  const pool = cards.filter(c=>c.set==='First Night'&&c.type==='Monster' && (c.domain===domain || c.domain==='Moonless') && (c.id!=='FN-100'||domain==='Ironcrypt') && c.id!=='FN-106' && supported(c));
   const deck=[];
   const rites=cards.filter(c=>c.set==='First Night'&&c.type==='Rite'&&c.domain===domain&&c.id!=='FN-060'&&supported(c)).slice(0,2).flatMap(c=>[c,c]);
   const relics=cards.filter(c=>c.set==='First Night'&&c.type==='Relic'&&c.domain===domain&&['FN-094','FN-095'].includes(c.id));
@@ -32,7 +32,7 @@ export function starter(cards, domain) {
   return validateDeck(cards,domain,deck.map(c=>c.id));
 }
 const allowed = new Set(['AW-001','AW-002','AW-003','AW-004','AW-005','AW-006','AW-007','AW-008','AW-009','AW-010','AW-011','AW-012','AW-013','AW-014','AW-015','AW-016','AW-017','AW-018','AW-019','AW-020','AW-021','AW-022','AW-023','AW-024','FN-003','FN-005','FN-006','FN-037','FN-038','FN-051','FN-057','FN-067','FN-071','FN-074','FN-083','FN-102','FN-109','FN-113','FN-115','FN-001','FN-002','FN-004','FN-010','FN-007','FN-008','FN-009','FN-011','FN-012','FN-013','FN-049','FN-052','FN-054','FN-053','FN-055','FN-056','FN-058','FN-059','FN-061','FN-065','FN-066','FN-070','FN-068','FN-069','FN-072','FN-073','FN-075','FN-076','FN-081','FN-082','FN-084','FN-085','FN-087','FN-088','FN-089','FN-090','FN-091','FN-092','FN-027','FN-028','FN-029','FN-043','FN-044','FN-045','FN-110','FN-111','FN-114','FN-017','FN-018','FN-019','FN-020','FN-021','FN-022','FN-023','FN-024','FN-026','FN-033','FN-034','FN-035','FN-036','FN-039','FN-040','FN-041','FN-042','FN-097','FN-098','FN-099','FN-101','FN-103','FN-104','FN-107','FN-108']);
-for(const id of ['FN-062','FN-050','FN-060','FN-014','FN-030','FN-031','FN-047','FN-063','FN-118','FN-016','FN-032','FN-048','FN-064','FN-080','FN-086','FN-093','FN-094','FN-095','FN-096','FN-100','FN-119'])allowed.add(id);
+for(const id of ['FN-106','FN-062','FN-050','FN-060','FN-014','FN-030','FN-031','FN-047','FN-063','FN-118','FN-016','FN-032','FN-048','FN-064','FN-080','FN-086','FN-093','FN-094','FN-095','FN-096','FN-100','FN-119'])allowed.add(id);
 for(let i=25;i<=36;i++)allowed.add('AW-0'+i);
 export const supported = c=>allowed.has(c.id);
 export const deckWeight = deck=>deck.reduce((total,c)=>total+(c.type==='Nightmare'?2:1),0);
@@ -65,6 +65,24 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
       m.bellBonus=bonus;
     }
   }
+  // Mirror Twin copies the printed enemy card, not its damage or buffs. The
+  // copy keeps its own unit, takes Bell bonuses for the copied domain and
+  // reverts at end of turn with its damage carried over.
+  function becomeCopy(p,m,c){
+    m.mirror=m.mirror||m.card;m.card=c;m.atk=c.attack;m.hp=c.health+(m.bellBonus||0);
+    m.stalk=c.keywords.includes('Stalk');m.ready=!!p.frenzy||c.keywords.includes('Frenzy');
+    m.armour=Math.max(armour(m),p.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);
+    syncBells(p);checkChain(p,m);
+  }
+  function revertCopies(){
+    for(const p of s.players)for(const m of p.board){
+      if(!m?.mirror||m.hp<=0)continue;
+      const damage=maxHealth(m)-m.hp,twin=m.mirror;delete m.mirror;
+      m.card=twin;m.atk=twin.attack;m.hp=twin.health+(m.bellBonus||0)-damage;
+      m.stalk=false;m.armour=Math.max(armour(m),p.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);
+      syncBells(p);say(m.card.name+' lets the reflection go.');
+    }
+  }
   const summon=(p,c,token=false)=>{const i=p.board.indexOf(null);if(i<0)return false;p.board[i]={card:c,id:++s.serial,hp:c.health,atk:c.attack,ready:!!p.frenzy||c.keywords.includes('Frenzy'),attacked:false,born:p.turn,stalk:c.keywords.includes('Stalk'),token,armour:Math.max(Number(c.keywords.find(k=>k.startsWith('Armoured '))?.split(' ')[1]||0),p.board.some(m=>m?.card.id==='FN-083')?1:0)};syncBells(p);checkChain(p,p.board[i]);return true;};
   const rot={...cards.find(c=>c.id==='FN-036'),attack:1,health:1};
   const owns=(p,id)=>p.board.some(m=>m?.card.id===id);
@@ -89,7 +107,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
   const stormDamage=(p,n)=>n+p.board.filter(m=>m?.card.id==='FN-074').length;
   const mill=p=>{if(p.deck.length)p.discard.push(p.deck.pop());};
   const ping=(x,n)=>{const a=visible(x);if(a.length)hurt(a[Math.floor(random()*a.length)],n);};
-  const bounce=(x,m)=>{x.board[x.board.indexOf(m)]=null;if(!m.token)x.hand.push(m.card);};
+  const bounce=(x,m)=>{x.board[x.board.indexOf(m)]=null;if(!m.token)x.hand.push(m.mirror||m.card);};
   const has=(m,k)=>m && (m.card.keywords.includes(k)||(k==='Guard'&&m.card.id==='FN-026'));
   const destroyRelic=(owner,relic)=>{const i=owner.relics.indexOf(relic);if(i<0)return false;owner.relics.splice(i,1);syncBells(owner);owner.discard.push(relic.card);say(relic.card.name+' breaks.');for(const m of owner.board)if(m?.card.id==='FN-089')draw(owner);return true;};
   const spendDurability=(owner,relic)=>{relic.durability--;if(relic.durability<=0)destroyRelic(owner,relic);};
@@ -124,7 +142,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
   function cleanup(){
     // Remove the entire lethal batch before processing triggers.
     let dead=s.players.flatMap((p,pi)=>p.board.flatMap((m,i)=>m&&m.hp<=0?[{p,pi,m,i}]:[]));
-    for(const {p,m,i} of dead){p.board[i]=null;if(!m.token)p.discard.push(m.card);say(m.card.name+' falls.');}
+    for(const {p,m,i} of dead){p.board[i]=null;if(!m.token)p.discard.push(m.mirror||m.card);say(m.card.name+' falls.');}
     for(const {p,pi,m} of dead){
       for(const owner of s.players){
         for(const bell of [...owner.relics]){
@@ -210,6 +228,11 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
  }
  // A direct summon must choose a legal target if one exists. Ascension
  // keeps the existing unit and does not fire on-summon effects.
+ function mirrorTwinOptions(e,cost){
+   const choices=[];
+   e.board.forEach((unit,target)=>{if(unit&&!unit.stalk)choices.push({kind:'summon',cost,side:1,target,label:'Summon · Copy '+unit.card.name+' · enemy slot '+(target+1)});});
+   return choices.length?choices:[{kind:'summon',cost,label:'Summon · No enemy to copy'}];
+ }
  function deepcallerOptions(p,e,cost){
    const choices=[];
    for(const side of [1,0]){
@@ -225,9 +248,15 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
  function options(i){const p=s.players[s.active],e=s.players[1-s.active],c=p.hand[i];if(s.phase!=='duel'||!c)return [];if(c.type==='Rite'||c.type==='Nightmare'){if(c.type==='Nightmare'&&p.nightmareUsed)return [];return spellOptions(c,p,e).filter(o=>o.cost<=p.moon).map(o=>c.type==='Nightmare'?{...o,kind:'nightmare'}:o);}const out=[];const tax=c.type==='Monster'?e.board.filter(m=>m?.card.id==='FN-051').length:0;const discount=c.type==='Monster'&&c.keywords.includes('Stalk')&&activeRelic(p,'FN-014')?1:0;
     const price=Math.max(0,(c.type==='Monster'&&s.moonPhase.name==='Waxing Moon'&&!p.summoned?Math.max(1,c.cost-1):c.cost)+tax-discount);if(c.type==='Relic'){if(p.moon>=price&&p.relics.length<2)out.push({kind:'relic',cost:price});return out;}if(p.moon>=price&&p.board.includes(null)){
       if(c.id==='FN-050')out.push(...deepcallerOptions(p,e,price));
+      else if(c.id==='FN-106')out.push(...mirrorTwinOptions(e,price));
       else if(c.id==='FN-086'&&e.relics.length)e.relics.forEach((r,relic)=>out.push({kind:'summon',cost:price,relic,label:'Lock '+r.card.name}));else out.push({kind:'summon',cost:price,discount});}
     p.board.forEach((m,slot)=>{if(!m||!c.line||c.line!==m.card.line||forms.indexOf(c.form)!==forms.indexOf(m.card.form)+1||m.born>=p.turn)return;const cost=Math.max(1,c.cost-m.card.cost-(s.moonPhase.name==='Full Moon'?1:0));if(cost>p.moon)return;if(c.form!=='Dreadform'||p.turn>=6)out.push({kind:'ascend',slot,cost});else p.board.forEach((other,offering)=>{if(other&&offering!==slot)out.push({kind:'ascend',slot,cost,offering});});});return out;}
-  function play(i,choice=0){const p=s.players[s.active],c=p.hand[i],o=options(i)[choice];if(!o)return false;p.moon-=o.cost;p.hand.splice(i,1);p.played=(p.played||0)+1;if(o.kind==='rite'||o.kind==='nightmare'){cast(c,o,p,s.players[1-s.active]);if(o.kind==='nightmare')p.nightmareUsed=true;stormTrigger(p,c);say(p.domain+(o.kind==='nightmare'?' unleashes ':' casts ')+c.name);cleanup();return true;}if(o.kind==='relic'){p.relics.push({card:c,durability:relicDurability,locked:0});syncBells(p);say(p.domain+' equips '+c.name);return true;}if(o.kind==='summon'){p.summoned=true;if(o.discount)spendDurability(p,activeRelic(p,'FN-014'));summon(p,c);const e=s.players[1-s.active];
+  function play(i,choice=0){const p=s.players[s.active],c=p.hand[i],o=options(i)[choice];if(!o)return false;p.moon-=o.cost;p.hand.splice(i,1);p.played=(p.played||0)+1;if(o.kind==='rite'||o.kind==='nightmare'){cast(c,o,p,s.players[1-s.active]);if(o.kind==='nightmare')p.nightmareUsed=true;stormTrigger(p,c);say(p.domain+(o.kind==='nightmare'?' unleashes ':' casts ')+c.name);cleanup();return true;}if(o.kind==='relic'){p.relics.push({card:c,durability:relicDurability,locked:0});syncBells(p);say(p.domain+' equips '+c.name);return true;}if(o.kind==='summon'){p.summoned=true;if(o.discount)spendDurability(p,activeRelic(p,'FN-014'));const born=p.board.indexOf(null);summon(p,c);const e=s.players[1-s.active];
+      if(c.id==='FN-106' && o.target!==undefined && p.board[born]){
+        const model=e.board[o.target].card;
+        becomeCopy(p,p.board[born],model);
+        say('Mirror Twin becomes '+model.name+' until end of turn.');
+      }
       if(c.id==='FN-050' && o.target!==undefined){
         const owner=o.side?e:p,unit=owner.board[o.target];
         bounce(owner,unit);
@@ -274,7 +303,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
   }
   function offer(slot){const p=s.players[s.active];if(!offeringOptions().some(o=>o.slot===slot))return false;p.offered=true;p.moon=Math.min(9,p.moon+2);const name=p.board[slot].card.name;p.board[slot].hp=0;say(p.god.name+' offers '+name+' to the Eclipse');cleanup();return true;}
   function shard(){const p=s.players[s.active];if(s.phase!=='duel'||!p.shard)return false;p.shard=false;p.moon++;return true;}
-  function end(){if(s.phase!=='duel')return false;const p=s.players[s.active];for(const m of p.board)if(m?.card.id==='FN-072')ping(s.players[1-s.active],stormDamage(p,1));else if(m?.card.id==='FN-057')s.players.forEach(mill);else if(m?.card.id==='FN-108')for(const ally of p.board)if(ally)ally.hp=Math.min(maxHealth(ally),ally.hp+1);for(const x of s.players)for(const m of x.board)if(m?.tempAtk){m.atk=Math.max(0,m.atk-m.tempAtk);m.tempAtk=0;}for(const relic of p.relics)if(relic.locked>0)relic.locked--;syncBells(p);p.attackLocked=false;p.frenzy=false;p.immune=false;if(p.debt)heroHurt(p,p.debt);p.debt=0;cleanup();if(s.phase==='duel')begin(1-s.active);return true;}
+  function end(){if(s.phase!=='duel')return false;const p=s.players[s.active];for(const m of p.board)if(m?.card.id==='FN-072')ping(s.players[1-s.active],stormDamage(p,1));else if(m?.card.id==='FN-057')s.players.forEach(mill);else if(m?.card.id==='FN-108')for(const ally of p.board)if(ally)ally.hp=Math.min(maxHealth(ally),ally.hp+1);for(const x of s.players)for(const m of x.board)if(m?.tempAtk){m.atk=Math.max(0,m.atk-m.tempAtk);m.tempAtk=0;}revertCopies();for(const relic of p.relics)if(relic.locked>0)relic.locked--;syncBells(p);p.attackLocked=false;p.frenzy=false;p.immune=false;if(p.debt)heroHurt(p,p.debt);p.debt=0;cleanup();if(s.phase==='duel')begin(1-s.active);return true;}
   // Direct attacks leave board bonuses intact. A Guard bypass lasts one strike.
   function winningStrikes(){
     const p=s.players[s.active],e=s.players[1-s.active];
