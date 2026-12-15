@@ -1,9 +1,9 @@
 # Nocturnals collection roadmap
 
-With Lightning Rod Halo enabled, 149 of 156 cards pass the duel support check. The renderer assigns art to 120 First Night and 36 Awakening cards. Playability and art coverage overlap.
+With One-Way Mirror enabled, 150 of 156 cards pass the duel support check. The renderer assigns art to 120 First Night and 36 Awakening cards. Playability and art coverage overlap.
 
 1. All 36 Awakening cards now have artwork. Preserve source art and test each tile assignment.
-2. Implement and test the 7 remaining preview cards, including online resolution, before enabling them.
+2. Implement and test the 6 remaining preview cards, including online resolution, before enabling them.
 3. Expand to 600 with 444 additional designs. Test each batch against all six starters, check evolution paths and ship original art with each form.
 
 ## Saint Line
@@ -33,3 +33,7 @@ While an unlocked Guest Book is in play, the first enemy monster to enter the bo
 ## Lightning Rod Halo
 
 Equipping it requires a friendly monster as its bearer. The first damage its Nightcaller would take each turn, on either player's turn and from any source including fatigue, is dealt to the bearer instead (armour applies) and spends 1 durability. Immunity is checked first. While the bearer is gone or the Halo is locked, it does nothing. Turn starts now run a full cleanup, so a bearer killed by fatigue falls at once.
+
+## One-Way Mirror
+
+Once per turn, when an enemy casts a Rite (not a Nightmare), the Mirror's owner sees the names of the cards left in the caster's hand, and it spends 1 durability. The reveal shows beside the enemy Nightcaller until the next one replaces it. The server sends it only to the owner, and the chronicle does not name the cards. A locked Mirror sees nothing.
