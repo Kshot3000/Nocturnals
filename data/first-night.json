@@ -872,7 +872,7 @@
    "cost": 1,
    "rarity": "Common",
    "keywords": [],
-   "text": "Your Mulch counts as 2 cards larger for effects that care.",
+   "text": "At the end of your turn, if your Mulch has 5 or more cards, heal 1.",
    "flavour": "Dig slowly. The ground is listening.",
    "maxCopies": 2
   },

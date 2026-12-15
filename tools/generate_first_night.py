@@ -59,7 +59,7 @@ CARDS = {
  ("Fertile Ground","Rite","Grave",2,None,None,"Common","","Put the top 3 cards of your deck into the Mulch. Gain 1 Health for each monster put there.","Feed the dark. It feeds you back."),
  ("What Grows in Dark","Rite","Grave",3,None,None,"Rare","","Return a monster from your Mulch to your hand.","Nothing down there stays down there."),
  ("Second Spring","Rite","Grave",4,None,None,"Epic","","Summon a Spawn from your Mulch.","Death is just winter with better PR."),
- ("Spade of the Patient","Relic","Iron",1,None,None,"Common","","Your Mulch counts as 2 cards larger for effects that care.","Dig slowly. The ground is listening."),
+ ("Spade of the Patient","Relic","Iron",1,None,None,"Common","","At the end of your turn, if your Mulch has 5 or more cards, heal 1.","Dig slowly. The ground is listening."),
  ("Seed Vault","Relic","Grave",3,None,None,"Rare","","At the start of your turn, put the top card of your deck into the Mulch.","Savings, for a worse year."),
  ("The Garden Takes All","Nightmare","Grave",6,None,None,"Mythic","","Destroy all monsters with cost 2 or less. Summon that many 1/1 Rotlings split between players, yours first.","It was never your garden."),
 ],

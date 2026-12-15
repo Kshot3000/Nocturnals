@@ -1,9 +1,9 @@
 # Nocturnals collection roadmap
 
-With Weathervane Crown enabled, 155 of 156 cards pass the duel support check. The renderer assigns art to 120 First Night and 36 Awakening cards. Playability and art coverage overlap.
+All 156 cards pass the duel support check. The renderer assigns art to 120 First Night and 36 Awakening cards. Playability and art coverage overlap.
 
 1. All 36 Awakening cards now have artwork. Preserve source art and test each tile assignment.
-2. Spade of the Patient is the last preview card. No current effect counts Mulch size, so enabling it would do nothing; it waits for a design decision (add cards that count the Mulch, or rewrite its text).
+2. All preview cards are implemented and tested, including online resolution. New cards should ship playable with their own tests.
 3. Expand to 600 with 444 additional designs. Test each batch against all six starters, check evolution paths and ship original art with each form.
 
 ## Saint Line
@@ -57,3 +57,7 @@ Some effects now pause the duel for a decision. While one is open, nobody can pl
 ## Weathervane Crown
 
 Random damage effects only hit monsters, and a duel has no pause inside an effect, so the Crown re-rolls for its owner automatically. Once per turn, when its owner's random damage would hit a target without killing it and another target exists, the target is rolled again and the new result stands. This spends 1 durability. Lethal rolls are kept, and a locked Crown does nothing.
+
+## Spade of the Patient (rewritten)
+
+The original text, "Your Mulch counts as 2 cards larger for effects that care", did nothing because no card counts the Mulch. It now reads: "At the end of your turn, if your Mulch has 5 or more cards, heal 1." Each heal spends 1 durability, and it does not trigger at full Health or while locked. If later sets add cards that count the Mulch, the original text can come back.

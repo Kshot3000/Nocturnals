@@ -95,7 +95,7 @@ assert.equal(trainingHint(lesson).title,'Duel complete');
 console.log('Guided training state checks passed');
 const expansion=JSON.parse(fs.readFileSync(new URL('../data/awakening.json',import.meta.url))).cards;
 const all=[...cards,...expansion];const {supported}=await import('../engine.js');
-assert.equal(all.length,156);assert.equal(all.filter(supported).length,155);
+assert.equal(all.length,156);assert.equal(all.filter(supported).length,156);
 for(const faction of domains){
  const deck=starter(all,faction);assert.ok(deck.every(c=>c.set==='First Night'));
  const ids=deck.map(c=>c.id);const added=expansion.find(c=>c.domain===faction);ids[0]=added.id;
@@ -109,7 +109,7 @@ for(const c of expansion){
 {
  const d=game(all,'Umbral',()=>.5);d.start();const p=d.s.players[0],e=d.s.players[1];const card=id=>all.find(c=>c.id===id),m=id=>({card:card(id),atk:card(id).attack,hp:card(id).health,armour:0,ready:true});p.board[0]=m('FN-001');p.board[1]=m('FN-003');assert.equal(d.attackValue(0,0),p.board[0].atk+1);e.board[0]=m('FN-071');d.s.active=1;assert.equal(d.attackValue(0,0),p.board[0].atk);d.s.active=0;e.board[1]=m('FN-005');p.hand=[card('FN-013')];p.moon=2;assert.equal(d.options(0).length,0);p.moon=3;assert.equal(d.options(0)[0].cost,3);
 }
-console.log('156-card catalog, 155 playable cards, all 36 expansion cards and aura/tax checks passed');
+console.log('156-card catalog, 156 playable cards, all 36 expansion cards and aura/tax checks passed');
 {
  const card=id=>all.find(c=>c.id===id),body=id=>({card:card(id),atk:card(id).attack,hp:card(id).health,armour:0,ready:true,attacked:false,born:0,stalk:false});
  const d=game(all,'Ironcrypt',()=>.5);d.start();const p=d.s.players[0],e=d.s.players[1];p.moon=9;p.hand=[card('FN-094')];e.board[0]=body('FN-051');
