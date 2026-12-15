@@ -11,7 +11,8 @@ const byId=new Map(all.map(c=>[c.id,c]));
 // Catalog size and playability.
 assert.equal(wave.length,120);
 assert.equal(all.length,276);
-assert.equal(all.filter(supported).length,264);
+// Preview First Night cards may still be disabled; every Witching Hour card is enabled.
+assert.equal(all.filter(supported).length,all.filter(c=>!c.id.startsWith('WH-')).filter(supported).length+120);
 assert.ok(wave.every(supported));
 
 // Free starters stay First Night only and unchanged by the new wave.

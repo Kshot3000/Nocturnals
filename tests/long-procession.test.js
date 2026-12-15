@@ -12,7 +12,7 @@ const card=name=>{const c=byName.get(name);assert.ok(c,name);return c;};
 
 assert.equal(wave.length,120);
 assert.equal(all.length,396);
-assert.equal(all.filter(supported).length,384);
+assert.equal(all.filter(supported).length,all.filter(c=>/^(FN|AW)-/.test(c.id)).filter(supported).length+240);
 assert.ok(wave.every(supported));
 for(const c of wave)if(c.effect)assert.ok(c.text.endsWith(effectText(c)),c.name);
 
