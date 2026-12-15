@@ -1,9 +1,9 @@
 # Nocturnals collection roadmap
 
-With Huntcaller Doe enabled, 152 of 156 cards pass the duel support check. The renderer assigns art to 120 First Night and 36 Awakening cards. Playability and art coverage overlap.
+With Skysplit and The Rent Is Due enabled, 154 of 156 cards pass the duel support check. The renderer assigns art to 120 First Night and 36 Awakening cards. Playability and art coverage overlap.
 
 1. All 36 Awakening cards now have artwork. Preserve source art and test each tile assignment.
-2. Implement and test the 4 remaining preview cards, including online resolution, before enabling them.
+2. Implement and test the 2 remaining preview cards, including online resolution, before enabling them.
 3. Expand to 600 with 444 additional designs. Test each batch against all six starters, check evolution paths and ship original art with each form.
 
 ## Saint Line
@@ -45,3 +45,11 @@ Duels have no reaction window, so Don't Answer is cast on your own turn and wait
 ## Huntcaller Doe
 
 When summoned, choose a wounded, visible enemy monster. On its controller's next turn, if it is able to attack and has not attacked by the time they end the turn, it is driven to attack: the enemy Nightcaller if that is a legal target, otherwise the first legal target, usually a Guard. A monster that cannot attack (not ready, locked or no targets) is not forced. With no wounded prey, the Doe summons plainly. It stays out of the Bloodmoon starter so the free decks are unchanged.
+
+## Pending choices: Skysplit and The Rent Is Due
+
+Some effects now pause the duel for a decision. While one is open, nobody can play, attack, use powers or end the turn. Online, the server sends the choices only to the player who must answer, even when it is not their turn. If the turn timer runs out, the server settles open choices with the practice AI's policy before passing the turn.
+
+**Skysplit** deals its damage one point at a time (4, plus Storm boosts). Each point goes to any visible enemy monster, any friendly monster, or either Nightcaller, and falls take effect between points.
+
+**The Rent Is Due** asks the caster first, then the opponent: pay 4 Health (not damage, so shields, Halos and Last Candle do not help) or sacrifice one of your monsters, which triggers Last Scream. A Nightcaller with no monsters pays automatically, and paying can be lethal. Against the practice AI, the AI answers for itself and waits for your answer when it casts the Rent.
