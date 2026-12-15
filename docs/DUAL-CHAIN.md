@@ -24,6 +24,7 @@ address review, art rights, supply design, security review and purchase disclosu
 are complete. No actual sale or transaction has been created. The server-only SQLite receipt component tests transaction-output matching and replay resistance against normalized fixtures, but is not an enabled checkout: the trusted indexer adapter, buyer authorization, mint fulfillment, rollback strategy and service deployment remain required.
 
 ## References
+- Game-level integration plan and fair-play prototype: docs/MIDNIGHT-CARDANO.md
 - https://cips.cardano.org/cip/CIP-0030
 - https://developers.cardano.org/docs/native-tokens/cardano-token-registry/
 - https://docs.midnight.network/api-reference/dapp-connector

@@ -41,10 +41,12 @@ export class MatchRooms{
  queueStatus(ticket){this.sweep();const q=this.queue.get(ticket);if(!q)fail('Queue ticket expired',404);q.touched=this.now();return {status:q.match?'matched':'waiting',...(q.match?{match:q.match}:{})};}
  cancelQueue(ticket){this.sweep();const q=this.queue.get(ticket);if(!q)fail('Queue ticket expired',404);if(q.match)fail('Already matched; recover room instead',409);this.queue.delete(ticket);return {status:'cancelled'};}
  room(id){this.sweep();const r=this.rooms.get(id);if(!r)fail('Room unavailable',404);return r;}
+ // Subclasses (fair play) override where shuffles get their randomness.
+ newDuel(r,[first,second]){return game(this.cards,first.domain,()=>randomInt(0,2**24)/2**24,first.deck??null,second.domain,second.deck??null);}
  beginMatch(r,seats){
   const [first,second]=seats;
-  const duel=game(this.cards,first.domain,()=>randomInt(0,2**24)/2**24,first.deck??null,second.domain,second.deck??null);
-  Object.assign(r,{seats,duel,matchId:randomBytes(16).toString('hex'),recorded:false,
+  const matchId=randomBytes(16).toString('hex'),duel=this.newDuel(r,seats,matchId);
+  Object.assign(r,{seats,duel,matchId,recorded:false,
    resultReason:null,completedAt:null,notice:null,missed:[0,0],offer:null,
    deadline:this.now()+this.mulliganMs,revision:r.revision+1,touched:this.now()});
  }
