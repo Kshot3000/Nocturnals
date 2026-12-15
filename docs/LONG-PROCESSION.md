@@ -27,12 +27,21 @@ text differs from what its keywords and effect produce.
 | Rite | When cast | damage (optionally `hero`), destroy (`maxCost`), bounce (`maxCost`), buff, rally, mend, armour, stalk, draw (optional `selfDamage`), heal, drain, sweep (`side`), raise |
 | Nightmare | When unleashed (once per game, two deck slots) | sweep, rally, drain, draw |
 | Monster | When summoned from hand (not on ascension) | ping, shock, draw, heal, mend |
-| Relic | Start of its owner's turn, spending 1 durability | ping, shock, draw, heal, mend |
+| Relic | Start of its owner's turn, spending 1 durability only when it affects something | ping, shock, draw, heal, mend |
 
 Targeted effects only offer legal targets. Harmful ones target enemies and
 helpful ones target friends, so the AI can't misuse them, and Stalk hides
 enemies as usual. Stormhowl damage effects get the existing storm damage aura.
 Locked Relics do nothing.
+
+Rulings (2026-12-15 review):
+- **Drain** deals its damage and restores its full printed amount, even when
+  a shield, Salt Line or Last Candle stops the damage.
+- **Armour Rites** never lower armour: a smaller grant after a bigger one
+  keeps the bigger value until your next turn. Seal the Tomb follows the same rule.
+- **Relic upkeep** skips the trigger and keeps durability when there's nothing
+  to affect: no visible enemy monster (ping), no wounded friendly monster
+  (mend) or full Health (heal). Shock and draw always fire.
 
 The engine change is small: an import, one helper object and one-line hooks
 in the Rite options, Rite resolution, summon and Relic upkeep code.

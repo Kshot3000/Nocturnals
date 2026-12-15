@@ -202,7 +202,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
  case 'FN-061':p.shield=(p.shield||0)+3;break;
  case 'AW-023':case 'FN-075':hurt(m,stormDamage(p,2));break;
  case 'FN-076':hurt(m,stormDamage(p,1));heroHurt([p,e][o.side],stormDamage(p,1));break;
- case 'FN-091':m.extraArmour=2;m.armour=Math.max(m.armour||0,2);m.armourUntil=p.turn+1;break;
+ case 'FN-091':m.extraArmour=Math.max(m.extraArmour||0,2);m.armour=Math.max(m.armour||0,2);m.armourUntil=p.turn+1;break;
  case 'AW-024':m.hp=Math.min(maxHealth(m),m.hp+3);break;
  case 'FN-092':if(relic)relic.durability=Math.min(relicDurability,relic.durability+3);else m.hp=Math.min(maxHealth(m),m.hp+3);break;
  case 'FN-093':if(relic)destroyRelic(owner,relic);else hurt(m,3);break;

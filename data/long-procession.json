@@ -663,7 +663,7 @@
       "cost": 2,
       "rarity": "Common",
       "keywords": [],
-      "text": "Deal 2 damage to the enemy Nightcaller and restore 2 Health to yours.",
+      "text": "Deal 2 damage to the enemy Nightcaller. Restore 2 Health to yours.",
       "flavour": "Drink deep. They would have wanted you to.",
       "maxCopies": 2,
       "effect": {
@@ -744,7 +744,7 @@
       "cost": 6,
       "rarity": "Mythic",
       "keywords": [],
-      "text": "Deal 5 damage to the enemy Nightcaller and restore 5 Health to yours.",
+      "text": "Deal 5 damage to the enemy Nightcaller. Restore 5 Health to yours.",
       "flavour": "The moon bleeds onto the road, and the road drinks.",
       "maxCopies": 1,
       "effect": {

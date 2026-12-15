@@ -5,7 +5,7 @@
 //
 // Rites and Nightmares resolve `effect` when cast. Monsters resolve it when
 // summoned (not when ascending). Relics resolve it at the start of their
-// owner's turn and spend 1 durability each time.
+// owner's turn and spend 1 durability each time it affects something.
 export const effectKinds = Object.freeze({
   Rite: ['damage','destroy','bounce','buff','mend','armour','stalk','draw','heal','drain','sweep','rally','raise'],
   Nightmare: ['sweep','rally','drain','draw'],
@@ -31,7 +31,7 @@ export function effectText(card) {
     case 'stalk': text = 'Give a friendly monster Stalk until your next turn.'; break;
     case 'draw': text = 'Draw ' + plural(n, 'card') + '.' + (f.selfDamage ? ' Your Nightcaller takes ' + f.selfDamage + ' damage.' : ''); break;
     case 'heal': text = 'Restore ' + n + ' Health to your Nightcaller.'; break;
-    case 'drain': text = 'Deal ' + n + ' damage to the enemy Nightcaller and restore ' + n + ' Health to yours.'; break;
+    case 'drain': text = 'Deal ' + n + ' damage to the enemy Nightcaller. Restore ' + n + ' Health to yours.'; break;
     case 'sweep': text = 'Deal ' + n + ' damage to every ' + (f.side === 'all' ? 'monster.' : 'enemy monster.'); break;
     case 'raise': text = 'Return a monster from your Mulch to your hand.'; break;
     case 'ping': text = 'Deal ' + n + ' damage to a random enemy monster.'; break;
@@ -76,27 +76,34 @@ export function cardEffects({s, random, say, hurt, heroHurt, heal, draw, bounce,
       case 'buff': unit.atk += f.attack; unit.tempAtk = (unit.tempAtk || 0) + f.attack; break;
       case 'rally': for (const m of p.board) if (m) { m.atk += f.attack; m.tempAtk = (m.tempAtk || 0) + f.attack; } break;
       case 'mend': unit.hp = Math.min(maxHealth(unit), unit.hp + n); break;
-      case 'armour': unit.extraArmour = n; unit.armour = Math.max(unit.armour || 0, n); unit.armourUntil = p.turn + 1; break;
+      case 'armour': unit.extraArmour = Math.max(unit.extraArmour || 0, n); unit.armour = Math.max(unit.armour || 0, n); unit.armourUntil = p.turn + 1; break;
       case 'stalk': unit.stalk = true; unit.stalkUntil = p.turn + 1; break;
       case 'draw': for (let i = 0; i < n; i++) draw(p); if (f.selfDamage) heroHurt(p, f.selfDamage); break;
       case 'heal': heal(p, n); break;
-      case 'drain': heal(p, heroHurt(e, power(c, p, n))); break;
+      case 'drain': { const amount = power(c, p, n); heroHurt(e, amount); heal(p, amount); break; }
       case 'sweep': for (const x of f.side === 'all' ? s.players : [e]) for (const m of x.board) if (m) hurt(m, power(c, p, n)); break;
       case 'raise': p.hand.push(p.discard.splice(o.target, 1)[0]); break;
     }
   }
 
   // Shared by summon and relic upkeep: no choices, so the AI and online
-  // clients need nothing new.
+  // clients need nothing new. Returns false when there was nothing to affect
+  // (no visible enemy to hit, no wounded ally, full Health), so a Relic does
+  // not waste durability on an empty trigger.
   function trigger(c, p, e) {
     const f = c.effect, n = f.amount;
     switch (f.do) {
-      case 'ping': { const t = enemyUnits(e); if (t.length) hurt(pick(t).m, power(c, p, n)); break; }
-      case 'shock': heroHurt(e, power(c, p, n)); break;
-      case 'draw': for (let i = 0; i < n; i++) draw(p); break;
-      case 'heal': heal(p, n); break;
-      case 'mend': for (const m of p.board) if (m && m.hp > 0) m.hp = Math.min(maxHealth(m), m.hp + n); break;
+      case 'ping': { const t = enemyUnits(e); if (!t.length) return false; hurt(pick(t).m, power(c, p, n)); return true; }
+      case 'shock': heroHurt(e, power(c, p, n)); return true;
+      case 'draw': for (let i = 0; i < n; i++) draw(p); return true;
+      case 'heal': if (p.hp >= 30) return false; heal(p, n); return true;
+      case 'mend': {
+        const hurtUnits = p.board.filter(m => m && m.hp > 0 && m.hp < maxHealth(m));
+        for (const m of hurtUnits) m.hp = Math.min(maxHealth(m), m.hp + n);
+        return hurtUnits.length > 0;
+      }
     }
+    return false;
   }
 
   function summoned(c, p, e) { if (c.effect) trigger(c, p, e); }
@@ -105,7 +112,8 @@ export function cardEffects({s, random, say, hurt, heroHurt, heal, draw, bounce,
     let fired = false;
     for (const relic of [...p.relics]) {
       if (!relic.card.effect || relic.locked) continue;
-      trigger(relic.card, p, e); fired = true;
+      if (!trigger(relic.card, p, e)) continue;
+      fired = true;
       say(relic.card.name + ' stirs.');
       spendDurability(p, relic);
     }

@@ -684,7 +684,7 @@
       "cost": 3,
       "rarity": "Rare",
       "keywords": [],
-      "text": "Deal 3 damage to the enemy Nightcaller and restore 3 Health to yours.",
+      "text": "Deal 3 damage to the enemy Nightcaller. Restore 3 Health to yours.",
       "flavour": "Just a taste from each of them.",
       "maxCopies": 2,
       "effect": {
@@ -744,7 +744,7 @@
       "cost": 4,
       "rarity": "Mythic",
       "keywords": [],
-      "text": "Deal 4 damage to the enemy Nightcaller and restore 4 Health to yours.",
+      "text": "Deal 4 damage to the enemy Nightcaller. Restore 4 Health to yours.",
       "flavour": "The keepers have gone home. The animals have not.",
       "maxCopies": 1,
       "effect": {

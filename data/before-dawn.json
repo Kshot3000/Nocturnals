@@ -440,7 +440,7 @@
       "cost": 1,
       "rarity": "Common",
       "keywords": [],
-      "text": "Deal 1 damage to the enemy Nightcaller and restore 1 Health to yours.",
+      "text": "Deal 1 damage to the enemy Nightcaller. Restore 1 Health to yours.",
       "flavour": "Just one. Then home.",
       "maxCopies": 2,
       "effect": {
@@ -501,7 +501,7 @@
       "cost": 7,
       "rarity": "Mythic",
       "keywords": [],
-      "text": "Deal 6 damage to the enemy Nightcaller and restore 6 Health to yours.",
+      "text": "Deal 6 damage to the enemy Nightcaller. Restore 6 Health to yours.",
       "flavour": "Every drop spilled tonight rises with the sun.",
       "maxCopies": 1,
       "effect": {

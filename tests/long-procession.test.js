@@ -72,6 +72,18 @@ const playFirst=(d,pred=()=>true)=>{const i=d.options(0).findIndex(pred);assert.
   const {d,p}=table();const hp=p.hp,size=p.deck.length;p.hand=[card('Read the Eulogy')];
   playFirst(d);assert.equal(p.hand.length,2);assert.equal(p.deck.length,size-2);assert.equal(p.hp,hp-2);
 }
+// Drain restores its printed amount even when a shield absorbs the damage.
+{
+  const {d,e,p}=table('Bloodmoon');p.hp=20;e.shield=3;const hp=e.hp;p.hand=[card('Toast to the Dead')];
+  playFirst(d);assert.equal(e.hp,hp);assert.equal(e.shield,1);assert.equal(p.hp,22);
+}
+// A smaller armour Rite never downgrades a bigger one.
+{
+  const {d,p}=table('Ironcrypt');p.board[0]=unit(card('Alley Wraith'));p.hand=[card('Plate the Dead'),card('Bolted Shut')];
+  playFirst(d);playFirst(d);assert.equal(p.board[0].armour,3);
+  d.end();assert.equal(p.board[0].armour,3,'still Armoured 3 on the enemy turn');
+  d.end();assert.equal(p.board[0].armour,0,'expires at your next turn');
+}
 // Bounce returns to the owner's hand; raise takes from the Mulch.
 {
   const {d,e,p}=table('Abyssal');const foe=card('Alley Wraith');e.board[0]=unit(foe);p.hand=[card('Low Tide')];
@@ -124,6 +136,12 @@ const playFirst=(d,pred=()=>true)=>{const i=d.options(0).findIndex(pred);assert.
   assert.equal(e.board[0].hp,4);assert.equal(censer.durability,relicDurability-1);
   for(let i=0;i<2;i++){d.end();d.end();}
   assert.equal(p.relics.length,0,'Relic breaks after three triggers');
+}
+// A Relic with nothing to affect keeps its durability.
+{
+  const {d,p}=table('Stormhowl');p.hand=[card('Lightning Censer'),card('Iron Lantern')];playFirst(d);p.moon=9;playFirst(d);
+  p.hp=30;d.end();d.end();
+  assert.deepEqual(p.relics.map(r=>r.durability),[relicDurability,relicDurability]);
 }
 {
   const {d,p}=table('Abyssal');p.hand=[card('Lighthouse Bell')];playFirst(d);p.hp=10;
