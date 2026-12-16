@@ -571,7 +571,15 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
   shard=recorded(shard,()=>({type:'shard'}));
   end=recorded(end,()=>({type:'endTurn'}));
   start=recorded(start);mulligan=recorded(mulligan);choose=recorded(choose);settle=recorded(settle);
-  return {s,mulligan,winningStrikes,attackValue:(seat,slot)=>{const p=s.players[seat],m=p.board[slot];return m?attackValue(m,p,s.players[1-seat]):0;},start,options,play,targets,attack,riteOptions,riteCost,rite,relicActions,useRelic,pendingOptions,choose,settle,offeringOptions,offer,shard,end,ai,aiSteps};
+  // A private copy of this duel for AI lookahead: same rules, cloned state,
+  // its own random source. Changes to the copy never touch this duel.
+  function fork(rand=random){
+    const g=game(cards,domain,rand,deckIds,opponentDomain,opponentDeckIds);
+    g.adopt(structuredClone(s),turnStartSerial);
+    return g;
+  }
+  function adopt(state,serial){for(const k of Object.keys(s))delete s[k];Object.assign(s,state);turnStartSerial=serial;}
+  return {s,fork,adopt,mulligan,winningStrikes,attackValue:(seat,slot)=>{const p=s.players[seat],m=p.board[slot];return m?attackValue(m,p,s.players[1-seat]):0;},start,options,play,targets,attack,riteOptions,riteCost,rite,relicActions,useRelic,pendingOptions,choose,settle,offeringOptions,offer,shard,end,ai,aiSteps};
 }
 
 // Coach observes the same legal actions as the duel UI; it never changes the rules.
