@@ -52,6 +52,25 @@ const surrender=(rooms,room,tok)=>{const v=rooms.state(room,tok);rooms.act(room,
     const json=JSON.stringify(third);for(const t of [a,b,c])assert.ok(!json.includes(profiles.authenticate(t.token)));
   }finally{profiles.close();}
 }
+// A transient replay-save failure must not lose the replay: the result is
+// recorded, and a later sweep retries the save.
+{
+  const profiles=new GuestProfiles(':memory:');
+  try{
+    const real=profiles.saveReplay.bind(profiles);let calls=0,failing=true;
+    profiles.saveReplay=(...a)=>{calls++;if(failing)throw Error('transient db hiccup');return real(...a);};
+    const rooms=new MatchRooms(cards,{profiles});
+    const a=profiles.create(),b=profiles.create();
+    const host=rooms.create({domain:'Umbral',profileToken:a.token}),guest=rooms.join(host.room,{domain:'Abyssal',profileToken:b.token});
+    surrender(rooms,host.room,guest.token);
+    assert.equal(profiles.stats(a.token).played,1,'the result is recorded even when the replay save fails');
+    assert.equal(profiles.db.prepare('SELECT count(*) AS n FROM replays').get().n,0);
+    failing=false;rooms.sweep();
+    assert.equal(profiles.db.prepare('SELECT count(*) AS n FROM replays').get().n,1,'a later sweep retries the replay save');
+    assert.deepEqual(profiles.savedReplay(a.token,profiles.stats(a.token).recent[0].id),rooms.replay(host.room,host.token));
+    const settled=calls;rooms.sweep();assert.equal(calls,settled,'a saved replay is not saved again');
+  }finally{profiles.close();}
+}
 // HTTP route.
 {
   const server=createMatchServer({limiter:null});await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -70,4 +89,4 @@ const surrender=(rooms,room,tok)=>{const v=rooms.state(room,tok);rooms.act(room,
     assert.equal((await fetch(base+'/api/replays/'+profile.recent[0].id)).status,401);
   }finally{await new Promise(r=>server.close(r));}
 }
-console.log('Saved replays: kept with recorded matches, players only, rematches separate, anonymous duels skipped, capped, no profile ids, HTTP route passed');
+console.log('Saved replays: kept with recorded matches, players only, rematches separate, anonymous duels skipped, capped, transient save failure retried, no profile ids, HTTP route passed');

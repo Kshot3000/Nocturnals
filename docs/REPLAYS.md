@@ -36,6 +36,10 @@ GET /api/profile's recent list.
 - The server keeps the newest 20,000 saved replays (GuestProfiles option
   replayLimit) and drops the oldest.
 - Public share links and a "Watch" button in the client are still to do.
+- A saved record carries no card-data or engine version yet, so it rebuilds
+  against the current cards and engine: a later balance or rules change can
+  make an old replay diverge. Version the record before promising long-lived
+  share links.
 - A finished replay shows both deck lists and the hidden hands. That's
   normal for TCG replays, but it's worth knowing before sharing links.
 
