@@ -64,6 +64,17 @@ const unvalidated = {assets: [
 ]};
 assert.equal(listMatches(card001, '', unvalidated).length, 0);
 
+// The read side is an allowlist mirroring the validator's CHAIN_NETWORKS, not
+// "anything but mainnet": case variants, missing/garbage networks, a Midnight
+// 'testnet' tag (validator-invalid), and unknown chains never list either.
+for (const bad of [
+  {cardId: 'FN-001', chain: 'cardano', network: 'Mainnet'},
+  {cardId: 'FN-001', chain: 'cardano'},
+  {cardId: 'FN-001', chain: 'cardano', network: 'banana'},
+  {cardId: 'FN-001', chain: 'midnight', network: 'testnet'},
+  {cardId: 'FN-001', chain: 'solana', network: 'preprod'},
+]) assert.equal(listMatches(card001, '', {assets: [bad]}).length, 0, JSON.stringify(bad));
+
 // --- Contract: the same fixture reads back through the wallet inventory.
 const value = '8201a1581c' + policy + 'a142' + '4142' + '01';
 const cardanoOwned = await readInventory({chain: 'cardano', api: {getNetworkId: async () => 0, getBalance: async () => value}, network: 'preprod'}, fixture);
