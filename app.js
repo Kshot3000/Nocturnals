@@ -4,6 +4,7 @@ import {game,supported,starter,validateDeck,deckWeight,freeStarters,gods,cardPat
 import {createAcademyVoice} from './academy-voice.js';
 import {cardArtNode,renderRelics,showCard} from './card-art.js';
 import {chapters, createCampaign} from './campaign.js';
+import {aiSteps as levelSteps} from './ai.js';
 import {createFeel} from './feel.js';
 const $=id=>document.getElementById(id);
 const narrator=createAcademyVoice(globalThis,t=>$('voiceStatus').textContent=t);let currentLesson=null;
@@ -21,7 +22,9 @@ const feelOptions=()=>({you:mode==='hotseat'?null:0,names:duel.s.players.map(x=>
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 async function animated(fn){const before=feel.capture(),seq=duel.s.eventSeq,ok=fn();if(ok){render();await feel.play(since(seq),before,feelOptions());}return ok;}
 // The practice AI plays one action at a time so each move can be seen.
-async function runAI(){if(mode==='hotseat'||busy)return;const current=duel,steps=duel.aiSteps();busy=true;render();try{for(;;){if(duel!==current)return;const before=feel.capture(),seq=duel.s.eventSeq,step=steps.next();const events=since(seq);if(events.length){render();await feel.play(events,before,feelOptions());await pause(220);}if(step.done)break;}}finally{if(duel===current){busy=false;selected=pending=null;render();}}}
+// Practice difficulty applies to free play against the AI; story and training stay Normal.
+const difficulty=()=>{const v=$('difficulty')?.value;return ['easy','normal','hard'].includes(v)?v:'normal';};
+async function runAI(){if(mode==='hotseat'||busy)return;const current=duel,steps=levelSteps(duel,mode==='ai'?difficulty():'normal');busy=true;render();try{for(;;){if(duel!==current)return;const before=feel.capture(),seq=duel.s.eventSeq,step=steps.next();const events=since(seq);if(events.length){render();await feel.play(events,before,feelOptions());await pause(220);}if(step.done)break;}}finally{if(duel===current){busy=false;selected=pending=null;render();}}}
 let storyPhase = null;
 let storyStorage;
 try { storyStorage = window.localStorage; } catch { /* Session-only play is available. */ }
