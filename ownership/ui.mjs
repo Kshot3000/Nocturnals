@@ -19,11 +19,11 @@ const sections=['cardano','midnight'].map(chain=>{
  async function collection(){
   const registry=await fetch('./ownership/registry.json').then(r=>{if(!r.ok)throw Error('Registry unavailable');return r.json();});
   const owned=await readInventory(session,registry);
-  status.textContent='Connected to '+session.name+' · mainnet. '+(registry.assets.some(a=>a.chain===chain&&a.network==='mainnet')?owned.length+' recognized collectibles (local view).':'No Nocturnals mainnet collectibles registered yet.');
+  status.textContent='Connected to '+session.name+' · '+session.network+' test network. '+(registry.assets.some(a=>a.chain===chain&&a.network===session.network)?owned.length+' recognized test-network collectibles (local view).':'No Nocturnals test-network collectibles registered yet.');
  }
  async function run(action){
   if(busy)return;busy=true;render();
-  try{await action();}catch(e){session=null;status.textContent='Connection or collection read failed. Reconnect and check wallet mainnet settings.';}finally{busy=false;render();}
+  try{await action();}catch(e){session=null;status.textContent='Connection or collection read failed. Reconnect and check the wallet test-network settings (Preprod/Preview).';}finally{busy=false;render();}
  }
  connect.onclick=()=>run(async()=>{const w=options[Number(picker.value)];if(!w)return;status.textContent='Approve the connection in your wallet…';session=await connectWallet(w);await collection();});
  refresh.onclick=()=>run(collection);

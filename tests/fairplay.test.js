@@ -8,7 +8,7 @@ import {FairMatchRooms} from '../server/fair-matches.mjs';
 import {MatchRooms} from '../server/matches.mjs';
 import {createMatchServer} from '../server/multiplayer.mjs';
 
-const cards = (await Promise.all(['first-night','awakening'].map(async set => JSON.parse(await readFile(new URL('../data/' + set + '.json', import.meta.url)))))).flatMap(s => s.cards);
+const cards = (await Promise.all(['first-night','awakening','witching-hour','long-procession','lantern-fair','before-dawn'].map(async set => JSON.parse(await readFile(new URL('../data/' + set + '.json', import.meta.url)))))).flatMap(s => s.cards);
 const hex = () => randomBytes(32).toString('hex');
 
 // SHA-256 agrees with Node across block boundaries and multi-byte UTF-8.
