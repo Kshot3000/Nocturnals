@@ -499,11 +499,77 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     if(trades.length)return trades[0].i;
     return t.includes(-1)?-1:t[0];
   }
-  function ai(){if(s.active!==1||s.phase!=='duel')return;settle(1);if(s.pending||s.phase!=='duel'||takeWin())return;shard();const gifts=offeringOptions();if(gifts.length&&s.players[1].moon<=2&&s.players[1].hand.some(c=>c.cost>s.players[1].moon&&c.cost<=s.players[1].moon+2)){gifts.sort((a,b)=>s.players[1].board[a.slot].atk-s.players[1].board[b.slot].atk);offer(gifts[0].slot);}for(let n=0;n<30&&s.phase==='duel';n++){let plays=s.players[1].hand.flatMap((c,i)=>options(i).map((o,j)=>({i,j,o,c})))
-      .filter(({c,o})=>c.id!=='FN-060'||o.side===1)
-      .filter(({c,o})=>c.id!=='FN-050'||o.side!==0)
-      .sort((a,b)=>(b.o.kind==='ascend'?5:0)+b.c.cost-(a.o.kind==='ascend'?5:0)-a.c.cost);if(!plays.length)break;play(plays[0].i,plays[0].j);settle(1);if(s.pending||s.phase!=='duel')return;if(takeWin())return;}for(let i=0;i<5&&s.phase==='duel';i++){const t=targets(i);if(t.length)attack(i,aiTarget(i,t));}if(s.phase==='duel'){rite(0);end();}}
-  return {s,mulligan,winningStrikes,attackValue:(seat,slot)=>{const p=s.players[seat],m=p.board[slot];return m?attackValue(m,p,s.players[1-seat]):0;},start,options,play,targets,attack,riteOptions,riteCost,rite,relicActions,useRelic,pendingOptions,choose,settle,offeringOptions,offer,shard,end,ai};
+  // The practice AI plays one visible action per step, so a client can pace
+  // and animate the opponent's turn. ai() runs every step at once.
+  function* aiSteps(){
+    if(s.active!==1||s.phase!=='duel')return;
+    const me=s.players[1];
+    settle(1);yield;
+    if(s.pending||s.phase!=='duel')return;
+    for(const {slot} of winningStrikes()){attack(slot,-1);yield;}
+    if(s.phase==='finished')return;
+    if(shard())yield;
+    const gifts=offeringOptions();
+    if(gifts.length&&me.moon<=2&&me.hand.some(c=>c.cost>me.moon&&c.cost<=me.moon+2)){gifts.sort((a,b)=>me.board[a.slot].atk-me.board[b.slot].atk);offer(gifts[0].slot);yield;}
+    for(let n=0;n<30&&s.phase==='duel';n++){
+      const plays=me.hand.flatMap((c,i)=>options(i).map((o,j)=>({i,j,o,c})))
+        .filter(({c,o})=>c.id!=='FN-060'||o.side===1)
+        .filter(({c,o})=>c.id!=='FN-050'||o.side!==0)
+        .sort((a,b)=>(b.o.kind==='ascend'?5:0)+b.c.cost-(a.o.kind==='ascend'?5:0)-a.c.cost);
+      if(!plays.length)break;
+      play(plays[0].i,plays[0].j);settle(1);yield;
+      if(s.pending||s.phase!=='duel')return;
+      for(const {slot} of winningStrikes()){attack(slot,-1);yield;}
+      if(s.phase==='finished')return;
+    }
+    for(let i=0;i<5&&s.phase==='duel';i++){const t=targets(i);if(t.length){attack(i,aiTarget(i,t));yield;}}
+    if(s.phase==='duel'){if(rite(0))yield;end();yield;}
+  }
+  function ai(){for(const _ of aiSteps());}
+  // Game feel: every public action appends what visibly changed to s.events
+  // (intent, damage, healing, deaths, summons, evolutions, turn, result) so
+  // clients can animate it. Events hold only public facts: no hand or deck
+  // contents. Nested actions (AI, settle) record once, at the outermost call.
+  s.events=[];s.eventSeq=0;
+  const emit=e=>{s.events.push({seq:++s.eventSeq,...e});if(s.events.length>200)s.events.shift();};
+  const snapshot=()=>({phase:s.phase,active:s.active,players:s.players.map(p=>({hp:p.hp,turn:p.turn,units:new Map(p.board.flatMap((m,slot)=>m?[[m.id,{slot,hp:m.hp,card:m.card.id,name:m.card.name,ref:m}]]:[]))}))});
+  function changes(before){
+    const after=snapshot(),later=[];
+    after.players.forEach((now,seat)=>{
+      const was=before.players[seat];
+      if(now.hp!==was.hp)emit({type:now.hp<was.hp?'damage':'heal',seat,unit:null,amount:Math.abs(now.hp-was.hp)});
+      for(const [unit,old] of was.units){
+        const cur=now.units.get(unit);
+        if(!cur){const fell=old.ref.hp<=0;if(fell&&old.ref.hp<old.hp)emit({type:'damage',seat,unit,amount:old.hp-old.ref.hp});later.push({type:fell?'death':'leave',seat,unit,slot:old.slot,name:old.name});continue;}
+        if(cur.card!==old.card)later.push({type:'evolve',seat,unit,slot:cur.slot,name:cur.name,card:cur.card});
+        if(cur.hp!==old.hp)emit({type:cur.hp<old.hp?'damage':'heal',seat,unit,amount:Math.abs(cur.hp-old.hp)});
+      }
+      for(const [unit,cur] of now.units)if(!was.units.has(unit))later.push({type:'summon',seat,unit,slot:cur.slot,name:cur.name,card:cur.card});
+    });
+    later.sort((a,b)=>(a.type==='summon'?1:0)-(b.type==='summon'?1:0)).forEach(emit);
+    const t=s.players[s.active].turn;
+    if(s.phase==='duel'&&(before.phase!=='duel'||before.active!==s.active||before.players[s.active].turn!==t))emit({type:'turn',seat:s.active,turn:t,round:s.round});
+    if(s.phase==='finished'&&before.phase!=='finished')emit({type:'result',winner:s.winner});
+  }
+  let acting=0;
+  const recorded=(fn,intent)=>(...args)=>{
+    if(acting)return fn(...args);
+    const before=snapshot(),seat=s.pending?.seat??s.active,what=intent?.(...args);
+    acting++;let ok;
+    try{ok=fn(...args);}finally{acting--;}
+    if(ok!==false){if(what)emit({...what,seat});changes(before);}
+    return ok;
+  };
+  const unitAt=(seat,slot)=>s.players[seat]?.board[slot]?.id??null;
+  play=recorded(play,(i,choice=0)=>{const c=s.players[s.active].hand[i],o=c&&options(i)[choice];return o&&{type:'play',kind:o.kind,card:{id:c.id,name:c.name,type:c.type}};});
+  attack=recorded(attack,(slot,target)=>({type:'attack',unit:unitAt(s.active,slot),target:target===-1?null:unitAt(1-s.active,target),targetSeat:1-s.active}));
+  rite=recorded(rite,()=>({type:'power',name:s.players[s.active].god.power}));
+  offer=recorded(offer,slot=>({type:'offer',unit:unitAt(s.active,slot)}));
+  useRelic=recorded(useRelic,()=>({type:'relic'}));
+  shard=recorded(shard,()=>({type:'shard'}));
+  end=recorded(end,()=>({type:'endTurn'}));
+  start=recorded(start);mulligan=recorded(mulligan);choose=recorded(choose);settle=recorded(settle);
+  return {s,mulligan,winningStrikes,attackValue:(seat,slot)=>{const p=s.players[seat],m=p.board[slot];return m?attackValue(m,p,s.players[1-seat]):0;},start,options,play,targets,attack,riteOptions,riteCost,rite,relicActions,useRelic,pendingOptions,choose,settle,offeringOptions,offer,shard,end,ai,aiSteps};
 }
 
 // Coach observes the same legal actions as the duel UI; it never changes the rules.
