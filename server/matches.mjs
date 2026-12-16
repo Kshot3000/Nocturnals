@@ -15,7 +15,9 @@ export class MatchRooms{
  record(r,reason='combat'){this.tally(r);if(r.duel?.s.phase==='finished'&&!r.recorded){r.resultReason??=reason;r.completedAt??=this.now();try{this.profiles?.record({id:r.matchId,seats:r.seats,winner:r.duel.s.winner,reason:r.resultReason,completed:r.completedAt});
  if(this.ladder)r.ladder=this.ladder.record({matchId:r.matchId,ranked:r.ranked,winner:r.duel.s.winner,seats:r.seats.map((x,i)=>({profile:x.profile,domain:x.domain,stats:r.stats[i]}))});if(r.duel.s.winner==='draw')r.draws++;
  else r.seats[r.duel.s.winner].wins++;
- r.recorded=true;}catch(e){console.error('Match result persistence failed:',e.message);}}}
+ r.recorded=true;}catch(e){console.error('Match result persistence failed:',e.message);}
+ // Keep the replay with the recorded match (best effort: a failure here never blocks the result).
+ if(r.recorded&&r.replay&&!r.replaySaved){r.replaySaved=true;try{this.profiles?.saveReplay?.(this.replayRecord(r),r.completedAt);}catch(e){console.error('Replay persistence failed:',e.message);}}}}
  sweep(){for(const [id,r] of this.rooms)if(this.now()-r.touched>this.ttlMs)this.rooms.delete(id);else{if(r.offer&&this.now()>=r.offer.expires){r.offer=null;r.revision++;}this.expireTurn(r);this.record(r);}for(const [id,q] of this.queue)if(this.now()-q.touched>120000)this.queue.delete(id);}
  expireTurn(r){
   if(!r.duel||r.deadline===null||this.now()<r.deadline)return;
@@ -84,7 +86,7 @@ export class MatchRooms{
   if(r.duel?.s.phase==='finished'&&r.replay)r.previousReplay=this.replayRecord(r);
   const seed=randomBytes(16).toString('hex'),duel=newDuel(this.cards,seed,seats);
   // Only the first duel in a ranked room is ranked; rematches are casual.
-  Object.assign(r,{seats,duel,matchId:randomBytes(16).toString('hex'),replay:{seed,seats:seats.map(x=>({domain:x.domain,deck:x.deck?clone(x.deck):null})),log:[]},recorded:false,ranked:!!r.ranked&&!r.duel,stats:[emptyStats(),emptyStats()],seenSeq:0,ladder:null,
+  Object.assign(r,{seats,duel,matchId:randomBytes(16).toString('hex'),replay:{seed,seats:seats.map(x=>({domain:x.domain,deck:x.deck?clone(x.deck):null})),log:[]},recorded:false,replaySaved:false,ranked:!!r.ranked&&!r.duel,stats:[emptyStats(),emptyStats()],seenSeq:0,ladder:null,
    resultReason:null,completedAt:null,notice:null,missed:[0,0],offer:null,
    deadline:this.now()+this.mulliganMs,revision:r.revision+1,touched:this.now()});
  }

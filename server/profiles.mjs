@@ -5,9 +5,10 @@ import {DEFAULT_RATING,rateMatch,displayRating} from './rating.mjs';
 const hash=t=>createHash('sha256').update(t).digest('hex');
 const invalid=(message,status=400)=>{throw Object.assign(Error(message),{status});};
 export class GuestProfiles{
- constructor(path=':memory:'){
+ constructor(path=':memory:',{replayLimit=20000}={}){
+  this.replayLimit=replayLimit;
   this.db=new DatabaseSync(path);
-  this.db.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS guests(id TEXT PRIMARY KEY, secret TEXT UNIQUE NOT NULL, created INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS matches(id TEXT PRIMARY KEY, first TEXT, second TEXT, first_domain TEXT NOT NULL, second_domain TEXT NOT NULL, winner INTEGER NOT NULL, reason TEXT NOT NULL, completed INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS match_first ON matches(first); CREATE INDEX IF NOT EXISTS match_second ON matches(second); CREATE TABLE IF NOT EXISTS ratings(id TEXT PRIMARY KEY, rating REAL NOT NULL, rd REAL NOT NULL, volatility REAL NOT NULL, rated INTEGER NOT NULL DEFAULT 0);');
+  this.db.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS guests(id TEXT PRIMARY KEY, secret TEXT UNIQUE NOT NULL, created INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS matches(id TEXT PRIMARY KEY, first TEXT, second TEXT, first_domain TEXT NOT NULL, second_domain TEXT NOT NULL, winner INTEGER NOT NULL, reason TEXT NOT NULL, completed INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS match_first ON matches(first); CREATE INDEX IF NOT EXISTS match_second ON matches(second); CREATE TABLE IF NOT EXISTS ratings(id TEXT PRIMARY KEY, rating REAL NOT NULL, rd REAL NOT NULL, volatility REAL NOT NULL, rated INTEGER NOT NULL DEFAULT 0); CREATE TABLE IF NOT EXISTS replays(id TEXT PRIMARY KEY, record TEXT NOT NULL, completed INTEGER NOT NULL); CREATE INDEX IF NOT EXISTS replay_completed ON replays(completed);');
  }
  create(){const id=randomBytes(16).toString('hex'),token=randomBytes(32).toString('hex');this.db.prepare('INSERT INTO guests VALUES(?,?,?)').run(id,hash(token),Date.now());return {id,token};}
  authenticate(token){if(typeof token!=='string'||!/^[a-f0-9]{64}$/.test(token))invalid('Invalid guest credential',401);const row=this.db.prepare('SELECT id FROM guests WHERE secret=?').get(hash(token));if(!row)invalid('Unknown guest credential',401);return row.id;}
@@ -17,6 +18,13 @@ export class GuestProfiles{
  // recorded match that the idempotent retry would skip forever.
  rating(id){const row=this.db.prepare('SELECT rating,rd,volatility,rated FROM ratings WHERE id=?').get(id);return row?{rating:row.rating,rd:row.rd,volatility:row.volatility,rated:row.rated}:{...DEFAULT_RATING,rated:0};}
  rate(first,second,winner){const a=this.rating(first),b=this.rating(second),[na,nb]=rateMatch(a,b,winner),put=this.db.prepare('INSERT OR REPLACE INTO ratings VALUES(?,?,?,?,?)');put.run(first,na.rating,na.rd,na.volatility,a.rated+1);put.run(second,nb.rating,nb.rd,nb.volatility,b.rated+1);}
+ // Saved replays: the exact replay record of a recorded match, kept so a
+ // participant can watch it after the room is gone (match history "Watch").
+ // Only matches already in the matches table are kept, the oldest beyond
+ // replayLimit are dropped, and only a guest who played in the match may
+ // read one (it shows both decks and every hidden hand).
+ saveReplay(record,completed){if(!record||typeof record.matchId!=='string')return false;if(!this.db.prepare('SELECT 1 FROM matches WHERE id=?').get(record.matchId))return false;const r=this.db.prepare('INSERT OR IGNORE INTO replays VALUES(?,?,?)').run(record.matchId,JSON.stringify(record),completed);if(r.changes===1)this.db.prepare('DELETE FROM replays WHERE id IN (SELECT id FROM replays ORDER BY completed DESC, id LIMIT -1 OFFSET ?)').run(this.replayLimit);return r.changes===1;}
+ savedReplay(token,matchId){const id=this.authenticate(token);if(typeof matchId!=='string'||!/^[a-f0-9]{32}$/.test(matchId))invalid('Unknown match',404);const row=this.db.prepare('SELECT r.record FROM replays r JOIN matches m ON m.id=r.id WHERE r.id=? AND (m.first=? OR m.second=?)').get(matchId,id,id);if(!row)invalid('Replay unavailable',404);return JSON.parse(row.record);}
  stats(token){const id=this.authenticate(token);const totals=this.db.prepare('SELECT count(*) AS played, coalesce(sum(CASE WHEN (first=? AND winner=0) OR (second=? AND winner=1) THEN 1 ELSE 0 END),0) AS wins, coalesce(sum(CASE WHEN winner=-1 THEN 1 ELSE 0 END),0) AS draws FROM matches WHERE first=? OR second=?').get(id,id,id,id);const recent=this.db.prepare('SELECT id,first_domain,second_domain,winner,reason,completed, CASE WHEN first=? THEN 0 ELSE 1 END AS seat FROM matches WHERE first=? OR second=? ORDER BY completed DESC LIMIT 20').all(id,id,id);return {id,played:totals.played,wins:totals.wins,draws:totals.draws,losses:totals.played-totals.wins-totals.draws,skill:{...displayRating(this.rating(id)),rated:this.rating(id).rated},byGod:this.split(id,'mine'),vsGod:this.split(id,'theirs'),recent};}
  // Win/loss split per god: 'mine' groups by the god this profile played,
  // 'theirs' by the opponent's god. Most played first, then by name.
