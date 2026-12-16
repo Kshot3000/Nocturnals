@@ -58,6 +58,10 @@ Some effects now pause the duel for a decision. While one is open, nobody can pl
 
 Random damage effects only hit monsters, and a duel has no pause inside an effect, so the Crown re-rolls for its owner automatically. Once per turn, when its owner's random damage would hit a target without killing it and another target exists, the target is rolled again and the new result stands. This spends 1 durability. Lethal rolls are kept, and a locked Crown does nothing.
 
+## Grandmother Mulch and "When this dies"
+
+A later-wave ability that starts "When this dies" is a Last Scream (SPEC §6: triggers when this monster dies), so Grandmother Mulch makes it trigger twice, the same as Hollow Hound or Rotling. Each trigger rolls its own random target. Tokens still never trigger, and a Grandmother Mulch that dies in the same batch does not double that batch. Proposed by Kyle; awaiting Sol's confirmation.
+
 ## Spade of the Patient (rewritten)
 
 The original text, "Your Mulch counts as 2 cards larger for effects that care", did nothing because no card counts the Mulch. It now reads: "At the end of your turn, if your Mulch has 5 or more cards, heal 1." Each heal spends 1 durability, and it does not trigger at full Health or while locked. Each Spade heals separately, the same as Seed Vault. If later sets add cards that count the Mulch, the original text can come back.

@@ -67,7 +67,7 @@ export function effectText(card) {
   return f.name ? f.name + ': ' + rule : rule;
 }
 
-export function cardEffects({s, random, say, hurt, heroHurt, heal, draw, bounce, visible, maxHealth, spendDurability, stormDamage, summon, cleanup}) {
+export function cardEffects({s, random, say, hurt, heroHurt, heal, draw, bounce, visible, maxHealth, spendDurability, stormDamage, summon, cleanup, lastScreams = () => 1}) {
   // Stormhowl effects grow with the same aura that boosts other storm damage.
   const power = (c, p, n) => c.domain === 'Stormhowl' ? stormDamage(p, n) : n;
   const enemyUnits = (e, ok = () => true) => e.board.flatMap((m, i) => m && m.hp > 0 && !m.stalk && ok(m) ? [{m, i}] : []);
@@ -159,7 +159,8 @@ export function cardEffects({s, random, say, hurt, heroHurt, heal, draw, bounce,
     for (const {p, pi, m} of dead) {
       const c = m.card;
       if (m.token || !c.effect || when(c) !== 'death') continue;
-      if (trigger(c, p, s.players[1 - pi])) sayAbility(c);
+      // "When this dies" is a Last Scream, so Grandmother Mulch doubles it.
+      for (let i = 0; i < lastScreams(p); i++) if (trigger(c, p, s.players[1 - pi])) sayAbility(c);
     }
     return s.players.some(x => x.board.some(m => m && m.hp <= 0));
   }
