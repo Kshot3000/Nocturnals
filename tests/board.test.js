@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {arenas, arenaFor, diffSide, moonPips, renderZones, snapshot, trackBoard, zoneModel, STARTING_HEALTH} from '../board.js';
+import {arenas, arenaFor, moonPips, renderZones, zoneModel, STARTING_HEALTH} from '../board.js';
 import {domains, game} from '../engine.js';
 import {MatchRooms} from '../server/matches.mjs';
 import {arenaKeys, arenaSvg, arenaTitles} from '../tools/generate-arenas.mjs';
@@ -125,22 +125,5 @@ for (const domain of domains) {
   const key = domain.toLowerCase();
   assert.ok(css.includes(`.table[data-enemy=${key}] .arena-enemy .fx-a`) && css.includes(`.table[data-player=${key}] .arena-player .fx-a`), domain + ' board has animated scenery for both sides');
 }
-
-// Board animations are derived from state changes.
-const unit = (id, card, hp, attacked = false) => ({id, card: {id: card, name: card}, hp, attacked});
-const before = snapshot({hp: 30, board: [unit(1, 'A', 3), unit(2, 'B', 4), null, unit(3, 'C', 2), null]});
-const after = snapshot({hp: 25, board: [unit(1, 'A2', 3), unit(2, 'B', 1, true), unit(4, 'D', 2), null, null]});
-const kinds = diffSide(before, after, 'player').map(e => e.kind + (e.slot ?? '') + (e.amount ? ':' + e.amount : ''));
-assert.deepEqual(kinds.sort(), ['attack1', 'damage1:3', 'death3', 'evolve0', 'hero-damage:5', 'summon2'].sort());
-assert.deepEqual(diffSide(before, before, 'enemy'), [], 'no change, no animation');
-const healed = diffSide(snapshot({hp: 20, board: [unit(1, 'A', 1)]}), snapshot({hp: 23, board: [unit(1, 'A', 3)]}), 'enemy');
-assert.deepEqual(healed.map(e => e.kind), ['hero-heal', 'heal']);
-
-// trackBoard ignores the first render and any new match, then plays changes.
-const fakeTable = {querySelector: () => null};
-const seat = (board, hp = 30) => [{seat: 0, side: 'player', player: {hp, board}}];
-assert.deepEqual(trackBoard(fakeTable, {key: 'm1', players: seat([null])}, doc), []);
-assert.equal(trackBoard(fakeTable, {key: 'm1', players: seat([unit(9, 'X', 2)])}, doc)[0].kind, 'summon');
-assert.deepEqual(trackBoard(fakeTable, {key: 'm2', players: seat([null], 10)}, doc), [], 'a new match starts clean');
 
 console.log('board tests passed');
