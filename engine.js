@@ -211,7 +211,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     if(s.players.some(p=>p.board.some(m=>m&&m.hp<=0)))return cleanup();
     finish();
   }
-  const fx=cardEffects({s,random,say,hurt,heroHurt,heal,draw,bounce,visible,maxHealth,spendDurability,stormDamage,summon,cleanup});
+  const fx=cardEffects({s,random,say,hurt,heroHurt,heal,draw,bounce,visible,maxHealth,spendDurability,stormDamage,summon,cleanup,lastScreams:p=>owns(p,'FN-038')?2:1});
   // A turn spans both boards. Ascending keeps the same unit ID, unlike a fresh summon.
   let turnStartSerial=0;
   function begin(i){
