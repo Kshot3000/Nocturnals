@@ -8,7 +8,7 @@ import {NightLadder} from './ladder.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const cards=(await Promise.all(['first-night','awakening','witching-hour','long-procession','lantern-fair','before-dawn'].map(async set=>JSON.parse(await readFile(new URL('../data/'+set+'.json',import.meta.url)))))).flatMap(set=>set.cards);
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.webmanifest':'application/manifest+json','.md':'text/plain; charset=utf-8'};
-const assets=new Set(['index.html','online.html','online.js','engine.js','effects.js','feel.js','ladder.js','ladder-ui.js','app.js','academy-voice.js','card-art.js','codex.js','campaign.js','style.css','sw.js','manifest.webmanifest']);
+const assets=new Set(['index.html','online.html','online.js','engine.js','effects.js','feel.js','ladder.js','ladder-ui.js','app.js','academy-voice.js','card-art.js','board.js','codex.js','campaign.js','style.css','sw.js','manifest.webmanifest']);
 export function createMatchServer({profiles=new GuestProfiles(),ladder=new NightLadder(profiles.db),rooms=new MatchRooms(cards,{profiles,ladder})}={}){
  const server=http.createServer(async(req,res)=>{
   const json=(status,value)=>{res.writeHead(status,{'content-type':'application/json','cache-control':'no-store','x-content-type-options':'nosniff'});res.end(JSON.stringify(value));};
