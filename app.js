@@ -2,7 +2,7 @@ import {findCards} from './codex.js';
 import {encodeDeck,decodeDeck} from './deck-code.js';
 import {game,supported,starter,validateDeck,deckWeight,freeStarters,gods,cardPatron,trainingHint} from './engine.js';
 import {createAcademyVoice} from './academy-voice.js';
-import {cardArtNode,renderRelics,showCard} from './card-art.js';
+import {cardArtNode,cardFace,unitFace,renderRelics,showCard} from './card-art.js';
 import {chapters, createCampaign} from './campaign.js';
 import {aiSteps as levelSteps} from './ai.js';
 import {createFeel} from './feel.js';
@@ -30,7 +30,7 @@ let storyStorage;
 try { storyStorage = window.localStorage; } catch { /* Session-only play is available. */ }
 const campaign = createCampaign(cards, storyStorage);
 const button=(label,fn,cls='btn btn-ghost')=>{const b=document.createElement('button');b.className=cls;b.textContent=label;b.onclick=fn;return b;};
-function cardNode(c,stats,fn,cls){const b=button('',fn,cls);b.append(cardArtNode(c));for(const [cl,t] of [['m-name',c.name],['m-el',c.domain+' · '+(c.form||c.type)],['m-stats',stats]]){const x=document.createElement('span');x.className=cl;x.textContent=t;b.append(x);}b.title=c.text||c.flavour;return b;}
+function cardNode(c,stats,fn,cls,face){const b=button('',fn,cls);b.append(face||cardFace(c));b.setAttribute('aria-label',c.name+' · '+c.domain+' · '+(c.form||c.type)+' · '+stats+(c.text?' · '+c.text:''));b.title=c.text||c.flavour;return b;}
 function beginDuel(nextMode, nextDuel) {
   narrator.stop();
   mode = nextMode;
@@ -119,8 +119,8 @@ $('logLine').textContent=done?s.log.at(-1):mull?'Choose cards to replace, then e
 $('history').textContent=s.log.slice(-6).reverse().join('\n');$('endTurnBtn').disabled=mull||done;$('endTurnBtn').textContent='End turn ☾';
 $('startBtn').hidden=!mull;$('riteBtn').textContent=p.god.power+' · '+duel.riteCost()+'☾';$('riteBtn').title=p.god.description;$('riteBtn').disabled=!duel.riteOptions().length;$('shardBtn').hidden=!p.shard||mull||done;$('relicBtn').hidden=!duel.relicActions().length||mull||done;
 $('enemyHero').disabled=selected===null||!duel.targets(selected).includes(-1);
-for(const [id,player,enemy] of [['playerLine',p,false],['enemyLine',e,true]]){$(id).replaceChildren();player.board.forEach((m,i)=>{if(!m){const x=document.createElement('span');x.className='slot empty';x.textContent='◇';$(id).append(x);return;}const legal=!busy&&(enemy?(selected!==null&&duel.targets(selected).includes(i)):duel.targets(i).length>0);const b=cardNode(m.card,duel.attackValue(enemy?1-view:view,i)+' ⚔ · '+m.hp+' ♥'+(m.armour?' · Armour '+m.armour:'')+(m.stalk?' · Hidden':''),()=>{if(enemy){act(()=>duel.attack(selected,i),'Attack');}else{selected=i;pending=null;render();}},'slot filled '+(legal?'ready ':'')+(!enemy&&selected===i?'chosen':''));b.dataset.seat=enemy?1-view:view;b.dataset.unit=m.id;b.disabled=!legal||done;$(id).append(b);});}
-$('hand').replaceChildren();p.hand.forEach((c,i)=>{const opts=duel.options(i);const b=cardNode(c,c.cost+' ☾ · '+(c.type==='Monster'?c.attack+' ⚔ · '+c.health+' ♥':c.type),()=>{if(mull){swaps.has(i)?swaps.delete(i):swaps.add(i);render();}else{pending=i;selected=null;render();}},'hand-card '+(swaps.has(i)||pending===i?'chosen':''));b.disabled=busy||done||(!mull&&!opts.length);$('hand').append(b);});
+for(const [id,player,enemy] of [['playerLine',p,false],['enemyLine',e,true]]){$(id).replaceChildren();player.board.forEach((m,i)=>{if(!m){const x=document.createElement('span');x.className='slot empty';x.textContent='◇';$(id).append(x);return;}const legal=!busy&&(enemy?(selected!==null&&duel.targets(selected).includes(i)):duel.targets(i).length>0);const b=cardNode(m.card,duel.attackValue(enemy?1-view:view,i)+' ⚔ · '+m.hp+' ♥'+(m.armour?' · Armour '+m.armour:'')+(m.stalk?' · Hidden':''),()=>{if(enemy){act(()=>duel.attack(selected,i),'Attack');}else{selected=i;pending=null;render();}},'slot filled '+(legal?'ready ':'')+(!enemy&&selected===i?'chosen':''),unitFace(m,{attack:duel.attackValue(enemy?1-view:view,i),health:m.hp}));b.dataset.seat=enemy?1-view:view;b.dataset.unit=m.id;b.disabled=!legal||done;$(id).append(b);});}
+$('hand').replaceChildren();p.hand.forEach((c,i)=>{const opts=duel.options(i);const b=cardNode(c,c.cost+' ☾ · '+(c.type==='Monster'?c.attack+' ⚔ · '+c.health+' ♥':c.type),()=>{if(mull){swaps.has(i)?swaps.delete(i):swaps.add(i);render();}else{pending=i;selected=null;render();}},'hand-card '+(swaps.has(i)||pending===i?'chosen':''),cardFace(c,{cost:opts.find(o=>o.kind==='summon')?.cost??c.cost}));b.style.setProperty('--fan',String(i-(p.hand.length-1)/2));b.disabled=busy||done||(!mull&&!opts.length);$('hand').append(b);});
 $('choices').replaceChildren();
 if(s.pending&&s.phase==='duel'){const q=s.pending,who=s.players[q.seat];$('choices').append(document.createTextNode(who.god.name+' · '+(q.kind==='split'?q.card+': assign '+q.left+' more damage. ':q.card+': pay 4 Health or sacrifice a monster. ')));duel.pendingOptions().forEach((o,j)=>$('choices').append(button(o.label,()=>act(()=>{const ok=duel.choose(j);if(ok&&mode!=='hotseat'){duel.settle(1);setTimeout(runAI);}return ok;},'Choice'))));}
 if(pending==='offer')duel.offeringOptions().forEach(o=>$('choices').append(button('Offer '+o.label+' · +2☾',()=>act(()=>duel.offer(o.slot),'Eclipse offering'))));
@@ -359,18 +359,17 @@ function catalog(line=''){
  for(const c of matches){
    const n=document.createElement('article');
    n.className='catalog-card';
+   grid.append(n);
    function add(tag,text){
      const el=document.createElement(tag);
      el.textContent=text;
      n.append(el);
      return el;
    }
-   n.append(cardArtNode(c));
-   add('h3',c.name+' · '+c.cost+' ☾');
+   n.append(cardFace(c));
+   add('h3',c.name+' · '+c.cost+' ☾').className='visually-hidden';
    add('small',(cardPatron(c)?.name||'Moonless · All gods')+' / '+c.rarity+' / '+c.type);
-   if(c.attack!=null) add('div',[c.form,c.attack+' ATK',c.health+' HP'].filter(Boolean).join(' · ')).className='codex-stats';
-   add('p',c.text||'No special ability');
-   add('p',c.flavour||'');
+   if(c.text&&c.flavour) add('p',c.flavour).className='codex-flavour';
    add('small',c.id+' · '+(supported(c)?'Duel enabled':'Collection preview'));
    if(c.line && !line){
      const button=add('button','Compare '+c.line);
