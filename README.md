@@ -270,8 +270,21 @@ uses `nocturnals-profiles.sqlite` (override with `NOCTURNALS_DB`), and the
 browser stores the guest credential locally. Server-side credentials are
 stored as hashes and match recording is idempotent. Results cover combat,
 surrender and timeout forfeits. These are casual statistics, not ranked
-ratings or rewards; identity recovery, abuse resistance and persistent
-in-progress matches remain future work.
+ratings or rewards; identity recovery and persistent in-progress matches
+remain future work.
+
+### API rate limits
+
+The match server gives each client address in-memory token buckets
+(`server/rate-limit.mjs`). Every `/api` request spends from a generous
+bucket (burst 600, 10 per second), room, queue and join requests also
+spend from a creation bucket (burst 30, one per 5 seconds), and new guest
+profiles from a profile bucket (burst 5, one per minute). An empty bucket
+returns `429` with `Retry-After`; static files are never limited. Behind
+one reverse proxy, set `NOCTURNALS_TRUST_PROXY=1` so the last
+`X-Forwarded-For` hop is used as the client address; otherwise that
+header is ignored. This is best-effort protection for a single server,
+not defence against a distributed attack.
 
 ### Deck Forge Relics
 
