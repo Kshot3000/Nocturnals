@@ -55,6 +55,12 @@ card('FN-004',c=>{ // Dustmoth: When played, look at the top card of your deck.
   assert.deepEqual(p.seen,{turn:p.turn,cards:['Murkling']},'its controller is shown the card');
   assert.equal(d.s.events.some(e=>JSON.stringify(e).includes('Murkling')),false,'the public event stream stays silent');
   round(d);assert.equal(p.seen,undefined,'the glimpse is cleared when the turn ends');
+  // Drawing the glimpsed card the same turn ends the glimpse: the panel must
+  // never name a card that is no longer on top.
+  const t=table('Umbral');t.p.deck.push(byId('FN-001'));summon(t.d,c);
+  assert.deepEqual(t.p.seen.cards,['Murkling']);cast(t.d,byId('FN-013'));
+  assert.ok(t.p.hand.some(x=>x.id==='FN-001'),'Borrowed Shadow drew it');
+  assert.equal(t.p.seen,undefined,'the glimpse does not outlive its card');
 });
 card('FN-008',c=>{ // Mirror Imp: flavour only, no rules effect.
   const {d,e}=table('Umbral');const foe=e.board[0]=unit(byId('FN-017'));const before={...foe};
@@ -214,6 +220,58 @@ card('FN-091',c=>{ // Seal the Tomb: Give a monster Armoured 2 until your next t
   assert.ok(d.end());assert.equal(ally.armour,0,'gone on your next turn');
 });
 
+// ---- Moonless and the rest: no rules test anywhere before this file ----------
+// These names appeared in card-art.test.js, which is an art list, not a rules
+// test, so the coverage guard below no longer counts it.
+card('FN-072',c=>{ // Rain Drummer: end of your turn, 1 damage to a random enemy monster.
+  const {d,p,e}=table('Stormhowl');p.board[0]=unit(c);const foe=e.board[0]=tough();
+  assert.ok(d.end());assert.equal(foe.hp,19);assert.equal(e.hp,20,'never the Nightcaller');
+});
+card('FN-098',c=>{ // Nameless Guest: When played, both players draw a card.
+  const {d,p,e}=table('Umbral');summon(d,c);
+  assert.equal(p.hand.length,1);assert.equal(e.hand.length,1);
+});
+card('FN-102',c=>{ // Seventh Child: Your Moonrites cost 1 less.
+  const {d,p}=table('Umbral');const before=d.riteCost();p.board[0]=unit(c);
+  assert.equal(d.riteCost(),Math.max(0,before-1));
+});
+card('FN-103',c=>{ // Blank Page Imp: When played, discard a card, then draw a card.
+  const {d,p}=table('Umbral');p.hand.push(byId('FN-001'));const deck=p.deck.length;summon(d,c);
+  assert.deepEqual(p.discard.map(x=>x.id),['FN-001']);assert.equal(p.hand.length,1);assert.equal(p.deck.length,deck-1);
+});
+card('FN-104',c=>{ // Cold Spot: Guard (0 Attack, so the keyword helper cannot swing it).
+  const {d,p,e}=table('Umbral');const m=summon(d,c),slot=p.board.indexOf(m);p.board[(slot+1)%5]=unit(wraith);
+  assert.ok(d.end());e.board[0]=ready(tough());assert.deepEqual(d.targets(0),[slot],'must be attacked first');
+});
+card('FN-108',c=>{ // Janitor of the Dark: Guard. End of your turn, restore 1 to all friendly monsters.
+  const {d,p,e}=table('Umbral');const janitor=p.board[0]=unit(c,{hp:5}),hurt=p.board[1]=unit(wraith,{hp:2}),full=p.board[2]=unit(wraith),foe=e.board[0]=unit(wraith,{hp:2});
+  assert.ok(d.end());assert.equal(janitor.hp,6,'itself included');assert.equal(hurt.hp,3);
+  assert.equal(full.hp,full.card.health,'never past printed Health');assert.equal(foe.hp,2,'enemies untouched');
+});
+card('FN-109',c=>{ // Salt Line: Prevent all damage to your Nightcaller this turn.
+  const {d,p}=table('Umbral');cast(d,c);cast(d,byId('FN-013'));
+  assert.equal(p.hp,20,'Borrowed Shadow\'s self-damage is prevented');assert.equal(p.hand.length,1,'its draw still happens');
+});
+card('FN-110',c=>{ // Knock Twice: Draw 2 cards, then discard 1.
+  const {d,p}=table('Umbral');const deck=p.deck.length;cast(d,c);
+  assert.equal(p.deck.length,deck-2);assert.equal(p.hand.length,1);assert.equal(p.discard.length,2,'the discarded card plus the Rite itself');
+});
+card('FN-111',c=>{ // Leave a Light On: 1 damage to a monster, or restore 2 to your Nightcaller.
+  const {d,p,e}=table('Umbral');const foe=e.board[0]=tough();cast(d,c,o=>o.side===1);assert.equal(foe.hp,19);
+  cast(d,c,o=>o.side===null);assert.equal(p.hp,22);
+});
+card('FN-113',c=>{ // Borrowed Time: Gain 2 Moonlight this turn only. At end of turn, take 2 damage.
+  const {d,p}=table('Umbral');cast(d,c);assert.equal(p.moon,9-c.cost+2);
+  assert.ok(d.end());assert.equal(p.hp,18);
+});
+card('FN-114',c=>{ // Small Hours: Both players draw a card.
+  const {d,p,e}=table('Umbral');cast(d,c);assert.equal(p.hand.length,1);assert.equal(e.hand.length,1);
+});
+card('FN-115',c=>{ // Rule of Three: only as the third card played this turn, draw 3.
+  const {d,p}=table('Umbral');p.hand.push(c);assert.equal(d.options(0).length,0,'not first');p.hand.pop();
+  summon(d,wraith);cast(d,byId('FN-114'));p.hand.length=0;cast(d,c);assert.equal(p.hand.length,3);
+});
+
 // ---- Keyword-only monsters: every printed keyword behaves --------------------
 function keywords(c){
   const {d,p,e}=table(c.domain==='Moonless'?'Umbral':c.domain);
@@ -235,10 +293,11 @@ function keywords(c){
   assert.equal(p.hp,kw.includes('Drain')?Math.min(30,hp+dealt):hp,tag+' Drain heals by the damage dealt');
   assert.equal(m.stalk,false,tag+' Stalk ends when it attacks');
 }
-for(const id of ['FN-021','FN-023','FN-042','FN-056','FN-066','FN-073','FN-082','FN-085','FN-088','AW-025','AW-026','AW-027','AW-029','AW-030','AW-031','AW-032','AW-033','AW-034','AW-035','AW-036'])card(id,keywords);
+for(const id of ['FN-009','FN-101','FN-021','FN-023','FN-042','FN-056','FN-066','FN-073','FN-082','FN-085','FN-088','AW-025','AW-026','AW-027','AW-029','AW-030','AW-031','AW-032','AW-033','AW-034','AW-035','AW-036'])card(id,keywords);
 
 // Every First Night and Awakening card with rules text is now covered here or by its own test.
-const tests=(await import('node:fs')).readdirSync(new URL('.',import.meta.url)).filter(f=>f.endsWith('.test.js')&&f!=='first-night-text.test.js').map(f=>readFileSync(new URL(f,import.meta.url),'utf8')).join('\n');
+// card-art.test.js is excluded: naming a card in an art list is not a rules test.
+const tests=(await import('node:fs')).readdirSync(new URL('.',import.meta.url)).filter(f=>f.endsWith('.test.js')&&f!=='first-night-text.test.js'&&f!=='card-art.test.js').map(f=>readFileSync(new URL(f,import.meta.url),'utf8')).join('\n');
 const missing=all.filter(c=>(c.set==='First Night'||c.set==='Awakening')&&c.text&&!checked.has(c.id)&&!tests.includes(c.id)&&!tests.includes(c.name));
 assert.deepEqual(missing.map(c=>c.id),[],'First Night and Awakening cards with text but no test');
 console.log('First Night text: '+checked.size+' hand-coded cards behave as printed');

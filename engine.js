@@ -212,6 +212,9 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     // Lantern Thief: while it stands, enemy monsters lose Stalk, including
     // Stalk they gain later. Every action ends here, so nothing stays hidden.
     for(const [pi,x] of s.players.entries())if(owns(s.players[1-pi],'FN-010'))for(const m of x.board)if(m?.stalk){m.stalk=false;delete m.stalkUntil;}
+    // A Dustmoth glimpse names the top card, so it ends the moment that card
+    // is no longer on top (drawn, milled or shuffled away the same turn).
+    for(const p of s.players)if(p.seen&&p.deck.at(-1)?.name!==p.seen.cards[0])delete p.seen;
     finish();
   }
   const fx=cardEffects({s,random,say,hurt,heroHurt,heal,draw,bounce,visible,maxHealth,spendDurability,stormDamage,summon,cleanup,lastScreams:p=>owns(p,'FN-038')?2:1});
