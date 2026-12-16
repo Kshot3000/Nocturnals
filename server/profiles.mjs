@@ -3,6 +3,8 @@ import {DatabaseSync} from 'node:sqlite';
 import {randomBytes,createHash} from 'node:crypto';
 import {DEFAULT_RATING,rateMatch,displayRating} from './rating.mjs';
 const hash=t=>createHash('sha256').update(t).digest('hex');
+// Per-viewer opponent tag (see opponents()).
+export const rivalTag=(viewer,opponent)=>hash('rival:'+viewer+':'+opponent).slice(0,8);
 const invalid=(message,status=400)=>{throw Object.assign(Error(message),{status});};
 export class GuestProfiles{
  constructor(path=':memory:',{replayLimit=20000}={}){
@@ -25,11 +27,19 @@ export class GuestProfiles{
  // read one (it shows both decks and every hidden hand).
  saveReplay(record,completed){if(!record||typeof record.matchId!=='string')return false;if(!this.db.prepare('SELECT 1 FROM matches WHERE id=?').get(record.matchId))return false;const r=this.db.prepare('INSERT OR IGNORE INTO replays VALUES(?,?,?)').run(record.matchId,JSON.stringify(record),completed);if(r.changes===1)this.db.prepare('DELETE FROM replays WHERE id IN (SELECT id FROM replays ORDER BY completed DESC, id LIMIT -1 OFFSET ?)').run(this.replayLimit);return r.changes===1;}
  savedReplay(token,matchId){const id=this.authenticate(token);if(typeof matchId!=='string'||!/^[a-f0-9]{32}$/.test(matchId))invalid('Unknown match',404);const row=this.db.prepare('SELECT r.record FROM replays r JOIN matches m ON m.id=r.id WHERE r.id=? AND (m.first=? OR m.second=?)').get(matchId,id,id);if(!row)invalid('Replay unavailable',404);return JSON.parse(row.record);}
- stats(token){const id=this.authenticate(token);const totals=this.db.prepare('SELECT count(*) AS played, coalesce(sum(CASE WHEN (first=? AND winner=0) OR (second=? AND winner=1) THEN 1 ELSE 0 END),0) AS wins, coalesce(sum(CASE WHEN winner=-1 THEN 1 ELSE 0 END),0) AS draws FROM matches WHERE first=? OR second=?').get(id,id,id,id);const recent=this.db.prepare('SELECT id,first_domain,second_domain,winner,reason,completed, CASE WHEN first=? THEN 0 ELSE 1 END AS seat FROM matches WHERE first=? OR second=? ORDER BY completed DESC LIMIT 20').all(id,id,id);return {id,played:totals.played,wins:totals.wins,draws:totals.draws,losses:totals.played-totals.wins-totals.draws,skill:{...displayRating(this.rating(id)),rated:this.rating(id).rated},byGod:this.split(id,'mine'),vsGod:this.split(id,'theirs'),recent};}
+ stats(token){const id=this.authenticate(token);const totals=this.db.prepare('SELECT count(*) AS played, coalesce(sum(CASE WHEN (first=? AND winner=0) OR (second=? AND winner=1) THEN 1 ELSE 0 END),0) AS wins, coalesce(sum(CASE WHEN winner=-1 THEN 1 ELSE 0 END),0) AS draws FROM matches WHERE first=? OR second=?').get(id,id,id,id);const recent=this.db.prepare('SELECT id,first_domain,second_domain,winner,reason,completed, CASE WHEN first=? THEN 0 ELSE 1 END AS seat, CASE WHEN first=? THEN second ELSE first END AS opp FROM matches WHERE first=? OR second=? ORDER BY completed DESC LIMIT 20').all(id,id,id,id).map(({opp,...m})=>({...m,opponent:opp?rivalTag(id,opp):null}));return {id,played:totals.played,wins:totals.wins,draws:totals.draws,losses:totals.played-totals.wins-totals.draws,skill:{...displayRating(this.rating(id)),rated:this.rating(id).rated},byGod:this.split(id,'mine'),vsGod:this.split(id,'theirs'),opponents:this.opponents(id),recent};}
  // Win/loss split per god: 'mine' groups by the god this profile played,
  // 'theirs' by the opponent's god. Most played first, then by name.
  split(id,side){const col=side==='mine'?'CASE WHEN first=? THEN first_domain ELSE second_domain END':'CASE WHEN first=? THEN second_domain ELSE first_domain END';
   return this.db.prepare('SELECT '+col+' AS domain, count(*) AS played, sum(CASE WHEN (first=? AND winner=0) OR (second=? AND winner=1) THEN 1 ELSE 0 END) AS wins, sum(CASE WHEN winner=-1 THEN 1 ELSE 0 END) AS draws FROM matches WHERE first=? OR second=? GROUP BY domain ORDER BY played DESC, domain').all(id,id,id,id,id)
    .map(r=>({domain:r.domain,played:r.played,wins:r.wins,draws:r.draws,losses:r.played-r.wins-r.draws,winRate:Math.round(100*r.wins/r.played)}));}
+ // Recent opponents: head-to-head records against other signed-in guests,
+ // most recently played first. Opponents appear only as a tag that is stable
+ // for this viewer but different for every viewer, so guest ids never leave
+ // the server and two players can't match up tags to follow someone around.
+ // Anonymous opponents are left out (there is no one to tag).
+ opponents(id,limit=10){
+  return this.db.prepare('SELECT CASE WHEN first=? THEN second ELSE first END AS opp, CASE WHEN first=? THEN second_domain ELSE first_domain END AS lastGod, max(completed) AS last, count(*) AS played, sum(CASE WHEN (first=? AND winner=0) OR (second=? AND winner=1) THEN 1 ELSE 0 END) AS wins, sum(CASE WHEN winner=-1 THEN 1 ELSE 0 END) AS draws FROM matches WHERE (first=? AND second IS NOT NULL) OR (second=? AND first IS NOT NULL) GROUP BY opp ORDER BY last DESC, opp LIMIT ?').all(id,id,id,id,id,id,limit)
+   .map(r=>({opponent:rivalTag(id,r.opp),played:r.played,wins:r.wins,draws:r.draws,losses:r.played-r.wins-r.draws,lastGod:r.lastGod,last:r.last}));}
  close(){this.db.close();}
 }
