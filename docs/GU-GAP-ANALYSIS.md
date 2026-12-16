@@ -44,8 +44,8 @@ The rules are already deep. The gaps are mostly in **feel** and in
 | # | Gap | Why it matters | Changes Sol's rules? | Status |
 |---|---|---|---|---|
 | 1 | **Game feel**: attacks, damage and deaths happen instantly, and the AI's whole turn appears at once | The biggest difference a player notices in the first minute | No | **This PR** |
-| 2 | **Ranked ladder**: tiers, win and loss points, a safety floor, seasons | Gives every match stakes. ROADMAP Phase 4 already plans it | No | **Next PR** (Kyle, 2026-12-16: daily reasons to come back come first) |
-| 3 | **Daily win rewards and daily quests** (free and off-chain: XP, levels, cosmetic rewards) | The reason to come back each day | No | **Next PR**, with the ladder |
+| 2 | **Ranked ladder**: tiers, win and loss points, a safety floor, seasons | Gives every match stakes. ROADMAP Phase 4 already plans it | No | **Built**: [NIGHT-LADDER.md](NIGHT-LADDER.md) |
+| 3 | **Daily win rewards and daily quests** (free and off-chain: XP, levels, cosmetic rewards) | The reason to come back each day | No | **Built**: [NIGHT-LADDER.md](NIGHT-LADDER.md) |
 | 4 | **Collection and crafting**: owned vs. unowned cards, dust-style crafting | Today every card is free in Deck Forge. ROADMAP Phase 2 to 3 ties ownership to Midnight | No, but the economy is Kyle's call (ROADMAP "Draft economics") | Needs Kyle. Wallet and payment code is out of scope here |
 | 5 | **Replays and spectating** | Learning, sharing and tournaments | No | The new event stream (gap 1) is the foundation |
 | 6 | **Deck builder polish**: curve chart, filters, deck codes, a "complete my deck" helper | Faster to build legal decks | No | Grok's PR 12 adds deck codes. Curve and filters planned |
