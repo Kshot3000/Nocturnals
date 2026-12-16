@@ -1,0 +1,2488 @@
+{
+  "set": "The Lantern Fair",
+  "version": "0.1",
+  "cards": [
+    {
+      "id": "LF-001",
+      "name": "Paper Mask",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "Someone wore it once. It remembers their face better than they do.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 2,
+      "line": "Mask Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "LF-002",
+      "name": "Porcelain Mask",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "Behind it there is nothing, and the nothing is smiling.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 4,
+      "line": "Mask Line",
+      "form": "Stalker"
+    },
+    {
+      "id": "LF-003",
+      "name": "The Face Behind the Fair",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow",
+        "Spirit"
+      ],
+      "cost": 6,
+      "rarity": "Epic",
+      "keywords": [
+        "Stalk",
+        "Frenzy"
+      ],
+      "text": "Stalk. Frenzy.",
+      "flavour": "Every mask at the fair is one of its faces.",
+      "maxCopies": 2,
+      "attack": 6,
+      "health": 4,
+      "line": "Mask Line",
+      "form": "Dreadform"
+    },
+    {
+      "id": "LF-004",
+      "name": "Ticket Taker Shade",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "Admit one. It never says one what.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3
+    },
+    {
+      "id": "LF-005",
+      "name": "Mirror Maze Lurker",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "Every reflection is it. Only one of them bites.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 4
+    },
+    {
+      "id": "LF-006",
+      "name": "Funhouse Glimmer",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "It lives in the warped glass and prefers you shorter.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 4
+    },
+    {
+      "id": "LF-007",
+      "name": "Velvet Rope Wraith",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 5,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "Nobody gets past the rope. Nobody leaves past it either.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 6
+    },
+    {
+      "id": "LF-008",
+      "name": "Ringmaster of Hush",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow",
+        "Moon"
+      ],
+      "cost": 7,
+      "rarity": "Mythic",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "The show begins when the audience stops breathing.",
+      "maxCopies": 1,
+      "attack": 7,
+      "health": 5
+    },
+    {
+      "id": "LF-009",
+      "name": "Palm Reader",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, deal 1 damage to a random enemy monster.",
+      "flavour": "Your lifeline is short. She can make it shorter.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 1,
+      "effect": {
+        "do": "ping",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LF-010",
+      "name": "Crystal Ball Imp",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Moon"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, draw 1 card.",
+      "flavour": "It sees your future and keeps the good bits.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 2,
+      "effect": {
+        "do": "draw",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LF-011",
+      "name": "Knife-Thrower's Shadow",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "When summoned, deal 2 damage to a random enemy monster.",
+      "flavour": "The knives hit the board. The shadow hits you.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 3,
+      "effect": {
+        "do": "ping",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LF-012",
+      "name": "The Mesmerist",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 5,
+      "rarity": "Rare",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk. When summoned, draw 1 card.",
+      "flavour": "Look into the watch. Do not look behind you.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 4,
+      "effect": {
+        "do": "draw",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LF-013",
+      "name": "Pick a Card",
+      "set": "The Lantern Fair",
+      "type": "Rite",
+      "domain": "Umbral",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Draw 1 card.",
+      "flavour": "Any card. No, not that one.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "draw",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LF-014",
+      "name": "Sleight of Hand",
+      "set": "The Lantern Fair",
+      "type": "Rite",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "A friendly monster gains +2 Attack this turn.",
+      "flavour": "Watch the left hand. The right one has the knife.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "buff",
+        "attack": 2
+      }
+    },
+    {
+      "id": "LF-015",
+      "name": "Vanishing Act",
+      "set": "The Lantern Fair",
+      "type": "Rite",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "Return an enemy monster with cost 5 or less to its owner’s hand.",
+      "flavour": "For my next trick, the beast will disappear. Somewhere.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "bounce",
+        "maxCost": 5
+      }
+    },
+    {
+      "id": "LF-016",
+      "name": "The Final Trick",
+      "set": "The Lantern Fair",
+      "type": "Rite",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 5,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "Destroy an enemy monster with cost 4 or less.",
+      "flavour": "No applause. There is nobody left to clap.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "destroy",
+        "maxCost": 4
+      }
+    },
+    {
+      "id": "LF-017",
+      "name": "Hall Mirror",
+      "set": "The Lantern Fair",
+      "type": "Relic",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 2,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "At the start of your turn, deal 1 damage to a random enemy monster.",
+      "flavour": "It shows the room as it will be after.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "ping",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LF-018",
+      "name": "The Fair Never Ends",
+      "set": "The Lantern Fair",
+      "type": "Nightmare",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow",
+        "Moon"
+      ],
+      "cost": 6,
+      "rarity": "Mythic",
+      "keywords": [],
+      "text": "Draw 4 cards.",
+      "flavour": "Every ticket is a return ticket.",
+      "maxCopies": 1,
+      "effect": {
+        "do": "draw",
+        "amount": 4
+      }
+    },
+    {
+      "id": "LF-019",
+      "name": "Iron-Jaw Cub",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "It bites the strongman's bar and keeps it.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 1,
+      "line": "Strongman Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "LF-020",
+      "name": "Strongman Brute",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "He rings the bell with your head.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 3,
+      "line": "Strongman Line",
+      "form": "Stalker"
+    },
+    {
+      "id": "LF-021",
+      "name": "The Bloodied Champion",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 7,
+      "rarity": "Mythic",
+      "keywords": [
+        "Frenzy",
+        "Drain"
+      ],
+      "text": "Frenzy. Drain.",
+      "flavour": "Undefeated, because the losers are eaten.",
+      "maxCopies": 1,
+      "attack": 7,
+      "health": 5,
+      "line": "Strongman Line",
+      "form": "Dreadform"
+    },
+    {
+      "id": "LF-022",
+      "name": "Ring Toss Jackal",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It catches the rings in its teeth and the throwers too.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 2
+    },
+    {
+      "id": "LF-023",
+      "name": "Candied Ghoul",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [
+        "Drain"
+      ],
+      "text": "Drain.",
+      "flavour": "It is sticky, sweet and always hungry.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 2
+    },
+    {
+      "id": "LF-024",
+      "name": "Taffy Leech",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [
+        "Drain"
+      ],
+      "text": "Drain.",
+      "flavour": "Pulled, stretched and still clinging.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 4
+    },
+    {
+      "id": "LF-025",
+      "name": "Bearded Hag",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Venom"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "Pay a penny to see her. Pay a pound to leave.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 4
+    },
+    {
+      "id": "LF-026",
+      "name": "Red Tent Matron",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 6,
+      "rarity": "Common",
+      "keywords": [
+        "Drain"
+      ],
+      "text": "Drain.",
+      "flavour": "Inside her tent it is always feeding time.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 6
+    },
+    {
+      "id": "LF-027",
+      "name": "Fire-Eater",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, deal 1 damage to the enemy Nightcaller.",
+      "flavour": "He swallows the flame and spits it at the front row.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 2,
+      "effect": {
+        "do": "shock",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LF-028",
+      "name": "Sword Swallower",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy. When summoned, deal 1 damage to the enemy Nightcaller.",
+      "flavour": "She swallows the blade, then offers it back.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 2,
+      "effect": {
+        "do": "shock",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LF-029",
+      "name": "Blood Fortune Teller",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Venom"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, restore 3 Health to your Nightcaller.",
+      "flavour": "She reads your future in the bottom of your cup. It is red.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 3,
+      "effect": {
+        "do": "heal",
+        "amount": 3
+      }
+    },
+    {
+      "id": "LF-030",
+      "name": "Carnival Butcher",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 5,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "When summoned, deal 2 damage to a random enemy monster.",
+      "flavour": "Meat pies, fresh tonight. Do not ask from whom.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 4,
+      "effect": {
+        "do": "ping",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LF-031",
+      "name": "Test Your Strength",
+      "set": "The Lantern Fair",
+      "type": "Rite",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "A friendly monster gains +4 Attack this turn.",
+      "flavour": "Swing the hammer. Ring the bell. Ring it again.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "buff",
+        "attack": 4
+      }
+    },
+    {
+      "id": "LF-032",
+      "name": "Hook and Line",
+      "set": "The Lantern Fair",
+      "type": "Rite",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Deal 2 damage to an enemy monster or the enemy Nightcaller.",
+      "flavour": "Win a prize every time.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "damage",
+        "amount": 2,
+        "hero": true
+      }
+    },
+    {
+      "id": "LF-033",
+      "name": "Sample the Crowd",
+      "set": "The Lantern Fair",
+      "type": "Rite",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "Deal 3 damage to the enemy Nightcaller. Restore 3 Health to yours.",
+      "flavour": "Just a taste from each of them.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "drain",
+        "amount": 3
+      }
+    },
+    {
+      "id": "LF-034",
+      "name": "Stampede",
+      "set": "The Lantern Fair",
+      "type": "Rite",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "Your monsters gain +2 Attack this turn.",
+      "flavour": "The cages are open. Everyone run.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "rally",
+        "attack": 2
+      }
+    },
+    {
+      "id": "LF-035",
+      "name": "Strongman's Bell",
+      "set": "The Lantern Fair",
+      "type": "Relic",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 4,
+      "rarity": "Epic",
+      "keywords": [],
+      "text": "At the start of your turn, deal 2 damage to the enemy Nightcaller.",
+      "flavour": "Every ring echoes in your enemy's chest.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "shock",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LF-036",
+      "name": "Feeding Time",
+      "set": "The Lantern Fair",
+      "type": "Nightmare",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 4,
+      "rarity": "Mythic",
+      "keywords": [],
+      "text": "Deal 4 damage to the enemy Nightcaller. Restore 4 Health to yours.",
+      "flavour": "The keepers have gone home. The animals have not.",
+      "maxCopies": 1,
+      "effect": {
+        "do": "drain",
+        "amount": 4
+      }
+    },
+    {
+      "id": "LF-037",
+      "name": "Gourdling",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "A pumpkin with a candle inside, and something holding the candle.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 2,
+      "line": "Pumpkin Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "LF-038",
+      "name": "Lantern Gourd",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "Its grin is carved wider each night.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 4,
+      "line": "Pumpkin Line",
+      "form": "Stalker"
+    },
+    {
+      "id": "LF-039",
+      "name": "The Harvest King",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 6,
+      "rarity": "Epic",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "Crowned in vines, enthroned in the patch, fed by the fair.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 7,
+      "line": "Pumpkin Line",
+      "form": "Dreadform"
+    },
+    {
+      "id": "LF-040",
+      "name": "Scarecrow Sentry",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "The crows know better. You will learn.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 4
+    },
+    {
+      "id": "LF-041",
+      "name": "Hayride Ghoul",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It drives the cart into the dark field and comes back alone.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 4
+    },
+    {
+      "id": "LF-042",
+      "name": "Prize Marrow",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "First prize, every year. Nobody remembers entering.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 7
+    },
+    {
+      "id": "LF-043",
+      "name": "Corn Maze Wight",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 5,
+      "rarity": "Rare",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "The maze has one exit. It moves it.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 4
+    },
+    {
+      "id": "LF-044",
+      "name": "Blue-Ribbon Hog",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Bone"
+      ],
+      "cost": 6,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "Champion of the fair. Eater of the judges.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 8
+    },
+    {
+      "id": "LF-045",
+      "name": "Seed Spitter",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, deal 1 damage to a random enemy monster.",
+      "flavour": "It spits pumpkin seeds hard enough to plant them in you.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 2,
+      "effect": {
+        "do": "ping",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LF-046",
+      "name": "Pie-Judge Crone",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, restore 3 Health to your Nightcaller.",
+      "flavour": "Every pie gets a ribbon. Some get a grave.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3,
+      "effect": {
+        "do": "heal",
+        "amount": 3
+      }
+    },
+    {
+      "id": "LF-047",
+      "name": "Gardener of Rot",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "When summoned, restore 2 Health to each friendly monster.",
+      "flavour": "She prunes the dead and feeds the living to the roots.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 4,
+      "effect": {
+        "do": "mend",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LF-048",
+      "name": "Mother Pumpkin",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave",
+        "Spirit"
+      ],
+      "cost": 8,
+      "rarity": "Mythic",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard. When summoned, restore 3 Health to each friendly monster.",
+      "flavour": "Every lantern in the fair was one of her children.",
+      "maxCopies": 1,
+      "attack": 6,
+      "health": 9,
+      "effect": {
+        "do": "mend",
+        "amount": 3
+      }
+    },
+    {
+      "id": "LF-049",
+      "name": "Harvest Supper",
+      "set": "The Lantern Fair",
+      "type": "Rite",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Restore 6 Health to your Nightcaller.",
+      "flavour": "Eat. There is always more in the field.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "heal",
+        "amount": 6
+      }
+    },
+    {
+      "id": "LF-050",
+      "name": "Bob for Bones",
+      "set": "The Lantern Fair",
+      "type": "Rite",
+      "domain": "Gravebloom",
+      "elements": [
+        "Bone"
+      ],
+      "cost": 1,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "Return a monster from your Mulch to your hand.",
+      "flavour": "Teeth only. No hands.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "raise"
+      }
+    },
+    {
+      "id": "LF-051",
+      "name": "Pitchfork",
+      "set": "The Lantern Fair",
+      "type": "Rite",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Deal 2 damage to an enemy monster.",
+      "flavour": "Three tines. Three holes. One less guest.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "damage",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LF-052",
+      "name": "Rain on the Patch",
+      "set": "The Lantern Fair",
+      "type": "Rite",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Restore 6 Health to a friendly monster.",
+      "flavour": "Everything grows back. Everything.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "mend",
+        "amount": 6
+      }
+    },
+    {
+      "id": "LF-053",
+      "name": "Rain Barrel",
+      "set": "The Lantern Fair",
+      "type": "Relic",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "At the start of your turn, restore 2 Health to each friendly monster.",
+      "flavour": "Its water tastes of leaves and old pennies.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "mend",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LF-054",
+      "name": "The Patch Remembers",
+      "set": "The Lantern Fair",
+      "type": "Nightmare",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 6,
+      "rarity": "Mythic",
+      "keywords": [],
+      "text": "Deal 3 damage to every monster.",
+      "flavour": "Every pumpkin on the hill turns to look.",
+      "maxCopies": 1,
+      "effect": {
+        "do": "sweep",
+        "amount": 3,
+        "side": "all"
+      }
+    },
+    {
+      "id": "LF-055",
+      "name": "Seahorse Foal",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It fell off the carousel and into the sea.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 2,
+      "line": "Carousel Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "LF-056",
+      "name": "Carousel Kelpie",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "Ride it once round. It decides when you get off.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 3,
+      "line": "Carousel Line",
+      "form": "Stalker"
+    },
+    {
+      "id": "LF-057",
+      "name": "The Drowned Carousel",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss",
+        "Spirit"
+      ],
+      "cost": 7,
+      "rarity": "Mythic",
+      "keywords": [
+        "Guard",
+        "Drain"
+      ],
+      "text": "Guard. Drain.",
+      "flavour": "The music still plays, twenty fathoms down.",
+      "maxCopies": 1,
+      "attack": 6,
+      "health": 8,
+      "line": "Carousel Line",
+      "form": "Dreadform"
+    },
+    {
+      "id": "LF-058",
+      "name": "Pier Gull Ghoul",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It steals your chips and your fingers.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3
+    },
+    {
+      "id": "LF-059",
+      "name": "Tank Octopus",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "The sign says do not tap the glass. It means for your sake.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 6
+    },
+    {
+      "id": "LF-060",
+      "name": "Dunk-Tank Siren",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "Hit the target and she falls in. Miss and you do.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 5
+    },
+    {
+      "id": "LF-061",
+      "name": "Boardwalk Lurker",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 5,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It lives under the planks and counts the footsteps.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 5
+    },
+    {
+      "id": "LF-062",
+      "name": "Pier Leviathan",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 8,
+      "rarity": "Epic",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "The pier was built on its back. It has noticed.",
+      "maxCopies": 2,
+      "attack": 7,
+      "health": 9
+    },
+    {
+      "id": "LF-063",
+      "name": "Bubble Imp",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, restore 1 Health to your Nightcaller.",
+      "flavour": "Each bubble holds a breath someone lost.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 1,
+      "effect": {
+        "do": "heal",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LF-064",
+      "name": "Fishbowl Augur",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Frost"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "When summoned, draw 1 card.",
+      "flavour": "Win the goldfish. The goldfish wins you.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3,
+      "effect": {
+        "do": "draw",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LF-065",
+      "name": "Net-Caster",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, deal 1 damage to a random enemy monster.",
+      "flavour": "Every throw catches something. Not always fish.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 4,
+      "effect": {
+        "do": "ping",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LF-066",
+      "name": "Tide Barker",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 6,
+      "rarity": "Rare",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard. When summoned, draw 1 card.",
+      "flavour": "Roll up! Roll in! Roll under!",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 6,
+      "effect": {
+        "do": "draw",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LF-067",
+      "name": "Salt Air",
+      "set": "The Lantern Fair",
+      "type": "Rite",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Restore 4 Health to your Nightcaller.",
+      "flavour": "Breathe deep. The sea is breathing too.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "heal",
+        "amount": 4
+      }
+    },
+    {
+      "id": "LF-068",
+      "name": "Cold Plunge",
+      "set": "The Lantern Fair",
+      "type": "Rite",
+      "domain": "Abyssal",
+      "elements": [
+        "Frost"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Deal 3 damage to an enemy monster.",
+      "flavour": "The water is lovely. Lovely and freezing.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "damage",
+        "amount": 3
+      }
+    },
+    {
+      "id": "LF-069",
+      "name": "Wash Away",
+      "set": "The Lantern Fair",
+      "type": "Rite",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 5,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "Return an enemy monster with cost 6 or less to its owner’s hand.",
+      "flavour": "The tide takes the big ones too.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "bounce",
+        "maxCost": 6
+      }
+    },
+    {
+      "id": "LF-070",
+      "name": "Drowned Prizes",
+      "set": "The Lantern Fair",
+      "type": "Rite",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "Draw 3 cards.",
+      "flavour": "Everything lost at the fair washes up eventually.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "draw",
+        "amount": 3
+      }
+    },
+    {
+      "id": "LF-071",
+      "name": "Ferris Lantern",
+      "set": "The Lantern Fair",
+      "type": "Relic",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 4,
+      "rarity": "Epic",
+      "keywords": [],
+      "text": "At the start of your turn, draw 1 card.",
+      "flavour": "From the top of the wheel you can see the whole drowned town.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "draw",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LF-072",
+      "name": "The Pier Collapses",
+      "set": "The Lantern Fair",
+      "type": "Nightmare",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 6,
+      "rarity": "Mythic",
+      "keywords": [],
+      "text": "Deal 3 damage to every monster.",
+      "flavour": "Everyone into the water. Everyone.",
+      "maxCopies": 1,
+      "effect": {
+        "do": "sweep",
+        "amount": 3,
+        "side": "all"
+      }
+    },
+    {
+      "id": "LF-073",
+      "name": "Squib",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Ember"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "It fizzles, it pops, it bites.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 1,
+      "line": "Firework Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "LF-074",
+      "name": "Rocket Hound",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Ember"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "Lit at one end and running at the other.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 2,
+      "line": "Firework Line",
+      "form": "Stalker"
+    },
+    {
+      "id": "LF-075",
+      "name": "The Grand Finale",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Ember",
+        "Storm"
+      ],
+      "cost": 6,
+      "rarity": "Epic",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "Every firework at once, in the shape of a beast.",
+      "maxCopies": 2,
+      "attack": 6,
+      "health": 5,
+      "line": "Firework Line",
+      "form": "Dreadform"
+    },
+    {
+      "id": "LF-076",
+      "name": "Spark Juggler",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Ember"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "Six sparks in the air and one in your eye.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 1
+    },
+    {
+      "id": "LF-077",
+      "name": "Tightrope Hawk",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It walks the wire in a thunderstorm, for fun.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 3
+    },
+    {
+      "id": "LF-078",
+      "name": "Thunder Drummer",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "His drum is a stormcloud stretched on a hoop.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 3
+    },
+    {
+      "id": "LF-079",
+      "name": "Cannonball Bear",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 5,
+      "rarity": "Rare",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "Shot from the cannon, landed in the front row, stayed.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 6
+    },
+    {
+      "id": "LF-080",
+      "name": "Storm Ringmaster",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 7,
+      "rarity": "Epic",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "He cracks the whip and the sky answers.",
+      "maxCopies": 2,
+      "attack": 8,
+      "health": 4
+    },
+    {
+      "id": "LF-081",
+      "name": "Firecracker Imp",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Ember"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, deal 1 damage to a random enemy monster.",
+      "flavour": "It lights itself and throws the rest.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 1,
+      "effect": {
+        "do": "ping",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LF-082",
+      "name": "Roman Candle Wisp",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Ember"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, deal 2 damage to a random enemy monster.",
+      "flavour": "One, two, three, four, five, six. Duck.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 2,
+      "effect": {
+        "do": "ping",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LF-083",
+      "name": "Lightning Barker",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "When summoned, deal 2 damage to the enemy Nightcaller.",
+      "flavour": "Step right up and get struck.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 3,
+      "effect": {
+        "do": "shock",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LF-084",
+      "name": "Skyrocket Wyrm",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm",
+        "Ember"
+      ],
+      "cost": 6,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "When summoned, deal 3 damage to a random enemy monster.",
+      "flavour": "It climbs the night, bursts, and comes down hungry.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 4,
+      "effect": {
+        "do": "ping",
+        "amount": 3
+      }
+    },
+    {
+      "id": "LF-085",
+      "name": "Daredevil",
+      "set": "The Lantern Fair",
+      "type": "Rite",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "A friendly monster gains +3 Attack this turn.",
+      "flavour": "No net. No fear. No sense.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "buff",
+        "attack": 3
+      }
+    },
+    {
+      "id": "LF-086",
+      "name": "Light the Fuse",
+      "set": "The Lantern Fair",
+      "type": "Rite",
+      "domain": "Stormhowl",
+      "elements": [
+        "Ember"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Deal 3 damage to an enemy monster or the enemy Nightcaller.",
+      "flavour": "Step back. Further. Further.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "damage",
+        "amount": 3,
+        "hero": true
+      }
+    },
+    {
+      "id": "LF-087",
+      "name": "Chain Lightning",
+      "set": "The Lantern Fair",
+      "type": "Rite",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "Deal 5 damage to an enemy monster.",
+      "flavour": "It jumps from rail to rail and ends in someone.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "damage",
+        "amount": 5
+      }
+    },
+    {
+      "id": "LF-088",
+      "name": "Starburst",
+      "set": "The Lantern Fair",
+      "type": "Rite",
+      "domain": "Stormhowl",
+      "elements": [
+        "Ember"
+      ],
+      "cost": 5,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "Deal 2 damage to every enemy monster.",
+      "flavour": "Oohs. Aahs. Screams.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "sweep",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LF-089",
+      "name": "Firework Crate",
+      "set": "The Lantern Fair",
+      "type": "Relic",
+      "domain": "Stormhowl",
+      "elements": [
+        "Ember"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "At the start of your turn, deal 2 damage to the enemy Nightcaller.",
+      "flavour": "Do not store near open flame. Do not store near anything.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "shock",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LF-090",
+      "name": "The Sky Is On Fire",
+      "set": "The Lantern Fair",
+      "type": "Nightmare",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm",
+        "Ember"
+      ],
+      "cost": 8,
+      "rarity": "Mythic",
+      "keywords": [],
+      "text": "Deal 4 damage to every enemy monster.",
+      "flavour": "The finale went on all night, and nobody went home.",
+      "maxCopies": 1,
+      "effect": {
+        "do": "sweep",
+        "amount": 4
+      }
+    },
+    {
+      "id": "LF-091",
+      "name": "Wind-Up Beetle",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "Turn the key and it runs. Turn it twice and it bites.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 2,
+      "line": "Automaton Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "LF-092",
+      "name": "Clockwork Duelist",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Armoured 1"
+      ],
+      "text": "Armoured 1.",
+      "flavour": "It fences with a sword it was built holding.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 3,
+      "line": "Automaton Line",
+      "form": "Stalker"
+    },
+    {
+      "id": "LF-093",
+      "name": "The Grand Automaton",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 7,
+      "rarity": "Mythic",
+      "keywords": [
+        "Armoured 2"
+      ],
+      "text": "Armoured 2.",
+      "flavour": "The fair's centrepiece. It has been winding itself.",
+      "maxCopies": 1,
+      "attack": 7,
+      "health": 5,
+      "line": "Automaton Line",
+      "form": "Dreadform"
+    },
+    {
+      "id": "LF-094",
+      "name": "Tin Soldier",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "One leg, one musket, no fear.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3
+    },
+    {
+      "id": "LF-095",
+      "name": "Strongbox Mimic",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [
+        "Armoured 1"
+      ],
+      "text": "Armoured 1.",
+      "flavour": "It holds the fair's takings, and the fair's pickpockets.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 5
+    },
+    {
+      "id": "LF-096",
+      "name": "Brass Bandleader",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "His band is made of the instruments of the last band.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 5
+    },
+    {
+      "id": "LF-097",
+      "name": "Iron Lung Golem",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 5,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "It breathes for the fair, slow and loud.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 7
+    },
+    {
+      "id": "LF-098",
+      "name": "Cast-Iron Ogre",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 6,
+      "rarity": "Rare",
+      "keywords": [
+        "Armoured 1"
+      ],
+      "text": "Armoured 1.",
+      "flavour": "Moulded at the foundry next door, still warm.",
+      "maxCopies": 2,
+      "attack": 6,
+      "health": 5
+    },
+    {
+      "id": "LF-099",
+      "name": "Gear Sprite",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, restore 1 Health to each friendly monster.",
+      "flavour": "It oils the joints of anything that stands still.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 1,
+      "effect": {
+        "do": "mend",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LF-100",
+      "name": "Music-Box Nun",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, restore 2 Health to your Nightcaller.",
+      "flavour": "Wind her up and she sings you to sleep. Do not sleep.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 4,
+      "effect": {
+        "do": "heal",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LF-101",
+      "name": "Coin-Op Oracle",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "When summoned, draw 1 card.",
+      "flavour": "Insert a coin. Receive a card. Lose a finger.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 4,
+      "effect": {
+        "do": "draw",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LF-102",
+      "name": "Automaton Surgeon",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 5,
+      "rarity": "Epic",
+      "keywords": [
+        "Armoured 1"
+      ],
+      "text": "Armoured 1. When summoned, restore 3 Health to each friendly monster.",
+      "flavour": "It repairs flesh and metal the same way.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 6,
+      "effect": {
+        "do": "mend",
+        "amount": 3
+      }
+    },
+    {
+      "id": "LF-103",
+      "name": "Wind the Key",
+      "set": "The Lantern Fair",
+      "type": "Rite",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Restore 3 Health to a friendly monster.",
+      "flavour": "Click, click, click, and it lives again.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "mend",
+        "amount": 3
+      }
+    },
+    {
+      "id": "LF-104",
+      "name": "Clockwork March",
+      "set": "The Lantern Fair",
+      "type": "Rite",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Your monsters gain +1 Attack this turn.",
+      "flavour": "Everyone in step, everyone in time.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "rally",
+        "attack": 1
+      }
+    },
+    {
+      "id": "LF-105",
+      "name": "Steel Coffin",
+      "set": "The Lantern Fair",
+      "type": "Rite",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "Give a friendly monster Armoured 4 until your next turn.",
+      "flavour": "Locked from the inside, by the inside.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "armour",
+        "amount": 4
+      }
+    },
+    {
+      "id": "LF-106",
+      "name": "Crusher Press",
+      "set": "The Lantern Fair",
+      "type": "Rite",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "Destroy an enemy monster with cost 3 or less.",
+      "flavour": "Insert beast. Receive a coin.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "destroy",
+        "maxCost": 3
+      }
+    },
+    {
+      "id": "LF-107",
+      "name": "Calliope",
+      "set": "The Lantern Fair",
+      "type": "Relic",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "At the start of your turn, restore 1 Health to each friendly monster.",
+      "flavour": "Its tune winds every gear on the fairground.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "mend",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LF-108",
+      "name": "The Clockwork Parade",
+      "set": "The Lantern Fair",
+      "type": "Nightmare",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 6,
+      "rarity": "Mythic",
+      "keywords": [],
+      "text": "Your monsters gain +4 Attack this turn.",
+      "flavour": "The automata march out of the tents, and they do not stop at the gate.",
+      "maxCopies": 1,
+      "effect": {
+        "do": "rally",
+        "attack": 4
+      }
+    },
+    {
+      "id": "LF-109",
+      "name": "Lost Child Spirit",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "Have you seen my mother? Have you seen my face?",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 1
+    },
+    {
+      "id": "LF-110",
+      "name": "Carnival Barker",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Moon"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "Roll up, roll up, roll in, roll under.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3
+    },
+    {
+      "id": "LF-111",
+      "name": "Tent Pole Golem",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Bone"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "It holds the big top up. It could let go.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 6
+    },
+    {
+      "id": "LF-112",
+      "name": "Ghost Train Conductor",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 6,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "All aboard. No returns.",
+      "maxCopies": 2,
+      "attack": 7,
+      "health": 5
+    },
+    {
+      "id": "LF-113",
+      "name": "Prize Goblin",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Moon"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, restore 2 Health to your Nightcaller.",
+      "flavour": "Everyone's a winner. The prize is the goblin.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 1,
+      "effect": {
+        "do": "heal",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LF-114",
+      "name": "Fortune Card Wraith",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, draw 1 card.",
+      "flavour": "It deals your future face down.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 3,
+      "effect": {
+        "do": "draw",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LF-115",
+      "name": "Hall Echo",
+      "set": "The Lantern Fair",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Moon"
+      ],
+      "cost": 5,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "When summoned, deal 2 damage to a random enemy monster.",
+      "flavour": "It repeats the last scream, louder.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 4,
+      "effect": {
+        "do": "ping",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LF-116",
+      "name": "Ring the Bell",
+      "set": "The Lantern Fair",
+      "type": "Rite",
+      "domain": "Moonless",
+      "elements": [
+        "Bone"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Deal 2 damage to an enemy monster.",
+      "flavour": "Hit it hard enough and something rings back.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "damage",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LF-117",
+      "name": "Second Ticket",
+      "set": "The Lantern Fair",
+      "type": "Rite",
+      "domain": "Moonless",
+      "elements": [
+        "Moon"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Draw 1 card.",
+      "flavour": "Go round again.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "draw",
+        "amount": 1
+      }
+    },
+    {
+      "id": "LF-118",
+      "name": "Lucky Charm",
+      "set": "The Lantern Fair",
+      "type": "Rite",
+      "domain": "Moonless",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Restore 2 Health to your Nightcaller.",
+      "flavour": "Rub it for luck. It rubs back.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "heal",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LF-119",
+      "name": "Carnival Lantern",
+      "set": "The Lantern Fair",
+      "type": "Relic",
+      "domain": "Moonless",
+      "elements": [
+        "Moon"
+      ],
+      "cost": 2,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "At the start of your turn, restore 2 Health to your Nightcaller.",
+      "flavour": "Its light makes everything look like fun.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "heal",
+        "amount": 2
+      }
+    },
+    {
+      "id": "LF-120",
+      "name": "Lucky Coin",
+      "set": "The Lantern Fair",
+      "type": "Relic",
+      "domain": "Moonless",
+      "elements": [
+        "Moon"
+      ],
+      "cost": 5,
+      "rarity": "Epic",
+      "keywords": [],
+      "text": "At the start of your turn, draw 1 card.",
+      "flavour": "Heads, you draw. Tails, you draw.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "draw",
+        "amount": 1
+      }
+    }
+  ]
+}

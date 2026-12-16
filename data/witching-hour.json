@@ -1,0 +1,2462 @@
+{
+  "set": "The Witching Hour",
+  "version": "0.1",
+  "cards": [
+    {
+      "id": "WH-001",
+      "name": "Hushling",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "It holds its breath so you will not hear yours.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 1,
+      "line": "Hush Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "WH-002",
+      "name": "Whisperjack",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "It repeats your secrets to the next room.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 2,
+      "line": "Hush Line",
+      "form": "Stalker"
+    },
+    {
+      "id": "WH-003",
+      "name": "The Quiet Choir",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow",
+        "Spirit"
+      ],
+      "cost": 6,
+      "rarity": "Epic",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "A hundred mouths, and not one of them has ever made a sound.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 5,
+      "line": "Hush Line",
+      "form": "Dreadform"
+    },
+    {
+      "id": "WH-004",
+      "name": "Wickwisp",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It burns without heat, and it burns for you.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 2,
+      "line": "Lamplight Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "WH-005",
+      "name": "Smokeglass Widow",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "Her veil is the soot on every chimney glass.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 3,
+      "line": "Lamplight Line",
+      "form": "Stalker"
+    },
+    {
+      "id": "WH-006",
+      "name": "Lady of Unlit Lamps",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow",
+        "Moon"
+      ],
+      "cost": 7,
+      "rarity": "Mythic",
+      "keywords": [
+        "Stalk",
+        "Frenzy"
+      ],
+      "text": "Stalk. Frenzy.",
+      "flavour": "Every lamp she passes forgets how to be lit.",
+      "maxCopies": 1,
+      "attack": 6,
+      "health": 5,
+      "line": "Lamplight Line",
+      "form": "Dreadform"
+    },
+    {
+      "id": "WH-007",
+      "name": "Keyhole Watcher",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It has seen every room in the house. From the outside.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 2
+    },
+    {
+      "id": "WH-008",
+      "name": "Coat-Rack Stranger",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "Count the coats in the hall. Now count them again.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 1
+    },
+    {
+      "id": "WH-009",
+      "name": "Drapery Moth",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "It hides in the folds you never shake out.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 3
+    },
+    {
+      "id": "WH-010",
+      "name": "Vespertine Scribe",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Moon"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It writes down what the dark says, word for word.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 4
+    },
+    {
+      "id": "WH-011",
+      "name": "Shuttered Hound",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "It waits behind the shutters you swore you closed.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 2
+    },
+    {
+      "id": "WH-012",
+      "name": "Gaslight Shade",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "It was never here. You must be imagining things.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 2
+    },
+    {
+      "id": "WH-013",
+      "name": "Penumbra Fox",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "Half of it is always somewhere else.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 4
+    },
+    {
+      "id": "WH-014",
+      "name": "Unlit Hallway Thing",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [
+        "Stalk",
+        "Frenzy"
+      ],
+      "text": "Stalk. Frenzy.",
+      "flavour": "The hallway is longer at night. Something lives in the extra.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 2
+    },
+    {
+      "id": "WH-015",
+      "name": "Velvet Strangler",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 5,
+      "rarity": "Rare",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "Soft hands. Patient hands.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 3
+    },
+    {
+      "id": "WH-016",
+      "name": "Eyeless Choirboy",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 5,
+      "rarity": "Rare",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "He sings the harmony to a hymn nobody else can hear.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 6
+    },
+    {
+      "id": "WH-017",
+      "name": "Moonsick Archivist",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Moon"
+      ],
+      "cost": 6,
+      "rarity": "Epic",
+      "keywords": [
+        "Guard",
+        "Drain"
+      ],
+      "text": "Guard. Drain.",
+      "flavour": "She files every nightmare under the dreamer's name.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 6
+    },
+    {
+      "id": "WH-018",
+      "name": "The Understairs",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 8,
+      "rarity": "Mythic",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "Every house has one. Every house is hiding it.",
+      "maxCopies": 1,
+      "attack": 7,
+      "health": 7
+    },
+    {
+      "id": "WH-019",
+      "name": "Thistlefang",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Venom"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "Even its fur is hungry.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 1,
+      "line": "Thorn Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "WH-020",
+      "name": "Briartooth Stalker",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Venom"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "It leaves a trail of red thorns and redder footprints.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 2,
+      "line": "Thorn Line",
+      "form": "Stalker"
+    },
+    {
+      "id": "WH-021",
+      "name": "The Bramble Countess",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Venom",
+        "Blood"
+      ],
+      "cost": 6,
+      "rarity": "Epic",
+      "keywords": [
+        "Frenzy",
+        "Drain"
+      ],
+      "text": "Frenzy. Drain.",
+      "flavour": "Her hedge maze has only one exit, and she is standing in it.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 5,
+      "line": "Thorn Line",
+      "form": "Dreadform"
+    },
+    {
+      "id": "WH-022",
+      "name": "Ticklet",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [
+        "Drain"
+      ],
+      "text": "Drain.",
+      "flavour": "Small enough to miss. Thirsty enough to matter.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 3,
+      "line": "Harvest Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "WH-023",
+      "name": "Gorged Tick-Knight",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [
+        "Drain",
+        "Guard"
+      ],
+      "text": "Drain. Guard.",
+      "flavour": "Its armour is swollen from the last siege.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 4,
+      "line": "Harvest Line",
+      "form": "Stalker"
+    },
+    {
+      "id": "WH-024",
+      "name": "Mother of the Red Harvest",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 7,
+      "rarity": "Mythic",
+      "keywords": [
+        "Drain",
+        "Guard"
+      ],
+      "text": "Drain. Guard.",
+      "flavour": "Every autumn she counts the village. Every spring there are fewer.",
+      "maxCopies": 1,
+      "attack": 6,
+      "health": 6,
+      "line": "Harvest Line",
+      "form": "Dreadform"
+    },
+    {
+      "id": "WH-025",
+      "name": "Bloodmoth",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [
+        "Drain"
+      ],
+      "text": "Drain.",
+      "flavour": "It is drawn to the warmest light in the room: you.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 1
+    },
+    {
+      "id": "WH-026",
+      "name": "Fang Pilgrim",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It walks to the red moon every night and never arrives.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 2
+    },
+    {
+      "id": "WH-027",
+      "name": "Scarlet Jackal",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "It laughs before the hunt and after it.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 2
+    },
+    {
+      "id": "WH-028",
+      "name": "Tithe Collector",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Venom"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [
+        "Drain"
+      ],
+      "text": "Drain.",
+      "flavour": "One tenth of everything. Including you.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 3
+    },
+    {
+      "id": "WH-029",
+      "name": "Vein-Lantern Ghoul",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Frenzy",
+        "Drain"
+      ],
+      "text": "Frenzy. Drain.",
+      "flavour": "It lights its way with what it has already taken.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 2
+    },
+    {
+      "id": "WH-030",
+      "name": "Hemlock Butcher",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Venom"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "He seasons the meat himself.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 3
+    },
+    {
+      "id": "WH-031",
+      "name": "Crimson Lancer",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "It charges at the first scent of a wound.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 2
+    },
+    {
+      "id": "WH-032",
+      "name": "Feastday Ogre",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 5,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "Every day is a feast day if you are not picky.",
+      "maxCopies": 2,
+      "attack": 6,
+      "health": 4
+    },
+    {
+      "id": "WH-033",
+      "name": "Saint of Small Cuts",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 5,
+      "rarity": "Rare",
+      "keywords": [
+        "Drain"
+      ],
+      "text": "Drain.",
+      "flavour": "Her blessing stings. Her blessing lasts.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 4
+    },
+    {
+      "id": "WH-034",
+      "name": "Moonglut Boar",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Moon"
+      ],
+      "cost": 6,
+      "rarity": "Rare",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "It eats the moonlight off the fields and is still hungry.",
+      "maxCopies": 2,
+      "attack": 8,
+      "health": 3
+    },
+    {
+      "id": "WH-035",
+      "name": "Redwater Wyrm",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 6,
+      "rarity": "Epic",
+      "keywords": [
+        "Frenzy",
+        "Drain"
+      ],
+      "text": "Frenzy. Drain.",
+      "flavour": "The river ran red for a week. Then the river moved.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 4
+    },
+    {
+      "id": "WH-036",
+      "name": "The Hungering Bishop",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 8,
+      "rarity": "Mythic",
+      "keywords": [
+        "Frenzy",
+        "Drain"
+      ],
+      "text": "Frenzy. Drain.",
+      "flavour": "He says grace before every meal. The meal says it too.",
+      "maxCopies": 1,
+      "attack": 7,
+      "health": 7
+    },
+    {
+      "id": "WH-037",
+      "name": "Funeral Lily",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "It blooms only on fresh soil.",
+      "maxCopies": 2,
+      "attack": 0,
+      "health": 3,
+      "line": "Lily Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "WH-038",
+      "name": "Lilyhusk Matron",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "She tends the newest graves like a nursery.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 5,
+      "line": "Lily Line",
+      "form": "Stalker"
+    },
+    {
+      "id": "WH-039",
+      "name": "The Mourning Bloom",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 6,
+      "rarity": "Epic",
+      "keywords": [
+        "Guard",
+        "Drain"
+      ],
+      "text": "Guard. Drain.",
+      "flavour": "Its petals weep, and the weeping waters the field.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 7,
+      "line": "Lily Line",
+      "form": "Dreadform"
+    },
+    {
+      "id": "WH-040",
+      "name": "Knucklebone Pup",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Bone"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It buries the bones it loves. It loves all of them.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3,
+      "line": "Ossuary Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "WH-041",
+      "name": "Marrowhound",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Bone"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [
+        "Armoured 1"
+      ],
+      "text": "Armoured 1.",
+      "flavour": "It has learned to wear its meals.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 3,
+      "line": "Ossuary Line",
+      "form": "Stalker"
+    },
+    {
+      "id": "WH-042",
+      "name": "The Bone Orchard",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Bone",
+        "Grave"
+      ],
+      "cost": 7,
+      "rarity": "Mythic",
+      "keywords": [
+        "Guard",
+        "Armoured 1"
+      ],
+      "text": "Guard. Armoured 1.",
+      "flavour": "The trees grow in rows of ribs, and the fruit is never ripe.",
+      "maxCopies": 1,
+      "attack": 6,
+      "health": 7,
+      "line": "Ossuary Line",
+      "form": "Dreadform"
+    },
+    {
+      "id": "WH-043",
+      "name": "Wormcandle",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It burns down into the earth, and lights the way for things below.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 2
+    },
+    {
+      "id": "WH-044",
+      "name": "Barrow Wren",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "It sings the names on the headstones so they are not lost.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 3
+    },
+    {
+      "id": "WH-045",
+      "name": "Root-Bound Mourner",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "She stood at the grave so long that she took root.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3
+    },
+    {
+      "id": "WH-046",
+      "name": "Headstone Tortoise",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Bone"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "Its shell is engraved with someone else's dates.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 5
+    },
+    {
+      "id": "WH-047",
+      "name": "Gravemoss Elk",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "Moss grows on the north side of it, and on the inside.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 4
+    },
+    {
+      "id": "WH-048",
+      "name": "Sexton Crow",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "It rings the bell for funerals that have not happened yet.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 2
+    },
+    {
+      "id": "WH-049",
+      "name": "Mildew Giant",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "It is mostly damp, and entirely patient.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 7
+    },
+    {
+      "id": "WH-050",
+      "name": "Rotwood Stag",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 5,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "Its antlers are branches. Its branches bear mushrooms.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 5
+    },
+    {
+      "id": "WH-051",
+      "name": "Bonepicker Abbess",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Bone"
+      ],
+      "cost": 5,
+      "rarity": "Rare",
+      "keywords": [
+        "Drain"
+      ],
+      "text": "Drain.",
+      "flavour": "She takes only what the dead no longer need.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 6
+    },
+    {
+      "id": "WH-052",
+      "name": "Hollow Orchard Bear",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 6,
+      "rarity": "Rare",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "It hibernates in the hollow of a dead oak, and so does everything it catches.",
+      "maxCopies": 2,
+      "attack": 6,
+      "health": 5
+    },
+    {
+      "id": "WH-053",
+      "name": "Cemetery Willow",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 7,
+      "rarity": "Epic",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "Do not nap beneath it.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 10
+    },
+    {
+      "id": "WH-054",
+      "name": "The Gardener Below",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave",
+        "Bone"
+      ],
+      "cost": 9,
+      "rarity": "Mythic",
+      "keywords": [
+        "Guard",
+        "Drain"
+      ],
+      "text": "Guard. Drain.",
+      "flavour": "Everything planted eventually returns to her.",
+      "maxCopies": 1,
+      "attack": 7,
+      "health": 10
+    },
+    {
+      "id": "WH-055",
+      "name": "Brinelet",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It tastes like tears and pennies.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 2,
+      "line": "Brine Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "WH-056",
+      "name": "Saltjaw Lurker",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "It grinds shipwrecks into sand.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 3,
+      "line": "Brine Line",
+      "form": "Stalker"
+    },
+    {
+      "id": "WH-057",
+      "name": "The Brine Bishop",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 7,
+      "rarity": "Mythic",
+      "keywords": [
+        "Guard",
+        "Drain"
+      ],
+      "text": "Guard. Drain.",
+      "flavour": "He baptises by full immersion, and he does not let go.",
+      "maxCopies": 1,
+      "attack": 5,
+      "health": 8,
+      "line": "Brine Line",
+      "form": "Dreadform"
+    },
+    {
+      "id": "WH-058",
+      "name": "Frostfry",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Frost"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [
+        "Armoured 1"
+      ],
+      "text": "Armoured 1.",
+      "flavour": "Hatched under the ice and never once warm.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 3,
+      "line": "Rime Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "WH-059",
+      "name": "Glacier Eel",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Frost"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [
+        "Armoured 1"
+      ],
+      "text": "Armoured 1.",
+      "flavour": "It swims through ice the way others swim through water.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 4,
+      "line": "Rime Line",
+      "form": "Stalker"
+    },
+    {
+      "id": "WH-060",
+      "name": "Hoarfrost Leviathan",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Frost",
+        "Abyss"
+      ],
+      "cost": 6,
+      "rarity": "Epic",
+      "keywords": [
+        "Guard",
+        "Armoured 1"
+      ],
+      "text": "Guard. Armoured 1.",
+      "flavour": "When it surfaces, the harbour freezes around it.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 6,
+      "line": "Rime Line",
+      "form": "Dreadform"
+    },
+    {
+      "id": "WH-061",
+      "name": "Bilge Wisp",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "Every ship carries one. Most crews never meet it.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 1
+    },
+    {
+      "id": "WH-062",
+      "name": "Lighthouse Crab",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "It keeps the light lit so the ships come closer.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 4
+    },
+    {
+      "id": "WH-063",
+      "name": "Kelp Widow",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "She still waits on the rocks. The rocks are underwater now.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3
+    },
+    {
+      "id": "WH-064",
+      "name": "Shiver Seal",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Frost"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It barks like a drowning sailor, just to watch you dive in.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 5
+    },
+    {
+      "id": "WH-065",
+      "name": "Pressure Ray",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "It is flat because the deep pressed it that way.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 2
+    },
+    {
+      "id": "WH-066",
+      "name": "Wreck Hermit",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "It lives in a sunken carriage and will not move out.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 7
+    },
+    {
+      "id": "WH-067",
+      "name": "Icebound Pilgrim",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Frost"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [
+        "Armoured 2"
+      ],
+      "text": "Armoured 2.",
+      "flavour": "She walked into the sea in winter, and the sea kept her well.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 3
+    },
+    {
+      "id": "WH-068",
+      "name": "Undertow Serpent",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 5,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It does not bite. It only pulls.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 5
+    },
+    {
+      "id": "WH-069",
+      "name": "Drowned Organist",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 5,
+      "rarity": "Rare",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "He still plays for the flooded cathedral. The fish attend.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 6
+    },
+    {
+      "id": "WH-070",
+      "name": "Choir of the Sunk Bell",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 6,
+      "rarity": "Rare",
+      "keywords": [
+        "Drain"
+      ],
+      "text": "Drain.",
+      "flavour": "They sing the tide in, and the tide brings them more voices.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 6
+    },
+    {
+      "id": "WH-071",
+      "name": "Blackwater Kraken",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 8,
+      "rarity": "Epic",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "Nobody has seen all of it at once.",
+      "maxCopies": 2,
+      "attack": 7,
+      "health": 8
+    },
+    {
+      "id": "WH-072",
+      "name": "The Tide That Forgets",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss",
+        "Frost"
+      ],
+      "cost": 9,
+      "rarity": "Mythic",
+      "keywords": [
+        "Guard",
+        "Armoured 2"
+      ],
+      "text": "Guard. Armoured 2.",
+      "flavour": "It takes the shoreline and leaves no memory of the town.",
+      "maxCopies": 1,
+      "attack": 7,
+      "health": 9
+    },
+    {
+      "id": "WH-073",
+      "name": "Squallkit",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "Born in a downpour and already running.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 1,
+      "line": "Gale Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "WH-074",
+      "name": "Thunderlope",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "Its hooves strike before you hear them.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 2,
+      "line": "Gale Line",
+      "form": "Stalker"
+    },
+    {
+      "id": "WH-075",
+      "name": "The Howling Front",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 7,
+      "rarity": "Mythic",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "It is not a storm with a wolf in it. It is a wolf made of storm.",
+      "maxCopies": 1,
+      "attack": 7,
+      "health": 5,
+      "line": "Gale Line",
+      "form": "Dreadform"
+    },
+    {
+      "id": "WH-076",
+      "name": "Emberwick",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Ember"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "A spark that learned to walk on its own.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3,
+      "line": "Cinder Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "WH-077",
+      "name": "Ashmane Lion",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Ember"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "Its mane leaves scorch marks on the doorframe.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 3,
+      "line": "Cinder Line",
+      "form": "Stalker"
+    },
+    {
+      "id": "WH-078",
+      "name": "The Kiln Sovereign",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Ember",
+        "Storm"
+      ],
+      "cost": 6,
+      "rarity": "Epic",
+      "keywords": [
+        "Frenzy",
+        "Armoured 1"
+      ],
+      "text": "Frenzy. Armoured 1.",
+      "flavour": "Its crown was fired in lightning and cooled in rain.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 4,
+      "line": "Cinder Line",
+      "form": "Dreadform"
+    },
+    {
+      "id": "WH-079",
+      "name": "Sparkwren",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It nests on the weathervane and sings in static.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 1
+    },
+    {
+      "id": "WH-080",
+      "name": "Static Ferret",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "Pet it once. Your hair will remember.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 2
+    },
+    {
+      "id": "WH-081",
+      "name": "Hailstone Imp",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It throws the ice it was born from.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 2
+    },
+    {
+      "id": "WH-082",
+      "name": "Cinder Hare",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Ember"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "It leaves burning footprints across the stubble fields.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 2
+    },
+    {
+      "id": "WH-083",
+      "name": "Gustwing Harrier",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Frenzy",
+        "Stalk"
+      ],
+      "text": "Frenzy. Stalk.",
+      "flavour": "It rides the wind you cannot feel yet.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 1
+    },
+    {
+      "id": "WH-084",
+      "name": "Thunderbelly Toad",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "When it croaks, the windows rattle.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 5
+    },
+    {
+      "id": "WH-085",
+      "name": "Smoulder Bear",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Ember"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "It sleeps on banked coals and wakes up cranky.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 4
+    },
+    {
+      "id": "WH-086",
+      "name": "Boltjaw Wolf",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 5,
+      "rarity": "Common",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "It bites the lightning first.",
+      "maxCopies": 2,
+      "attack": 6,
+      "health": 3
+    },
+    {
+      "id": "WH-087",
+      "name": "Pyre Monk",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Ember"
+      ],
+      "cost": 5,
+      "rarity": "Rare",
+      "keywords": [
+        "Drain"
+      ],
+      "text": "Drain.",
+      "flavour": "He feeds the flame and the flame feeds him.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 4
+    },
+    {
+      "id": "WH-088",
+      "name": "Stormglass Wyvern",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 6,
+      "rarity": "Rare",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "Its wings are panes of fused sand, still crackling.",
+      "maxCopies": 2,
+      "attack": 7,
+      "health": 4
+    },
+    {
+      "id": "WH-089",
+      "name": "Cloudcrusher Ox",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 7,
+      "rarity": "Epic",
+      "keywords": [
+        "Guard",
+        "Frenzy"
+      ],
+      "text": "Guard. Frenzy.",
+      "flavour": "It drags the thunderheads across the sky like a plough.",
+      "maxCopies": 2,
+      "attack": 6,
+      "health": 5
+    },
+    {
+      "id": "WH-090",
+      "name": "The Eye of the Gale",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 9,
+      "rarity": "Mythic",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "At the centre, it is perfectly calm, and it is looking at you.",
+      "maxCopies": 1,
+      "attack": 8,
+      "health": 7
+    },
+    {
+      "id": "WH-091",
+      "name": "Bolt Grub",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [
+        "Armoured 1"
+      ],
+      "text": "Armoured 1.",
+      "flavour": "It chews through rivets and grows its shell from them.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 1,
+      "line": "Rivet Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "WH-092",
+      "name": "Plated Gravewarden",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Guard",
+        "Armoured 1"
+      ],
+      "text": "Guard. Armoured 1.",
+      "flavour": "It guards the crypt door from both sides.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 4,
+      "line": "Rivet Line",
+      "form": "Stalker"
+    },
+    {
+      "id": "WH-093",
+      "name": "The Bulwark Abbot",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 6,
+      "rarity": "Epic",
+      "keywords": [
+        "Guard",
+        "Armoured 2"
+      ],
+      "text": "Guard. Armoured 2.",
+      "flavour": "His vows are bolted on.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 5,
+      "line": "Rivet Line",
+      "form": "Dreadform"
+    },
+    {
+      "id": "WH-094",
+      "name": "Coffin Nail Imp",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It pulls the nails out one at a time, very slowly.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3,
+      "line": "Coffin Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "WH-095",
+      "name": "Casket Knight",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron",
+        "Bone"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [
+        "Armoured 1"
+      ],
+      "text": "Armoured 1.",
+      "flavour": "It was buried in full armour, and it intends to use it.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 3,
+      "line": "Coffin Line",
+      "form": "Stalker"
+    },
+    {
+      "id": "WH-096",
+      "name": "The Sarcophagus King",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron",
+        "Bone"
+      ],
+      "cost": 7,
+      "rarity": "Mythic",
+      "keywords": [
+        "Guard",
+        "Armoured 2"
+      ],
+      "text": "Guard. Armoured 2.",
+      "flavour": "His tomb was built to keep thieves out. It was not built to keep him in.",
+      "maxCopies": 1,
+      "attack": 6,
+      "health": 6,
+      "line": "Coffin Line",
+      "form": "Dreadform"
+    },
+    {
+      "id": "WH-097",
+      "name": "Tin Moth",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "Its wings clink like spoons in a drawer.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 2
+    },
+    {
+      "id": "WH-098",
+      "name": "Lockjaw Beetle",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [
+        "Armoured 1"
+      ],
+      "text": "Armoured 1.",
+      "flavour": "Once it closes its jaws, you will need a locksmith.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 3
+    },
+    {
+      "id": "WH-099",
+      "name": "Cast-Iron Cherub",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "It was a fountain once. It still weeps rust.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 2
+    },
+    {
+      "id": "WH-100",
+      "name": "Gate Gargoyle",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Bone"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "It sits so still that the pigeons trust it. Briefly.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 4
+    },
+    {
+      "id": "WH-101",
+      "name": "Mausoleum Mule",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It hauls the coffins up the hill and the ghosts back down.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 4
+    },
+    {
+      "id": "WH-102",
+      "name": "Chainmail Wraith",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Armoured 1",
+        "Stalk"
+      ],
+      "text": "Armoured 1. Stalk.",
+      "flavour": "You hear its links rattle a moment too late.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 2
+    },
+    {
+      "id": "WH-103",
+      "name": "Crypt Ram",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "Every vault door has a dent shaped like its head.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 3
+    },
+    {
+      "id": "WH-104",
+      "name": "Portcullis Troll",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 5,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "It lifts the gate for nobody, and it lowers it on everybody.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 6
+    },
+    {
+      "id": "WH-105",
+      "name": "Reliquary Golem",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 5,
+      "rarity": "Rare",
+      "keywords": [
+        "Armoured 2"
+      ],
+      "text": "Armoured 2.",
+      "flavour": "Saints' bones rattle inside its chest.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 5
+    },
+    {
+      "id": "WH-106",
+      "name": "Anvil Chaplain",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 6,
+      "rarity": "Rare",
+      "keywords": [
+        "Armoured 1",
+        "Drain"
+      ],
+      "text": "Armoured 1. Drain.",
+      "flavour": "He blesses every blade by striking it.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 5
+    },
+    {
+      "id": "WH-107",
+      "name": "Ossified Juggernaut",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Bone",
+        "Iron"
+      ],
+      "cost": 8,
+      "rarity": "Epic",
+      "keywords": [
+        "Armoured 2"
+      ],
+      "text": "Armoured 2.",
+      "flavour": "It stopped growing flesh centuries ago. It never stopped growing.",
+      "maxCopies": 2,
+      "attack": 7,
+      "health": 7
+    },
+    {
+      "id": "WH-108",
+      "name": "The Last Lock",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 9,
+      "rarity": "Mythic",
+      "keywords": [
+        "Guard",
+        "Armoured 2"
+      ],
+      "text": "Guard. Armoured 2.",
+      "flavour": "Behind it is the end of every key.",
+      "maxCopies": 1,
+      "attack": 6,
+      "health": 10
+    },
+    {
+      "id": "WH-109",
+      "name": "Lamplighter's Ghost",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "He still makes his rounds, though the lamps are electric now.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 2
+    },
+    {
+      "id": "WH-110",
+      "name": "Crossroads Crow",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "It waits where the roads meet and remembers who chose which way.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 1
+    },
+    {
+      "id": "WH-111",
+      "name": "Night Porter",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Bone"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "He will take your bags. He will not say where.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 3
+    },
+    {
+      "id": "WH-112",
+      "name": "Wandering Bellringer",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "He rings the hour in towns that no longer exist.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3
+    },
+    {
+      "id": "WH-113",
+      "name": "Hitchhiker Shade",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "It is always ahead of you on the road, thumb out.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 3
+    },
+    {
+      "id": "WH-114",
+      "name": "Pale Courier",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Moon"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It delivers letters that were never sent.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 3
+    },
+    {
+      "id": "WH-115",
+      "name": "Witchlight Wisp",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Moon"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Stalk",
+        "Drain"
+      ],
+      "text": "Stalk. Drain.",
+      "flavour": "Follow it, and you will find exactly what it wants you to find.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 1
+    },
+    {
+      "id": "WH-116",
+      "name": "Midnight Toll-Keeper",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Bone"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "The bridge is free. Crossing back is not.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 6
+    },
+    {
+      "id": "WH-117",
+      "name": "Clockless Hound",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Moon"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "It arrives at the hour that is not on any clock.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 3
+    },
+    {
+      "id": "WH-118",
+      "name": "The Thirteenth Guest",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 5,
+      "rarity": "Rare",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "Count the chairs. Count the guests. Count again.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 3
+    },
+    {
+      "id": "WH-119",
+      "name": "Moonwell Stag",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Moon"
+      ],
+      "cost": 6,
+      "rarity": "Epic",
+      "keywords": [
+        "Guard",
+        "Drain"
+      ],
+      "text": "Guard. Drain.",
+      "flavour": "It drinks from the reflection, never the water.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 5
+    },
+    {
+      "id": "WH-120",
+      "name": "The Hour Itself",
+      "set": "The Witching Hour",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Moon"
+      ],
+      "cost": 8,
+      "rarity": "Mythic",
+      "keywords": [
+        "Stalk",
+        "Drain"
+      ],
+      "text": "Stalk. Drain.",
+      "flavour": "When it strikes, every clock in the world stops to listen.",
+      "maxCopies": 1,
+      "attack": 7,
+      "health": 6
+    }
+  ]
+}
