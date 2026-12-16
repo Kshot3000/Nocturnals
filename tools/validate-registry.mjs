@@ -37,6 +37,11 @@ export function validateRegistry(registry) {
     if (ids.has(a.id)) return at('duplicate id "' + a.id + '"');
     ids.add(a.id);
     if (typeof a.kind !== 'string' || !a.kind.trim()) return at('kind is required (non-empty string; vocabulary is open — card, art, pack, …)');
+    // Optional catalog linkage. The marketplace preview (app.js) matches registry
+    // assets against catalog cards via `a.cardId === card.id`. Card-type assets set
+    // this; NFTs of all kinds may omit it. Kept a general non-empty string — card-id
+    // prefixes vary per set (FN-, AW-, …) — with no offline referential-integrity check.
+    if (a.cardId !== undefined && (typeof a.cardId !== 'string' || !a.cardId.trim())) return at('cardId must be a non-empty string when present');
     if (!CHAINS.includes(a.chain)) return at('chain must be one of ' + CHAINS.join('|') + ', got ' + JSON.stringify(a.chain));
     if (!NETWORKS.includes(a.network)) {
       return at('network must be one of ' + NETWORKS.join('|') + ' (test-network only while the gate is in force), got ' + JSON.stringify(a.network));

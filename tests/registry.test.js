@@ -24,6 +24,18 @@ assert.deepEqual(validateRegistry(good),[]);
 // Generic testnet class (CIP-30 without CIP-142 naming) is accepted.
 assert.deepEqual(validateRegistry({version:REGISTRY_VERSION,assets:[mk({network:'testnet'})]}),[]);
 
+// cardId (optional catalog linkage read by the marketplace preview): valid when a
+// non-empty string, rejected when present-but-empty/non-string, omittable for NFTs.
+assert.deepEqual(validateRegistry({version:REGISTRY_VERSION,assets:[mk({cardId:'FN-033'})]}),[]);
+assert.deepEqual(validateRegistry({version:REGISTRY_VERSION,assets:[{id:'NFT-1-000001',kind:'art',chain:'midnight',network:'preview',color:'aa',shielded:true}]}),[]); // no cardId: fine
+assert.match(validateRegistry({version:REGISTRY_VERSION,assets:[mk({cardId:''})]})[0],/cardId must be a non-empty string/);
+assert.match(validateRegistry({version:REGISTRY_VERSION,assets:[mk({cardId:42})]})[0],/cardId must be a non-empty string/);
+// Marketplace contract simulation: app.js matches `registry.assets.some(a=>a.cardId===card.id)`.
+const cards=[{id:'FN-033'},{id:'FN-034'}];
+const mkt={version:REGISTRY_VERSION,assets:[mk({cardId:'FN-033'}),mk({id:'FN-033-000002',serial:'000002',assetNameHex:'4143',cardId:'FN-033'})]};
+assert.deepEqual(validateRegistry(mkt),[]);
+assert.equal(cards.filter(c=>mkt.assets.some(a=>a.cardId===c.id)).length,1); // only FN-033 is registered
+
 // Mainnet tags are rejected while the testnet-only gate is in force.
 assert.match(validateRegistry({version:REGISTRY_VERSION,assets:[mk({network:'mainnet'})]})[0],/test-network only/);
 assert.match(validateRegistry({version:REGISTRY_VERSION,assets:[{id:'x',kind:'card',chain:'midnight',network:'mainnet',color:'aa',shielded:true}]})[0],/test-network only/);

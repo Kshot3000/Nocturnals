@@ -19,6 +19,7 @@ Chain-agnostic fields (the marketplace reads these regardless of chain):
 |---|---|---|
 | `id` | yes | unique Nocturnals asset id (non-empty string) |
 | `kind` | yes | open vocabulary string — `card`, `art`, `pack`, … the marketplace needs NFTs of all kinds; the validator does not constrain it |
+| `cardId` | no | catalog card-type linkage (e.g. `FN-033`). The marketplace preview (app.js) matches registry assets against catalog cards via `a.cardId === card.id`. Card-type assets set it; NFTs of all kinds may omit it. Non-empty string when present; prefixes vary per set, so no format is hardcoded and there is no offline referential-integrity check. |
 | `chain` | yes | `cardano` \| `midnight` |
 | `network` | yes | `preprod` \| `preview` \| `testnet` — test-network tags only while Kyle's gate (issue #13) is in force; `mainnet` is rejected |
 | `serial` | no | 6-digit string; `000000` reserved (tools/cardano-metadata.mjs convention); globally unique — **one serial belongs to one chain**, no mirrored duplicates, no bridge promise |
@@ -42,9 +43,9 @@ matches against wallet balances:
 error list. Also importable: `import {validateRegistry} from
 './tools/validate-registry.mjs'`.
 
-Enforced: version, required fields, id uniqueness, chain/network policy,
-serial format + reservation + global uniqueness, cardano/midnight identity
-format + per-copy uniqueness.
+Enforced: version, required fields, id uniqueness, optional `cardId` format,
+chain/network policy, serial format + reservation + global uniqueness,
+cardano/midnight identity format + per-copy uniqueness.
 
 ## Defense in depth
 
@@ -52,6 +53,25 @@ The validator enforces the testnet-only policy at registration time. The
 read side (`ownership/wallets.mjs`, PR #16) independently never matches
 mainnet-tagged registry assets even if an unvalidated registry reaches it, and
 refuses mainnet wallet connections outright.
+
+## Marketplace contract
+
+The marketplace preview (`app.js`, `marketRender`) is the first consumer of this
+registry. It matches catalog cards to registry assets with
+`registry.assets.some(a => a.cardId === card.id …)` and renders a disabled
+"Not for sale" button — browsing and ownership detail only, no sale, checkout,
+pricing or fees (checkout stays disabled; prices unset). The optional `cardId`
+field above is the linkage it reads; card-type registry assets set it, NFTs of
+all kinds may omit it.
+
+**Known consumer gap (surfaced, deliberately not fixed in this slice).** The same
+`marketRender` filters with `a.network==='mainnet'`. This registry rejects
+`mainnet` tags (test-network only, per Kyle's gate) and docs/ROADMAP.md scopes the
+marketplace as "testnet first", so that filter can never match a schema-valid
+registry today. Reconciling it (match test-network tags while the gate is in force,
+or read the network policy from the registry) belongs to the `app.js` owner —
+`app.js` is touched by several open PRs, so this slice does not edit it. Tracked on
+issue #17.
 
 ## Fixture tests
 
