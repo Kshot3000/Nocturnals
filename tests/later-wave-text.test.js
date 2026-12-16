@@ -7,7 +7,10 @@ import {effectText,tokenCard} from '../effects.js';
 // a data-driven effect is played through the real engine actions (play,
 // attack, end turn) and checked against its own printed text. Monster and
 // Relic triggers are compared with the same scene where the card has no
-// effect, so only what the text adds is measured.
+// effect, so only what the text adds is measured. card-text.test.js already
+// checks these cards on main; this file's added value is the differential
+// scenes plus the Omen Shepherdess / Grandmother Mulch auras, ascension not
+// firing summon text, and death/dawn/strike text staying quiet on summon.
 const load=set=>JSON.parse(readFileSync(new URL('../data/'+set+'.json',import.meta.url))).cards;
 const all=['first-night','awakening','witching-hour','long-procession','lantern-fair','before-dawn'].flatMap(load);
 const effectCards=all.filter(c=>/^(WH|LP|LF|BD)-/.test(c.id)&&c.effect);
@@ -19,21 +22,21 @@ const seeded=seed=>()=>{seed=(seed*1664525+1013904223)>>>0;return seed/2**32;};
 const dummy=(name,attack,health,keywords=[])=>({id:'TEST-'+name,name,set:'Test',type:'Monster',domain:'Moonless',elements:[],cost:1,rarity:'Common',keywords,text:'',flavour:'',maxCopies:0,attack,health});
 const byId=new Map(all.map(c=>[c.id,c])),Shepherdess=byId.get('FN-074'),Grandmother={...byId.get('FN-038'),keywords:[]};
 // Guard is dropped from the Grandmother so the enemy can attack the dying card beside her.
-const Foe=dummy('Foe',3,9),Ally=dummy('Ally',1,8),Hider=dummy('Hider',2,9,['Stalk']),Corpse=dummy('Corpse',2,2);
+const Foe=dummy('Foe',3,9),Ally=dummy('Ally',1,8),Second=dummy('Second',2,8),Hider=dummy('Hider',2,9,['Stalk']),Corpse=dummy('Corpse',2,2);
 let serial=10000;
 const unit=(c,extra={})=>({card:c,id:++serial,hp:c.health,atk:c.attack,armour:0,ready:false,attacked:false,born:0,stalk:false,...extra});
 const home=c=>c.domain==='Moonless'?'Umbral':c.domain;
 
-// A fresh duel on turn 1: seat 0 has 9 Moonlight, 20 Health, a wounded ally,
-// a Monster in the Mulch, and faces two visible foes (one Armoured-free 3/9
-// and one 3/9 that attacks in death scenes) plus a Stalk monster.
+// A fresh duel on turn 1: seat 0 has 9 Moonlight, 20 Health, two wounded
+// allies (so every/each text cannot pass first-unit-only), a Monster in the
+// Mulch, and faces two visible foes plus two Stalk monsters.
 // `extra` puts one more card in friendly slot 4 (an aura under test).
 function table(c,extra=null){
   const d=game(all,home(c),seeded(7));d.start();
   const [p,e]=d.s.players;p.board.fill(null);e.board.fill(null);p.relics=[];e.relics=[];
   p.moon=9;p.hp=20;e.hp=30;p.hand=[];p.discard=[Corpse];
-  p.board[1]=unit(Ally,{hp:3});if(extra)p.board[3]=unit(extra);
-  e.board[0]=unit(Foe);e.board[1]=unit(Foe);e.board[2]=unit(Hider,{stalk:true});
+  p.board[1]=unit(Ally,{hp:3});p.board[4]=unit(Second,{hp:3});if(extra)p.board[3]=unit(extra);
+  e.board[0]=unit(Foe);e.board[1]=unit(Foe);e.board[2]=unit(Hider,{stalk:true});e.board[3]=unit(Hider,{stalk:true});
   return {d,p,e};
 }
 const snap=({p,e})=>({php:p.hp,ehp:e.hp,hand:p.hand.length,ehand:e.hand.length,discard:p.discard.length,
@@ -87,12 +90,12 @@ function checkTrigger(c,timing){
       assert.equal(got.foes[2].hp,base.foes[2].hp,label+' never hits a hidden monster');assert.equal(got.ehp,base.ehp,label);break;}
     case 'drain':assert.equal(amount,n,label);assert.equal(got.php-base.php,n,label);break;
     case 'heal':assert.equal(amount,Math.min(n,30-base.php),label);break;
-    case 'mend':assert.equal(amount,Math.min(n,Ally.health-base.allies[1].hp),label);break;
+    case 'mend':assert.equal(amount,Math.min(n,Ally.health-base.allies[1].hp),label);assert.equal(got.allies[4].hp-base.allies[4].hp,Math.min(n,Second.health-base.allies[4].hp),label+' mends each friendly monster');break;
     case 'weaken':assert.equal(amount,Math.min(n,Foe.attack),label);assert.equal(got.foes[2].atk,base.foes[2].atk,label+' never hits a hidden monster');break;
-    case 'sweep':for(const i of [0,1])assert.equal(base.foes[i].hp-got.foes[i].hp,n,label);assert.equal(got.allies[1].hp,base.allies[1].hp,label+' spares friends');break;
-    case 'fortify':assert.ok(amount>=n,label);break;
-    case 'reveal':assert.equal(amount,1,label);break;
-    case 'rally':assert.equal(amount,f.attack,label);break;
+    case 'sweep':for(const i of [0,1,2,3])assert.equal(base.foes[i].hp-got.foes[i].hp,n,label+' hits every enemy monster, hidden included');assert.equal(got.allies[1].hp,base.allies[1].hp,label+' spares friends');break;
+    case 'fortify':assert.equal(amount,n,label);for(const i of [1,4])assert.equal(got.allies[i].armour,n,label+' exact Armoured on every friendly monster');break;
+    case 'reveal':assert.equal(amount,1,label);assert.equal(got.foes[3].stalk,false,label+' reveals every enemy monster');break;
+    case 'rally':assert.equal(amount,f.attack,label);assert.equal(got.allies[4].atk-base.allies[4].atk,f.attack,label+' rallies every friendly monster');break;
     case 'spawn':{
       const tok=tokenCard(c,f.token),m=got.allies.find(x=>x?.token&&x.name===tok.name);
       assert.equal(amount,1,label);assert.ok(m,label);
@@ -105,36 +108,44 @@ function checkTrigger(c,timing){
   if(c.domain==='Stormhowl'&&['ping','shock','drain','sweep'].includes(f.do))
     assert.equal(measure(c,scene(c,timing,Shepherdess),scene(plain(c),timing,Shepherdess)),n+1,label+' with Omen Shepherdess');
   // Grandmother Mulch: "When this dies" is a Last Scream, so it triggers twice.
-  if(timing==='death'&&['ping','shock','drain','draw','spawn','sweep'].includes(f.do))
+  if(timing==='death'&&['ping','shock','drain','draw','spawn','sweep','heal'].includes(f.do))
     assert.equal(measure(c,scene(c,timing,Grandmother),scene(plain(c),timing,Grandmother)),f.do==='spawn'?2:2*n,label+' with Grandmother Mulch');
 }
 
 // Rites and Nightmares: cast on the matching target and check the result.
 function checkSpell(c){
   const f=c.effect,n=f.amount,label=c.name+' ('+c.type+' '+f.do+'): '+c.text;
-  const cast=(pick)=>{const t=table(c),{d,p}=t;p.hand=[c];const opts=d.options(0),i=opts.findIndex(pick);assert.ok(i>=0,label+' has the option');const before=snap(t);assert.ok(d.play(0,i),label);return {t,before,after:snap(t),o:opts[i]};};
+  const cast=(pick,extra=null)=>{const t=table(c,extra),{d,p}=t;p.hand=[c];const opts=d.options(0),i=opts.findIndex(pick);assert.ok(i>=0,label+' has the option');const before=snap(t);assert.ok(d.play(0,i),label);return {t,before,after:snap(t),o:opts[i]};};
   const enemy=o=>o.side===1&&o.target===0,friend=o=>o.side===0&&o.target===1,any=()=>true;
   switch(f.do){
     case 'damage':{
       const {before,after}=cast(enemy);assert.equal(before.foes[0].hp-after.foes[0].hp,n,label);
       const t=table(c);t.p.hand=[c];assert.equal(t.d.options(0).some(o=>o.target===-1),!!f.hero,label+' Nightcaller option');
-      assert.ok(!t.d.options(0).some(o=>o.side===1&&o.target===2),label+' cannot target a hidden monster');
+      assert.ok(!t.d.options(0).some(o=>o.side===1&&[2,3].includes(o.target)),label+' cannot target a hidden monster');
       if(f.hero){const r=cast(o=>o.target===-1);assert.equal(r.before.ehp-r.after.ehp,n,label);}
+      if(c.domain==='Stormhowl'){const r=cast(enemy,Shepherdess);assert.equal(r.before.foes[0].hp-r.after.foes[0].hp,n+1,label+' with Omen Shepherdess');}
       break;}
-    case 'destroy':{const {after}=cast(enemy);assert.equal(after.foes[0],null,label);const t=table(c);t.e.board[0]=unit({...Foe,cost:f.maxCost+1});t.p.hand=[c];assert.ok(!t.d.options(0).some(enemy),label+' respects the cost limit');break;}
-    case 'bounce':{const {before,after}=cast(enemy);assert.equal(after.foes[0],null,label);assert.equal(after.ehand-before.ehand,1,label);break;}
+    case 'destroy':case 'bounce':{
+      const {before,after}=cast(enemy);assert.equal(after.foes[0],null,label);
+      if(f.do==='bounce')assert.equal(after.ehand-before.ehand,1,label);
+      const t=table(c);t.p.hand=[c];
+      assert.ok(!t.d.options(0).some(o=>o.side===1&&[2,3].includes(o.target)),label+' cannot target a hidden monster');
+      t.e.board[0]=unit({...Foe,cost:f.maxCost+1});
+      assert.ok(!t.d.options(0).some(enemy),label+' respects the cost limit');break;}
     case 'buff':{const {before,after}=cast(friend);assert.equal(after.allies[1].atk-before.allies[1].atk,f.attack,label);break;}
-    case 'rally':{const {before,after}=cast(any);assert.equal(after.allies[1].atk-before.allies[1].atk,f.attack,label);break;}
+    case 'rally':{const {before,after}=cast(any);for(const i of [1,4])assert.equal(after.allies[i].atk-before.allies[i].atk,f.attack,label+' rallies every friendly monster');break;}
     case 'mend':{const {before,after}=cast(friend);assert.equal(after.allies[1].hp-before.allies[1].hp,Math.min(n,Ally.health-before.allies[1].hp),label);break;}
-    case 'armour':{const {after}=cast(friend);assert.ok(after.allies[1].armour>=n,label);break;}
+    case 'armour':{const {after}=cast(friend);assert.equal(after.allies[1].armour,n,label+' exact Armoured');break;}
     case 'stalk':{const {after}=cast(friend);assert.equal(after.allies[1].stalk,true,label);break;}
     case 'draw':{const {before,after}=cast(any);assert.equal(after.hand-(before.hand-1),n,label);assert.equal(before.php-after.php,f.selfDamage||0,label);break;}
     case 'heal':{const {before,after}=cast(any);assert.equal(after.php-before.php,n,label);break;}
     case 'drain':{const {before,after}=cast(any);assert.equal(before.ehp-after.ehp,n,label);assert.equal(after.php-before.php,n,label);break;}
     case 'sweep':{
       const {before,after}=cast(any);
-      for(const i of [0,1,2])assert.equal(before.foes[i].hp-after.foes[i].hp,n,label+' hits every enemy monster');
-      assert.equal(before.allies[1].hp-(after.allies[1]?.hp??0),f.side==='all'?Math.min(n,before.allies[1].hp):0,label);break;}
+      for(const i of [0,1,2,3])assert.equal(before.foes[i].hp-after.foes[i].hp,n,label+' hits every enemy monster, hidden included');
+      assert.equal(before.allies[1].hp-(after.allies[1]?.hp??0),f.side==='all'?Math.min(n,before.allies[1].hp):0,label);
+      if(c.domain==='Stormhowl'){const r=cast(any,Shepherdess);assert.equal(r.before.foes[0].hp-r.after.foes[0].hp,n+1,label+' with Omen Shepherdess');}
+      break;}
     case 'raise':{const {before,after}=cast(o=>o.side===null);assert.equal(after.hand-(before.hand-1),1,label);assert.equal(after.discard,before.discard-1+1,label);break;}
     default:assert.fail('untested effect '+f.do+' on '+c.name);
   }
@@ -142,7 +153,7 @@ function checkSpell(c){
 
 // A Relic does not spend durability when its trigger has nothing to affect:
 // full Health, no wounded ally, no visible enemy monster.
-const idle={heal:t=>{t.p.hp=30;},mend:t=>{t.p.board[1].hp=Ally.health;},ping:t=>{t.e.board[0]=t.e.board[1]=null;}};
+const idle={heal:t=>{t.p.hp=30;},mend:t=>{t.p.board[1].hp=Ally.health;t.p.board[4].hp=Second.health;},ping:t=>{t.e.board[0]=t.e.board[1]=null;}};
 let idleRelics=0;
 for(const c of effectCards.filter(c=>c.type==='Relic'&&idle[c.effect.do])){
   const equip=()=>{const t=table(c);idle[c.effect.do](t);t.p.hand=[c];assert.ok(t.d.play(0,t.d.options(0).findIndex(o=>o.kind==='relic')),c.name);return t;};
