@@ -12,6 +12,13 @@ support check.
 | `tools/generate_witching_hour.py` | Design source: names, stats, keywords, flavour |
 | `tests/witching-hour.test.js` | Summon, ascension, deck, duel and online checks |
 
+## Abilities (2026-12-16)
+
+After review, 97 of the 120 monsters gained a named ability with a summon,
+death, start-of-turn or after-attack trigger, paid for by lowering their stats
+(see [LONG-PROCESSION.md](LONG-PROCESSION.md#named-abilities)). The other 23
+keep only their keywords.
+
 ## Design rules for this wave
 
 - **Playable with no per-card engine code.** Every card uses only stats,
@@ -42,7 +49,8 @@ Balance is a draft. In a first bot simulation, a 30-card deck of only
 Witching Hour monsters beat the free starters in about 76% of games. Sixty
 monsters costing 3 or more then lost one point of Attack or Health (the larger
 stat), wherever that kept the fairness rule intact, which brought it to about
-68% against starters and 58% against a Long Procession deck. The fairness rule
+68% against starters and 58% against a Long Procession deck. After the
+abilities pass and the First Night changes in #4, it wins about 61% against starters. The fairness rule
 stops commons going lower while older Rares at the same cost stay as they are.
 Playtesting should decide the rest.
 

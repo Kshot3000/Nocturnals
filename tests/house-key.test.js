@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {game,starter,supported,validateDeck} from '../engine.js';
+import {MatchRooms} from '../server/matches.mjs';
+
+const cards=JSON.parse(readFileSync(new URL('../data/first-night.json',import.meta.url))).cards;
+const card=id=>cards.find(c=>c.id==='FN-'+id);
+assert.ok(supported(card('116')));
+const deck=starter(cards,'Abyssal').map(c=>c.id);
+assert.ok(!deck.includes('FN-116'));
+deck[deck.length-1]='FN-116';validateDeck(cards,'Abyssal',deck);
+
+const spawn=card('049'),stalker=card('050');
+assert.equal(spawn.form,'Spawn');assert.notEqual(stalker.form,'Spawn');
+
+// Authoritative multiplayer: the server lists Key uses and resolves them.
+const rooms=new MatchRooms(cards);
+const a=rooms.create({domain:'Abyssal'}),b=rooms.join(a.room,{domain:'Umbral'});
+const state=x=>rooms.state(x.room,x.token);
+const act=(x,type,args={})=>rooms.act(x.room,x.token,{revision:state(x).revision,type,...args});
+act(a,'start',{mulligan:[]});
+const [p,e]=rooms.rooms.get(a.room).duel.s.players;
+assert.deepEqual(state(a).actions.relicUses,[]);
+p.hand=[card('116'),spawn,stalker];p.moon=9;
+act(a,'play',{hand:0,choice:0});
+act(a,'play',{hand:0,choice:0});
+p.board[1]={...p.board[0],id:77,card:stalker};
+p.board[0].stalk=true;
+const uses=state(a).actions.relicUses;
+assert.deepEqual(uses.map(o=>o.slot),[0],'only Spawns, hidden allies included');
+assert.match(uses[0].label,/Return Drownling|Return .* slot 1/);
+assert.equal(state(b).actions,null);
+assert.throws(()=>act(b,'relic',{choice:0}));
+assert.throws(()=>act(a,'relic',{choice:5}));
+const moon=p.moon;
+act(a,'relic',{choice:0});
+assert.equal(p.board[0],null);
+assert.equal(p.hand.at(-1).id,spawn.id);
+assert.equal(p.moon,moon,'activation is free');
+assert.equal(p.relics[0].durability,2);
+assert.deepEqual(state(a).actions.relicUses,[],'once per turn');
+act(a,'end');act(b,'end');
+p.hand=[spawn];p.moon=9;act(a,'play',{hand:0,choice:0});
+assert.equal(state(a).actions.relicUses.length,1,'ready again next turn');
+
+function setup(){
+  const d=game(cards,'Abyssal',()=>.5);d.start();
+  const [me]=d.s.players;me.moon=9;me.hand=[card('116'),spawn];
+  assert.ok(d.play(0));assert.ok(d.play(0));
+  return {d,me};
+}
+// A token dissolves instead of returning.
+{
+  const {d,me}=setup();me.board[0].token=true;me.hand=[];
+  assert.ok(d.useRelic(0));
+  assert.equal(me.board[0],null);assert.deepEqual(me.hand,[]);
+}
+// A locked Key cannot be used; the last durability breaks it.
+{
+  const {d,me}=setup();
+  me.relics[0].locked=1;assert.deepEqual(d.relicActions(),[]);assert.equal(d.useRelic(0),false);
+  me.relics[0].locked=0;me.relics[0].durability=1;
+  assert.ok(d.useRelic(0));
+  assert.equal(me.relics.length,0);
+  assert.equal(me.discard.at(-1).id,'FN-116');
+}
+// Two Keys give two uses in one turn.
+{
+  const {d,me}=setup();
+  me.hand=[card('116'),spawn];assert.ok(d.play(0));assert.ok(d.play(0));
+  assert.equal(d.relicActions().length,4);
+  assert.ok(d.useRelic(0));
+  assert.deepEqual(d.relicActions().map(o=>o.relic),[1]);
+  assert.ok(d.useRelic(0));
+  assert.deepEqual(d.relicActions(),[]);
+}
+console.log('House Key Spawn returns, once per turn per Key, durability, locks, tokens and multiplayer passed');
