@@ -1,0 +1,245 @@
+// Game feel: turns the engine's public event stream (s.events) into
+// animation, floating numbers, banners and sound. planFeel is pure and
+// tested in Node; createFeel touches the DOM and is browser-only.
+//
+// Board elements opt in with data attributes the clients set when they
+// render: units carry data-seat and data-unit (the unit's serial id), and
+// each Nightcaller carries data-hero (its seat). Clients call capture()
+// before an action, render the new state, then play() the new events, so a
+// monster that died can still be drawn as a fading ghost where it stood.
+
+const WAIT = {lunge: 420, number: 90, toast: 650, rise: 260, evolve: 420, dissolve: 240, banner: 750, result: 1400};
+
+export function planFeel(events, {you = null, names = [], reduced = false} = {}) {
+  const who = seat => names[seat] ?? 'Nightcaller ' + (seat + 1);
+  const steps = [];
+  const add = (kind, extra) => steps.push({kind, ...extra, wait: reduced ? (kind === 'banner' ? 500 : 0) : (extra.wait ?? WAIT[kind])});
+  for (const e of events) {
+    switch (e.type) {
+      case 'attack': add('lunge', {seat: e.seat, unit: e.unit, target: e.target, targetSeat: e.targetSeat}); break;
+      case 'damage': case 'heal':
+        add('number', {seat: e.seat, unit: e.unit, hero: e.unit === null ? e.seat : null,
+          tone: e.type === 'damage' ? 'hurt' : 'heal', text: (e.type === 'damage' ? '−' : '+') + e.amount});
+        break;
+      case 'play': {
+        const verb = {rite: 'casts', nightmare: 'unleashes', relic: 'equips'}[e.kind];
+        if (verb) add('toast', {seat: e.seat, text: who(e.seat) + ' ' + verb + ' ' + e.card.name, tone: e.kind});
+        break;
+      }
+      case 'power': add('toast', {seat: e.seat, text: who(e.seat) + ' invokes ' + e.name, tone: 'power'}); break;
+      case 'offer': add('toast', {seat: e.seat, text: who(e.seat) + ' makes an Eclipse offering', tone: 'power'}); break;
+      case 'summon': add('rise', {seat: e.seat, unit: e.unit}); break;
+      case 'evolve': add('evolve', {seat: e.seat, unit: e.unit, text: 'Ascends: ' + e.name}); break;
+      case 'death': case 'leave': add('dissolve', {seat: e.seat, unit: e.unit, leave: e.type === 'leave'}); break;
+      case 'turn':
+        add('banner', {seat: e.seat, tone: 'turn',
+          text: you === null ? who(e.seat) + '’s turn' : e.seat === you ? 'Your turn' : 'Opponent’s turn'});
+        break;
+      case 'result':
+        add('banner', {tone: 'result', wait: WAIT.result,
+          text: e.winner === 'draw' ? 'Both Nightcallers fall' : you === null ? who(e.winner) + ' claims the Long Night' : e.winner === you ? 'Victory' : 'Defeat'});
+        break;
+    }
+  }
+  return steps;
+}
+
+const STYLE = `
+.feel-ghost{position:fixed;margin:0;pointer-events:none;z-index:40;box-sizing:border-box}
+.feel-number{position:fixed;z-index:70;pointer-events:none;transform:translate(-50%,-50%);font:700 2rem/1 Cinzel,Georgia,serif;color:#ff4d5e;text-shadow:0 0 6px #000,0 2px 10px #000}
+.feel-number.heal{color:#7dffb0}
+.feel-toast{position:fixed;left:50%;top:34%;z-index:65;pointer-events:none;transform:translate(-50%,-50%);padding:.7rem 1.4rem;border:1px solid rgba(214,180,110,.6);border-radius:10px;background:rgba(14,10,22,.9);color:#f2e6cf;font:600 1.15rem/1.3 Cinzel,Georgia,serif;box-shadow:0 8px 30px rgba(0,0,0,.6);white-space:nowrap}
+.feel-toast.nightmare{border-color:#c43a4c;color:#ffd5da}
+.feel-banner{position:fixed;inset:0;z-index:80;pointer-events:none;display:grid;place-items:center;font:700 clamp(2rem,7vw,4.5rem)/1 Cinzel,Georgia,serif;letter-spacing:.08em;color:#f6e7c8;text-shadow:0 0 18px rgba(150,110,255,.8),0 4px 16px #000;background:radial-gradient(ellipse at center,rgba(10,6,20,.55),transparent 65%)}
+.feel-banner.result{font-size:clamp(2.5rem,10vw,6rem)}
+.feel-lifted{position:relative;z-index:30}
+`;
+
+const SOUNDS = {
+  lunge: [{f: 180, to: 90, d: .12, type: 'sawtooth', v: .05}],
+  impact: [{noise: true, d: .09, v: .12}, {f: 95, to: 50, d: .16, type: 'sine', v: .14}],
+  rise: [{f: 300, to: 620, d: .2, type: 'triangle', v: .07}],
+  dissolve: [{f: 320, to: 70, d: .45, type: 'sawtooth', v: .04}],
+  toast: [{f: 440, to: 880, d: .22, type: 'sine', v: .05}],
+  evolve: [{f: 392, d: .18, type: 'triangle', v: .06}, {f: 587, d: .3, type: 'triangle', v: .05, at: .12}],
+  heal: [{f: 660, to: 990, d: .25, type: 'sine', v: .04}],
+  turn: [{f: 523, d: .3, type: 'sine', v: .05}, {f: 784, d: .45, type: 'sine', v: .04, at: .1}],
+  victory: [{f: 392, d: .5, type: 'triangle', v: .06}, {f: 494, d: .5, type: 'triangle', v: .05, at: .15}, {f: 587, d: .9, type: 'triangle', v: .05, at: .3}],
+  defeat: [{f: 220, to: 110, d: 1.1, type: 'sawtooth', v: .04}]
+};
+
+export function createFeel({root = globalThis.document, storage = null} = {}) {
+  const doc = root?.ownerDocument ?? root;
+  const win = doc?.defaultView ?? globalThis;
+  let audio = null;
+  let soundOn = true;
+  try { soundOn = (storage ?? win.localStorage)?.getItem('nocturnals-sound') !== 'off'; } catch { /* default on */ }
+  if (doc && !doc.getElementById('feel-style')) {
+    const style = doc.createElement('style');
+    style.id = 'feel-style';
+    style.textContent = STYLE;
+    doc.head.append(style);
+  }
+  const reduced = () => !!win.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const unitEl = (seat, unit) => root.querySelector('[data-seat="' + seat + '"][data-unit="' + unit + '"]');
+  const heroEl = seat => root.querySelector('[data-hero="' + seat + '"]');
+  const center = r => ({x: r.left + r.width / 2, y: r.top + r.height / 2});
+
+  function sound(name) {
+    if (!soundOn || !SOUNDS[name]) return;
+    try {
+      audio ??= new (win.AudioContext || win.webkitAudioContext)();
+      const now = audio.currentTime;
+      for (const s of SOUNDS[name]) {
+        const t = now + (s.at || 0), gain = audio.createGain();
+        gain.gain.setValueAtTime(s.v, t);
+        gain.gain.exponentialRampToValueAtTime(.0001, t + s.d);
+        gain.connect(audio.destination);
+        let src;
+        if (s.noise) {
+          const buf = audio.createBuffer(1, Math.ceil(audio.sampleRate * s.d), audio.sampleRate), data = buf.getChannelData(0);
+          for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+          src = audio.createBufferSource(); src.buffer = buf;
+        } else {
+          src = audio.createOscillator(); src.type = s.type;
+          src.frequency.setValueAtTime(s.f, t);
+          if (s.to) src.frequency.exponentialRampToValueAtTime(s.to, t + s.d);
+        }
+        src.connect(gain); src.start(t); src.stop(t + s.d + .02);
+      }
+    } catch { /* Audio is optional. */ }
+  }
+
+  // Remember where every unit and Nightcaller is, and what it looks like.
+  function capture() {
+    const units = new Map(), heroes = new Map();
+    for (const el of root.querySelectorAll('[data-unit]')) units.set(el.dataset.seat + ':' + el.dataset.unit, {rect: el.getBoundingClientRect(), node: el.cloneNode(true)});
+    for (const el of root.querySelectorAll('[data-hero]')) heroes.set(el.dataset.hero, el.getBoundingClientRect());
+    return {units, heroes};
+  }
+
+  async function play(events, before = capture(), options = {}) {
+    if (!events?.length || !doc) return;
+    const motion = !reduced();
+    const ghosts = new Map(), temp = [];
+    const ghost = (seat, unit) => {
+      const key = seat + ':' + unit;
+      if (ghosts.has(key)) return ghosts.get(key);
+      const old = before.units.get(key);
+      if (!old) return null;
+      const g = old.node.cloneNode(true);
+      g.classList.add('feel-ghost');
+      g.removeAttribute('data-unit');
+      g.disabled = true;
+      Object.assign(g.style, {left: old.rect.left + 'px', top: old.rect.top + 'px', width: old.rect.width + 'px', height: old.rect.height + 'px'});
+      doc.body.append(g);
+      ghosts.set(key, g);
+      return g;
+    };
+    const find = (seat, unit) => unitEl(seat, unit) ?? ghost(seat, unit);
+    const rectOf = (seat, unit, hero) => {
+      if (hero !== null && hero !== undefined) return heroEl(hero)?.getBoundingClientRect() ?? before.heroes.get(String(hero));
+      return unitEl(seat, unit)?.getBoundingClientRect() ?? before.units.get(seat + ':' + unit)?.rect;
+    };
+    const overlay = (cls, text, life, keyframes, at) => {
+      const el = doc.createElement('div');
+      el.className = cls;
+      el.textContent = text;
+      if (at) Object.assign(el.style, {left: at.x + 'px', top: at.y + 'px'});
+      doc.body.append(el);
+      temp.push(el);
+      const anim = el.animate?.(keyframes, {duration: life, easing: 'ease-out', fill: 'forwards'});
+      const gone = () => el.remove();
+      if (anim) anim.onfinish = gone; else setTimeout(gone, life);
+    };
+    const shake = el => motion && el?.animate?.([
+      {transform: 'translateX(0)', filter: 'brightness(1)'}, {transform: 'translateX(-7px)', filter: 'brightness(1.9)'},
+      {transform: 'translateX(6px)'}, {transform: 'translateX(-3px)'}, {transform: 'translateX(0)', filter: 'brightness(1)'}], {duration: 280});
+
+    for (const step of planFeel(events, {...options, reduced: !motion})) {
+      switch (step.kind) {
+        case 'lunge': {
+          const a = find(step.seat, step.unit);
+          const target = step.target === null ? heroEl(step.targetSeat) : find(step.targetSeat, step.target);
+          sound('lunge');
+          if (a && target && motion) {
+            const from = center(a.getBoundingClientRect()), to = center(target.getBoundingClientRect());
+            const dx = (to.x - from.x) * .72, dy = (to.y - from.y) * .72;
+            a.classList.add('feel-lifted');
+            const anim = a.animate([{transform: 'none'}, {transform: `translate(${dx}px,${dy}px) scale(1.08)`, offset: .45}, {transform: 'none'}],
+              {duration: WAIT.lunge, easing: 'cubic-bezier(.35,0,.25,1)'});
+            anim.onfinish = () => a.classList.remove('feel-lifted');
+            setTimeout(() => { sound('impact'); shake(target); }, WAIT.lunge * .45);
+          } else sound('impact');
+          break;
+        }
+        case 'number': {
+          const r = rectOf(step.seat, step.unit, step.hero);
+          if (!r) break;
+          const c = center(r);
+          overlay('feel-number ' + step.tone, step.text, 1100,
+            [{opacity: 0, transform: 'translate(-50%,-30%) scale(.6)'}, {opacity: 1, transform: 'translate(-50%,-60%) scale(1.15)', offset: .18},
+             {opacity: 1, transform: 'translate(-50%,-90%) scale(1)', offset: .7}, {opacity: 0, transform: 'translate(-50%,-140%) scale(1)'}], c);
+          if (step.hero !== null) shake(heroEl(step.hero));
+          if (step.tone === 'heal') sound('heal');
+          break;
+        }
+        case 'toast':
+          sound('toast');
+          overlay('feel-toast ' + (step.tone || ''), step.text, 1300,
+            [{opacity: 0, transform: 'translate(-50%,-30%) scale(.92)'}, {opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: .15},
+             {opacity: 1, offset: .8}, {opacity: 0, transform: 'translate(-50%,-62%)'}]);
+          break;
+        case 'rise': {
+          const el = unitEl(step.seat, step.unit);
+          sound('rise');
+          if (el && motion) el.animate([{opacity: 0, transform: 'translateY(-34px) scale(1.18)'}, {opacity: 1, transform: 'translateY(4px) scale(.98)', offset: .75}, {opacity: 1, transform: 'none'}],
+            {duration: 360, easing: 'ease-out'});
+          break;
+        }
+        case 'evolve': {
+          const el = unitEl(step.seat, step.unit);
+          sound('evolve');
+          el?.animate?.([{filter: 'brightness(2.4) drop-shadow(0 0 18px #b48cff)', transform: 'scale(1.12)'}, {filter: 'brightness(1)', transform: 'none'}],
+            {duration: motion ? 800 : 300, easing: 'ease-out'});
+          const r = rectOf(step.seat, step.unit);
+          if (r) overlay('feel-number heal', '✦', 900, [{opacity: 0}, {opacity: 1, offset: .3}, {opacity: 0, transform: 'translate(-50%,-120%)'}], center(r));
+          break;
+        }
+        case 'dissolve': {
+          const g = ghost(step.seat, step.unit);
+          sound(step.leave ? 'toast' : 'dissolve');
+          if (g) {
+            const anim = g.animate?.(step.leave
+              ? [{opacity: 1, transform: 'none'}, {opacity: 0, transform: motion ? 'translateY(-40px) scale(.9)' : 'none'}]
+              : [{opacity: 1, filter: 'grayscale(0) blur(0)', transform: 'none'},
+                 {opacity: 0, filter: 'grayscale(1) blur(3px)', transform: motion ? 'translateY(12px) scale(.82) rotate(-4deg)' : 'none'}],
+              {duration: motion ? 700 : 250, easing: 'ease-in', fill: 'forwards'});
+            if (anim) anim.onfinish = () => g.remove(); else g.remove();
+            ghosts.set(step.seat + ':' + step.unit, null);
+          }
+          break;
+        }
+        case 'banner':
+          sound(step.tone === 'result' ? (step.text === 'Defeat' ? 'defeat' : 'victory') : 'turn');
+          overlay('feel-banner ' + step.tone, step.text, step.tone === 'result' ? 2600 : 1150,
+            [{opacity: 0, letterSpacing: '.3em'}, {opacity: 1, letterSpacing: '.08em', offset: .25}, {opacity: 1, offset: .75}, {opacity: 0}]);
+          break;
+      }
+      if (step.wait) await sleep(step.wait);
+    }
+    // Ghosts used only for a lunge (the attacker survived) can go now.
+    setTimeout(() => { for (const g of ghosts.values()) if (g && !g.getAnimations?.().length) g.remove(); }, 50);
+  }
+
+  return {
+    capture, play, sound,
+    get soundOn() { return soundOn; },
+    toggleSound() {
+      soundOn = !soundOn;
+      try { (storage ?? win.localStorage)?.setItem('nocturnals-sound', soundOn ? 'on' : 'off'); } catch { /* session only */ }
+      return soundOn;
+    }
+  };
+}
