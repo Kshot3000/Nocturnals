@@ -8,7 +8,7 @@
   "rewardsChainSplitBps": { "cardano": 7500, "midnight": 2500 },
   "networks": { "cardano": "preprod", "midnight": "preprod" },
   "mainnetEnabled": false,
-  "team": { "recipient": "developer (Kyle)", "mode": "vest", "cliffMonths": 12, "cliffBps": 2500, "vestMonths": 48 },
+  "team": { "recipient": "developer (Kyle), sent straight to Kyle's wallet at genesis", "mode": "unlocked", "cliffMonths": 12, "cliffBps": 2500, "vestMonths": 48 },
   "emission": { "years": 10, "yearlyDecayBps": 8000, "midnightStepDays": 30 },
   "rewards": {
     "tierMultiplierBps": { "Gloam": 10000, "Dusk": 11000, "Gravelight": 12500, "Midnight": 15000, "Deep Night": 18000, "Long Night": 22000 },

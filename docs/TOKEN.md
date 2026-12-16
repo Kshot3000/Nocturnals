@@ -10,12 +10,12 @@ name collision to resolve before launch. Companion to [MIDNIGHT-CARDANO](MIDNIGH
 | | Kyle's direction | This design |
 |---|---|---|
 | Max supply | "Maybe 12 billion" | `maxSupply` in `token/config.json` = 12,000,000,000, 6 decimals, fixed forever by a one-shot Cardano policy |
-| Developer | 20% at launch, to Kyle as the developer | 2.4B DUSK to Kyle's key. Vest, lock or unlocked is a single config switch (T2). The draft uses vesting. |
-| Players | 80% as in-game rewards released slowly over years | 9.6B DUSK in a contract-enforced time-locked vault, released over 10 years on a decaying curve |
+| Developer | 20% to Kyle as the developer, straight to his wallet | 2.4B DUSK paid to Kyle's wallet in the genesis transaction. The mint policy requires it (the share can't go anywhere else). |
+| Players | 80% as play-to-earn rewards that last for years | 9.6B DUSK in a contract-enforced time-locked vault, released over 10 years on a decaying curve (§3 has longer options) |
 | Chains | Cardano and Midnight | Cardano holds the developer 20% + 75% of rewards (liquidity, wallets, DEXes). Midnight holds 25% of rewards as a capped, schedule-locked pool. No bridge. |
 | Model | Like GODS in Gods Unchained | Earn from ranked wins (daily pool), spend on fusing, forging and cosmetics, with non-binding governance. Staking yield is **not** in the launch scope (T6). |
 
-**What's built:** Aiken contracts (one-shot mint and schedule vault) with 26
+**What's built:** Aiken contracts (one-shot mint and schedule vault) with 27
 on-chain unit tests, including tests generated from the real 12B config. There
 is also a Midnight Compact contract draft and a JS tokenomics engine (supply,
 emission, daily pools, ranked-win rewards, Merkle claims). A mock chain
@@ -82,11 +82,28 @@ gives a flat release instead. Inside each year the unlock is linear, so the
 daily pool is exactly what the vault unlocks that day. Across all 3,650 days
 the pools add up to precisely 9.6B, and the tests check this.
 
-**Developer allocation (20% = 2.4B, to Kyle), three options (T2):** the `team` beneficiary key in the contracts is Kyle's own key, held by Kyle and never by this codebase. `vest` is the draft: nothing for
-12 months, then 25% at the cliff and linear to 48 months. `lock` releases
-everything at once after 12 months. `unlocked` pays it all at genesis. Vesting
-is the norm. It tells players the developer is staying, and it reduces the "insiders
-dump on players" risk that regulators and communities watch for.
+**Making the 80% last for years.** Nobody can release player rewards
+faster than the curve, including Kyle and the rewards service. The vault
+contract checks every release against the schedule fixed at genesis. Three
+more things stretch it further: amounts above a player's daily cap stay in
+the vault; 50% of every DUSK spent in game is recycled into a pool for future
+seasons; and an unclaimed day's tokens can be rolled forward. Longer curves
+are one config change (T8):
+
+| Curve | Year 1 | Day-1 pool | Half released by | Final year |
+|---|---|---|---|---|
+| 10 years, 20% yearly decay (draft) | 22.4% | ~5.9M DUSK | end of year 3 | 3.0% |
+| 15 years, 15% decay | 16.4% | ~4.3M DUSK | end of year 4 | 1.7% |
+| 20 years, 10% decay | 11.4% | ~3.0M DUSK | end of year 6 | 1.5% |
+
+**Developer allocation (20% = 2.4B DUSK, Kyle).** Kyle decided on 16 Dec 2026
+that it is sent straight to his wallet at genesis (`team.mode = "unlocked"`).
+The mint policy enforces that: the genesis transaction must pay the full 2.4B
+to Kyle's key, so it can't be redirected. Kyle holds that key, and this
+codebase never does. `vest` and `lock` remain supported in the contracts in
+case that changes. Note for the legal review: one person holding 20% liquid
+from day one is the setup that exchanges, communities and regulators look at
+hardest, so expect questions about it.
 
 ## 4. How the chains enforce it
 
@@ -96,7 +113,8 @@ dump on players" risk that regulators and communities watch for.
   genesis can happen exactly once. In that transaction it requires the
   minted quantity to equal `total`, rewards + team to equal total, and the
   rewards share to go to the schedule vault with the exact schedule datum. If
-  the developer share is vested or locked, it must also go to the vault.
+  the developer share is vested or locked, it must also go to the vault;
+  if unlocked (Kyle's choice), it must be paid to Kyle's key in that same transaction.
   After genesis the policy is **burn-only**.
 - `schedule_vault`: tokens leave only if what stays behind is at least the
   still-locked amount, given by `total − unlocked_at(schedule, tx start time)`.
@@ -107,7 +125,7 @@ dump on players" risk that regulators and communities watch for.
 - `lib/nocturnals/schedule.ak`: the piecewise-linear curve. It is
   byte-for-byte the same maths as `unlockedAt` in `token/tokenomics.mjs`, and
   `parity.ak` (generated from the real config) proves this in CI.
-- Build: Aiken v1.1.24, stdlib v3.0.0. `aiken check -D` → 26 tests pass.
+- Build: Aiken v1.1.24, stdlib v3.0.0. `aiken check -D` → 27 tests pass.
   The new `Token contracts` workflow runs fmt, check and build, and fails if the
   committed `plutus.json` drifts.
 
@@ -189,7 +207,7 @@ scope until the legal review.
   (e.g. "Nocturnals Dusk", ticker NDUSK or DUSKN), or get a trademark
   opinion before mainnet. Also, "Dusk" is a ranked tier name in the Night
   Ladder; consider renaming the tier so players don't confuse the two.
-- **T2 Developer 20% (Kyle):** vest (draft), lock, or unlocked at launch. A single person holding 20% unlocked at launch is the setup communities and regulators scrutinise most; vesting or a lock is the common answer.
+- **T2 Developer 20%: decided.** Sent straight to Kyle's wallet at genesis (16 Dec 2026).
 - **T3 Max supply:** confirm 12B, or pick another value. It is one config value.
 - **T4 Chains:** a split cap of 75% Cardano and 25% Midnight for rewards
   (draft), or a Cardano-only token with Midnight used for privacy features.
@@ -199,8 +217,8 @@ scope until the legal review.
 - **T7 Tradable or not:** freely tradable at launch, or earn-and-spend only
   in game until the legal review clears. Recommendation: not tradable until the
   review is done.
-- **T8 Emission:** 10 years with 20% yearly decay (draft), or another length
-  or curve.
+- **T8 Emission:** 10 years with 20% yearly decay (draft), or 15 or 20 years
+  (table in §3). Kyle wants the 80% to last for years.
 - **T9 Who signs releases:** custody for the rewards operator key and the
   developer key (Kyle) (hardware wallet, multisig, or KMS). Recommended: a 2-of-3
   multisig before mainnet.

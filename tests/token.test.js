@@ -57,21 +57,22 @@ assert.equal(dailyPool(c, launch, 0, s.cardanoRewards) + dailyPool(c, launch, 0,
 console.log('Daily player pool: day 1 ' + toTokens(firstDay, c) + ' DUSK, final day ' + toTokens(lastDay, c) + ' DUSK; 3,650 days sum to the 80% exactly');
 
 // Team modes.
-const vest = teamSchedule(c, launch);
+assert.equal(c.team.mode, 'unlocked', "Kyle's decision: the 20% goes straight to his wallet");
+assert.deepEqual(teamSchedule(c, launch), []);
+const vest = teamSchedule(loadConfig({...raw, team: {...raw.team, mode: 'vest'}}), launch);
 assert.ok(isValidSchedule(vest, s.team));
 assert.equal(unlockedAt(vest, launch + 12 * MONTH_MS - 2), 0n);
 assert.equal(unlockedAt(vest, launch + 12 * MONTH_MS), s.team / 4n);
 assert.equal(unlockedAt(vest, launch + 48 * MONTH_MS), s.team);
 const lock = teamSchedule(loadConfig({...raw, team: {...raw.team, mode: 'lock'}}), launch);
 assert.deepEqual([unlockedAt(lock, launch + 12 * MONTH_MS - 1), unlockedAt(lock, launch + 12 * MONTH_MS)], [0n, s.team]);
-assert.deepEqual(teamSchedule(loadConfig({...raw, team: {...raw.team, mode: 'unlocked'}}), launch), []);
 
 // Midnight steps fit the Compact contract: increasing, capped, Uint<64>.
 const steps = midnightSteps(c, launch);
 for (let i = 1; i < steps.length; i++) { assert.ok(steps[i].at > steps[i - 1].at); assert.ok(steps[i].unlocked >= steps[i - 1].unlocked); }
 assert.equal(steps.at(-1).unlocked, s.midnightRewards);
 assert.ok(steps.length > 100 && steps.length < 130);
-console.log('Schedules: Cardano vault, ' + steps.length + ' Midnight monthly steps, team vest/lock/unlocked all valid');
+console.log('Schedules: Cardano vault, ' + steps.length + ' Midnight monthly steps; developer share unlocked (vest/lock still supported)');
 
 // Rewards book: first 10 games/day, bonus on first 3 wins, tiers, fair-play filter.
 const book = new RewardsBook(c);
@@ -113,7 +114,8 @@ const chain = new MockTokenChain(raw);
 chain.genesis({launchMs: launch});
 assert.throws(() => chain.genesis({launchMs: launch}), /one-shot/);
 assert.throws(() => chain.release('cardano-rewards', 1n, 'distributor', launch), /unlocked/);
-assert.throws(() => chain.release('team', 1n, 'team', launch + 11 * MONTH_MS), /unlocked/);
+assert.equal(chain.balance('team'), s.team, 'developer share paid at genesis');
+assert.equal(chain.vaults.has('team'), false);
 const dayOne = launch + DAY_MS;
 const fundable = chain.unlocked('cardano-rewards', dayOne);
 assert.ok(fundable >= settled.paid, 'one day of the Cardano vault covers one day of payouts');
@@ -132,7 +134,9 @@ assert.ok(chain.unlocked('midnight-rewards', launch + 31 * DAY_MS) > 0n);
 chain.release('midnight-rewards', 1n, 'bob', launch + 31 * DAY_MS);
 const audit = chain.audit();
 assert.equal(audit.vaulted + audit.held + audit.burned, s.total);
-assert.equal(chain.unlocked('team', launch + 48 * MONTH_MS), s.team);
+const vested = new MockTokenChain({...raw, team: {...raw.team, mode: 'vest'}}); vested.genesis({launchMs: launch});
+assert.throws(() => vested.release('team', 1n, 'team', launch + 11 * MONTH_MS), /unlocked/);
+assert.equal(vested.unlocked('team', launch + 48 * MONTH_MS), s.team);
 console.log('Mock chain: one-shot genesis, vault limits, claims, burn/recycle sink and supply conservation passed');
 
 // The Aiken parity tests are generated from this config and must be current.

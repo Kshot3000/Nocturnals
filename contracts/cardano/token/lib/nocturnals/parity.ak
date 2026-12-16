@@ -31,25 +31,3 @@ test cardano_rewards_matches_js() {
     schedule.is_valid(s, 7200000000000000),
   }
 }
-
-test team_matches_js() {
-  let s = [
-    Step(1798761600000, 0),
-    Step(1829865599999, 0),
-    Step(1829865600000, 600000000000000),
-    Step(1923177600000, 2400000000000000),
-  ]
-  and {
-    schedule.unlocked_at(s, 1798761599999) == 0,
-    schedule.unlocked_at(s, 1798761600000) == 0,
-    schedule.unlocked_at(s, 1798848000000) == 0,
-    schedule.unlocked_at(s, 1801958412345) == 0,
-    schedule.unlocked_at(s, 1830297599999) == 608333333314043,
-    schedule.unlocked_at(s, 1830297600000) == 608333333333333,
-    schedule.unlocked_at(s, 1893369600999) == 1825000019270833,
-    schedule.unlocked_at(s, 2083190400000) == 2400000000000000,
-    schedule.unlocked_at(s, 2114121600000) == 2400000000000000,
-    schedule.unlocked_at(s, 2744841600000) == 2400000000000000,
-    schedule.is_valid(s, 2400000000000000),
-  }
-}

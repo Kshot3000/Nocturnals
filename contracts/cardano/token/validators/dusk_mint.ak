@@ -5,7 +5,7 @@
 use aiken/collection/dict
 use aiken/collection/list
 use aiken/crypto.{ScriptHash, VerificationKeyHash}
-use cardano/address.{Script}
+use cardano/address.{Script, VerificationKey}
 use cardano/assets.{PolicyId}
 use cardano/transaction.{
   InlineDatum, Input, NoDatum, Output, OutputReference, Transaction,
@@ -19,8 +19,9 @@ pub type MintAction {
 }
 
 /// Parameters are fixed at compile time, so the policy id commits to the
-/// supply, the split and both schedules. team_schedule = [] means the team
-/// share is unlocked at launch (Kyle's decision D-T2).
+/// supply, the split and both schedules. team_schedule = [] means the
+/// developer share is unlocked and must be paid straight to the developer's
+/// key at genesis (Kyle's decision T2, 16 Dec 2026).
 validator dusk_mint(
   seed: OutputReference,
   asset_name: ByteArray,
@@ -63,7 +64,14 @@ validator dusk_mint(
           schedule.is_valid(rewards_schedule, rewards_amount),
           pays_vault(self.outputs, vault, rewards, rewards_amount),
           if team_schedule == [] {
-            True
+            // Unlocked: the developer share goes straight to the developer's wallet.
+            pays_key(
+              self.outputs,
+              team_beneficiary,
+              policy_id,
+              asset_name,
+              team_amount,
+            )
           } else {
             schedule.is_valid(team_schedule, team_amount) && pays_vault(
               self.outputs,
@@ -81,6 +89,25 @@ validator dusk_mint(
   else(_) {
     fail
   }
+}
+
+fn pays_key(
+  outputs: List<Output>,
+  key: VerificationKeyHash,
+  policy_id: PolicyId,
+  asset_name: ByteArray,
+  amount: Int,
+) -> Bool {
+  amount == 0 || list.any(
+    outputs,
+    fn(o) {
+      o.address.payment_credential == VerificationKey(key) && assets.quantity_of(
+        o.value,
+        policy_id,
+        asset_name,
+      ) >= amount
+    },
+  )
 }
 
 fn pays_vault(
@@ -199,41 +226,63 @@ test genesis_with_vested_team() {
   )
 }
 
-test genesis_with_unlocked_team() {
-  run(
-    genesis_tx(1000, [vault_out(operator, 800, rewards_schedule)], True),
-    [],
-    Genesis,
+fn developer_out(key: ByteArray, amount: Int) -> Output {
+  Output {
+    address: address.from_verification_key(key),
+    value: assets.from_asset(policy, "DUSK", amount),
+    datum: NoDatum,
+    reference_script: None,
+  }
+}
+
+fn unlocked_genesis(
+  minted: Int,
+  rewards: Int,
+  dev_key: ByteArray,
+  dev: Int,
+  seed: Bool,
+) -> Transaction {
+  genesis_tx(
+    minted,
+    [
+      vault_out(operator, rewards, rewards_schedule),
+      developer_out(dev_key, dev),
+    ],
+    seed,
   )
+}
+
+test genesis_pays_developer_wallet_directly() {
+  run(unlocked_genesis(1000, 800, team_key, 200, True), [], Genesis)
+}
+
+test unlocked_share_must_reach_the_developer() fail {
+  run(unlocked_genesis(1000, 800, operator, 200, True), [], Genesis)
+}
+
+test unlocked_share_cannot_be_short() fail {
+  run(unlocked_genesis(1000, 800, team_key, 199, True), [], Genesis)
 }
 
 test genesis_is_one_shot() fail {
-  run(
-    genesis_tx(1000, [vault_out(operator, 800, rewards_schedule)], False),
-    [],
-    Genesis,
-  )
+  run(unlocked_genesis(1000, 800, team_key, 200, False), [], Genesis)
 }
 
 test cannot_mint_more_than_supply() fail {
-  run(
-    genesis_tx(1001, [vault_out(operator, 800, rewards_schedule)], True),
-    [],
-    Genesis,
-  )
+  run(unlocked_genesis(1001, 800, team_key, 201, True), [], Genesis)
 }
 
 test rewards_must_go_to_the_vault() fail {
-  run(
-    genesis_tx(1000, [vault_out(operator, 799, rewards_schedule)], True),
-    [],
-    Genesis,
-  )
+  run(unlocked_genesis(1000, 799, team_key, 200, True), [], Genesis)
 }
 
 test rewards_schedule_cannot_be_swapped() fail {
   run(
-    genesis_tx(1000, [vault_out(operator, 800, [Step(0, 800)])], True),
+    genesis_tx(
+      1000,
+      [vault_out(operator, 800, [Step(0, 800)]), developer_out(team_key, 200)],
+      True,
+    ),
     [],
     Genesis,
   )

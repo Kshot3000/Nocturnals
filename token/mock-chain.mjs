@@ -10,7 +10,7 @@ const BPS = 10_000n;
 export class MockTokenChain{
  constructor(rawConfig){ this.c = loadConfig(rawConfig); this.genesisDone = false; this.balances = new Map(); this.vaults = new Map(); this.burned = 0n; this.recycled = 0n; this.roots = new Map(); this.claimed = new Set(); }
  // One-shot genesis: the whole fixed supply, split exactly once.
- genesis({launchMs, team = 'team'}){
+ genesis({launchMs, team = 'team'}){  // `team` = the developer's wallet (Kyle)
   if (this.genesisDone) throw Error('Genesis already happened (one-shot)');
   const s = supply(this.c), cardanoCurve = rewardsSchedule(this.c, launchMs, s.cardanoRewards), teamCurve = teamSchedule(this.c, launchMs);
   if (!isValidSchedule(cardanoCurve, s.cardanoRewards)) throw Error('Invalid rewards schedule');
