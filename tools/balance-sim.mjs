@@ -16,6 +16,11 @@ export const lcg=seed=>{let n=seed>>>0;return()=>((n=(Math.imul(n,1664525)+10139
 // (the Nightcaller whenever legal), invoke the god, and pass.
 export function playTurn(d){
  const {s}=d;
+ // A pending choice (Skysplit's split damage, The Rent Is Due) blocks every
+ // other action including end(), so answer it with the engine's own AI choice
+ // instead of stalling the duel to the turn cap. Today's starters hold no such
+ // card, but the bot must not depend on that.
+ d.settle();
  for(let n=0;n<40&&s.phase==='duel';n++){
   const p=s.players[s.active];
   if(d.winningStrikes().length){for(const {slot} of d.winningStrikes())d.attack(slot,-1);break;}
@@ -24,6 +29,7 @@ export function playTurn(d){
    .sort((a,b)=>(b.o.kind==='ascend'?5:0)+b.c.cost-(a.o.kind==='ascend'?5:0)-a.c.cost);
   if(!plays.length)break;
   d.play(plays[0].i,plays[0].j);
+  d.settle();
  }
  for(let i=0;i<5&&s.phase==='duel';i++){const t=d.targets(i);if(t.length)d.attack(i,t.includes(-1)?-1:t[0]);}
  if(s.phase==='duel'){d.rite(0);d.end();}
@@ -46,8 +52,9 @@ export function checkCount(name,value){
  return value;
 }
 export function parseArgs(argv){
+ if(argv.length>2)throw new RangeError('expected at most gamesPerOrderedPairing and seed, got '+argv.length+' arguments');
  const num=(raw,fallback,name)=>{
-  if(raw===undefined||raw==='')return fallback;
+  if(raw===undefined)return fallback;
   if(!/^\d+$/.test(String(raw)))throw new RangeError(name+' must be a positive whole number, got '+JSON.stringify(raw));
   return checkCount(name,Number(raw));
  };

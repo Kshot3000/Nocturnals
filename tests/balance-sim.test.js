@@ -1,8 +1,8 @@
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
-import {domains} from '../engine.js';
-import {catalog,simulate,duel,report,parseArgs} from '../tools/balance-sim.mjs';
+import {domains,game} from '../engine.js';
+import {catalog,simulate,duel,report,parseArgs,playTurn,lcg} from '../tools/balance-sim.mjs';
 
 const cards=catalog();
 // Same seed, same duel.
@@ -23,9 +23,21 @@ for(const d of domains)assert.ok(text.includes(d));
 // Bad CLI input is rejected instead of producing a plausible empty or degenerate report.
 assert.deepEqual(parseArgs([]),{games:50,seed:1});
 assert.deepEqual(parseArgs(['200','7']),{games:200,seed:7});
-for(const bad of [['abc'],['-5'],['0'],['50.7'],['1e3'],['10','xyz'],['10','0'],['10','-1']])assert.throws(()=>parseArgs(bad),RangeError,'rejects '+bad.join(' '));
+for(const bad of [['abc'],['-5'],['0'],['50.7'],['1e3'],['10','xyz'],['10','0'],['10','-1'],[''],['10',''],['10','1','junk']])assert.throws(()=>parseArgs(bad),RangeError,'rejects '+JSON.stringify(bad));
 for(const [g,s] of [[NaN,1],[0,1],[2.5,1],[2,NaN],[2,0]])assert.throws(()=>simulate(cards,g,s),RangeError);
 // The CLI exits non-zero on bad input.
 const cli=spawnSync(process.execPath,[fileURLToPath(new URL('../tools/balance-sim.mjs',import.meta.url)),'abc']);
 assert.equal(cli.status,2);assert.match(String(cli.stderr),/positive whole number/);
+// A pending choice blocks end(): the bot must answer Skysplit's split damage
+// and pass the turn, not stall the duel to the turn cap as unfinished.
+{
+ const d=game(cards,'Stormhowl',lcg(5),null,'Ironcrypt',null);
+ d.start([]);
+ const p=d.s.players[0];
+ p.hand=[cards.find(c=>c.id==='FN-077')];p.moon=9;p.max=9;p.board=Array(5).fill(null);
+ playTurn(d);
+ assert.equal(d.s.pending??null,null,'pending choice answered');
+ assert.equal(d.s.active,1,'turn passed after the pending choice');
+ assert.ok(d.s.players[1].hp<30,'split damage actually landed');
+}
 console.log('Balance simulator is deterministic and its win bookkeeping is consistent');
