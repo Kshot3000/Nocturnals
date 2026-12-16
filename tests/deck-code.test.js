@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {domains,starter,validateDeck,supported} from '../engine.js';
 import {encodeDeck,decodeDeck} from '../deck-code.js';
-const cards=['first-night','awakening'].flatMap(set=>
+const cards=['first-night','awakening','witching-hour','long-procession','lantern-fair','before-dawn'].flatMap(set=>
  JSON.parse(readFileSync(new URL('../data/'+set+'.json',import.meta.url))).cards);
 const sorted=a=>[...a].sort();
 
@@ -31,6 +31,19 @@ if(nightmare){
  validateDeck(cards,domain,swap);
  assert.deepEqual(sorted(decodeDeck(cards,encodeDeck(cards,domain,swap)).ids),sorted(swap));
 }
+
+let waves=0;
+// New-wave cards (Witching Hour onward) round-trip as well.
+for(const domain of domains){
+ const extra=cards.find(c=>!/^(FN|AW)-/.test(c.id)&&supported(c)&&c.type==='Monster'&&c.domain===domain&&c.maxCopies>=1);
+ if(!extra)continue;
+ const deck=starter(cards,domain).map(c=>c.id);
+ deck.splice(deck.findIndex(id=>cards.find(c=>c.id===id).type==='Monster'),1,extra.id);
+ validateDeck(cards,domain,deck);
+ assert.deepEqual(sorted(decodeDeck(cards,encodeDeck(cards,domain,deck)).ids),sorted(deck));
+ waves++;
+}
+assert.ok(waves>0,'expected at least one playable new-wave monster');
 
 // Rejections: wrong prefix, bad checksum, unknown domain, off-domain card, too many copies, incomplete deck.
 const ids=starter(cards,'Umbral').map(c=>c.id);
