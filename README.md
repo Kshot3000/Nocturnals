@@ -177,13 +177,14 @@ This is a local/LAN development preview, not a deployed public service.
 Set HOST explicitly for LAN testing. For internet deployment, use HTTPS,
 rate limiting, persistence, operational monitoring, accounts, and abuse
 controls; rooms currently live only in memory and expire after inactivity.
-Ranked matchmaking, secure account recovery, second-player mulligan and
-durable cross-device reconnect remain open. Static GitHub Pages and offline
+The second player may replace up to three opening cards during the first
+player's opening turn, until their own first turn begins. Ranked matchmaking,
+secure account recovery and durable cross-device reconnect remain open. Static GitHub Pages and offline
 native clients cannot host the match API.
 
 ## Awakening of the Gods — first expansion wave
 
-The catalog now has 156 cards (120 First Night + 36 Awakening). 144 are
+The catalog now has 156 cards (120 First Night + 36 Awakening). All 156 are
 enabled in the playtest engine. Six new cards per god, with 30 monsters
 and six Rites, are available in the free Deck Forge. The original starter
 set remains the source of all six free starters. The expansion has draft
