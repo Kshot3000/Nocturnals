@@ -72,30 +72,16 @@ function privateCopy(d, rand) {
   return f;
 }
 
-// Finish the turn on a copy with a simple greedy policy, then score it.
+// Finish the turn on a copy with the engine's Normal policy, then score it.
+// Seat 1 is the practice seat, the only seat any level may play.
 function rollout(f, seat) {
-  const {s} = f;
-  // Seat 1 is the practice seat, where the engine's Normal policy is available.
-  if (seat === 1) { for (const _ of f.aiSteps()); return score(s, seat); }
-  f.settle(seat);
-  for (let n = 0; n < 30 && s.phase === 'duel' && s.active === seat && !s.pending; n++) {
-    const wins = f.winningStrikes();
-    if (wins.length) { for (const {slot} of wins) f.attack(slot, -1); break; }
-    const plays = actions(f).filter(a => a.kind === 'play').sort((a, b) => b.cost - a.cost);
-    if (!plays.length) break;
-    apply(f, plays[0]); f.settle(seat);
-  }
-  for (let i = 0; i < 5 && s.phase === 'duel' && s.active === seat && !s.pending; i++) {
-    const t = f.targets(i);
-    if (t.length) f.attack(i, t.includes(-1) ? -1 : t[0]);
-  }
-  if (s.phase === 'duel' && s.active === seat && !s.pending) f.end();
-  return score(s, seat);
+  for (const _ of f.aiSteps());
+  return score(f.s, seat);
 }
 
 function* hardSteps(d, random) {
   const {s} = d, seat = s.active;
-  if (s.phase !== 'duel') return;
+  if (seat !== 1 || s.phase !== 'duel') return;   // never play the human's turn
   d.settle(seat); yield;
   for (let step = 0; step < 40 && s.phase === 'duel' && s.active === seat && !s.pending; step++) {
     const options = [...actions(d), {kind: 'end'}];
@@ -117,7 +103,7 @@ function* hardSteps(d, random) {
 
 function* easySteps(d, random) {
   const {s} = d, seat = s.active;
-  if (s.phase !== 'duel') return;
+  if (seat !== 1 || s.phase !== 'duel') return;   // never play the human's turn
   d.settle(seat); yield;
   const pick = list => list[Math.floor(random() * list.length)];
   for (let n = 0; n < 12 && s.phase === 'duel' && s.active === seat && !s.pending; n++) {

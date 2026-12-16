@@ -5,16 +5,19 @@
 // Reports win rate and average thinking time per AI turn.
 import {pathToFileURL} from 'node:url';
 import {game, domains} from '../engine.js';
-import {catalog, lcg, playTurn} from './balance-sim.mjs';
+import {catalog, checkCount, lcg, playTurn} from './balance-sim.mjs';
 import {levels, runAI} from '../ai.js';
 
 export function bench(cards, level, games = 6, seed = 1, maxTurns = 200) {
+  checkCount('games', games); checkCount('seed', seed); checkCount('maxTurns', maxTurns);
   let wins = 0, decided = 0, turns = 0, ms = 0;
   for (const a of domains) for (const b of domains) for (let g = 0; g < games; g++) {
     const rng = lcg(seed * 1000003 + domains.indexOf(a) * 7919 + domains.indexOf(b) * 104729 + g);
     const d = game(cards, a, rng, null, b, null);
     d.start([]);
     for (let t = 0; d.s.phase === 'duel' && t < maxTurns; t++) {
+      d.settle();   // a pending choice for either seat blocks every action; answer it instead of stalling to the cap
+      if (d.s.phase !== 'duel') break;
       if (d.s.active === 0) { playTurn(d); continue; }
       const t0 = performance.now();
       runAI(d, level, rng);

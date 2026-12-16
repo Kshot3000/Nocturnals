@@ -29,6 +29,24 @@ for (const level of levels) for (const a of domains) {
   assert.ok(d.s.phase === 'finished' || d.s.active === 0, level + ' ' + a + ' ends its turn');
 }
 
+// No level ever plays the human's turn. The app reschedules the AI after the
+// human answers a pending choice, which can still be the human's own turn
+// (split damage, The Rent Is Due), so Easy and Hard must no-op on seat 0
+// exactly like the engine's Normal policy.
+for (const level of levels) {
+  const d = fresh();
+  assert.equal(d.s.active, 0);
+  const before = JSON.stringify(d.s);
+  let steps = 0;
+  for (const _ of aiSteps(d, level, lcg(3))) steps++;
+  assert.equal(steps, 0, level + ' yields nothing on the human turn');
+  assert.equal(JSON.stringify(d.s), before, level + ' leaves the human turn untouched');
+}
+
+// The benchmark refuses vacuous counts instead of printing 0.0% of 0 duels.
+for (const bad of [0, -1, 1.5, NaN]) assert.throws(() => bench(cards, 'easy', bad), RangeError);
+assert.throws(() => bench(cards, 'easy', 1, NaN), RangeError);
+
 // Hard's lookahead cannot read its own upcoming draws: the same position with
 // the AI's deck in a different order leads to the same choices.
 {
