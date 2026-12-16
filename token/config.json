@@ -1,0 +1,23 @@
+{
+  "status": "draft: testnet and mock only; nothing here is approved for mainnet",
+  "name": "Nocturnals token (working name)",
+  "ticker": "NOCT",
+  "decimals": 6,
+  "maxSupply": "12000000000",
+  "allocationBps": { "team": 2000, "rewards": 8000 },
+  "rewardsChainSplitBps": { "cardano": 7500, "midnight": 2500 },
+  "networks": { "cardano": "preprod", "midnight": "preprod" },
+  "mainnetEnabled": false,
+  "team": { "mode": "vest", "cliffMonths": 12, "cliffBps": 2500, "vestMonths": 48 },
+  "emission": { "years": 10, "yearlyDecayBps": 8000, "midnightStepDays": 30 },
+  "rewards": {
+    "tierMultiplierBps": { "Gloam": 10000, "Dusk": 11000, "Gravelight": 12500, "Midnight": 15000, "Deep Night": 18000, "Long Night": 22000 },
+    "emberPerWin": 100,
+    "eligibleGamesPerDay": 10,
+    "bonusWinsPerDay": 3,
+    "bonusWinBps": 15000,
+    "accountDailyCapBps": 50,
+    "acceptedFairPlay": ["mutual", "partial", "server"]
+  },
+  "sinks": { "burnBps": 5000, "recycleBps": 5000 }
+}

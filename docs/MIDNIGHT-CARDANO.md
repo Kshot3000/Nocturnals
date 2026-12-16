@@ -1,5 +1,7 @@
 # MIDNIGHT-CARDANO — How Nocturnals uses both chains
 
+Token design: [TOKEN](TOKEN.md).
+
 Status: design v0.1 (December 2026) plus a feature-flagged prototype of the
 first slice. Nothing here touches mainnet, keys or funds. No gameplay rule
 changes. Companion to [SPEC-1 §10](SPEC-1.md), [ROADMAP](ROADMAP.md) and
