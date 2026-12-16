@@ -1,8 +1,9 @@
 // In-memory, authoritative unranked rooms. Tokens are opaque bearer capabilities.
-import {randomBytes,randomInt} from 'node:crypto';
-import {game,domains,validateDeck} from '../engine.js';
+import {randomBytes} from 'node:crypto';
+import {domains,validateDeck} from '../engine.js';
 import {emptyStats,tally} from '../ladder.js';
 import {isProvisional} from './rating.mjs';
+import {newDuel} from './replay.mjs';
 const token=()=>randomBytes(32).toString('hex');
 const code=()=>randomBytes(6).toString('hex').toUpperCase();
 const fail=(message,status=400)=>{throw Object.assign(new Error(message),{status});};
@@ -20,11 +21,11 @@ export class MatchRooms{
   if(!r.duel||r.deadline===null||this.now()<r.deadline)return;
   const d=r.duel,s=d.s;if(s.phase==='finished'){r.deadline=null;return;}
   const seat=s.active;
-  if(s.phase==='mulligan'){d.start([]);r.notice='Opening hand timer expired; duel began.';}
+  if(s.phase==='mulligan'){r.replay?.log.push({type:'timeout',op:'start',seat});d.start([]);r.notice='Opening hand timer expired; duel began.';}
   else if(s.phase==='duel'){
    r.missed[seat]++;
-   if(r.missed[seat]>=2){s.phase='finished';s.winner=1-seat;r.notice='Two consecutive turn timeouts; '+s.players[seat].domain+' forfeits.';}
-   else{d.settle();d.end();r.notice=s.players[seat].domain+' ran out of time; turn passed.';}
+   if(r.missed[seat]>=2){r.replay?.log.push({type:'timeout',op:'forfeit',seat});s.phase='finished';s.winner=1-seat;r.notice='Two consecutive turn timeouts; '+s.players[seat].domain+' forfeits.';}
+   else{r.replay?.log.push({type:'timeout',op:'pass',seat});d.settle();d.end();r.notice=s.players[seat].domain+' ran out of time; turn passed.';}
   }
   r.revision++;r.deadline=s.phase==='finished'?null:this.now()+this.turnMs;this.record(r,r.missed[seat]>=2?'timeout':'combat');
  }
@@ -79,9 +80,11 @@ export class MatchRooms{
  room(id){this.sweep();const r=this.rooms.get(id);if(!r)fail('Room unavailable',404);return r;}
  beginMatch(r,seats){
   const [first,second]=seats;
-  const duel=game(this.cards,first.domain,()=>randomInt(0,2**24)/2**24,first.deck??null,second.domain,second.deck??null);
+  // Keep the last finished duel's replay available while a rematch is played.
+  if(r.duel?.s.phase==='finished'&&r.replay)r.previousReplay=this.replayRecord(r);
+  const seed=randomBytes(16).toString('hex'),duel=newDuel(this.cards,seed,seats);
   // Only the first duel in a ranked room is ranked; rematches are casual.
-  Object.assign(r,{seats,duel,matchId:randomBytes(16).toString('hex'),recorded:false,ranked:!!r.ranked&&!r.duel,stats:[emptyStats(),emptyStats()],seenSeq:0,ladder:null,
+  Object.assign(r,{seats,duel,matchId:randomBytes(16).toString('hex'),replay:{seed,seats:seats.map(x=>({domain:x.domain,deck:x.deck?clone(x.deck):null})),log:[]},recorded:false,ranked:!!r.ranked&&!r.duel,stats:[emptyStats(),emptyStats()],seenSeq:0,ladder:null,
    resultReason:null,completedAt:null,notice:null,missed:[0,0],offer:null,
    deadline:this.now()+this.mulliganMs,revision:r.revision+1,touched:this.now()});
  }
@@ -112,13 +115,17 @@ export class MatchRooms{
  const actions=active&&s.phase!=='finished'?{plays:own.hand.map((_,i)=>d.options(i)),attacks:own.board.map((_,i)=>d.targets(i)),rites:d.riteOptions(),riteCost:d.riteCost(),relicUses:d.relicActions(),offerings:d.offeringOptions(),shard:s.phase==='duel'&&!s.pending&&own.shard,end:s.phase==='duel'&&!s.pending}:null;
  return {series:{you:r.seats[seat].wins,opponent:r.seats[1-seat].wins,draws:r.draws},offer:r.offer&&{...r.offer},room:id,seat,revision:r.revision,phase:s.phase,active:s.active,winner:s.winner,round:s.round,moonPhase:s.moonPhase,players:s.players.map(publicPlayer),hand:clone(own.hand),canMulligan:seat===1&&s.phase==='duel'&&!s.mulled[1]&&own.turn===0,peek:clone(own.peek??null),pending:s.pending?{seat:s.pending.seat,kind:s.pending.kind,card:s.pending.card,left:s.pending.left??null}:null,choices:s.pending?.seat===seat?d.pendingOptions():[],actions,deadline:r.deadline,serverNow:this.now(),missed:clone(r.missed),notice:r.notice,events:clone(s.events.slice(-60)),ranked:!!r.ranked,ladder:(r.seats[seat].profile&&r.ladder?.[r.seats[seat].profile])||null};
  }
+ replayRecord(r){return clone({matchId:r.matchId,seed:r.replay.seed,seats:r.replay.seats,log:r.replay.log,winner:r.duel.s.winner,reason:r.resultReason??null,ranked:!!r.ranked});}
+ // Both seats can fetch the exact replay once the duel is over (the seed is
+ // secret until then). During a rematch, the previous finished duel is served.
+ replay(id,t){const {r}=this.auth(id,t);if(r.duel?.s.phase==='finished'&&r.replay)return this.replayRecord(r);if(r.previousReplay)return clone(r.previousReplay);fail('Replay is available once the duel ends',409);}
  act(id,t,{revision,type,hand,choice,slot,target,mulligan}={}){
  const {r,seat}=this.auth(id,t);if(!r.duel)fail('Waiting for opponent',409);if(!Number.isSafeInteger(revision)||revision!==r.revision)fail('Stale action; refresh state',409);
  if(['requestRematch','acceptRematch','dismissRematch'].includes(type)){
   this.rematch(r,seat,type);
   return this.state(id,t);
  }
- const d=r.duel;if(d.s.phase==='finished')fail('Match finished',409);if(type==='surrender'){d.s.winner=1-seat;d.s.phase='finished';r.deadline=null;r.notice=d.s.players[seat].domain+' surrendered.';this.record(r,'surrender');r.revision++;return this.state(id,t);}if(d.s.active!==seat&&!(type==='choose'&&d.s.pending?.seat===seat)&&!(type==='mulligan'&&seat===1))fail('Not your turn',409);
+ const d=r.duel;if(d.s.phase==='finished')fail('Match finished',409);if(type==='surrender'){r.replay?.log.push({type:'surrender',seat});d.s.winner=1-seat;d.s.phase='finished';r.deadline=null;r.notice=d.s.players[seat].domain+' surrendered.';this.record(r,'surrender');r.revision++;return this.state(id,t);}if(d.s.active!==seat&&!(type==='choose'&&d.s.pending?.seat===seat)&&!(type==='mulligan'&&seat===1))fail('Not your turn',409);
  const integer=n=>Number.isSafeInteger(n);let ok=false;
  switch(type){
  case 'start':if(Array.isArray(mulligan)&&mulligan.length<=3&&mulligan.every(i=>integer(i)&&i>=0&&i<d.s.players[seat].hand.length))ok=d.start(mulligan);break;
@@ -132,6 +139,6 @@ export class MatchRooms{
  case 'mulligan':if(seat===1&&Array.isArray(mulligan)&&mulligan.length<=3&&mulligan.every(i=>integer(i)&&i>=0&&i<d.s.players[seat].hand.length))ok=d.mulligan(mulligan);break;
  case 'end':ok=d.end();break;
  default:fail('Unknown action');
- }if(!ok)fail('Illegal action',409);if(type==='end')r.missed[seat]=0;if(d.s.phase==='finished')r.deadline=null;else if(type==='start'||type==='end')r.deadline=this.now()+this.turnMs;r.notice=null;this.record(r);r.revision++;return this.state(id,t);
+ }if(!ok)fail('Illegal action',409);r.replay?.log.push(Object.fromEntries(Object.entries({seat,type,hand,choice,slot,target,mulligan:Array.isArray(mulligan)?[...mulligan]:undefined}).filter(([k,v])=>v!==undefined&&(k!=='mulligan'||type==='start'||type==='mulligan'))));if(type==='end')r.missed[seat]=0;if(d.s.phase==='finished')r.deadline=null;else if(type==='start'||type==='end')r.deadline=this.now()+this.turnMs;r.notice=null;this.record(r);r.revision++;return this.state(id,t);
  }
 }

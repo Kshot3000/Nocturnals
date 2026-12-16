@@ -29,8 +29,8 @@ export function createMatchServer({profiles=new GuestProfiles(),ladder=new Night
     if(path==='/api/queue/status'&&req.method==='GET')return json(200,rooms.queueStatus(auth));
     if(path==='/api/queue/cancel'&&req.method==='POST')return json(200,rooms.cancelQueue(auth));
     if(req.method==='POST'&&path==='/api/rooms')return json(201,rooms.create(await body()));
-    const m=path.match(/^\/api\/rooms\/([A-F0-9]{12})\/(join|state|action)$/);
-    if(m){const [,id,action]=m;if(action==='join'&&req.method==='POST')return json(200,rooms.join(id,await body()));if(action==='state'&&req.method==='GET')return json(200,rooms.state(id,auth));if(action==='action'&&req.method==='POST')return json(200,rooms.act(id,auth,await body()));}
+    const m=path.match(/^\/api\/rooms\/([A-F0-9]{12})\/(join|state|action|replay)$/);
+    if(m){const [,id,action]=m;if(action==='join'&&req.method==='POST')return json(200,rooms.join(id,await body()));if(action==='state'&&req.method==='GET')return json(200,rooms.state(id,auth));if(action==='replay'&&req.method==='GET')return json(200,rooms.replay(id,auth));if(action==='action'&&req.method==='POST')return json(200,rooms.act(id,auth,await body()));}
     return json(404,{error:'Not found'});
    }
    if(req.method!=='GET'&&req.method!=='HEAD')return json(405,{error:'Method not allowed'});
