@@ -5,7 +5,7 @@
 // playtest signal for catching outliers, not competitive balance evidence.
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
-import {game,starter,domains} from '../engine.js';
+import {game,domains} from '../engine.js';
 
 const load=f=>JSON.parse(readFileSync(new URL('../data/'+f,import.meta.url))).cards;
 export const catalog=()=>[...load('first-night.json'),...load('awakening.json')];
@@ -29,22 +29,40 @@ export function playTurn(d){
  if(s.phase==='duel'){d.rite(0);d.end();}
 }
 
-// One duel between two starter decks. Returns {winner: 0|1|'draw', rounds}.
+// One duel between two starter decks. Returns {winner: 0|1|'draw'|null, rounds, finished};
+// winner is null when the turn cap stops an unfinished duel.
 export function duel(cards,first,second,seed,maxTurns=200){
  const rng=lcg(seed),d=game(cards,first,rng,null,second,null);
  d.start([]);
  for(let t=0;d.s.phase==='duel'&&t<maxTurns;t++)playTurn(d);
- return {winner:d.s.phase==='finished'?d.s.winner:'draw',rounds:d.s.round,finished:d.s.phase==='finished'};
+ return {winner:d.s.phase==='finished'?(d.s.winner===0||d.s.winner===1?d.s.winner:'draw'):null,rounds:d.s.round,finished:d.s.phase==='finished'};
 }
 
 // games per ordered pairing, all 36 ordered pairings (each domain also plays a mirror).
+// Counts must be positive whole numbers: NaN, zero, negative or fractional input
+// would otherwise print a plausible-looking but meaningless report.
+export function checkCount(name,value){
+ if(!Number.isSafeInteger(value)||value<1)throw new RangeError(name+' must be a positive whole number, got '+value);
+ return value;
+}
+export function parseArgs(argv){
+ const num=(raw,fallback,name)=>{
+  if(raw===undefined||raw==='')return fallback;
+  if(!/^\d+$/.test(String(raw)))throw new RangeError(name+' must be a positive whole number, got '+JSON.stringify(raw));
+  return checkCount(name,Number(raw));
+ };
+ return {games:num(argv[0],50,'gamesPerOrderedPairing'),seed:num(argv[1],1,'seed')};
+}
+
 export function simulate(cards,games=50,seed=1){
+ checkCount('games',games);checkCount('seed',seed);
  const wins={},played={};let firstSeatWins=0,decided=0,draws=0,rounds=0,total=0,unfinished=0;
  for(const a of domains){wins[a]={};played[a]={};for(const b of domains){wins[a][b]=0;played[a][b]=0;}}
  for(const a of domains)for(const b of domains)for(let g=0;g<games;g++){
   const r=duel(cards,a,b,seed*1000003+domains.indexOf(a)*7919+domains.indexOf(b)*104729+g);
-  total++;rounds+=r.rounds;if(!r.finished)unfinished++;
+  total++;rounds+=r.rounds;
   if(a!==b){played[a][b]++;played[b][a]++;}
+  if(!r.finished){unfinished++;continue;}
   if(r.winner==='draw'){draws++;continue;}
   decided++;if(r.winner===0)firstSeatWins++;
   if(a!==b)wins[r.winner===0?a:b][r.winner===0?b:a]++;
@@ -68,6 +86,8 @@ export function report(r){
 }
 
 if(import.meta.url===pathToFileURL(process.argv[1]).href){
- const games=Number(process.argv[2]||50),seed=Number(process.argv[3]||1);
- console.log(report(simulate(catalog(),games,seed)));
+ let args;
+ try{args=parseArgs(process.argv.slice(2));}
+ catch(e){console.error(e.message+'\nUsage: node tools/balance-sim.mjs [gamesPerOrderedPairing=50] [seed=1]');process.exit(2);}
+ console.log(report(simulate(catalog(),args.games,args.seed)));
 }
