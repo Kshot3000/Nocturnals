@@ -1,4 +1,5 @@
 import {findCards} from './codex.js';
+import {encodeDeck,decodeDeck} from './deck-code.js';
 import {game,supported,starter,validateDeck,deckWeight,freeStarters,gods,cardPatron,trainingHint} from './engine.js';
 import {createAcademyVoice} from './academy-voice.js';
 import {cardArtNode,renderRelics,showCard} from './card-art.js';
@@ -238,6 +239,27 @@ $('deckLoad').onclick=()=>{
   deckRender();
   $('deckMessage').textContent='Loaded your saved '+deckDomain+' deck.';
  }catch{$('deckMessage').textContent='Could not load this deck. Your draft is unchanged.';}
+};
+$('deckCopy').onclick=async()=>{
+ try{
+  const code=encodeDeck(cards,deckDomain,deckDraft);
+  $('deckCode').value=code;
+  $('deckCode').select();
+  try{await navigator.clipboard.writeText(code);$('deckMessage').textContent='Deck code copied. Anyone can paste it into their Deck Forge.';}
+  catch{$('deckMessage').textContent='Deck code ready in the box above. Copy it to share.';}
+ }catch(e){$('deckMessage').textContent='Finish a legal 30-slot deck before sharing: '+e.message;}
+};
+$('deckImport').onclick=()=>{
+ try{
+  const {domain,ids}=decodeDeck(cards,$('deckCode').value);
+  deckDomain=domain;
+  $('deckDomain').value=domain;
+  $('deckSearch').value='';
+  $('ownedOnly').checked=false;
+  deckDraft=ids;
+  deckRender();
+  $('deckMessage').textContent='Imported a '+domain+' deck. Save it to keep it on this device.';
+ }catch(e){$('deckMessage').textContent='Could not import: '+e.message;}
 };
 $('deckApply').onclick=()=>{
  try{
