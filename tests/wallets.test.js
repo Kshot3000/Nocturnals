@@ -7,8 +7,8 @@ assert.throws(()=>decodeCardanoBalance(value+'00'));
 // Test-network registry. Mainnet-tagged assets carry the same ids as the testnet
 // ones on purpose: they must never match, even when the wallet balance contains them.
 const registry={assets:[{chain:'cardano',network:'preprod',policyId:policy,assetNameHex:asset},{chain:'cardano',network:'mainnet',policyId:policy,assetNameHex:asset},{chain:'midnight',network:'preview',color:'aa',shielded:true},{chain:'midnight',network:'mainnet',color:'aa',shielded:true}]};
-// Cardano: CIP-30 testnet (networkId 0) reads inventory; mainnet is refused.
-assert.equal((await inventory({chain:'cardano',w:{enable:async()=>({getNetworkId:async()=>0,getBalance:async()=>value})}},registry)).length,1);
+// Cardano: a CIP-142 Preprod wallet reads its Preprod inventory; mainnet is refused.
+assert.equal((await inventory({chain:'cardano',w:{enable:async()=>({getNetworkId:async()=>0,getBalance:async()=>value,cip142:{getNetworkMagic:async()=>CARDANO_MAGIC.preprod}})}},registry)).length,1);
 await assert.rejects(()=>inventory({chain:'cardano',w:{enable:async()=>({getNetworkId:async()=>1,getBalance:async()=>value})}},registry),/test-network only/);
 // Midnight: preview is the default target; a mainnet-configured wallet is refused.
 assert.equal((await inventory({chain:'midnight',w:{connect:async n=>{assert.equal(n,'preview');return {getConfiguration:async()=>({networkId:'preview'}),getConnectionStatus:async()=>({status:'connected',networkId:'preview'}),getShieldedBalances:async()=>({aa:1n}),getUnshieldedBalances:async()=>({})};}}},registry)).length,1);
@@ -39,3 +39,23 @@ assert.equal((await connectWallet({chain:'midnight',w:{connect:async n=>{assert.
 await assert.rejects(()=>connectWallet({chain:'midnight',w:{connect:async()=>({getConfiguration:async()=>({networkId:'preview'})})}},'preprod'),/test-network only/);
 assert.deepEqual(MIDNIGHT_TESTNETS,['preview','preprod']);
 console.log('CIP-142 and Midnight preprod fixtures passed');
+
+// Exact-network matching on read: the same policy/asset id on another test
+// network is a different asset, so a Preview wallet never matches a
+// Preprod-tagged entry, an unknown/custom magic is refused rather than
+// guessed, and a wallet switched since connect must reconnect.
+assert.equal((await inventory({chain:'cardano',w:{enable:async()=>cip142(CARDANO_MAGIC.preview)}},registry)).length,0);
+await assert.rejects(()=>connectWallet({chain:'cardano',w:{enable:async()=>cip142(999)}}),/test-network only/);
+let magic=CARDANO_MAGIC.preprod;
+const switching=await connectWallet({chain:'cardano',w:{enable:async()=>({getNetworkId:async()=>0,getBalance:async()=>value,cip142:{getNetworkMagic:async()=>magic}})}});
+magic=CARDANO_MAGIC.preview;
+await assert.rejects(()=>readInventory(switching,registry),/Reconnect your Cardano preprod/);
+// A wallet without CIP-142 cannot prove Preprod vs Preview, so the generic
+// testnet class matches testnet-tagged assets only.
+const generic={chain:'cardano',w:{enable:async()=>({getNetworkId:async()=>0,getBalance:async()=>value})}};
+assert.equal((await inventory(generic,registry)).length,0);
+assert.equal((await inventory(generic,{assets:[{chain:'cardano',network:'testnet',policyId:policy,assetNameHex:asset}]})).length,1);
+// The read side refuses a mainnet session on either chain, however it was built.
+await assert.rejects(()=>readInventory({chain:'midnight',network:'mainnet',api:{getConnectionStatus:async()=>({status:'connected',networkId:'mainnet'}),getShieldedBalances:async()=>({aa:1n}),getUnshieldedBalances:async()=>({})}},registry),/test-network only/);
+await assert.rejects(()=>readInventory({chain:'cardano',network:'mainnet',api:{getNetworkId:async()=>0,getBalance:async()=>value}},registry),/test-network only/);
+console.log('Exact-network read fixtures passed');

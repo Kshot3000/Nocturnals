@@ -27,16 +27,24 @@ export const CARDANO_MAGIC={mainnet:764824073,preprod:1,preview:2};
 // Midnight DApp Connector v4 network ids. Only 'mainnet' is connector-standard; Lace and the SDK use
 // 'preview'/'preprod' (docs.midnight.network). Preview is the Nocturnals target.
 export const MIDNIGHT_TESTNETS=['preview','preprod'];
+export const CARDANO_TESTNETS=['preprod','preview','testnet'];
+// The wallet's current Cardano test network, checked on connect and on every read:
+// CIP-30 must say testnet, and a CIP-142 magic, when exposed, must name Preprod or
+// Preview exactly — mainnet and unknown/custom magics are refused, never guessed.
+async function cardanoNetwork(api){
+ if(await api.getNetworkId()!==0)throw Error('Nocturnals is test-network only. Switch your Cardano wallet to Testnet (Preprod or Preview) in its settings.');
+ if(api.cip142&&typeof api.cip142.getNetworkMagic==='function'){
+  let magic;try{magic=await api.cip142.getNetworkMagic();}catch(e){return 'testnet';}
+  if(magic===CARDANO_MAGIC.preprod)return 'preprod';
+  if(magic===CARDANO_MAGIC.preview)return 'preview';
+  throw Error('Nocturnals is test-network only. Your Cardano wallet reports network magic '+magic+'; switch it to Preprod or Preview.');
+ }
+ return 'testnet';
+}
 export async function connectWallet(wallet,target){
  if(wallet.chain==='cardano'){
   let api;try{api=await wallet.w.enable({extensions:[{cip:142}]});}catch(e){api=await wallet.w.enable();}
-  if(await api.getNetworkId()!==0)throw Error('Nocturnals is test-network only. Switch your Cardano wallet to Testnet (Preprod or Preview) in its settings.');
-  let network='testnet';
-  try{if(api.cip142&&typeof api.cip142.getNetworkMagic==='function'){
-   const magic=await api.cip142.getNetworkMagic();
-   network=magic===CARDANO_MAGIC.preprod?'preprod':magic===CARDANO_MAGIC.preview?'preview':magic===CARDANO_MAGIC.mainnet?'mainnet':'custom';
-   if(network==='mainnet')throw Error('Nocturnals is test-network only. Your Cardano wallet reports mainnet magic; switch it to Testnet.');
-  }}catch(e){if(/test-network only/.test(e.message))throw e;}
+  const network=await cardanoNetwork(api);
   if(target&&target!=='testnet'&&network!==target)throw Error('Your Cardano wallet is on '+network+'; Nocturnals targets '+target+' test networks.');
   return {chain:wallet.chain,api,name:wallet.name,network};
  }
@@ -53,10 +61,18 @@ export async function connectWallet(wallet,target){
 export async function readInventory(session,registry){
  const {chain,api,network}=session,results=[];
  if(chain==='cardano'){
-  if(await api.getNetworkId()!==0)throw Error('Nocturnals is test-network only. Switch your Cardano wallet to Testnet (Preprod or Preview) in its settings.');
+  // Re-check the live network, not just the session label: a wallet switched
+  // Preprod<->Preview since connect must reconnect, and assets match the exact
+  // network only (a generic 'testnet' wallet cannot prove Preprod vs Preview,
+  // so it matches testnet-tagged assets only).
+  const current=await cardanoNetwork(api);
+  if(current!=='testnet'&&network&&network!=='testnet'&&current!==network)throw Error('Reconnect your Cardano '+network+' wallet (it now reports '+current+')');
+  const effective=current!=='testnet'?current:network||'testnet';
+  if(!CARDANO_TESTNETS.includes(effective))throw Error('Nocturnals is test-network only. Reconnect your Cardano wallet on Preprod or Preview.');
   const balance=decodeCardanoBalance(await api.getBalance());
-  for(const a of registry.assets)if(a.chain==='cardano'&&a.network!=='mainnet'&&balance.get(a.policyId+a.assetNameHex)===1n)results.push(a);
+  for(const a of registry.assets)if(a.chain==='cardano'&&a.network===effective&&balance.get(a.policyId+a.assetNameHex)===1n)results.push(a);
  }else if(chain==='midnight'){
+  if(!MIDNIGHT_TESTNETS.includes(network))throw Error('Nocturnals is test-network only. Reconnect your Midnight wallet on Preview.');
   const status=await api.getConnectionStatus();
   if(status.status!=='connected'||status.networkId!==network)throw Error('Reconnect your Midnight '+network+' wallet');
   const shielded=await api.getShieldedBalances(),unshielded=await api.getUnshieldedBalances();
