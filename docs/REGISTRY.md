@@ -21,7 +21,7 @@ Chain-agnostic fields (the marketplace reads these regardless of chain):
 | `kind` | yes | open vocabulary string — `card`, `art`, `pack`, … the marketplace needs NFTs of all kinds; the validator does not constrain it |
 | `cardId` | no | catalog card-type linkage (e.g. `FN-033`). The marketplace preview (app.js) matches registry assets against catalog cards via `a.cardId === card.id`. Card-type assets set it; NFTs of all kinds may omit it. Non-empty string when present; prefixes vary per set, so no format is hardcoded and there is no offline referential-integrity check. |
 | `chain` | yes | `cardano` \| `midnight` |
-| `network` | yes | `preprod` \| `preview` \| `testnet` — test-network tags only while Kyle's gate (issue #13) is in force; `mainnet` is rejected |
+| `network` | yes | Cardano: `preprod` \| `preview` \| `testnet` (generic CIP-30 class); Midnight: `preview` \| `preprod` only — the tags the read side can actually match. Test-network tags only while Kyle's gate (issue #13) is in force; `mainnet` is rejected |
 | `serial` | no | 6-digit string; `000000` reserved (tools/cardano-metadata.mjs convention); globally unique — **one serial belongs to one chain**, no mirrored duplicates, no bridge promise |
 | `name` | no | display name |
 | `art.uri` | no | non-empty string (e.g. `ipfs://CID` or a repo URL) |
@@ -29,12 +29,13 @@ Chain-agnostic fields (the marketplace reads these regardless of chain):
 Chain-specific identity — exactly what `ownership/wallets.mjs` `readInventory()`
 matches against wallet balances:
 
-- **Cardano**: `policyId` (56 hex characters) + `assetNameHex` (2–64 hex
+- **Cardano**: `policyId` (56 lowercase hex characters) + `assetNameHex` (2–64 lowercase hex
   characters, even length — CIP-67 asset name ≤ 32 bytes). Balance keys are
   `policyId + assetNameHex`.
-- **Midnight**: `color` (2–64 hex characters, even length — one unique token
+- **Midnight**: `color` (2–64 lowercase hex characters, even length — one unique token
   color per copy) + `shielded` (boolean; selects shielded vs unshielded
-  balances).
+  balances). Hex is lowercase-only because `readInventory()` matches exact
+  lowercase wallet balance keys — an uppercase identity would never read back.
 
 ## Validator
 

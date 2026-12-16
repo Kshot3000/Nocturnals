@@ -47,12 +47,23 @@ assert.match(validateRegistry({version:REGISTRY_VERSION,assets:[mk(),{id:'NFT-9-
 assert.match(validateRegistry({version:REGISTRY_VERSION,assets:[mk(),mk({id:'FN-033-000009',serial:'000009'})]})[0],/duplicate cardano identity/);
 assert.match(validateRegistry({version:REGISTRY_VERSION,assets:[
  {id:'NFT-1-000001',kind:'art',chain:'midnight',network:'preview',serial:'000001',color:'aa',shielded:true},
- {id:'NFT-2-000002',kind:'art',chain:'midnight',network:'preview',serial:'000002',color:'AA',shielded:false},
+ {id:'NFT-2-000002',kind:'art',chain:'midnight',network:'preview',serial:'000002',color:'aa',shielded:false},
 ]})[0],/duplicate midnight color/);
 
+// Chain/network combos the read side cannot match are rejected: 'testnet' is a
+// Cardano-only CIP-30 class (wallets.mjs Midnight sessions are preview/preprod).
+assert.match(validateRegistry({version:REGISTRY_VERSION,assets:[{id:'x',kind:'art',chain:'midnight',network:'testnet',color:'aa',shielded:true}]})[0],/network must be one of preview\|preprod for midnight/);
+assert.deepEqual(validateRegistry({version:REGISTRY_VERSION,assets:[{id:'x',kind:'art',chain:'midnight',network:'preprod',color:'aa',shielded:true}]}),[]);
+
+// Uppercase hex is rejected: readInventory() matches exact lowercase balance keys,
+// so an uppercase identity would validate yet never be read back as owned.
+assert.match(validateRegistry({version:REGISTRY_VERSION,assets:[mk({policyId:policy.toUpperCase()})]})[0],/lowercase hex/);
+assert.match(validateRegistry({version:REGISTRY_VERSION,assets:[mk({assetNameHex:'ABCD'})]})[0],/lowercase hex/);
+assert.match(validateRegistry({version:REGISTRY_VERSION,assets:[{id:'x',kind:'art',chain:'midnight',network:'preview',color:'AA',shielded:true}]})[0],/lowercase hex/);
+
 // Malformed chain identities are rejected.
-assert.match(validateRegistry({version:REGISTRY_VERSION,assets:[mk({policyId:'zz'})]})[0],/56 hex/);
-assert.match(validateRegistry({version:REGISTRY_VERSION,assets:[mk({policyId:policy.slice(0,55)})]})[0],/56 hex/);
+assert.match(validateRegistry({version:REGISTRY_VERSION,assets:[mk({policyId:'zz'})]})[0],/56 lowercase hex/);
+assert.match(validateRegistry({version:REGISTRY_VERSION,assets:[mk({policyId:policy.slice(0,55)})]})[0],/56 lowercase hex/);
 assert.match(validateRegistry({version:REGISTRY_VERSION,assets:[mk({assetNameHex:''})]})[0],/assetNameHex/);
 assert.match(validateRegistry({version:REGISTRY_VERSION,assets:[mk({assetNameHex:'abc'})]})[0],/assetNameHex/); // odd length
 assert.match(validateRegistry({version:REGISTRY_VERSION,assets:[mk({assetNameHex:'ab'.repeat(33)})]})[0],/assetNameHex/); // > 32 bytes

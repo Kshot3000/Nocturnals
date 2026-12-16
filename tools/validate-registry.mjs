@@ -11,7 +11,13 @@ export const CHAINS = ['cardano', 'midnight'];
 // Test-network tags allowed while the testnet-only gate is in force. 'testnet' is the
 // generic CIP-30 class used when a wallet cannot name Preprod vs Preview (CIP-142).
 export const NETWORKS = ['preprod', 'preview', 'testnet'];
-const HEX = /^[0-9a-fA-F]+$/;
+// Per-chain tags the read side (ownership/wallets.mjs) can actually match:
+// 'testnet' is a Cardano-only CIP-30 class; Midnight sessions are preview/preprod,
+// so a Midnight 'testnet' asset could never be read back.
+export const CHAIN_NETWORKS = {cardano: NETWORKS, midnight: ['preview', 'preprod']};
+// Lowercase only: readInventory() looks balances up by exact key and wallet/CBOR
+// hex keys are lowercase, so an uppercase identity would validate yet never match.
+const HEX = /^[0-9a-f]+$/;
 const SERIAL = /^\d{6}$/;
 
 // Chain-identity keys readInventory() matches against wallet balances:
@@ -43,8 +49,8 @@ export function validateRegistry(registry) {
     // prefixes vary per set (FN-, AW-, …) — with no offline referential-integrity check.
     if (a.cardId !== undefined && (typeof a.cardId !== 'string' || !a.cardId.trim())) return at('cardId must be a non-empty string when present');
     if (!CHAINS.includes(a.chain)) return at('chain must be one of ' + CHAINS.join('|') + ', got ' + JSON.stringify(a.chain));
-    if (!NETWORKS.includes(a.network)) {
-      return at('network must be one of ' + NETWORKS.join('|') + ' (test-network only while the gate is in force), got ' + JSON.stringify(a.network));
+    if (!CHAIN_NETWORKS[a.chain].includes(a.network)) {
+      return at('network must be one of ' + CHAIN_NETWORKS[a.chain].join('|') + ' for ' + a.chain + ' (test-network only while the gate is in force), got ' + JSON.stringify(a.network));
     }
     if (a.serial !== undefined) {
       if (typeof a.serial !== 'string' || !SERIAL.test(a.serial)) return at('serial must be a 6-digit string (tools/cardano-metadata.mjs convention)');
@@ -62,17 +68,17 @@ export function validateRegistry(registry) {
     // Chain-specific identity
     if (a.chain === 'cardano') {
       if (typeof a.policyId !== 'string' || !HEX.test(a.policyId) || a.policyId.length !== 56) {
-        return at('cardano policyId must be 56 hex characters');
+        return at('cardano policyId must be 56 lowercase hex characters');
       }
       if (typeof a.assetNameHex !== 'string' || !HEX.test(a.assetNameHex) || a.assetNameHex.length === 0 || a.assetNameHex.length > 64 || a.assetNameHex.length % 2) {
-        return at('cardano assetNameHex must be 2–64 hex characters (CIP-67 asset name ≤ 32 bytes), even length');
+        return at('cardano assetNameHex must be 2–64 lowercase hex characters (CIP-67 asset name ≤ 32 bytes), even length');
       }
       const key = a.policyId.toLowerCase() + a.assetNameHex.toLowerCase();
       if (cardanoIds.has(key)) return at('duplicate cardano identity policyId+assetNameHex "' + key + '" — one copy per asset');
       cardanoIds.add(key);
     } else {
       if (typeof a.color !== 'string' || !HEX.test(a.color) || a.color.length === 0 || a.color.length > 64 || a.color.length % 2) {
-        return at('midnight color must be 2–64 hex characters, even length');
+        return at('midnight color must be 2–64 lowercase hex characters, even length');
       }
       if (typeof a.shielded !== 'boolean') return at('midnight shielded flag must be a boolean');
       const key = a.color.toLowerCase();
