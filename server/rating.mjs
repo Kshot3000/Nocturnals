@@ -1,6 +1,8 @@
 // Glicko-2 skill estimate (Glickman, "Example of the Glicko-2 system", 2013).
-// Pure functions, no I/O. This is a casual skill estimate, not a ranked ladder:
-// whether ranked play launches with ALPHA-1 is still an open question (SPEC-1 §13.5).
+// Pure functions, no I/O. This is a hidden skill estimate shown on the guest
+// profile; it sits beside the visible Night Ladder rank (ladder.js, #15) and
+// never changes tiers, points or rewards. It moves on every guest-vs-guest
+// result, casual or ranked, so it settles faster than ranked points do.
 const SCALE=173.7178;
 export const DEFAULT_RATING=Object.freeze({rating:1500,rd:350,volatility:0.06});
 export const RATING_LIMITS=Object.freeze({tau:0.5,minRd:30,maxRd:350,provisionalRd:110,epsilon:1e-6});

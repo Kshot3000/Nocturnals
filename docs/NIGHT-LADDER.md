@@ -21,6 +21,14 @@ persistence in `server/ladder.mjs` (same SQLite file as guest profiles).
 - **Seasons** are calendar months (UTC). A new season starts at the bottom of
   the tier below where you finished. A public top-20 shows the season leaders.
 
+## Skill estimate (Glicko-2)
+Separate from the visible rank, every finished duel between two guest
+profiles (casual or ranked) updates a hidden Glicko-2 rating in
+`server/rating.mjs`, shown as `skill` on the profile stats. It never changes
+tiers, points or rewards. Today the queue pairs the first waiting player, so
+the estimate is not yet used for matchmaking; once queues are deep enough to
+wait for a better pairing, it is the natural tiebreak inside a rank band.
+
 ## Daily (resets 00:00 UTC)
 - **Daily wins** (any online duel between profiles): 1st win +100 XP, 3rd
   +150, 5th +250.
