@@ -43,7 +43,9 @@ const tokens=p=>p.board.filter(m=>m?.token);
 function snapshot(p,e,watch){
   return {php:p.hp,ehp:e.hp,hand:p.hand.length,
     foe:watch.foe&&{hp:watch.foe.hp,atk:watch.foe.atk,stalk:watch.foe.stalk},
+    foe2:watch.foe2&&{hp:watch.foe2.hp,stalk:watch.foe2.stalk},
     ally:watch.ally&&{hp:watch.ally.hp,armour:watch.ally.armour,atk:watch.ally.atk},
+    ally2:watch.ally2&&{hp:watch.ally2.hp,armour:watch.ally2.armour,atk:watch.ally2.atk},
     self:watch.self&&{atk:watch.self.atk},tokens:tokens(p).length};
 }
 function expect(c,f,b,p,e,watch,extra={}){
@@ -56,13 +58,23 @@ function expect(c,f,b,p,e,watch,extra={}){
     case 'drain':assert.equal(e.hp,ehp-n,name);assert.equal(p.hp,Math.min(30,php+n),name);break;
     case 'draw':assert.equal(p.hand.length,hand+n,name);if(f.selfDamage)assert.equal(p.hp,php-f.selfDamage,name);break;
     case 'heal':assert.equal(p.hp,Math.min(30,php+n),name);break;
-    case 'mend':assert.equal(watch.ally.hp,Math.min(max(watch.ally),b.ally.hp+n),name);break;
+    case 'mend':
+      assert.equal(watch.ally.hp,Math.min(max(watch.ally),b.ally.hp+n),name);
+      assert.equal(watch.ally2.hp,Math.min(max(watch.ally2),b.ally2.hp+n),name+' mends every friendly monster');break;
     case 'weaken':assert.equal(watch.foe.atk,Math.max(0,b.foe.atk-n),name);break;
-    case 'sweep':assert.equal(watch.foe.hp,foeHp-n,name);break;
+    case 'sweep':
+      assert.equal(watch.foe.hp,foeHp-n,name);
+      assert.equal(watch.foe2.hp,b.foe2.hp-n,name+' hits every enemy monster, hidden included');break;
     case 'grow':assert.equal(watch.self.atk,b.self.atk+n,name);break;
-    case 'fortify':assert.ok(watch.ally.armour>=n,name);break;
-    case 'reveal':assert.equal(watch.foe.stalk,false,name);break;
-    case 'rally':assert.equal(watch.ally.atk,b.ally.atk+f.attack,name);break;
+    case 'fortify':
+      assert.equal(watch.ally.armour,n,name);
+      assert.equal(watch.ally2.armour,n,name+' armours every friendly monster');break;
+    case 'reveal':
+      assert.equal(watch.foe.stalk,false,name);
+      assert.equal(watch.foe2.stalk,false,name+' reveals every enemy monster');break;
+    case 'rally':
+      assert.equal(watch.ally.atk,b.ally.atk+f.attack,name);
+      assert.equal(watch.ally2.atk,b.ally2.atk+f.attack,name+' rallies every friendly monster');break;
     case 'spawn':{
       const t=tokens(p);assert.equal(t.length,b.tokens+1,name);const k=t.at(-1);
       assert.equal(k.card.name,f.token.name,name);assert.equal(k.atk,f.token.attack,name);assert.equal(k.hp,f.token.health,name);
@@ -72,11 +84,17 @@ function expect(c,f,b,p,e,watch,extra={}){
   }
 }
 // The board each trigger needs to show its effect: one visible enemy (hidden
-// for reveal), one wounded ally, room for a token.
+// for reveal), one wounded ally, room for a token. Effects whose text says
+// every/each get a second unit on that side, so a first-unit-only regression
+// cannot pass; the second enemy is hidden, because sweeps and reveals are
+// not random targets and Stalk does not spare it.
 function setup(f,p,e){
   const foe=tough({atk:3,stalk:f.do==='reveal'});e.board[0]=foe;
   const ally=unit(wraith,{hp:1,ready:false});p.board[4]=ally;
-  return {foe,ally};
+  const watch={foe,ally};
+  if(['sweep','reveal'].includes(f.do)){watch.foe2=tough({atk:3,stalk:true});e.board[1]=watch.foe2;}
+  if(['mend','fortify','rally'].includes(f.do)){watch.ally2=unit(wraith,{hp:1,ready:false});p.board[3]=watch.ally2;}
+  return watch;
 }
 
 let checked=0;
@@ -114,10 +132,10 @@ for(const c of effectCards){
       const dealt=d.attackValue(0,0);
       assert.ok(d.attack(0,-1),c.id+' attacks the Nightcaller');
       expect(c,f,b,p,e,watch,{heroDamage:dealt,heal:has(self,'Drain')?dealt:0});
-    }
+    }else assert.fail(c.id+' has an unknown monster trigger: '+when);
   }else if(c.type==='Relic'){
     dawnChecks.push(c);checked++;continue;
-  }else{
+  }else if(c.type==='Rite'||c.type==='Nightmare'){
     // Rites and Nightmares: cast from hand with every legal choice tried
     // once on a fresh table.
     const run=pickOption=>{
@@ -149,7 +167,11 @@ for(const c of effectCards){
         break;
       }
       case 'buff':{const t=run(o=>o.side===0);cast(t);assert.equal(t.ally.atk,3+f.attack,name);t.d.end();assert.equal(t.ally.atk,3,name+' wears off');break;}
-      case 'rally':{const t=run(()=>true);cast(t);assert.equal(t.ally.atk,3+f.attack,name);t.d.end();assert.equal(t.ally.atk,3,name+' wears off');break;}
+      case 'rally':{
+        const t=run(()=>true);const second=unit(wraith);t.p.board[1]=second;cast(t);
+        assert.equal(t.ally.atk,3+f.attack,name);assert.equal(second.atk,3+f.attack,name+' rallies every friendly monster');
+        t.d.end();assert.equal(t.ally.atk,3,name+' wears off');assert.equal(second.atk,3,name+' wears off for every monster');break;
+      }
       case 'mend':{const t=run(o=>o.side===0);cast(t);assert.equal(t.ally.hp,Math.min(3,1+n),name);break;}
       case 'armour':{
         const t=run(o=>o.side===0);cast(t);assert.equal(t.ally.armour,n,name);
@@ -165,7 +187,9 @@ for(const c of effectCards){
       case 'heal':{const t=run(()=>true);cast(t);assert.equal(t.p.hp,Math.min(30,20+n),name);break;}
       case 'drain':{const t=run(()=>true);cast(t);assert.equal(t.e.hp,25-n,name);assert.equal(t.p.hp,Math.min(30,20+n),name);break;}
       case 'sweep':{
-        const t=run(()=>true);cast(t);assert.equal(t.foe.hp,20-n,name);
+        const t=run(()=>true);t.cheap.stalk=true;cast(t);assert.equal(t.foe.hp,20-n,name);
+        assert.equal(t.cheap.hp,3-n,name+' hits every enemy monster, hidden included');
+        assert.equal(t.e.board[1],n>=3?null:t.cheap,name+' removes a swept monster at 0 Health');
         if(f.side==='all')assert.equal(t.p.board[0],n>=1?null:t.ally,name+' hits your own');
         else assert.equal(t.p.board[0],t.ally,name+' spares your own');
         break;
@@ -173,7 +197,7 @@ for(const c of effectCards){
       case 'raise':{const t=run(o=>o.target===0);cast(t);assert.deepEqual(t.p.hand.map(x=>x.id),['FN-020'],name);assert.equal(t.p.discard.includes(byId('FN-020')),false,name);break;}
       default:assert.fail('no check for '+name);
     }
-  }
+  }else assert.fail(c.id+' has an unknown card type: '+c.type);
   checked++;
 }
 
