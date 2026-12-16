@@ -5,11 +5,14 @@ import {renderLadder,describeResult} from './ladder-ui.js';
 const $=id=>document.getElementById(id);
 const btn=(text,fn,kind='btn btn-ghost')=>{const b=document.createElement('button');b.className=kind;b.textContent=text;b.onclick=fn;return b;};
 for(const d of domains){const o=document.createElement('option');o.value=d;o.textContent=gods[d].name;$('faction').append(o);}
+let backoffUntil=0; // set from an api-bucket 429's Retry-After; a profile/create-only limit must not stall background polls
 let session=null,state=null,busy=false,pending=null,timer=null,queueTicket=null,queueTimer=null,queueBusy=false,clockOffset=0,clockTimer=null,profile=null;
 const msg=t=>$('notice').textContent=t;
 async function request(path,body,auth=session?.token,base='./api/rooms'){
  const res=await fetch(base+path,{method:body===undefined?'GET':'POST',headers:{...(body===undefined?{}:{'content-type':'application/json'}),...(auth?{authorization:'Bearer '+auth}:{})},...(body===undefined?{}:{body:JSON.stringify(body)}),cache:'no-store'});
- let data;try{data=await res.json();}catch{throw Error('Multiplayer server unavailable on this host.');}if(!res.ok)throw Error(data.error||'Request failed');return data;
+ let data;try{data=await res.json();}catch{throw Error('Multiplayer server unavailable on this host.');}
+ if(res.status===429){const wait=Math.min(120,Math.max(1,Number(res.headers.get('retry-after'))||Number(data.retryAfter)||5));if(!Array.isArray(data.limited)||data.limited.includes('api'))backoffUntil=Date.now()+Math.min(wait,Number(data.bucketRetryAfter?.api)||wait)*1000;throw Error((data.error||'Too many requests')+' · try again in '+wait+'s');}
+ if(!res.ok)throw Error(data.error||'Request failed');return data;
 }
 let library=[];
 let savedIds=null;
@@ -86,14 +89,14 @@ function updateClock(){
 const feel=createFeel();let lastSeq=null;
 function show(next){const before=feel.capture(),events=next.events||[],top=events.at(-1)?.seq??0;if(lastSeq!==null&&top<lastSeq)lastSeq=0;const fresh=lastSeq===null?[]:events.filter(e=>e.seq>lastSeq);lastSeq=top;resetView();state=next;render();if(fresh.length)feel.play(fresh,before,{you:next.seat,names:(next.players||[]).map(x=>x.god.name)});}
 function open(value){lastSeq=null;resetView();storeSession(value);$('lobby').hidden=true;$('match').hidden=false;$('roomLabel').textContent='Room '+session.room;refresh();clearInterval(timer);timer=setInterval(refresh,1500);clearInterval(clockTimer);clockTimer=setInterval(updateClock,250);}
-async function refresh(){if(!session||busy)return;const current=session;try{const next=await request('/'+session.room+'/state');if(current!==session||busy)return;if(!state||next.revision>state.revision)show(next);syncClock(next);msg('');}catch(e){if(current===session)msg(e.message+' · reconnecting');}}
+async function refresh(){if(!session||busy||Date.now()<backoffUntil)return;const current=session;try{const next=await request('/'+session.room+'/state');if(current!==session||busy)return;if(!state||next.revision>state.revision)show(next);syncClock(next);msg('');}catch(e){if(current===session)msg(e.message+' · reconnecting');}}
 async function act(type,args={}){if(!session||!state||busy)return;busy=true;const current=session;try{const next=await request('/'+session.room+'/action',{revision:state.revision,type,...args});if(current===session){show(next);syncClock(next);msg('');}}catch(e){msg(e.message);}finally{busy=false;refresh();}}
 async function enter(join){if(busy)return;busy=true;try{const code=$('room').value.trim().toUpperCase();if(join&&!/^[A-F0-9]{12}$/.test(code))throw Error('Enter a valid room code');const result=await request(join?'/'+code+'/join':'',profileBody(),null);busy=false;open(result);}catch(e){msg(e.message);}finally{busy=false;}}
 function queueControls(waiting){for(const id of ['quickMatch','create','join','faction','deckChoice','room'])$(id).disabled=waiting;$('rankedMatch').disabled=waiting||!profile;$('cancelQueue').hidden=!waiting;}
 function rememberQueue(ticket){queueTicket=ticket;try{if(ticket)sessionStorage.setItem('nocturnals-queue',ticket);else sessionStorage.removeItem('nocturnals-queue');}catch{}}
 function stopQueue(){clearInterval(queueTimer);rememberQueue(null);queueControls(false);updateDeck();}
 function matched(match){stopQueue();open(match);}
-async function queuePoll(){if(!queueTicket||queueBusy)return;queueBusy=true;const ticket=queueTicket;try{const q=await request('/status',undefined,ticket,'./api/queue');if(ticket!==queueTicket)return;if(q.match)matched(q.match);else msg('Searching for an opponent…');}catch(e){if(ticket===queueTicket){msg(e.message);if(e.message.includes('expired'))stopQueue();}}finally{queueBusy=false;}}
+async function queuePoll(){if(!queueTicket||queueBusy||Date.now()<backoffUntil)return;queueBusy=true;const ticket=queueTicket;try{const q=await request('/status',undefined,ticket,'./api/queue');if(ticket!==queueTicket)return;if(q.match)matched(q.match);else msg('Searching for an opponent…');}catch(e){if(ticket===queueTicket){msg(e.message);if(e.message.includes('expired'))stopQueue();}}finally{queueBusy=false;}}
 async function findMatch(ranked){if(queueBusy||session)return;queueBusy=true;queueControls(true);try{const q=await request('',{...profileBody(),...(ranked?{ranked:true}:{})},null,'./api/queue');rememberQueue(q.ticket);if(q.match)matched(q.match);else{msg((ranked?'Searching for a ranked opponent…':'Searching for a casual opponent…'));queueTimer=setInterval(queuePoll,1500);}}catch(e){stopQueue();msg(e.message);}finally{queueBusy=false;}}
 $('quickMatch').onclick=()=>findMatch(false);
 {const ranked=btn('Find ranked match',()=>findMatch(true),'btn btn-blood');ranked.id='rankedMatch';ranked.disabled=true;ranked.title='Create a free guest profile to play ranked';$('quickMatch').after(ranked);}
