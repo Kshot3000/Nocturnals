@@ -2,17 +2,23 @@
 
 **A dark trading card game on Midnight.**
 
-Collect monsters that were never meant to be found. Bond with them under a
-blood moon. Then take them into battle — in a strategic, deck-based TCG where
-you truly own every card in your collection.
+Collect monsters, evolve them under the Moonwheel, and duel for what remains of
+the dark. **Start with six free 30-card decks. No wallet, account, or purchase
+is required for story or practice play.**
 
-> Dark-twist monster collecting in the spirit of the classics, strategic
-> card combat in the style of modern on-chain TCGs, and private, provable
-> ownership powered by [Midnight](https://midnight.network).
+## Start playing
 
-![Status](https://img.shields.io/badge/status-design%20spec%20v0.1-purple)
-![Network](https://img.shields.io/badge/network-Midnight-black)
-![License](https://img.shields.io/badge/license-Apache--2.0-blue)
+1. Open the [browser playtest](https://kshot3000.github.io/Nocturnals/#campaign).
+   In **The Missing Hour**, pick a free starter and select **Play chapter**.
+2. For a rules walkthrough, choose **Start voiced training** at the Battle Table.
+   The written guide works without a speech voice.
+3. To play a friend, run the [development match server](#private-online-duels--development-server).
+   The static site cannot host multiplayer by itself.
+
+**Current scope:** 600 duel-enabled cards in the development catalog. The
+444 later-wave cards have placeholder domain sigils; unique illustrations
+and competitive balance are still in progress. Checkout is disabled and native
+Windows/Android builds are not device-verified.
 
 ---
 
@@ -41,10 +47,6 @@ Nightcallers for dominion over what remains of the dark.
   Frenzy decide battles — not just raw stats.
 - **Evolution in battle:** a monster played as a Spawn can ascend to its
   Stalker form, and — under the right conditions — its **Dreadform**.
-- **True ownership:** your cards are yours on Midnight. Your collection,
-  your deck lists, and your trades can stay private while ownership and
-  match fairness remain provable.
-
 Full rules: **[SPEC-1 — Game Design Document](docs/SPEC-1.md)**
 
 Creative continuity: **[VISUAL-HANDOFF — original design and artwork checkpoint](docs/VISUAL-HANDOFF.md)** · **[ROADMAP — master development plan](docs/ROADMAP.md)**.
@@ -60,47 +62,20 @@ Creative continuity: **[VISUAL-HANDOFF — original design and artwork checkpoin
 | **Stormhowl** | Lightning, wailing wind, omen birds | Tempo, direct damage, evasion |
 | **Ironcrypt** | Relics, tomb-tech, bound machines | Guard, armour, structure synergy |
 
-## Built on Midnight
+## Blockchain scope
 
-Midnight's programmable privacy is not a bolt-on here — it is the point:
-
-- **Owned, not rented** — cards live in the player's wallet, tradable
-  player-to-player.
-- **Private collections** — what you own and what you are bringing to a duel
-  does not have to be public knowledge.
-- **Provable fairness** — deck commitment and shuffle/draw proofs let a
-  match be verified without revealing the deck.
-- **Selective disclosure** — prove you own a card, a full set, or a ranked
-  result without exposing the rest of your account.
-
-All on-chain work starts on test networks. No mainnet deployment and no
-token sale is part of this repository's current scope.
-
-## Project status
-
-| Milestone | State |
-|---|---|
-| **SPEC-1** — Game design document | ✅ Draft v0.1 in this repo |
-| **ART-1** — Art direction, card system, first art | ✅ Draft v0.1 + key art live on the site |
-| **ROADMAP** — Master plan (cards at scale, marketplace, economics) | ✅ Draft v0.1 in this repo |
-| **Website** — with playable battle-table demo | ✅ v1 in this repo (`index.html`) |
-| **DATA-1** — Card schema + starter set data | ✅ 120 cards, validator PASS (`data/first-night.json`) |
-| **PROTO-1** — Playable browser prototype (hot-seat / vs AI) | ⏳ Next — loads DATA-1 directly |
-| **ART-1** — Original monster art direction + starter roster art | ⏳ Planned |
-| **CONTRACT-1** — Midnight ownership contract (test network) | ⏳ Planned |
-| **ALPHA-1** — Closed playtest build | ⏳ Planned |
+Free play does not depend on a chain. The project includes wallet inventory
+viewing and test-network registry work. Production minting, paid checkout,
+and cryptographically verifiable match fairness are not features of the current
+playtest. See [dual-chain plans](docs/DUAL-CHAIN.md).
 
 ## Repository layout
 
-```
-.
-├── README.md          ← you are here
-└── docs/
-    └── SPEC-1.md      ← game design document v0.1
-```
-
-Card data, the prototype, and contracts will land in their own folders as
-their milestones open.
+- `index.html`, `app.js`, `engine.js`: browser game and duel engine.
+- `data/`, `design/`, `art-source/`: card catalog, runtime art and source masters.
+- `online.html`, `server/`: browser multiplayer client and development server.
+- `desktop/`, `android/`: native host projects.
+- `docs/`, `tests/`, `tools/`: design, tests and contributor tools.
 
 ## Original IP notice
 
@@ -115,44 +90,28 @@ Licensed under the [Apache License, Version 2.0](LICENSE).
 Copyright 2026 Kyle Cox (Kshot3000). Contributions are welcome — see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## First Night offline playtest (PROTO-1 foundation)
+## Local playtest and checks
 
-Launch the website locally with `python3 -m http.server 8000`, then open
-`http://localhost:8000`. The same client supports browser play, installation
-as a progressive web app, and Windows/Android native host projects.
+Run `python3 -m http.server 8000` and open
+[localhost:8000](http://localhost:8000) for story, practice, hot-seat and Deck
+Forge. The browser app can cache its assets for offline play after setup.
+Manual workflow builds are unsigned Windows and debug Android artifacts, not
+verified public releases.
 
-- Six legal 30-card monster and selected Rite playtest decks (Gravebloom and Bloodmoon).
-- Solo AI or shared-screen hot-seat, opening mulligan for player one,
-  Moonlight, guard, stealth, frenzy, drain, fatigue, evolution and offerings.
-- Full searchable 120-card codex; unimplemented effects/cards are labeled as
-  collection previews. Prototype uses automatic/random choices for some effects.
-- Windows Electron and Android WebView build recipes in the manually triggered
-  **Offline playtest** workflow. Outputs are unsigned Windows and debug APK
-  artifacts, not public production releases. Neither native build is device-verified.
-- Browser PWA caches the client after a successful first visit. No wallet or
-  Internet connection is required for offline play after setup.
+Use Node 24 and run `npm test` and `python3 tools/validate_cards.py`. To check
+the game in a real browser, run the optional wallet-free campaign and
+two-player reconnect smoke test:
 
-Run `npm test` (100 deterministic full duels) and
-`python3 tools/validate_cards.py`. Remaining work: full card effects, second-player
-mulligan, privacy curtain for hot-seat, deck building, art, balancing, and testnet
-ownership. No real-money or mainnet features are enabled.
+```sh
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+node tools/browser-smoke.mjs
+```
 
-## Deck Forge and commerce development
-
-Build custom 30-card decks and cast nine implemented Rites. Cardano ADA/NIGHT receipt verification has a server-only fixture-tested SQLite foundation; live checkout is disabled. Midnight mainnet NIGHT treasury address is configured; checkout remains disabled pending settlement and fulfillment verification. See docs/DUAL-CHAIN.md.
-
-### Free player access
-
-All six 30-card starter decks are permanently unlocked in the shared client. No wallet, registration, payment or NFT ownership is needed for offline solo or hot-seat play. Paid NFTs are optional collectibles, not a prerequisite for entry. Competitive access and future free deck expansion are product requirements; online competitive play is not yet implemented.
-
-Six free domains: Gravebloom, Bloodmoon, Umbral, Abyssal, Stormhowl and Ironcrypt. Their starter pools include selected implemented monsters and Rites; full faction mechanics and balance remain in playtest.
-
-All six original Nightcaller deities now have named, targetable Moonrites
-based on SPEC-1. Each god unlocks only their Domain plus neutral Moonless
-cards, and the starter and custom deck builder enforce this rule. The AI
-is a baseline opponent, not ranked balance evidence. Every ordered faction matchup is exercised in the engine tests.
-
-The god selection, battle labels and card codex share the same pantheon data. All six gods remain free.
+This starts its own loopback server and uses fresh browser sessions. It checks
+that a campaign duel starts, then swaps Bloodmoon and Umbral between the two
+seats and reloads one client mid-duel. It does not validate public hosting,
+native apps, match balance or a full campaign clear.
 
 ## Nocturnals' signature Moonwheel
 
@@ -178,22 +137,21 @@ Set HOST explicitly for LAN testing. For internet deployment, use HTTPS,
 rate limiting, persistence, operational monitoring, accounts, and abuse
 controls; rooms currently live only in memory and expire after inactivity.
 The second player may replace up to three opening cards during the first
-player's opening turn, until their own first turn begins. Ranked matchmaking,
-secure account recovery and durable cross-device reconnect remain open. Static GitHub Pages and offline
+player's opening turn, until their own first turn begins. Experimental ranked matchmaking requires a guest profile. Secure account
+recovery and durable cross-device reconnect remain open. Static GitHub Pages and offline
 native clients cannot host the match API.
 
 ## 600 cards — The Lantern Fair and Before Dawn
 
 The Lantern Fair (`LF-001`–`LF-120`) and Before Dawn (`BD-001`–`BD-084`) bring
-the catalog to **600 designed cards**. All 444 cards added after Awakening are
-duel-enabled offline, in the Deck Forge and in private multiplayer. Their
-illustrations are still to come. See
+the catalog to **600 designed cards**. All 600 cards are
+duel-enabled offline, in the Deck Forge and in private multiplayer. The 444
+new-wave illustrations are still to come. See
 [docs/LANTERN-FAIR-AND-BEFORE-DAWN.md](docs/LANTERN-FAIR-AND-BEFORE-DAWN.md).
 
 ## The Long Procession — fourth card wave
 
-120 more cards (`LP-001`–`LP-120`) bring the catalog to 396, with 384
-duel-enabled. This wave adds 79 monsters, 27 Rites, 8 Relics and 6
+120 more cards (`LP-001`–`LP-120`) brought the catalog to 396 when that wave landed. This wave adds 79 monsters, 27 Rites, 8 Relics and 6
 Nightmares. It introduces `effects.js`, a small data-driven effect system: a
 card's `effect` field names one generic action (damage, destroy, return,
 buff, rally, mend, armour, Stalk, draw, heal, drain, sweep or raise), and its
@@ -202,8 +160,7 @@ engine code. See [docs/LONG-PROCESSION.md](docs/LONG-PROCESSION.md).
 
 ## The Witching Hour — third card wave
 
-120 new monsters (`WH-001`–`WH-120`) bring the catalog to 276 cards, 264 of
-them duel-enabled. Each god gets two new evolution lines and 12 standalone
+120 new monsters (`WH-001`–`WH-120`) brought the catalog to 276 cards when that wave landed. Each god gets two new evolution lines and 12 standalone
 monsters, plus 12 Moonless monsters. Every card uses only generic stats,
 keywords and evolution, so all of them work offline, in the Deck Forge and in
 private multiplayer. Free starters are unchanged. Balance is a draft and the
@@ -211,7 +168,7 @@ illustrations are still to come. See [docs/WITCHING-HOUR.md](docs/WITCHING-HOUR.
 
 ## Awakening of the Gods — first expansion wave
 
-The catalog now has 156 cards (120 First Night + 36 Awakening). All 156 are
+The First Night and Awakening sets have 156 cards (120 First Night + 36 Awakening). All 156 are
 enabled in the playtest engine. Six new cards per god, with 30 monsters
 and six Rites, are available in the free Deck Forge. The original starter
 set remains the source of all six free starters. The expansion has draft
@@ -226,11 +183,11 @@ Vault grants temporary Moonlight, and existing repair, destruction, locking,
 Tenant and Bronze Mourner effects interact with them. Relics are visible in
 offline and private multiplayer arenas. These rules remain balance candidates.
 
-Seven Nightmares are now legal Deck Forge finishers. Each consumes two of a
+The initial playtest enabled seven Nightmares as Deck Forge finishers. Each consumes two of a
 deck's 30 slots and can be unleashed only once per player per game. The six
 faction Nightmares and Moonless `It Knows Your Name` have deterministic offline,
-AI and private-multiplayer effects. `The Rent Is Due` remains disabled until the
-match protocol can securely collect both players' sacrifice-or-Health choices.
+AI and private-multiplayer effects. Later updates added the pending choices
+needed by `The Rent Is Due`.
 
 ## Voiced Nightcaller Academy
 
@@ -269,9 +226,9 @@ match results to SQLite with no wallet or email. The development server
 uses `nocturnals-profiles.sqlite` (override with `NOCTURNALS_DB`), and the
 browser stores the guest credential locally. Server-side credentials are
 stored as hashes and match recording is idempotent. Results cover combat,
-surrender and timeout forfeits. These are casual statistics, not ranked
-ratings or rewards; identity recovery and persistent in-progress matches
-remain future work.
+surrender and timeout forfeits. The local playtest also supports ranked ratings, ladder rewards, and recent
+opponents. Identity recovery and persistent in-progress matches remain future
+work.
 
 ### API rate limits
 
