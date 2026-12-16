@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import {existsSync, readFileSync} from 'node:fs';
+import {cardArt, waveSheet} from '../card-art.js';
+
+// Later waves: every card has a brief, sheets hold twelve cards in ID order,
+// and only sheets that were painted and ingested are mapped to art.
+const file = path => new URL('../' + path, import.meta.url);
+const cache = readFileSync(file('sw.js'), 'utf8');
+const listed = new Set([...readFileSync(file('card-art.js'), 'utf8')
+  .match(/const ILLUSTRATED_SHEETS=new Set\(\[(.*?)\]\);/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]));
+let total = 0, painted = 0;
+for (const slug of ['witching-hour', 'long-procession', 'lantern-fair', 'before-dawn']) {
+  const cards = JSON.parse(readFileSync(file(`data/${slug}.json`), 'utf8')).cards.sort((a, b) => a.id.localeCompare(b.id));
+  const subjects = JSON.parse(readFileSync(file(`art-source/briefs/${slug}.json`), 'utf8'));
+  const briefs = readFileSync(file(`art-source/briefs/${slug}.md`), 'utf8');
+  assert.deepEqual(Object.keys(subjects).sort(), cards.map(c => c.id), `${slug}: one subject per card`);
+  cards.forEach((card, index) => {
+    assert.ok(subjects[card.id].trim().length > 20, card.id + ' brief too thin');
+    const where = waveSheet(card.id);
+    assert.deepEqual(where, {sheet: `${slug}-${String(Math.floor(index / 12) + 1).padStart(2, '0')}`, column: index % 3, row: Math.floor(index % 12 / 3)});
+    assert.ok(briefs.includes(`## ${where.sheet} `), `${slug}.md missing ${where.sheet}; rerun tools/art_briefs.py`);
+    assert.ok(briefs.includes(subjects[card.id]), `${slug}.md is stale for ${card.id}; rerun tools/art_briefs.py`);
+    if (index % 3 === 0) {
+      const row = cards.slice(index, index + 3);
+      assert.ok(row.every(c => c.domain === card.domain), `${slug} row at ${card.id} mixes domains`);
+    }
+    const art = cardArt(card.id);
+    if (listed.has(where.sheet)) {
+      painted++;
+      assert.deepEqual(art, {file: `design/${where.sheet}.webp`, columns: 3, rows: 4, column: where.column, row: where.row});
+    } else assert.equal(art, null, card.id + ' maps to an unpainted sheet');
+    total++;
+  });
+}
+for (const sheet of listed) {
+  assert.ok(existsSync(file(`design/${sheet}.webp`)), sheet + '.webp missing');
+  assert.ok(existsSync(file(`art-source/masters/${sheet}.png`)), sheet + ' master missing');
+  assert.ok(cache.includes(`'./design/${sheet}.webp'`), sheet + ' missing from offline cache');
+}
+for (const id of ['WH-000', 'WH-1', 'XX-001', null]) assert.equal(cardArt(id), null);
+assert.equal(total, 444);
+console.log(`444 later-wave cards briefed across 37 sheets; ${painted} illustrated from ${listed.size} ingested sheets`);
