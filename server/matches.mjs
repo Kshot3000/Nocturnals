@@ -1,13 +1,17 @@
 // In-memory, authoritative unranked rooms. Tokens are opaque bearer capabilities.
 import {randomBytes,randomInt} from 'node:crypto';
 import {game,domains,validateDeck} from '../engine.js';
+import {emptyStats,tally} from '../ladder.js';
 const token=()=>randomBytes(32).toString('hex');
 const code=()=>randomBytes(6).toString('hex').toUpperCase();
 const fail=(message,status=400)=>{throw Object.assign(new Error(message),{status});};
 const clone=x=>structuredClone(x);
 export class MatchRooms{
- constructor(cards,{ttlMs=3600000,limit=500,now=Date.now,turnMs=90000,mulliganMs=60000,profiles=null}={}){this.cards=cards;this.rooms=new Map();this.queue=new Map();this.ttlMs=ttlMs;this.limit=limit;this.now=now;this.turnMs=turnMs;this.mulliganMs=mulliganMs;this.profiles=profiles;}
- record(r,reason='combat'){if(r.duel?.s.phase==='finished'&&!r.recorded){r.resultReason??=reason;r.completedAt??=this.now();try{this.profiles?.record({id:r.matchId,seats:r.seats,winner:r.duel.s.winner,reason:r.resultReason,completed:r.completedAt});if(r.duel.s.winner==='draw')r.draws++;
+ constructor(cards,{ttlMs=3600000,limit=500,now=Date.now,turnMs=90000,mulliganMs=60000,profiles=null,ladder=null}={}){this.ladder=ladder;this.cards=cards;this.rooms=new Map();this.queue=new Map();this.ttlMs=ttlMs;this.limit=limit;this.now=now;this.turnMs=turnMs;this.mulliganMs=mulliganMs;this.profiles=profiles;}
+ // Per-seat quest statistics, folded in from the public event stream.
+ tally(r){if(!r.duel)return;const fresh=r.duel.s.events.filter(e=>e.seq>r.seenSeq);if(!fresh.length)return;r.seenSeq=fresh.at(-1).seq;r.stats.forEach((st,seat)=>tally(st,fresh,seat));}
+ record(r,reason='combat'){this.tally(r);if(r.duel?.s.phase==='finished'&&!r.recorded){r.resultReason??=reason;r.completedAt??=this.now();try{this.profiles?.record({id:r.matchId,seats:r.seats,winner:r.duel.s.winner,reason:r.resultReason,completed:r.completedAt});
+ if(this.ladder)r.ladder=this.ladder.record({matchId:r.matchId,ranked:r.ranked,winner:r.duel.s.winner,seats:r.seats.map((x,i)=>({profile:x.profile,domain:x.domain,stats:r.stats[i]}))});if(r.duel.s.winner==='draw')r.draws++;
  else r.seats[r.duel.s.winner].wins++;
  r.recorded=true;}catch(e){console.error('Match result persistence failed:',e.message);}}}
  sweep(){for(const [id,r] of this.rooms)if(this.now()-r.touched>this.ttlMs)this.rooms.delete(id);else{if(r.offer&&this.now()>=r.offer.expires){r.offer=null;r.revision++;}this.expireTurn(r);this.record(r);}for(const [id,q] of this.queue)if(this.now()-q.touched>120000)this.queue.delete(id);}
@@ -24,14 +28,22 @@ export class MatchRooms{
   r.revision++;r.deadline=s.phase==='finished'?null:this.now()+this.turnMs;this.record(r,r.missed[seat]>=2?'timeout':'combat');
  }
  seat(domain,deck,profileToken){if(!domains.includes(domain))fail('Unknown faction');if(deck!==undefined){try{validateDeck(this.cards,domain,deck);}catch{fail('Illegal deck');}}const profile=profileToken===undefined?null:this.profiles?.authenticate(profileToken);if(profileToken!==undefined&&!profile)fail('Profiles unavailable',503);return {domain,wins:0,deck:deck?clone(deck):undefined,token:token(),profile};}
- create({domain,deck,profileToken}={}){this.sweep();if(this.rooms.size>=this.limit)fail('Rooms full',503);const first=this.seat(domain,deck,profileToken);let id;do{id=code();}while(this.rooms.has(id));this.rooms.set(id,{id,seats:[first],revision:0,touched:this.now(),duel:null,draws:0,deadline:null,missed:[0,0],notice:null});return {room:id,seat:0,token:first.token};}
- enqueue({domain,deck,profileToken}={}){
-  this.sweep();const candidate=this.seat(domain,deck,profileToken);
+ // Rooms opened by players are never ranked; only the ranked queue sets it.
+ create({domain,deck,profileToken}={},{ranked=false}={}){this.sweep();if(this.rooms.size>=this.limit)fail('Rooms full',503);const first=this.seat(domain,deck,profileToken);let id;do{id=code();}while(this.rooms.has(id));this.rooms.set(id,{id,seats:[first],revision:0,touched:this.now(), duel:null,draws:0,deadline:null,missed:[0,0],notice:null,ranked:ranked===true&&!!this.ladder});return {room:id,seat:0,token:first.token};}
+ // Casual and ranked queues are separate. Ranked needs a guest profile and
+ // pairs the closest rank first; it never pairs a profile with itself.
+ enqueue({domain,deck,profileToken,ranked=false}={}){
+  this.sweep();ranked=ranked===true;
+  if(ranked&&(!this.ladder||profileToken===undefined))fail('Create a free guest profile to play ranked',401);
+  const candidate=this.seat(domain,deck,profileToken);
   if(this.queue.size>=this.limit*2)fail('Matchmaking full',503);
-  const ticket=token(),entry={domain:candidate.domain,deck:candidate.deck,profile:candidate.profile,profileToken,touched:this.now(),match:null};
-  const waiting=[...this.queue.values()].find(q=>!q.match&&(!entry.profile||q.profile!==entry.profile));
+  const step=ranked?this.ladder.rank(candidate.profile).step:0;
+  const ticket=token(),entry={domain:candidate.domain,deck:candidate.deck,profile:candidate.profile,profileToken,touched:this.now(),match:null,ranked,step};
+  if(ranked&&[...this.queue.values()].some(q=>q.ranked&&!q.match&&q.profile===entry.profile))fail('Already searching for a ranked match',409);
+  const waiting=[...this.queue.values()].filter(q=>!q.match&&q.ranked===ranked&&(!entry.profile||q.profile!==entry.profile))
+   .sort((a,b)=>Math.abs(a.step-step)-Math.abs(b.step-step))[0];
   if(waiting){
-   const a=this.create({domain:waiting.domain,deck:waiting.deck,profileToken:waiting.profileToken});
+   const a=this.create({domain:waiting.domain,deck:waiting.deck,profileToken:waiting.profileToken},{ranked});
    const b=this.join(a.room,{domain:entry.domain,deck:entry.deck,profileToken:entry.profileToken});
    waiting.match=a;waiting.touched=this.now();entry.match=b;
   }
@@ -46,7 +58,8 @@ export class MatchRooms{
  beginMatch(r,seats){
   const [first,second]=seats;
   const matchId=randomBytes(16).toString('hex'),duel=this.newDuel(r,seats,matchId);
-  Object.assign(r,{seats,duel,matchId,recorded:false,
+  // Only the first duel in a ranked room is ranked; rematches are casual.
+  Object.assign(r,{seats,duel,matchId,recorded:false,ranked:!!r.ranked&&!r.duel,stats:[emptyStats(),emptyStats()],seenSeq:0,ladder:null,
    resultReason:null,completedAt:null,notice:null,missed:[0,0],offer:null,
    deadline:this.now()+this.mulliganMs,revision:r.revision+1,touched:this.now()});
  }
@@ -75,7 +88,7 @@ export class MatchRooms{
  // because some card effects reveal private information there.
  const publicPlayer=p=>({domain:p.domain,god:p.god,hp:p.hp,moon:p.moon,max:p.max,turn:p.turn,board:p.board.map((m,i)=>m?{...clone(m),atk:d.attackValue(s.players.indexOf(p),i)}:null),relics:clone(p.relics),keyUsed:p.keyUsed,nightmareUsed:p.nightmareUsed,attackLocked:p.attackLocked,handCount:p.hand.length,deckCount:p.deck.length,discardCount:p.discard.length});
  const actions=active&&s.phase!=='finished'?{plays:own.hand.map((_,i)=>d.options(i)),attacks:own.board.map((_,i)=>d.targets(i)),rites:d.riteOptions(),riteCost:d.riteCost(),relicUses:d.relicActions(),offerings:d.offeringOptions(),shard:s.phase==='duel'&&!s.pending&&own.shard,end:s.phase==='duel'&&!s.pending}:null;
- return {series:{you:r.seats[seat].wins,opponent:r.seats[1-seat].wins,draws:r.draws},offer:r.offer&&{...r.offer},room:id,seat,revision:r.revision,phase:s.phase,active:s.active,winner:s.winner,round:s.round,moonPhase:s.moonPhase,players:s.players.map(publicPlayer),hand:clone(own.hand),canMulligan:seat===1&&s.phase==='duel'&&!s.mulled[1]&&own.turn===0,peek:clone(own.peek??null),pending:s.pending?{seat:s.pending.seat,kind:s.pending.kind,card:s.pending.card,left:s.pending.left??null}:null,choices:s.pending?.seat===seat?d.pendingOptions():[],actions,deadline:r.deadline,serverNow:this.now(),missed:clone(r.missed),notice:r.notice};
+ return {series:{you:r.seats[seat].wins,opponent:r.seats[1-seat].wins,draws:r.draws},offer:r.offer&&{...r.offer},room:id,seat,revision:r.revision,phase:s.phase,active:s.active,winner:s.winner,round:s.round,moonPhase:s.moonPhase,players:s.players.map(publicPlayer),hand:clone(own.hand),canMulligan:seat===1&&s.phase==='duel'&&!s.mulled[1]&&own.turn===0,peek:clone(own.peek??null),pending:s.pending?{seat:s.pending.seat,kind:s.pending.kind,card:s.pending.card,left:s.pending.left??null}:null,choices:s.pending?.seat===seat?d.pendingOptions():[],actions,deadline:r.deadline,serverNow:this.now(),missed:clone(r.missed),notice:r.notice,events:clone(s.events.slice(-60)),ranked:!!r.ranked,ladder:(r.seats[seat].profile&&r.ladder?.[r.seats[seat].profile])||null};
  }
  act(id,t,{revision,type,hand,choice,slot,target,mulligan}={}){
  const {r,seat}=this.auth(id,t);if(!r.duel)fail('Waiting for opponent',409);if(!Number.isSafeInteger(revision)||revision!==r.revision)fail('Stale action; refresh state',409);

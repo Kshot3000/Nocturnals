@@ -136,8 +136,9 @@ colour = `tokenType(domain, contract)`), capped at the Midnight share
 (2.4B). The operator appends monthly steps (122 for 10 years), seals the
 schedule (the last step must equal the cap), mints once, and then releases
 only up to the step whose time has passed (`blockTimeGte`). It is a review
-candidate: it has **not been compiled yet**, so the next step is to compile it
-with toolchain 0.36.1 and test it on Preview/Preprod. Payouts are unshielded
+candidate. It compiles cleanly with toolchain 0.36.1 (4 circuits, proving
+keys generated; verified on Kyle's local build machine on 16 Dec 2026). The
+next step is simulator tests and a Preview/Preprod deployment. Payouts are unshielded
 (public) in this draft. A shielded variant would make player rewards private
 (T5).
 
