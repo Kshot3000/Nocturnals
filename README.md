@@ -17,8 +17,10 @@ is required for story or practice play.**
 
 **Current scope:** 600 duel-enabled cards in the development catalog. The
 444 later-wave cards have placeholder domain sigils; unique illustrations
-and competitive balance are still in progress. Checkout is disabled and native
-Windows/Android builds are not device-verified.
+and competitive balance are still in progress. Checkout is disabled. An
+unsigned Windows portable build has launched on real Windows 11 (issue #19);
+native-window gameplay on the current tree and Android device verification
+are still open.
 
 ---
 

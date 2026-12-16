@@ -19,11 +19,17 @@ try {
     const page = await context.newPage();
     page.setDefaultTimeout(8000);
     page.on('pageerror', error => errors.push(error.message));
-    assert.equal(await page.evaluate(() => Boolean(window.cardano || window.midnight)), false);
     return {page, context};
+  }
+  // Checked after navigation, on the loaded game page: a blank page has no
+  // wallet globals either, so checking before goto would prove nothing.
+  async function assertWalletFree(page) {
+    assert.equal(await page.evaluate(() => Boolean(window.cardano || window.midnight)), false,
+      'wallet globals present on ' + page.url());
   }
   const campaign = await freshPage();
   await campaign.page.goto(base + '/#campaign');
+  await assertWalletFree(campaign.page);
   await campaign.page.waitForFunction(() => document.querySelector('#storyDeck').options.length === 6);
   await campaign.page.locator('#storyDeck').selectOption('Abyssal');
   await campaign.page.locator('#storyStart').click();
@@ -38,6 +44,8 @@ try {
     const guest = await freshPage();
     const hostPage = host.page, guestPage = guest.page;
     await Promise.all([hostPage, guestPage].map(page => page.goto(base + '/online.html')));
+    await assertWalletFree(hostPage);
+    await assertWalletFree(guestPage);
     await hostPage.locator('#faction').selectOption(hostDomain);
     await guestPage.locator('#faction').selectOption(guestDomain);
     await hostPage.locator('#create').click();
