@@ -150,8 +150,8 @@ fail loudly until wired), `server/fair-matches.mjs` (subclass of
 
 ### Phase 2 — Midnight match ledger (Preprod)
 
-- Compile `contracts/midnight/match-ledger.compact` with toolchain 0.36.1;
-  write Compact simulator tests; deploy to **Preprod** with an operator
+- `contracts/midnight/match-ledger.compact` compiles with toolchain 0.36.1;
+  add a CI compile step and Compact simulator tests; deploy to **Preprod** with an operator
   commitment whose secret is held in the server's private state store, never
   in git.
 - Implement `midnight-preprod` in `fairplay/anchor.mjs` with Midnight.js 5
@@ -264,8 +264,10 @@ also replayed against the pending-choice/second-mulligan engine in open PR #4
 
 ## 9. Known limits of this PR
 
-- The Compact contract was not compiled here (the toolchain download is not
-  reachable from this environment); compile with 0.36.1 before Phase 2.
+- Both Compact contracts (`match-ledger.compact`, `card-issuer.compact`)
+  were compiled with toolchain 0.36.1 on a local machine on 16 Dec 2026
+  (exit 0, no warnings, proving keys generated; see the PR #10 build report).
+  CI does not compile them yet, and they have no simulator tests or audit.
 - The online client does not yet send `clientSeed`, so browser matches get
   `guarantee: server` until the Phase 2 UI lands. The API supports it now.
 - Queue matchmaking does not take fair-play tickets yet.
