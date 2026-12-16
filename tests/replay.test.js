@@ -96,6 +96,22 @@ assert.ok(timeouts>0,'timeouts were exercised');
   if(i>=0){const bad=structuredClone(rec);bad.log.splice(i,0,{seat:bad.log[i].seat,type:'attack',slot:4,target:-1},{seat:bad.log[i].seat,type:'attack',slot:4,target:-1});
     assert.throws(()=>{const d=replayDuel(cards,bad);assert.deepEqual(structuredClone(d.s),structuredClone(rooms.rooms.get(host.room).duel.s));});}
 }
+// Nothing replays after the end, seats must be the server's, and the log
+// keeps only the fields each action uses (no client-supplied bloat).
+{
+  const host=rooms.create({domain:'Umbral'}),guest=rooms.join(host.room,{domain:'Abyssal'});
+  const v=rooms.state(host.room,host.token);
+  rooms.act(host.room,host.token,{revision:v.revision,type:'start',mulligan:[],hand:'x'.repeat(7000),slot:{a:1},target:'y'});
+  assert.deepEqual(Object.keys(rooms.rooms.get(host.room).replay.log[0]).sort(),['mulligan','seat','type']);
+  const g=rooms.state(host.room,guest.token);rooms.act(host.room,guest.token,{revision:g.revision,type:'surrender'});
+  const rec=same(host,'tamper guards');assert.equal(rec.winner,0);
+  for(const extra of [{type:'surrender',seat:0},{type:'timeout',op:'forfeit',seat:0}])
+    assert.throws(()=>replayDuel(cards,{...rec,log:[...rec.log,extra]}),/after the duel ended/);
+  const wrongSeat=structuredClone(rec);wrongSeat.log[0].seat=1;
+  assert.throws(()=>replayDuel(cards,wrongSeat),/wrong seat/);
+  const noSeat=structuredClone(rec);noSeat.log[1]={type:'surrender',seat:7};
+  assert.throws(()=>replayDuel(cards,noSeat),/no seat/);
+}
 // HTTP route: GET /api/rooms/:id/replay with the seat token.
 {
   const server=createMatchServer({limiter:null});await new Promise(r=>server.listen(0,'127.0.0.1',r));

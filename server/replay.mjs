@@ -17,8 +17,15 @@ export function seededRandom(seed){
 export const newDuel=(cards,seed,seats)=>game(cards,seats[0].domain,seededRandom(seed),seats[0].deck??null,seats[1].domain,seats[1].deck??null);
 
 // Apply one logged step. Returns the engine's verdict for player actions.
+// The step must be one the server could have logged: nothing after the duel
+// ends (an appended surrender must not flip the winner), a real seat, and
+// the seat the live server would have required for that action.
 export function applyStep(d,step){
  const s=d.s;
+ if(s.phase==='finished')throw Error('Replay step after the duel ended ('+step.type+')');
+ if(step.seat!==0&&step.seat!==1)throw Error('Replay step has no seat ('+step.type+')');
+ const required=step.type==='surrender'?null:step.type==='mulligan'?1:step.type==='choose'?s.pending?.seat:s.active;
+ if(required!==null&&step.seat!==required)throw Error('Replay step by the wrong seat ('+step.type+')');
  switch(step.type){
  case 'start':return d.start(step.mulligan);
  case 'mulligan':return d.mulligan(step.mulligan);

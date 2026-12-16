@@ -139,6 +139,6 @@ export class MatchRooms{
  case 'mulligan':if(seat===1&&Array.isArray(mulligan)&&mulligan.length<=3&&mulligan.every(i=>integer(i)&&i>=0&&i<d.s.players[seat].hand.length))ok=d.mulligan(mulligan);break;
  case 'end':ok=d.end();break;
  default:fail('Unknown action');
- }if(!ok)fail('Illegal action',409);r.replay?.log.push(Object.fromEntries(Object.entries({seat,type,hand,choice,slot,target,mulligan:Array.isArray(mulligan)?[...mulligan]:undefined}).filter(([k,v])=>v!==undefined&&(k!=='mulligan'||type==='start'||type==='mulligan'))));if(type==='end')r.missed[seat]=0;if(d.s.phase==='finished')r.deadline=null;else if(type==='start'||type==='end')r.deadline=this.now()+this.turnMs;r.notice=null;this.record(r);r.revision++;return this.state(id,t);
+ }if(!ok)fail('Illegal action',409);r.replay?.log.push({seat,type,...{start:{mulligan:Array.isArray(mulligan)?[...mulligan]:[]},mulligan:{mulligan:Array.isArray(mulligan)?[...mulligan]:[]},play:{hand,choice},attack:{slot,target},rite:{choice},choose:{choice},relic:{choice},offer:{slot}}[type]});if(type==='end')r.missed[seat]=0;if(d.s.phase==='finished')r.deadline=null;else if(type==='start'||type==='end')r.deadline=this.now()+this.turnMs;r.notice=null;this.record(r);r.revision++;return this.state(id,t);
  }
 }
