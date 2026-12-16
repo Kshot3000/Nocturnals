@@ -38,12 +38,19 @@ latency and device testing; reliable marketplace delivery. No pay-to-win design.
 NIGHT identity source: https://cardanoscan.io/token/0691b2fecca1ac4f53cb6dfb00b7013e561d1f34403b957cbb5af1fa4e49474854
 
 ### Connect Lace
-The NFT vault exposes independent Cardano and Midnight mainnet sessions.
-Cardano uses CIP-30; Midnight detects connector v4 entries by metadata rather
-than assuming a fixed key (Lace advertises `io.lace.wallet`). Both sessions
-check the network on connection and collection refresh. Forgetting a session
-clears local access; revoke persistent site authorization through Lace itself.
-No signatures or transactions are requested. Standalone Windows/Android
-WebViews do not yet support extension injection; use the web client in a
-compatible browser. Fixture tests cover the connector contract but real Lace
-extension acceptance testing remains outstanding.
+The NFT vault exposes independent Cardano and Midnight sessions, test networks
+only per Kyle's 2026-12-15 gate (issue #13): Cardano Preprod/Preview, Midnight
+Preview. Cardano uses CIP-30 plus the CIP-142 network-magic extension (mainnet
+764824073, Preprod 1, Preview 2) to name the exact test network, falling back
+to the CIP-30 testnet class when a wallet does not expose it; mainnet is
+refused. Midnight detects connector v4 entries by metadata rather than assuming
+a fixed key (Lace advertises `io.lace.wallet`), connects to `preview` by
+default, and reconciles `getConfiguration().networkId` before any read. Both
+sessions check the network on connection and collection refresh; mainnet-tagged
+registry assets are never matched. Forgetting a session clears local access;
+revoke persistent site authorization through Lace itself. No signatures or
+transactions are requested. Standalone Windows/Android WebViews do not yet
+support extension injection; use the web client in a compatible browser.
+Fixture tests cover the connector contract; real Lace extension acceptance
+testing remains outstanding — tools/lace-detect.html is a read-only probe for
+it (https://cips.cardano.org/cip/CIP-0142).
