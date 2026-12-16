@@ -12,10 +12,12 @@ const check=p=>{for(const k of ['rating','rd','volatility'])if(!Number.isFinite(
 const clampRd=rd=>Math.min(RATING_LIMITS.maxRd,Math.max(RATING_LIMITS.minRd,rd));
 // Update one player for one rating period. games: [{rating, rd, score}] with score 1, 0.5 or 0.
 export function updateRating(player,games=[],{tau=RATING_LIMITS.tau,clamp=true}={}){
- check(player);const mu=(player.rating-1500)/SCALE,phi=player.rd/SCALE,sigma=player.volatility;
+ check(player);if(!Number.isFinite(tau)||tau<=0)throw new RangeError('tau must be positive');const mu=(player.rating-1500)/SCALE,phi=player.rd/SCALE,sigma=player.volatility;
  if(!games.length){const rd=Math.sqrt(phi*phi+sigma*sigma)*SCALE;return {rating:player.rating,rd:clamp?clampRd(rd):rd,volatility:sigma};}
+ // E is kept off exactly 0/1: a saturated expectation makes v infinite and
+ // the update NaN (observed at a 10,000-point gap), not a usable rating.
  let vInv=0,delta=0;
- for(const o of games){check({...o,volatility:1});if(![0,0.5,1].includes(o.score))throw new RangeError('score must be 0, 0.5 or 1');const muj=(o.rating-1500)/SCALE,phij=o.rd/SCALE,E=expected(mu,muj,phij),gj=g(phij);vInv+=gj*gj*E*(1-E);delta+=gj*(o.score-E);}
+ for(const o of games){check({...o,volatility:1});if(![0,0.5,1].includes(o.score))throw new RangeError('score must be 0, 0.5 or 1');const muj=(o.rating-1500)/SCALE,phij=o.rd/SCALE,E=Math.min(1-1e-12,Math.max(1e-12,expected(mu,muj,phij))),gj=g(phij);vInv+=gj*gj*E*(1-E);delta+=gj*(o.score-E);}
  const v=1/vInv;delta*=v;
  const a=Math.log(sigma*sigma),D2=delta*delta,P2=phi*phi;
  const f=x=>{const ex=Math.exp(x);return ex*(D2-P2-v-ex)/(2*(P2+v+ex)**2)-(x-a)/(tau*tau);};

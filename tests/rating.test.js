@@ -54,3 +54,28 @@ try{
  profiles.close();profiles=new GuestProfiles(path);assert.deepEqual(profiles.stats(a.token).skill,{...displayRating(ea),rated:1});
  console.log('Glicko-2 reference example, symmetry, draws, upsets, win probability, 2000-match seeded stress, validation and guest profile wiring passed');
 }finally{profiles.close();rmSync(dir,{recursive:true,force:true});}
+
+// 9. A saturated expectation stays finite, and tau is validated. A 10,000-point
+//    gap used to make the favourite's rating NaN, win or lose.
+for(const winner of [0,1,'draw'])for(const p of rateMatch({rating:11500,rd:30,volatility:0.06},{rating:1500,rd:30,volatility:0.06},winner))
+ assert.ok(Number.isFinite(p.rating)&&Number.isFinite(p.rd)&&Number.isFinite(p.volatility),`saturated ${winner}: ${JSON.stringify(p)}`);
+assert.throws(()=>updateRating(DEFAULT_RATING,[{rating:1500,rd:30,score:1}],{tau:0}),/tau/);
+assert.throws(()=>updateRating(DEFAULT_RATING,[{rating:1500,rd:30,score:1}],{tau:NaN}),/tau/);
+
+// 10. The match row and both ratings commit together. If the rating step fails,
+//     no match is left behind for the idempotent server retry to skip, so the
+//     retry records and rates the match exactly once.
+{
+ const p=new GuestProfiles(':memory:');
+ try{
+  const a=p.create(),b=p.create(),ida=p.authenticate(a.token),idb=p.authenticate(b.token);
+  const seats=[{profile:ida,domain:'Gravebloom'},{profile:idb,domain:'Bloodmoon'}];
+  p.db.prepare('INSERT INTO ratings VALUES(?,?,?,?,?)').run(ida,1500,0,0.06,0); // rd 0: rating step throws
+  assert.throws(()=>p.record({id:'m1',seats,winner:0,reason:'combat',completed:1}),/positive/);
+  assert.equal(p.db.prepare('SELECT count(*) AS c FROM matches').get().c,0,'failed rating left a match row');
+  p.db.prepare('UPDATE ratings SET rd=350 WHERE id=?').run(ida);
+  assert.equal(p.record({id:'m1',seats,winner:0,reason:'combat',completed:1}),true);
+  assert.equal(p.stats(a.token).skill.rated,1);assert.equal(p.stats(b.token).skill.rated,1);assert.equal(p.stats(a.token).played,1);
+  console.log('Glicko-2 saturation, tau validation and atomic match+rating recording passed');
+ }finally{p.close();}
+}
