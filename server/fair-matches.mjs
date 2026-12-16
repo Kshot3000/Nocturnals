@@ -65,7 +65,9 @@ export class FairMatchRooms extends MatchRooms{
   if (r.fair) (r.fairHistory ??= []).push(r.fair), r.fairHistory.splice(0, r.fairHistory.length - 10);
   r.fair = {opening, actions: [], head: GENESIS, result: null, receipt: null, anchor: null, anchorError: null, secrets: {serverSeeds, decks}};
   if (this.anchor) { try { r.fair.anchor = {opened: this.anchor.open(matchId, tagged('opening', opening)), closed: null}; } catch (e) { r.fair.anchorError = e.message; } }
-  return duel;
+  // Fair-play seeds use their own stream, so the plain replay log is off here;
+  // the hash-chained transcript is the record for these rooms.
+  return {duel, seed: null};
  }
  log(r, seat, type, body){
   const entry = actionEntry(seat, type, body);

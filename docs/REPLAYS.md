@@ -1,0 +1,34 @@
+# Exact replays of online duels
+
+Every online duel (private room, casual or ranked queue, rematch) can be
+rebuilt move for move. This is the base for a replay viewer, spectating,
+sharing and tournament checks (gap 5 in GU-GAP-ANALYSIS.md).
+
+## How it works
+- When a duel starts, the server picks a fresh secret 128-bit seed. All of
+  the duel's randomness (shuffles, draws, random effects) comes from a
+  SHA-256 counter-mode stream over that seed (server/replay.mjs), instead of
+  independent random calls.
+- The server logs every accepted action with its seat: start, mulligan,
+  play, attack, rite, choose, relic, offer, shard, end, plus surrender and
+  turn-clock timeouts (opening hand auto-start, turn pass, forfeit).
+- replayDuel(cards, {seed, seats, log}) rebuilds the duel and checks that
+  every logged action is still legal. It takes an optional per-step
+  callback so a viewer can show each intermediate state.
+
+## Getting a replay
+GET /api/rooms/:id/replay with either seat's Bearer token returns
+{matchId, seed, seats:[{domain, deck}], log, winner, reason, ranked}.
+- 409 until the duel ends. The seed would reveal both deck orders and every
+  future draw, so it is never in the live state.
+- During a rematch, the previous finished duel's replay is served.
+- Replays live in memory with the room (1 hour idle TTL). Persisting them
+  (for share links or a match-history "Watch" button) is still to do.
+- A finished replay shows both deck lists and the hidden hands. That's
+  normal for TCG replays, but it's worth knowing before sharing links.
+
+## Tests
+tests/replay.test.js drives random duels through the server's public
+actions, including timeouts, mulligans, pending choices, surrenders and
+rematches, and checks that the rebuilt state equals the live state exactly.
+It also covers a tampered log and the HTTP route.
