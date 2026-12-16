@@ -1,6 +1,6 @@
 import {gods,domains,starter,validateDeck,deckWeight} from './engine.js';
 import {cardArtNode,renderRelics,showCard} from './card-art.js';
-import {mountArena,renderZones,updateArena} from './board.js';
+import {mountArena,renderZones,trackBoard,updateArena} from './board.js';
 const $=id=>document.getElementById(id);
 const btn=(text,fn,kind='btn btn-ghost')=>{const b=document.createElement('button');b.className=kind;b.textContent=text;b.onclick=fn;return b;};
 for(const d of domains){const o=document.createElement('option');o.value=d;o.textContent=gods[d].name;$('faction').append(o);}
@@ -161,6 +161,7 @@ function render(){const s=state;if(!s)return;renderSeries(s);updateClock();if(s.
  $('ownHero').textContent=p.god.name+' · '+p.hp+' HP · '+p.moon+'☾ · '+p.deckCount+' cards left';$('enemyHero').textContent=e.god.name+' · '+e.hp+' HP · '+e.handCount+' cards in hand'+(s.peek?' · Mirror saw: '+(s.peek.cards.join(', ')||'nothing'):'');
  $('ownHero').dataset.portrait=p.domain.toLowerCase();$('enemyHero').dataset.portrait=e.domain.toLowerCase();
  for(const [id,who] of [['ownBoard',p],['enemyBoard',e]]){const el=$(id);el.replaceChildren();who.board.forEach((m,i)=>{const b=btn(m?m.card.name+' · '+m.atk+'⚔ '+m.hp+'♥':'Empty',()=>{pending={kind:'attack',slot:i};render();},'slot '+(m?'filled':'empty'));if(m)b.prepend(cardArtNode(m.card));b.disabled=id==='enemyBoard'||!a?.attacks[i]?.length;el.append(b);});}
+ trackBoard($('arena'),{key:s.room+':'+(s.phase==='mulligan'),players:s.players.map((player,seat)=>({seat,player,side:seat===s.seat?'player':'enemy'}))});
  const opening=(s.phase==='mulligan'&&!!a)||!!s.canMulligan;
  $('inspectBattle').disabled=!s.hand.length&&!p.board.some(Boolean)&&!e.board.some(Boolean);
  $('openingHint').textContent=opening?'Select up to three cards to replace. '+swaps.size+' selected.'+(s.canMulligan?' You can do this until your first turn begins.':''):'';

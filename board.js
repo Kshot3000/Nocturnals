@@ -4,13 +4,13 @@
 export const STARTING_HEALTH = 30;
 
 export const arenas = Object.freeze({
-  Umbral: Object.freeze({scene: 'The Veiled Observatory', motion: 'fog'}),
-  Bloodmoon: Object.freeze({scene: 'The Crimson Hunting Grounds', motion: 'embers'}),
-  Gravebloom: Object.freeze({scene: 'The Garden That Keeps', motion: 'spores'}),
-  Abyssal: Object.freeze({scene: 'The Drowned Cathedral', motion: 'bubbles'}),
-  Stormhowl: Object.freeze({scene: 'The Howling Spires', motion: 'wind'}),
-  Ironcrypt: Object.freeze({scene: 'The Bound Foundry', motion: 'sparks'}),
-  Moonless: Object.freeze({scene: 'The Missing Hour', motion: 'fog'})
+  Umbral: Object.freeze({scene: 'The Veiled Observatory', motion: 'fog', sigil: '◐'}),
+  Bloodmoon: Object.freeze({scene: 'The Crimson Hunting Grounds', motion: 'embers', sigil: '☽'}),
+  Gravebloom: Object.freeze({scene: 'The Garden That Keeps', motion: 'spores', sigil: '♰'}),
+  Abyssal: Object.freeze({scene: 'The Drowned Cathedral', motion: 'bubbles', sigil: '≈'}),
+  Stormhowl: Object.freeze({scene: 'The Howling Spires', motion: 'wind', sigil: 'ϟ'}),
+  Ironcrypt: Object.freeze({scene: 'The Bound Foundry', motion: 'sparks', sigil: '⬢'}),
+  Moonless: Object.freeze({scene: 'The Missing Hour', motion: 'fog', sigil: '◇'})
 });
 
 export const arenaFor = domain => arenas[domain] || arenas.Moonless;
@@ -129,6 +129,12 @@ export function mountArena(table, doc = globalThis.document) {
   for (const side of ['enemy', 'player']) {
     const half = doc.createElement('div');
     half.className = 'arena-half arena-' + side;
+    // God-specific animated scenery: CSS draws each layer per domain.
+    for (const layer of ['fx-sky', 'fx-a', 'fx-b', 'fx-sigil']) {
+      const fx = doc.createElement('div');
+      fx.className = 'fx ' + layer;
+      half.append(fx);
+    }
     for (let i = 0; i < PARTICLES; i++) {
       const p = doc.createElement('i');
       // Deterministic spread so both clients draw the same scene.
@@ -160,5 +166,99 @@ export function updateArena(table, own, enemy) {
   table.dataset.enemy = (enemy?.domain ?? 'Moonless').toLowerCase();
   table.dataset.playerMotion = arenaFor(own?.domain).motion;
   table.dataset.enemyMotion = arenaFor(enemy?.domain).motion;
+  for (const [side, who] of [['player', own], ['enemy', enemy]]) {
+    const sigil = table.querySelector(`:scope > .arena-stage .arena-${side} .fx-sigil`);
+    if (sigil) sigil.textContent = arenaFor(who?.domain).sigil;
+  }
   (globalThis.requestAnimationFrame ?? (fn => fn()))(() => placeDivide(table));
+}
+
+// ---- Board animations -------------------------------------------------
+// The duel state is authoritative; animations are derived by comparing the
+// board before and after each render, so local and online play look the same
+// and nothing in the rules depends on them.
+
+export function snapshot(player) {
+  return {
+    hp: player?.hp ?? STARTING_HEALTH,
+    slots: (player?.board ?? []).map(m => m ? {id: m.id, card: m.card?.id, name: m.card?.name, hp: m.hp, attacked: !!m.attacked} : null)
+  };
+}
+
+// Compares two snapshots of one side and lists what happened to it.
+export function diffSide(before, after, side) {
+  const events = [];
+  if (!before || !after) return events;
+  if (after.hp < before.hp) events.push({kind: 'hero-damage', side, amount: before.hp - after.hp});
+  if (after.hp > before.hp) events.push({kind: 'hero-heal', side, amount: after.hp - before.hp});
+  const where = new Map();
+  after.slots.forEach((m, i) => { if (m) where.set(m.id, i); });
+  before.slots.forEach((m, i) => {
+    if (m && !where.has(m.id)) events.push({kind: 'death', side, slot: i, name: m.name});
+  });
+  const earlier = new Map();
+  before.slots.forEach(m => { if (m) earlier.set(m.id, m); });
+  after.slots.forEach((m, slot) => {
+    if (!m) return;
+    const was = earlier.get(m.id);
+    if (!was) { events.push({kind: 'summon', side, slot, name: m.name}); return; }
+    if (was.card !== m.card) events.push({kind: 'evolve', side, slot, name: m.name});
+    if (m.attacked && !was.attacked) events.push({kind: 'attack', side, slot, name: m.name});
+    if (m.hp < was.hp) events.push({kind: 'damage', side, slot, amount: was.hp - m.hp});
+    if (m.hp > was.hp) events.push({kind: 'heal', side, slot, amount: m.hp - was.hp});
+  });
+  return events;
+}
+
+const tracked = new WeakMap();
+
+// Call after each render with both sides. `key` identifies the match, so a
+// new duel starts clean; `players` maps a stable seat key to its side.
+export function trackBoard(table, {key, players}, doc = globalThis.document) {
+  const prev = tracked.get(table);
+  const next = {key, seats: Object.fromEntries(players.map(({seat, player}) => [seat, snapshot(player)]))};
+  tracked.set(table, next);
+  if (!prev || prev.key !== key) return [];
+  const events = players.flatMap(({seat, side}) => diffSide(prev.seats[seat], next.seats[seat], side));
+  playEvents(table, events, doc);
+  return events;
+}
+
+const lineFor = (table, side) => table.querySelector(side === 'player' ? '.player-line' : '.enemy-line');
+
+function floatText(doc, host, text, kind) {
+  const f = doc.createElement('span');
+  f.className = 'fx-float ' + kind;
+  f.textContent = text;
+  f.setAttribute('aria-hidden', 'true');
+  host.append(f);
+  setTimeout(() => f.remove(), 1400);
+}
+
+export function playEvents(table, events, doc = globalThis.document) {
+  for (const ev of events) {
+    if (ev.kind === 'hero-damage' || ev.kind === 'hero-heal') {
+      const hp = table.querySelector(`.zone-rail[data-side=${ev.side}] .zone-health`);
+      if (!hp) continue;
+      hp.classList.add(ev.kind === 'hero-damage' ? 'anim-hit' : 'anim-heal');
+      floatText(doc, hp, (ev.kind === 'hero-damage' ? '-' : '+') + ev.amount, ev.kind === 'hero-damage' ? 'harm' : 'mend');
+      continue;
+    }
+    const line = lineFor(table, ev.side);
+    const slot = line?.children[ev.slot];
+    if (!slot) continue;
+    if (ev.kind === 'death') {
+      // The unit is gone from the new board; leave a fading ghost over its slot.
+      const ghost = doc.createElement('span');
+      ghost.className = 'fx-ghost';
+      ghost.textContent = ev.name ?? '';
+      ghost.setAttribute('aria-hidden', 'true');
+      slot.append(ghost);
+      setTimeout(() => ghost.remove(), 1200);
+      continue;
+    }
+    slot.classList.add('anim-' + ev.kind);
+    if (ev.kind === 'damage') floatText(doc, slot, '-' + ev.amount, 'harm');
+    if (ev.kind === 'heal') floatText(doc, slot, '+' + ev.amount, 'mend');
+  }
 }

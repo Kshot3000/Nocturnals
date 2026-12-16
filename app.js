@@ -2,7 +2,7 @@ import {findCards} from './codex.js';
 import {game,supported,starter,validateDeck,deckWeight,freeStarters,gods,cardPatron,trainingHint} from './engine.js';
 import {createAcademyVoice} from './academy-voice.js';
 import {cardArtNode,renderRelics,showCard} from './card-art.js';
-import {mountArena,renderZones,updateArena} from './board.js';
+import {mountArena,renderZones,trackBoard,updateArena} from './board.js';
 import {chapters, createCampaign} from './campaign.js';
 const $=id=>document.getElementById(id);
 const narrator=createAcademyVoice(globalThis,t=>$('voiceStatus').textContent=t);let currentLesson=null;
@@ -107,6 +107,7 @@ $('startBtn').hidden=!mull;$('riteBtn').textContent=p.god.power+' · '+duel.rite
 $('enemyHero').disabled=selected===null||!duel.targets(selected).includes(-1);
 for(const [id,player,enemy] of [['playerLine',p,false],['enemyLine',e,true]]){$(id).replaceChildren();player.board.forEach((m,i)=>{if(!m){const x=document.createElement('span');x.className='slot empty';x.textContent='◇';$(id).append(x);return;}const legal=enemy?(selected!==null&&duel.targets(selected).includes(i)):duel.targets(i).length>0;const b=cardNode(m.card,duel.attackValue(enemy?1-s.active:s.active,i)+' ⚔ · '+m.hp+' ♥'+(m.armour?' · Armour '+m.armour:'')+(m.stalk?' · Hidden':''),()=>{if(enemy){act(()=>duel.attack(selected,i),'Attack');}else{selected=i;pending=null;render();}},'slot filled '+(legal?'ready ':'')+(!enemy&&selected===i?'chosen':''));b.disabled=!legal||done;$(id).append(b);});}
 $('hand').replaceChildren();p.hand.forEach((c,i)=>{const opts=duel.options(i);const b=cardNode(c,c.cost+' ☾ · '+(c.type==='Monster'?c.attack+' ⚔ · '+c.health+' ♥':c.type),()=>{if(mull){swaps.has(i)?swaps.delete(i):swaps.add(i);render();}else{pending=i;selected=null;render();}},'hand-card '+(swaps.has(i)||pending===i?'chosen':''));b.disabled=done||(!mull&&!opts.length);$('hand').append(b);});
+trackBoard($('table'),{key:duel,players:s.players.map((player,seat)=>({seat,player,side:seat===s.active?'player':'enemy'}))});
 $('choices').replaceChildren();
 if(s.pending&&s.phase==='duel'){const q=s.pending,who=s.players[q.seat];$('choices').append(document.createTextNode(who.god.name+' · '+(q.kind==='split'?q.card+': assign '+q.left+' more damage. ':q.card+': pay 4 Health or sacrifice a monster. ')));duel.pendingOptions().forEach((o,j)=>$('choices').append(button(o.label,()=>act(()=>{const ok=duel.choose(j);if(ok&&mode!=='hotseat'){duel.settle(1);duel.ai();}return ok;},'Choice'))));}
 if(pending==='offer')duel.offeringOptions().forEach(o=>$('choices').append(button('Offer '+o.label+' · +2☾',()=>act(()=>duel.offer(o.slot),'Eclipse offering'))));

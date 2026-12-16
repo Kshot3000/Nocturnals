@@ -236,7 +236,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .table{isolation:isolate;overflow:hidden}
 .table>:not(.arena-stage){position:relative;z-index:1}
 .arena-stage{position:absolute;inset:0;z-index:0;display:grid;grid-template-rows:var(--divide,50%) 1fr;pointer-events:none}
-.arena-half{position:relative;overflow:hidden;background-color:#0b0912;background-repeat:no-repeat;background-position:center bottom;background-size:100% auto,100% auto;opacity:.7}
+.arena-half{position:relative;overflow:hidden;background-color:#0b0912;background-repeat:no-repeat;background-position:center bottom;background-size:100% auto,100% auto;opacity:.85}
 .arena-enemy{background-image:linear-gradient(#0b0912,#0b091200 45%),var(--enemy-arena);background-size:100% 100%,100% auto}
 .arena-player{background-image:linear-gradient(#0b091200 55%,#0b0912),var(--player-arena);background-size:100% 100%,100% auto;background-position:center,center -100px}
 .arena-stage::after{content:"";position:absolute;left:0;right:0;top:var(--divide,50%);height:2px;transform:translateY(-1px);background:linear-gradient(90deg,transparent,var(--enemy-color) 30%,#f3e6c8 50%,var(--player-color) 70%,transparent);opacity:.55;box-shadow:0 0 18px #f3e6c855}
@@ -275,3 +275,71 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
 .table .frontline.player-line,.table .frontline.enemy-line{background-image:none;background-color:#0b09126b;backdrop-filter:blur(1px)}
 .table .player-line{box-shadow:0 0 24px color-mix(in srgb,var(--player-color) 18%,transparent) inset}.table .enemy-line{box-shadow:0 0 24px color-mix(in srgb,var(--enemy-color) 18%,transparent) inset}
+
+/* God boards: animated scenery layers drawn per domain on each half. */
+.arena-half .fx{position:absolute;pointer-events:none}
+.fx-sky{left:50%;top:6%;width:160px;height:160px;margin-left:-80px;border-radius:50%;background:radial-gradient(circle,var(--glow,#fff3) 0,transparent 68%);animation:fx-breathe 6s ease-in-out infinite}
+.arena-player .fx-sky{display:none}
+.fx-sigil{left:50%;top:50%;transform:translate(-50%,-50%);font:clamp(90px,16vw,190px)/1 Georgia,serif;color:var(--tint);opacity:.12;text-shadow:0 0 30px var(--tint)}
+.fx-sigil::after{content:"";position:absolute;left:50%;top:50%;width:1.5em;height:1.5em;margin:-.75em 0 0 -.75em;border:2px dashed var(--tint);border-radius:50%;opacity:.7;animation:fx-spin 60s linear infinite}
+.arena-enemy{--tint:var(--enemy-color)}.arena-player{--tint:var(--player-color)}
+.fx-a,.fx-b{inset:0}
+@keyframes fx-breathe{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}}
+@keyframes fx-spin{to{transform:rotate(360deg)}}
+@keyframes fx-sway{0%,100%{transform:translateX(-4%) skewX(-4deg)}50%{transform:translateX(4%) skewX(4deg)}}
+@keyframes fx-flash{0%,91%,95%,100%{opacity:0}92%,94%{opacity:.55}93%{opacity:.15}}
+@keyframes fx-caustic{to{background-position:240px 120px,-180px 60px}}
+@keyframes fx-drift{from{background-position:0 0}to{background-position:600px 0}}
+@keyframes fx-rise{0%,100%{transform:scaleY(.92);opacity:.6}50%{transform:scaleY(1.06);opacity:1}}
+
+/* Umbral: a slow arcane ring and shadow veils creeping in from the edges. */
+.table[data-enemy=umbral] .arena-enemy,.table[data-player=umbral] .arena-player{--glow:#cdb2ff55}
+.table[data-enemy=umbral] .arena-enemy .fx-a,.table[data-player=umbral] .arena-player .fx-a{background:radial-gradient(ellipse 30% 70% at 0 50%,#0b0716ee,transparent),radial-gradient(ellipse 30% 70% at 100% 50%,#0b0716ee,transparent);animation:fx-sway 14s ease-in-out infinite}
+.table[data-enemy=umbral] .arena-enemy .fx-b,.table[data-player=umbral] .arena-player .fx-b{inset:auto;left:50%;top:50%;width:min(60vw,520px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:1px solid #b798e855;box-shadow:0 0 40px #b798e822 inset;background:repeating-conic-gradient(from 0deg,#b798e822 0 2deg,transparent 2deg 15deg);mask:radial-gradient(circle,transparent 62%,#000 63%,#000 70%,transparent 71%);animation:fx-spin 90s linear infinite}
+/* Bloodmoon: a pulsing red eclipse and a crimson sweep across the hunt. */
+.table[data-enemy=bloodmoon] .arena-enemy,.table[data-player=bloodmoon] .arena-player{--glow:#ff3d5a77}
+.table[data-enemy=bloodmoon] .arena-enemy .fx-a,.table[data-player=bloodmoon] .arena-player .fx-a{background:linear-gradient(100deg,transparent 35%,#ff3d5a1f 50%,transparent 65%) 0 0/300% 100%;animation:fx-drift 9s linear infinite}
+.table[data-enemy=bloodmoon] .arena-enemy .fx-b,.table[data-player=bloodmoon] .arena-player .fx-b{background:radial-gradient(ellipse 60% 30% at 50% 100%,#7a142640,transparent);animation:fx-breathe 4s ease-in-out infinite}
+/* Gravebloom: breathing roots of light and a low ground mist. */
+.table[data-enemy=gravebloom] .arena-enemy,.table[data-player=gravebloom] .arena-player{--glow:#9cf2bd55}
+.table[data-enemy=gravebloom] .arena-enemy .fx-a,.table[data-player=gravebloom] .arena-player .fx-a{top:auto;height:45%;transform-origin:bottom;background:radial-gradient(ellipse 18% 100% at 6% 100%,#7df0b03a,transparent),radial-gradient(ellipse 18% 100% at 94% 100%,#7df0b03a,transparent);animation:fx-rise 7s ease-in-out infinite}
+.table[data-enemy=gravebloom] .arena-enemy .fx-b,.table[data-player=gravebloom] .arena-player .fx-b{top:auto;height:30%;background:linear-gradient(90deg,transparent,#a8e6b81a 20%,transparent 40%,#a8e6b81a 70%,transparent) 0 0/600px 100%;filter:blur(6px);animation:fx-drift 30s linear infinite}
+/* Abyssal: moving caustics and swaying shafts of drowned light. */
+.table[data-enemy=abyssal] .arena-enemy,.table[data-player=abyssal] .arena-player{--glow:#8ff6ee44}
+.table[data-enemy=abyssal] .arena-enemy .fx-a,.table[data-player=abyssal] .arena-player .fx-a{background:radial-gradient(circle at 30% 40%,#8ff6ee14 0 8%,transparent 9%) 0 0/120px 90px,radial-gradient(circle at 70% 60%,#8ff6ee10 0 10%,transparent 11%) 0 0/160px 110px;animation:fx-caustic 16s linear infinite}
+.table[data-enemy=abyssal] .arena-enemy .fx-b,.table[data-player=abyssal] .arena-player .fx-b{background:linear-gradient(105deg,transparent 30%,#a8f2f414 38%,transparent 46%,transparent 54%,#a8f2f410 60%,transparent 68%);transform-origin:top;animation:fx-sway 11s ease-in-out infinite}
+/* Stormhowl: restrained lightning and racing cloud bands. */
+.table[data-enemy=stormhowl] .arena-enemy,.table[data-player=stormhowl] .arena-player{--glow:#dfe6ff55}
+.table[data-enemy=stormhowl] .arena-enemy .fx-a,.table[data-player=stormhowl] .arena-player .fx-a{background:radial-gradient(ellipse at 70% 0,#e8eeff,transparent 60%);opacity:0;animation:fx-flash 9s linear infinite}
+.table[data-player=stormhowl] .arena-player .fx-a{animation-delay:-4s}
+.table[data-enemy=stormhowl] .arena-enemy .fx-b,.table[data-player=stormhowl] .arena-player .fx-b{bottom:auto;height:40%;background:linear-gradient(90deg,transparent,#2a315666 15%,transparent 30%,#2a315655 55%,transparent 75%) 0 0/600px 100%;filter:blur(8px);animation:fx-drift 12s linear infinite}
+/* Ironcrypt: turning gears at both edges and a pulsing furnace. */
+.table[data-enemy=ironcrypt] .arena-enemy,.table[data-player=ironcrypt] .arena-player{--glow:#ffb35c55}
+.table[data-enemy=ironcrypt] .arena-enemy .fx-a,.table[data-player=ironcrypt] .arena-player .fx-a,.table[data-enemy=ironcrypt] .arena-enemy .fx-b,.table[data-player=ironcrypt] .arena-player .fx-b{inset:auto;top:50%;width:150px;aspect-ratio:1;margin-top:-75px;border-radius:50%;background:radial-gradient(circle,#0d0b08 0 18%,#3a2f22 19% 55%,transparent 56%),repeating-conic-gradient(#3a2f22 0 12deg,transparent 12deg 30deg);mask:radial-gradient(circle,#000 0 68%,transparent 69%);animation:fx-spin 18s linear infinite}
+.table[data-enemy=ironcrypt] .arena-enemy .fx-a,.table[data-player=ironcrypt] .arena-player .fx-a{left:-50px}
+.table[data-enemy=ironcrypt] .arena-enemy .fx-b,.table[data-player=ironcrypt] .arena-player .fx-b{right:-50px;animation-direction:reverse}
+.table[data-enemy=ironcrypt] .arena-enemy .fx-sky,.table[data-player=ironcrypt] .arena-player .fx-sky{display:block;top:auto;bottom:-60px;width:320px;margin-left:-160px;background:radial-gradient(circle,#ff9d3d40,transparent 65%);animation-duration:3s}
+
+/* Gameplay animations derived from board changes (board.js trackBoard). */
+.table .slot{position:relative}
+.anim-summon{animation:anim-summon .55s cubic-bezier(.2,1.4,.4,1) both}
+.anim-summon::after,.anim-evolve::after{content:"";position:absolute;inset:-4px;border-radius:inherit;border:2px solid var(--gold,#e9c26c);box-shadow:0 0 24px var(--gold,#e9c26c);animation:anim-ring .8s ease-out forwards;pointer-events:none}
+.anim-evolve{animation:anim-evolve .9s ease-out both}
+.player-line .anim-attack{animation:anim-lunge-up .45s ease-in-out}
+.enemy-line .anim-attack{animation:anim-lunge-down .45s ease-in-out}
+.anim-damage,.anim-hit{animation:anim-shake .4s ease-in-out}
+.anim-damage{box-shadow:0 0 0 2px #ef6a7c,0 0 18px #ef6a7c88}
+.anim-heal{box-shadow:0 0 0 2px #7df0b0,0 0 18px #7df0b066}
+.fx-float{position:absolute;left:50%;top:30%;z-index:3;transform:translateX(-50%);font:800 1.4rem/1 Georgia,serif;pointer-events:none;text-shadow:0 2px 6px #000;animation:anim-float 1.3s ease-out forwards}
+.fx-float.harm{color:#ff8b98}.fx-float.mend{color:#9cf2bd}
+.zone-health{position:relative}
+.fx-ghost{position:absolute;inset:0;z-index:3;display:grid;place-items:center;border-radius:inherit;background:radial-gradient(circle,#ffffff30,#00000099);color:#f3eaf8;font:italic .8rem Georgia,serif;text-align:center;pointer-events:none;animation:anim-dissolve 1.1s ease-in forwards}
+@keyframes anim-summon{from{opacity:0;transform:translateY(-26px) scale(1.25)}to{opacity:1;transform:none}}
+@keyframes anim-ring{from{opacity:1;transform:scale(.9)}to{opacity:0;transform:scale(1.15)}}
+@keyframes anim-evolve{0%{filter:brightness(1)}30%{filter:brightness(2.4) saturate(1.6);transform:scale(1.08)}100%{filter:none;transform:none}}
+@keyframes anim-lunge-up{50%{transform:translateY(-22px) scale(1.06)}}
+@keyframes anim-lunge-down{50%{transform:translateY(22px) scale(1.06)}}
+@keyframes anim-shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@keyframes anim-float{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-38px)}}
+@keyframes anim-dissolve{0%{opacity:1;filter:none}100%{opacity:0;filter:blur(6px);transform:scale(.85) translateY(10px)}}
+@media(prefers-reduced-motion:reduce){.fx-float,.fx-ghost{opacity:1}.arena-half .fx{opacity:.5}}
