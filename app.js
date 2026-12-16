@@ -4,6 +4,7 @@ import {game,supported,starter,validateDeck,deckWeight,freeStarters,gods,cardPat
 import {createAcademyVoice} from './academy-voice.js';
 import {cardArtNode,renderRelics,showCard} from './card-art.js';
 import {chapters, createCampaign} from './campaign.js';
+import {createFeel} from './feel.js';
 const $=id=>document.getElementById(id);
 const narrator=createAcademyVoice(globalThis,t=>$('voiceStatus').textContent=t);let currentLesson=null;
 function voiceControls(){ $('voiceToggle').textContent=narrator.enabled?'Mute guide':'Enable voice';$('voiceToggle').setAttribute('aria-pressed',String(narrator.enabled));$('voiceToggle').disabled=!narrator.supported;$('voiceReplay').disabled=!narrator.enabled; }
@@ -11,6 +12,16 @@ const cards=(await Promise.all(['first-night','awakening','witching-hour','long-
 let customDeck=null, deckDraft=[], deckDomain='Gravebloom';
 let duel, selected=null, pending=null, swaps=new Set(), mode='ai', milestones=new Set();
 let storyRun = null;
+// Game feel: animations, banners and sound play from the engine's event stream.
+// busy is true while the opponent's turn plays out step by step.
+const feel=createFeel();let busy=false;
+const since=seq=>duel.s.events.filter(e=>e.seq>seq);
+const viewSeat=()=>mode==='hotseat'?duel.s.active:0;
+const feelOptions=()=>({you:mode==='hotseat'?null:0,names:duel.s.players.map(x=>mode==='hotseat'?x.domain:x.god.name)});
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+async function animated(fn){const before=feel.capture(),seq=duel.s.eventSeq,ok=fn();if(ok){render();await feel.play(since(seq),before,feelOptions());}return ok;}
+// The practice AI plays one action at a time so each move can be seen.
+async function runAI(){if(mode==='hotseat'||busy)return;const current=duel,steps=duel.aiSteps();busy=true;render();try{for(;;){if(duel!==current)return;const before=feel.capture(),seq=duel.s.eventSeq,step=steps.next();const events=since(seq);if(events.length){render();await feel.play(events,before,feelOptions());await pause(220);}if(step.done)break;}}finally{if(duel===current){busy=false;selected=pending=null;render();}}}
 let storyPhase = null;
 let storyStorage;
 try { storyStorage = window.localStorage; } catch { /* Session-only play is available. */ }
@@ -87,8 +98,8 @@ function renderStory() {
   voiceControls();
   if (done) $('coachTitle').focus();
 }
-function act(fn,lesson){if(fn()){if(lesson)milestones.add(lesson);selected=pending=null;render();}}
-function render(){const {s}=duel;const p=s.players[s.active],e=s.players[1-s.active];const mull=s.phase==='mulligan',done=s.phase==='finished';
+function act(fn,lesson){if(busy)return;const before=feel.capture(),seq=duel.s.eventSeq;if(fn()){if(lesson)milestones.add(lesson);selected=pending=null;render();feel.play(since(seq),before,feelOptions());}}
+function render(){const {s}=duel;const view=viewSeat();const p=s.players[view],e=s.players[1-view];const mull=s.phase==='mulligan',done=s.phase==='finished';
 $('inspectBattle').disabled=!p.hand.length&&!p.board.some(Boolean)&&!e.board.some(Boolean);
 $('cancelWrap').hidden=selected===null&&pending===null&&!swaps.size;
 $('cancelMove').textContent=mull?'Keep all cards':'Cancel selection';
@@ -97,18 +108,18 @@ $('practiceSetup').hidden = mode === 'story';
 $('storyActions').hidden = mode !== 'story';
 $('trainingCoach').hidden = mode !== 'training' && mode !== 'story';
 if (mode === 'story') renderStory();
-if(mode==='training'){$('coachSection').textContent='Nightcaller Academy';const h=pending==='offer'?{title:'Choose an offering',hint:'Select one of your friendly monsters. It is sacrificed for Moonlight.'}:pending==='relic'?{title:'Use a Relic',hint:'House Key to Nowhere returns a friendly Spawn to your hand once per turn.'}:pending==='rite'?{title:'Choose a divine target',hint:p.god.description}:Number.isInteger(pending)&&!mull?{title:'Choose how to play '+p.hand[pending].name,hint:'Review the available summon, ascension, Relic, Rite or once-per-game Nightmare choice.'}:selected!==null?{title:'Choose an attack target',hint:'Select a highlighted enemy monster, or the enemy god when Guard allows.'}:trainingHint(duel);currentLesson=h;narrator.speak(h);voiceControls();$('coachTitle').textContent=h.title;$('coachHint').textContent=h.hint;$('coachProgress').textContent='Practiced: '+(Array.from(milestones).join(' · ')||'none yet')+' | Round '+s.round+' · '+s.moonPhase.name;}
+if(mode==='training'){$('coachSection').textContent='Nightcaller Academy';const h=pending==='offer'?{title:'Choose an offering',hint:'Select one of your friendly monsters. It is sacrificed for Moonlight.'}:pending==='relic'?{title:'Use a Relic',hint:'House Key to Nowhere returns a friendly Spawn to your hand once per turn.'}:pending==='rite'?{title:'Choose a divine target',hint:p.god.description}:Number.isInteger(pending)&&!mull?{title:'Choose how to play '+p.hand[pending].name,hint:'Review the available summon, ascension, Relic, Rite or once-per-game Nightmare choice.'}:busy?{title:'Opponent’s turn',hint:'Watch how '+e.god.name+' answers. Your turn begins when the banner appears.'}:selected!==null?{title:'Choose an attack target',hint:'Select a highlighted enemy monster, or the enemy god when Guard allows.'}:trainingHint(duel);currentLesson=h;narrator.speak(h);voiceControls();$('coachTitle').textContent=h.title;$('coachHint').textContent=h.hint;$('coachProgress').textContent='Practiced: '+(Array.from(milestones).join(' · ')||'none yet')+' | Round '+s.round+' · '+s.moonPhase.name;}
 $('table').dataset.player=p.domain.toLowerCase();$('table').dataset.enemy=e.domain.toLowerCase();$('table').dataset.phase=s.moonPhase.name.toLowerCase().replaceAll(' ','-');$('moonPhase').textContent=s.moonPhase.icon+' '+s.moonPhase.name;$('moonRule').textContent=s.moonPhase.rule;$('offerBtn').disabled=!duel.offeringOptions().length;$('offerBtn').hidden=s.moonPhase.name!=='Eclipse';$('roundLabel').textContent=s.round;
 $('enemyHpLabel').textContent=e.hp;$('playerHpLabel').textContent=p.hp;$('moonLabel').textContent=p.moon+'/'+p.max;$('turnLabel').textContent=p.turn;
-$('enemyName').textContent=e.god.name+' · '+e.deck.length+' cards left'+(p.peek?' · Mirror saw: '+(p.peek.cards.join(', ')||'nothing'):'');$('playerName').textContent=p.god.name+' · '+p.deck.length+' cards left';$('enemyHero').dataset.portrait=e.domain.toLowerCase();$('playerName').parentElement.dataset.portrait=p.domain.toLowerCase();
+$('enemyName').textContent=e.god.name+' · '+e.deck.length+' cards left'+(p.peek?' · Mirror saw: '+(p.peek.cards.join(', ')||'nothing'):'');$('playerName').textContent=p.god.name+' · '+p.deck.length+' cards left';$('enemyHero').dataset.portrait=e.domain.toLowerCase();$('playerName').parentElement.dataset.portrait=p.domain.toLowerCase();$('enemyHero').dataset.hero=1-view;$('playerName').parentElement.dataset.hero=view;
 $('logLine').textContent=done?s.log.at(-1):mull?'Choose cards to replace, then enter the Long Night.':pending==='offer'?'Choose a friendly monster to offer.':pending==='relic'?'Choose a friendly Spawn to return to your hand.':pending==='rite'?'Choose a target for '+p.god.power+'.':selected!==null?'Choose a highlighted enemy or Nightcaller.':s.log.at(-1)||'Choose an action.';
 $('history').textContent=s.log.slice(-6).reverse().join('\n');$('endTurnBtn').disabled=mull||done;$('endTurnBtn').textContent='End turn ☾';
 $('startBtn').hidden=!mull;$('riteBtn').textContent=p.god.power+' · '+duel.riteCost()+'☾';$('riteBtn').title=p.god.description;$('riteBtn').disabled=!duel.riteOptions().length;$('shardBtn').hidden=!p.shard||mull||done;$('relicBtn').hidden=!duel.relicActions().length||mull||done;
 $('enemyHero').disabled=selected===null||!duel.targets(selected).includes(-1);
-for(const [id,player,enemy] of [['playerLine',p,false],['enemyLine',e,true]]){$(id).replaceChildren();player.board.forEach((m,i)=>{if(!m){const x=document.createElement('span');x.className='slot empty';x.textContent='◇';$(id).append(x);return;}const legal=enemy?(selected!==null&&duel.targets(selected).includes(i)):duel.targets(i).length>0;const b=cardNode(m.card,duel.attackValue(enemy?1-s.active:s.active,i)+' ⚔ · '+m.hp+' ♥'+(m.armour?' · Armour '+m.armour:'')+(m.stalk?' · Hidden':''),()=>{if(enemy){act(()=>duel.attack(selected,i),'Attack');}else{selected=i;pending=null;render();}},'slot filled '+(legal?'ready ':'')+(!enemy&&selected===i?'chosen':''));b.disabled=!legal||done;$(id).append(b);});}
-$('hand').replaceChildren();p.hand.forEach((c,i)=>{const opts=duel.options(i);const b=cardNode(c,c.cost+' ☾ · '+(c.type==='Monster'?c.attack+' ⚔ · '+c.health+' ♥':c.type),()=>{if(mull){swaps.has(i)?swaps.delete(i):swaps.add(i);render();}else{pending=i;selected=null;render();}},'hand-card '+(swaps.has(i)||pending===i?'chosen':''));b.disabled=done||(!mull&&!opts.length);$('hand').append(b);});
+for(const [id,player,enemy] of [['playerLine',p,false],['enemyLine',e,true]]){$(id).replaceChildren();player.board.forEach((m,i)=>{if(!m){const x=document.createElement('span');x.className='slot empty';x.textContent='◇';$(id).append(x);return;}const legal=!busy&&(enemy?(selected!==null&&duel.targets(selected).includes(i)):duel.targets(i).length>0);const b=cardNode(m.card,duel.attackValue(enemy?1-view:view,i)+' ⚔ · '+m.hp+' ♥'+(m.armour?' · Armour '+m.armour:'')+(m.stalk?' · Hidden':''),()=>{if(enemy){act(()=>duel.attack(selected,i),'Attack');}else{selected=i;pending=null;render();}},'slot filled '+(legal?'ready ':'')+(!enemy&&selected===i?'chosen':''));b.dataset.seat=enemy?1-view:view;b.dataset.unit=m.id;b.disabled=!legal||done;$(id).append(b);});}
+$('hand').replaceChildren();p.hand.forEach((c,i)=>{const opts=duel.options(i);const b=cardNode(c,c.cost+' ☾ · '+(c.type==='Monster'?c.attack+' ⚔ · '+c.health+' ♥':c.type),()=>{if(mull){swaps.has(i)?swaps.delete(i):swaps.add(i);render();}else{pending=i;selected=null;render();}},'hand-card '+(swaps.has(i)||pending===i?'chosen':''));b.disabled=busy||done||(!mull&&!opts.length);$('hand').append(b);});
 $('choices').replaceChildren();
-if(s.pending&&s.phase==='duel'){const q=s.pending,who=s.players[q.seat];$('choices').append(document.createTextNode(who.god.name+' · '+(q.kind==='split'?q.card+': assign '+q.left+' more damage. ':q.card+': pay 4 Health or sacrifice a monster. ')));duel.pendingOptions().forEach((o,j)=>$('choices').append(button(o.label,()=>act(()=>{const ok=duel.choose(j);if(ok&&mode!=='hotseat'){duel.settle(1);duel.ai();}return ok;},'Choice'))));}
+if(s.pending&&s.phase==='duel'){const q=s.pending,who=s.players[q.seat];$('choices').append(document.createTextNode(who.god.name+' · '+(q.kind==='split'?q.card+': assign '+q.left+' more damage. ':q.card+': pay 4 Health or sacrifice a monster. ')));duel.pendingOptions().forEach((o,j)=>$('choices').append(button(o.label,()=>act(()=>{const ok=duel.choose(j);if(ok&&mode!=='hotseat'){duel.settle(1);setTimeout(runAI);}return ok;},'Choice'))));}
 if(pending==='offer')duel.offeringOptions().forEach(o=>$('choices').append(button('Offer '+o.label+' · +2☾',()=>act(()=>duel.offer(o.slot),'Eclipse offering'))));
 if(pending==='relic')duel.relicActions().forEach((o,j)=>$('choices').append(button(o.label,()=>act(()=>duel.useRelic(j),'Relic'))));
 if(pending==='rite'){$('choices').append(document.createTextNode(p.god.description+' '));duel.riteOptions().forEach((o,j)=>$('choices').append(button(o.label,()=>act(()=>duel.rite(j),'Divine power'))));}
@@ -120,8 +131,10 @@ if(Number.isInteger(pending)){
   $('choices').append(button(label,()=>act(()=>duel.play(pending,j),lesson)));
  });
 }
+$('table').inert=busy;$('table').setAttribute('aria-busy',String(busy));if(busy)$('choices').replaceChildren();
 }
-$('newBtn').onclick=fresh;$('trainingStart').onclick=()=>{$('mode').value='training';customDeck=null;narrator.setEnabled(true);fresh();$('startBtn').focus();};$('startBtn').onclick=()=>act(()=>duel.start([...swaps]),'Opening hand');$('enemyHero').onclick=()=>act(()=>duel.attack(selected,-1),'Attack');$('offerBtn').onclick=()=>{pending='offer';selected=null;render();};$('riteBtn').onclick=()=>{pending='rite';selected=null;render();};$('relicBtn').onclick=()=>{pending='relic';selected=null;render();};$('shardBtn').onclick=()=>act(()=>duel.shard());$('endTurnBtn').onclick=()=>{if(duel.end()){if(mode!=='hotseat')duel.ai();milestones.add('Turn cycle');selected=pending=null;render();}};
+$('newBtn').onclick=fresh;$('trainingStart').onclick=()=>{$('mode').value='training';customDeck=null;narrator.setEnabled(true);fresh();$('startBtn').focus();};$('startBtn').onclick=()=>act(()=>duel.start([...swaps]),'Opening hand');$('enemyHero').onclick=()=>act(()=>duel.attack(selected,-1),'Attack');$('offerBtn').onclick=()=>{pending='offer';selected=null;render();};$('riteBtn').onclick=()=>{pending='rite';selected=null;render();};$('relicBtn').onclick=()=>{pending='relic';selected=null;render();};$('shardBtn').onclick=()=>act(()=>duel.shard());$('endTurnBtn').onclick=async()=>{if(busy)return;selected=pending=null;if(mode==='hotseat'){await animated(()=>duel.end());return;}busy=true;let ended=false;try{ended=await animated(()=>duel.end());}finally{busy=false;}if(ended){milestones.add('Turn cycle');await runAI();}else render();};
+{const sound=button('',()=>{feel.toggleSound();sound.textContent=feel.soundOn?'Sound on':'Sound off';sound.setAttribute('aria-pressed',String(feel.soundOn));});sound.id='soundToggle';sound.textContent=feel.soundOn?'Sound on':'Sound off';sound.setAttribute('aria-pressed',String(feel.soundOn));$('newBtn').after(sound);}
 $('voiceToggle').onclick=()=>{narrator.setEnabled(!narrator.enabled);voiceControls();if(narrator.enabled)narrator.speak(currentLesson,{force:true});};
 $('voiceReplay').onclick=()=>narrator.speak(currentLesson,{force:true});
 for (const deck of freeStarters) $('storyDeck').add(new Option(deck.name + ' · ' + deck.domain, deck.domain));

@@ -1,0 +1,44 @@
+# The Night Ladder: ranked play, daily wins and quests
+
+Kyle (2026-12-16): "A game people will come back day after day to play for
+daily rewards for wins, similar to Gods Unchained ranked matches."
+
+Everything here is **free and off-chain**. It grants XP, levels and cosmetic
+titles only: no cards, currency, packs, wallets or payments. Card rules are
+untouched. Rules live in `ladder.js` (shared by server and browser);
+persistence in `server/ladder.mjs` (same SQLite file as guest profiles).
+
+## Ranked
+- **Find ranked match** in Online duels. Needs a free guest profile. Ranked and
+  casual queues are separate; ranked pairs the closest rank first.
+- Private rooms and rematches are never ranked, so friends can't farm rank.
+- **Tiers:** Gloam → Dusk → Gravelight → Midnight → Deep Night (divisions
+  III, II, I, 100 points each) → **Long Night** (top; points keep counting).
+- **Win** +25. +10 streak bonus from the third win in a row (below Midnight).
+  +5 for beating a higher-ranked opponent.
+- **Loss** Gloam 0, Dusk −10, Gravelight −15, Midnight/Deep Night −20, Long Night −25.
+  Falling below 0 drops a division (to 75), but never below the tier you are in.
+- **Seasons** are calendar months (UTC). A new season starts at the bottom of
+  the tier below where you finished. A public top-20 shows the season leaders.
+
+## Daily (resets 00:00 UTC)
+- **Daily wins** (any online duel between profiles): 1st win +100 XP, 3rd
+  +150, 5th +250.
+- **Three daily quests** per player, e.g. "Summon 12 monsters", "Destroy 8
+  enemy monsters", "Win a duel as Umbral". One free swap a day. Progress
+  comes from the duel's public event stream.
+- **Match XP:** win 30, otherwise 10.
+
+## Levels
+XP builds a Nightcaller level (300 XP, then +50 per level). Levels 2, 3, 5,
+7, 10, 15 and 20 unlock cosmetic titles, card backs and a board sigil (names
+only for now; Sol can design the visuals).
+
+## Not yet built
+- Practice duels against the AI don't count (they run in the browser, so
+  results can't be trusted). Online duels only.
+- Packs, crafting or any spendable reward: Kyle's economy decision
+  (ROADMAP "Draft economics"). The Midnight/Cardano thread reads finished
+  ranked results through `NightLadder.rankedResults()` for its token
+  prototype; nothing here pays out.
+- Accounts beyond anonymous guest profiles.
