@@ -17,7 +17,7 @@ export function createMatchServer({profiles=new GuestProfiles(),ladder=new Night
    const url=new URL(req.url,'http://localhost'),path=url.pathname;
    if(path.startsWith('/api/')){
     const origin=req.headers.origin;if(origin&&(()=>{try{return new URL(origin).host!==req.headers.host;}catch{return true;}})())return json(403,{error:'Cross-origin requests denied'});
-    if(limiter){const verdict=limiter.take(clientKey(req,trustProxy),limitsFor(req.method,path));if(!verdict.ok){res.setHeader('retry-after',String(verdict.retryAfter));return json(429,{error:'Too many requests',retryAfter:verdict.retryAfter});}}
+    if(limiter){const verdict=limiter.take(clientKey(req,trustProxy),limitsFor(req.method,path));if(!verdict.ok){res.setHeader('retry-after',String(verdict.retryAfter));return json(429,{error:'Too many requests',retryAfter:verdict.retryAfter,limited:verdict.limited,bucketRetryAfter:verdict.bucketRetryAfter});}}
     const auth=req.headers.authorization?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];
     const body=async()=>{let n=0,parts=[];for await(const part of req){n+=part.length;if(n>8192)throw Object.assign(Error('Request too large'),{status:413});parts.push(part);}const value=JSON.parse(Buffer.concat(parts).toString()||'{}');if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Invalid body');return value;};
     if(path==='/api/profile'&&req.method==='POST')return json(201,profiles.create());

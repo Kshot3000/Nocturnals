@@ -6,7 +6,7 @@ import {createMatchServer} from '../server/multiplayer.mjs';
 let t=0;const now=()=>t;
 const rl=new RateLimiter({a:{burst:3,perSecond:1},b:{burst:1,perSecond:0.5}},{now});
 for(let i=0;i<3;i++)assert.ok(rl.take('x',['a']).ok);
-assert.deepEqual(rl.take('x',['a']),{ok:false,retryAfter:1});
+assert.deepEqual(rl.take('x',['a']),{ok:false,retryAfter:1,limited:['a'],bucketRetryAfter:{a:1}});
 assert.ok(rl.take('y',['a']).ok,'clients are independent');
 t+=1000;assert.ok(rl.take('x',['a']).ok,'one token refills per second');
 assert.equal(rl.take('x',['a']).ok,false);
@@ -52,6 +52,17 @@ const fake={headers:{'x-forwarded-for':'203.0.113.9, 198.51.100.7'},socket:{remo
 assert.equal(clientKey(fake),'10.0.0.2','forwarded header ignored by default');
 assert.equal(clientKey(fake,true),'198.51.100.7','last hop with one trusted proxy');
 assert.equal(clientKey({headers:{},socket:{remoteAddress:'10.0.0.3'}},true),'10.0.0.3');
+// A backward clock step neither drains a bucket nor credits it twice.
+t=3600000;const stepped=new RateLimiter(defaultLimits,{now});
+assert.ok(stepped.take('s',limitsFor('POST','/api/profile')).ok);
+t=0;assert.ok(stepped.take('s',limitsFor('POST','/api/profile')).ok,'1 h backward step keeps remaining profile tokens');
+// The empty bucket is named, so polling can continue past a profile limit.
+t=0;const scoped=new RateLimiter(defaultLimits,{now});
+for(let i=0;i<5;i++)assert.ok(scoped.take('q',limitsFor('POST','/api/profile')).ok);
+assert.deepEqual(scoped.take('q',limitsFor('POST','/api/profile')),{ok:false,retryAfter:60,limited:['profile'],bucketRetryAfter:{profile:60}});
+assert.ok(scoped.take('q',['api']).ok,'state poll still allowed at the same instant');
+const client=await (await import('node:fs/promises')).readFile(new URL('../online.js',import.meta.url),'utf8');
+assert.ok(client.includes("data.limited.includes('api')")&&client.includes('bucketRetryAfter?.api'),'client only backs off polling for an api-bucket 429');
 console.log('Rate limiter buckets, refill, all-or-nothing spending, bounded memory and client keys passed');
 
 // Over HTTP: 429 with Retry-After, other clients and endpoints unaffected.
@@ -63,7 +74,7 @@ const post=(path,body,ip='192.0.2.1')=>fetch(base+path,{method:'POST',headers:{'
 try{
  assert.equal((await post('/api/profile',{})).status,201);
  const blocked=await post('/api/profile',{});assert.equal(blocked.status,429);
- assert.equal(blocked.headers.get('retry-after'),'100');const body=await blocked.json();assert.equal(body.error,'Too many requests');assert.equal(body.retryAfter,100);
+ assert.equal(blocked.headers.get('retry-after'),'100');const body=await blocked.json();assert.equal(body.error,'Too many requests');assert.equal(body.retryAfter,100);assert.deepEqual(body.limited,['profile'],'profile-only 429 names its bucket');
  assert.equal((await post('/api/profile',{},'192.0.2.2')).status,201,'a different client is unaffected');
  assert.equal((await post('/api/rooms',{domain:'Umbral'})).status,201);
  const second=await post('/api/rooms',{domain:'Umbral'});assert.equal(second.status,201);const room=await second.json();

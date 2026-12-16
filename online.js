@@ -5,13 +5,13 @@ import {renderLadder,describeResult} from './ladder-ui.js';
 const $=id=>document.getElementById(id);
 const btn=(text,fn,kind='btn btn-ghost')=>{const b=document.createElement('button');b.className=kind;b.textContent=text;b.onclick=fn;return b;};
 for(const d of domains){const o=document.createElement('option');o.value=d;o.textContent=gods[d].name;$('faction').append(o);}
-let backoffUntil=0; // set from a 429's Retry-After; background polls wait it out
+let backoffUntil=0; // set from an api-bucket 429's Retry-After; a profile/create-only limit must not stall background polls
 let session=null,state=null,busy=false,pending=null,timer=null,queueTicket=null,queueTimer=null,queueBusy=false,clockOffset=0,clockTimer=null,profile=null;
 const msg=t=>$('notice').textContent=t;
 async function request(path,body,auth=session?.token,base='./api/rooms'){
  const res=await fetch(base+path,{method:body===undefined?'GET':'POST',headers:{...(body===undefined?{}:{'content-type':'application/json'}),...(auth?{authorization:'Bearer '+auth}:{})},...(body===undefined?{}:{body:JSON.stringify(body)}),cache:'no-store'});
  let data;try{data=await res.json();}catch{throw Error('Multiplayer server unavailable on this host.');}
- if(res.status===429){const wait=Math.min(120,Math.max(1,Number(res.headers.get('retry-after'))||Number(data.retryAfter)||5));backoffUntil=Date.now()+wait*1000;throw Error((data.error||'Too many requests')+' · try again in '+wait+'s');}
+ if(res.status===429){const wait=Math.min(120,Math.max(1,Number(res.headers.get('retry-after'))||Number(data.retryAfter)||5));if(!Array.isArray(data.limited)||data.limited.includes('api'))backoffUntil=Date.now()+Math.min(wait,Number(data.bucketRetryAfter?.api)||wait)*1000;throw Error((data.error||'Too many requests')+' · try again in '+wait+'s');}
  if(!res.ok)throw Error(data.error||'Request failed');return data;
 }
 let library=[];

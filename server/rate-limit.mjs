@@ -22,21 +22,24 @@ export class RateLimiter{
   this.rules=rules;this.now=now;this.maxKeys=maxKeys;this.buckets=new Map();
  }
  // Spend one token from each named bucket for this client, or none at all.
- // Returns {ok:true} or {ok:false,retryAfter} with retryAfter in whole seconds.
+ // Returns {ok:true} or {ok:false,retryAfter,limited} with retryAfter in whole
+ // seconds and limited naming the empty buckets, so a client can tell a
+ // profile-only limit from one that also blocks its background polling.
  take(client,names){
   const t=this.now(),entries=[];
   for(const name of names){
    const rule=this.rules[name];if(!rule)throw Error('Unknown rate limit rule: '+name);
    const key=name+'\u0000'+client;let b=this.buckets.get(key);
-   if(b){b.tokens=Math.min(rule.burst,b.tokens+(t-b.at)/1000*rule.perSecond);b.at=t;}
+   // A backward clock step must not drain a bucket (or credit it twice later).
+   if(b){b.tokens=Math.min(rule.burst,b.tokens+Math.max(0,t-b.at)/1000*rule.perSecond);b.at=Math.max(b.at,t);}
    else b={tokens:rule.burst,at:t};
-   entries.push([key,b,rule]);
+   entries.push([key,b,rule,name]);
   }
   const short=entries.filter(([,b])=>b.tokens<1);
   if(short.length){
    for(const [key,b] of entries)this.store(key,b);
-   const wait=Math.max(...short.map(([,b,rule])=>(1-b.tokens)/rule.perSecond));
-   return {ok:false,retryAfter:Math.max(1,Math.ceil(wait))};
+   const bucketRetryAfter=Object.fromEntries(short.map(([,b,rule,name])=>[name,Math.max(1,Math.ceil((1-b.tokens)/rule.perSecond))]));
+   return {ok:false,retryAfter:Math.max(...Object.values(bucketRetryAfter)),limited:short.map(([,,,name])=>name),bucketRetryAfter};
   }
   for(const [key,b] of entries){b.tokens-=1;this.store(key,b);}
   return {ok:true};
@@ -53,7 +56,7 @@ export class RateLimiter{
   const t=this.now();
   for(const [key,b] of this.buckets){
    const rule=this.rules[key.slice(0,key.indexOf('\u0000'))];
-   if(b.tokens+(t-b.at)/1000*rule.perSecond>=rule.burst)this.buckets.delete(key);
+   if(b.tokens+Math.max(0,t-b.at)/1000*rule.perSecond>=rule.burst)this.buckets.delete(key);
   }
  }
  get size(){return this.buckets.size;}
