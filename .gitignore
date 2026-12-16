@@ -5,3 +5,4 @@ android/app/build/
 android/app/src/main/assets/
 
 nocturnals-profiles.sqlite*
+tools/__pycache__/

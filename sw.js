@@ -1,17 +1,17 @@
-const CACHE='nocturnals-first-night-v38';
+const CACHE='nocturnals-first-night-v43';
 const FILES = [
   './codex.js',
   './design/moonless-1.webp', './design/moonless-2.webp',
   './design/awakening-01.webp',
   './design/awakening-02.webp',
   './design/twelve-beasts.webp',
-  './', './index.html', './style.css?v=16', './design/theme.css?v=1', './design/fonts/cinzel-latin.woff2', './design/fonts/cormorant-garamond-italic-latin.woff2', './app.js?v=22', './engine.js', './academy-voice.js', './card-art.js', './campaign.js',
+  './', './index.html', './style.css?v=16', './design/theme.css?v=1', './design/fonts/cinzel-latin.woff2', './design/fonts/cormorant-garamond-italic-latin.woff2', './app.js?v=25', './engine.js', './effects.js', './academy-voice.js', './card-art.js', './campaign.js',
   './design/umbral-cards.webp', './design/bloodmoon-cards.webp', './design/gravebloom-cards.webp',
   './design/abyssal-cards.webp', './design/stormhowl-cards.webp', './design/ironcrypt-cards.webp',
   './design/nightcallers.webp',
   './design/arenas/gravebloom.svg', './design/arenas/bloodmoon.svg', './design/arenas/umbral.svg',
   './design/arenas/abyssal.svg', './design/arenas/stormhowl.svg', './design/arenas/ironcrypt.svg',
-  './data/first-night.json', './data/awakening.json', './design/key-art.webp',
+  './data/first-night.json', './data/awakening.json', './data/witching-hour.json', './data/long-procession.json', './data/lantern-fair.json', './data/before-dawn.json', './design/key-art.webp',
   './design/gravepup.webp', './design/undertaker-wolf.webp', './design/icon-192.png', './design/icon-512.png',
   './manifest.webmanifest', './ownership/ui.mjs', './ownership/wallets.mjs', './ownership/registry.json',
   './payments/config.json', './payments/validate.mjs'

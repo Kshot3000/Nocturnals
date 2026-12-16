@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nocturnals · read-only Lace probe</title>
+<style>body{font:14px/1.5 system-ui,sans-serif;margin:2rem auto;max-width:46rem;padding:0 1rem;background:#0c0a14;color:#e8e4f0}h1{font-size:1.3rem}pre{background:#171325;border:1px solid #2c2440;border-radius:8px;padding:1rem;overflow-x:auto;white-space:pre-wrap}button{font:inherit;padding:.4rem .9rem;margin:.25rem .35rem .25rem 0;border-radius:6px;border:1px solid #4a3f6b;background:#241d3a;color:#e8e4f0;cursor:pointer}button:disabled{opacity:.45;cursor:default}.note{color:#9a90b8;font-size:.85rem}</style></head>
+<body><h1>Nocturnals · read-only Lace probe (test networks only)</h1>
+<p class="note">Detects injected wallets and, after you press a Connect button, performs read-only inventory reads on Cardano Preprod/Preview or Midnight Preview. No signing, no transactions, no mainnet. Open this page in a browser with the Lace extension installed, served over http(s) from the repo root.</p>
+<pre id="out">probing…</pre>
+<button id="scan">Scan again</button><span id="buttons"></span>
+<script type="module">
+import {walletOptions,connectWallet,readInventory} from '../ownership/wallets.mjs';
+const out=document.getElementById('out'),buttons=document.getElementById('buttons');
+async function probe(){
+ buttons.replaceChildren();
+ const options=walletOptions();
+ out.textContent=JSON.stringify({injected:{cardano:!!globalThis.cardano,midnight:!!globalThis.midnight},wallets:options.map(o=>({chain:o.chain,id:o.id,name:o.name,lace:o.lace})),verdict:options.length?'wallets detected':'BLOCKED — no wallet extension injected in this browser'},null,1);
+ for(const o of options){const btn=document.createElement('button');btn.textContent='Read-only connect: '+o.name+' ('+o.chain+')';btn.onclick=async()=>{btn.disabled=true;try{const session=await connectWallet(o,o.chain==='midnight'?'preview':undefined);const owned=await readInventory(session,await (await fetch('../ownership/registry.json')).json());out.textContent=JSON.stringify({connected:{name:session.name,chain:session.chain,network:session.network},owned:owned.map(a=>({chain:a.chain,network:a.network,id:a.color||a.assetNameHex}))},null,1);}catch(e){out.textContent='Read failed: '+e.message;}finally{btn.disabled=false;}};buttons.append(btn);}
+}
+document.getElementById('scan').onclick=probe;probe();
+</script></body></html>
