@@ -188,6 +188,14 @@ const playFirst=(d,pred=()=>true)=>{const i=d.options(0).findIndex(pred);assert.
   d2.attack(0,0);assert.equal(e2.board[0].atk,3);
 }
 {
+  // A strike ability never targets the monster the attack just killed:
+  // the corpse is still on the board until cleanup, so the ping must
+  // land on the only living enemy.
+  const {d,e,p}=table('Stormhowl');p.board[0]=unit(card('Storm Ringmaster'),{ready:true,hp:10});
+  e.board[0]=unit(card('Murkling'),{hp:1,atk:0});e.board[1]=unit(card('Mulch Golem'),{hp:6,atk:0});
+  d.attack(0,0);assert.equal(e.board[0],null);assert.equal(e.board[1].hp,5,'ping hits the living enemy, not the corpse');
+}
+{
   // Summon: reveal strips Stalk, weaken lowers attack.
   const {d,e,p}=table('Gravebloom');e.board[0]=unit(card('Murkling'),{stalk:true});p.hand=[card('Scarecrow Sentry')];
   playFirst(d,o=>o.kind==='summon');assert.equal(e.board[0].stalk,false);

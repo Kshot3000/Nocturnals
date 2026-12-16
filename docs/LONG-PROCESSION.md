@@ -60,8 +60,8 @@ kinds are:
 - **weaken:** a random visible enemy monster permanently loses Attack.
 - **grow:** this monster permanently gains Attack.
 
-222 of the 444 new-wave monsters have one: 97 Witching Hour (priced by hand)
-and 125 across the other waves (priced by `tools/wavegen.py`'s `price()`). The
+218 of the 332 new-wave monsters have one: 97 Witching Hour (priced by hand)
+and 121 across the other waves (priced by `tools/wavegen.py`'s `price()`). The
 rest keep only keywords and are the stat-efficient baseline, as in First Night.
 The engine change for triggers is one line in `cleanup()` for death abilities
 and one in `attack()` for after-attack abilities. Start-of-turn abilities run

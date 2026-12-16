@@ -70,8 +70,8 @@ export function effectText(card) {
 export function cardEffects({s, random, say, hurt, heroHurt, heal, draw, bounce, visible, maxHealth, spendDurability, stormDamage, summon, cleanup}) {
   // Stormhowl effects grow with the same aura that boosts other storm damage.
   const power = (c, p, n) => c.domain === 'Stormhowl' ? stormDamage(p, n) : n;
-  const enemyUnits = (e, ok = () => true) => e.board.flatMap((m, i) => m && !m.stalk && ok(m) ? [{m, i}] : []);
-  const friendlyUnits = (p, ok = () => true) => p.board.flatMap((m, i) => m && ok(m) ? [{m, i}] : []);
+  const enemyUnits = (e, ok = () => true) => e.board.flatMap((m, i) => m && m.hp > 0 && !m.stalk && ok(m) ? [{m, i}] : []);
+  const friendlyUnits = (p, ok = () => true) => p.board.flatMap((m, i) => m && m.hp > 0 && ok(m) ? [{m, i}] : []);
   const pick = list => list[Math.floor(random() * list.length)];
   const when = c => c.effect.when || 'summon';
   const sayAbility = (c, unit) => { if (c.effect.name) say((unit ? unit.card.name : c.name) + ' · ' + c.effect.name + '.'); };
@@ -126,7 +126,7 @@ export function cardEffects({s, random, say, hurt, heroHurt, heal, draw, bounce,
     switch (f.do) {
       case 'ping': { const t = enemyUnits(e); if (!t.length) return false; hurt(pick(t).m, power(c, p, n)); return true; }
       case 'weaken': { const t = enemyUnits(e, m => m.atk > 0); if (!t.length) return false; const m = pick(t).m; m.atk = Math.max(0, m.atk - n); return true; }
-      case 'sweep': { const t = e.board.filter(Boolean); for (const m of t) hurt(m, power(c, p, n)); return t.length > 0; }
+      case 'sweep': { const t = e.board.filter(m => m && m.hp > 0); for (const m of t) hurt(m, power(c, p, n)); return t.length > 0; }
       case 'shock': heroHurt(e, power(c, p, n)); return true;
       case 'drain': { const amount = power(c, p, n); heroHurt(e, amount); heal(p, amount); return true; }
       case 'draw': for (let i = 0; i < n; i++) draw(p); return true;
@@ -138,7 +138,7 @@ export function cardEffects({s, random, say, hurt, heroHurt, heal, draw, bounce,
       }
       case 'spawn': return summon(p, tokenCard(c, f.token), true);
       case 'fortify': { const t = p.board.filter(m => m && m.hp > 0); for (const m of t) raiseArmour(m, n, p); return t.length > 0; }
-      case 'reveal': { const t = e.board.filter(m => m?.stalk); for (const m of t) { m.stalk = false; delete m.stalkUntil; } return t.length > 0; }
+      case 'reveal': { const t = e.board.filter(m => m?.stalk && m.hp > 0); for (const m of t) { m.stalk = false; delete m.stalkUntil; } return t.length > 0; }
       case 'rally': { const t = p.board.filter(m => m && m.hp > 0); for (const m of t) tempAttack(m, f.attack); return t.length > 0; }
       case 'grow': if (!unit || unit.hp <= 0) return false; unit.atk += n; return true;
     }
