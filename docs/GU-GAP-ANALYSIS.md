@@ -49,7 +49,7 @@ The rules are already deep. The gaps are mostly in **feel** and in
 | 4 | **Collection and crafting**: owned vs. unowned cards, dust-style crafting | Today every card is free in Deck Forge. ROADMAP Phase 2 to 3 ties ownership to Midnight | No, but the economy is Kyle's call (ROADMAP "Draft economics") | Needs Kyle. Wallet and payment code is out of scope here |
 | 5 | **Replays and spectating** | Learning, sharing and tournaments | No | The new event stream (gap 1) is the foundation |
 | 6 | **Deck builder polish**: curve chart, filters, deck codes, a "complete my deck" helper | Faster to build legal decks | No | Grok's PR 12 adds deck codes. Curve and filters planned |
-| 7 | **Match history and profile**: per-god win rates, recent opponents | GU shows this everywhere | No | Guest profiles exist; needs a UI |
+| 7 | **Match history and profile**: per-god win rates, recent opponents | GU shows this everywhere | No | **Built (partly)**: per-god win rates, as each god and against each god, on the guest profile (`byGod`, `vsGod` in `GET /api/profile`) and the Online record panel. Recent opponents still to do |
 | 8 | **Card hover, target arrows and play previews** | Clarity during a turn | No | Planned with Sol's board work (PR 6) |
 | 9 | **Sound and music** | Feel | No | Effects synthesised in this PR. Music needs an original score |
 

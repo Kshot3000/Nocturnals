@@ -15,3 +15,9 @@ Kyle supplied these three phone screenshots when describing the game. They prese
 - [Gravebloom and Bloodmoon free starter decks](references/starter-decks.webp)
 
 The screenshot uploads contain WebP data. The filenames here use that extension and preserve their original bytes.
+
+## Later-wave illustration briefs
+
+The 444 cards of The Witching Hour, The Long Procession, The Lantern Fair and Before Dawn are planned as 37 sheets of twelve, in the same 3 × 4, 1086 × 1448 format as the Moonless and Awakening sheets. [briefs](briefs/) holds a paste-ready prompt for each sheet (`<wave>.md`) generated from per-card subjects (`<wave>.json`) by `python3 tools/art_briefs.py`. Each row of a sheet is one domain and gets that domain's palette.
+
+To add a painted sheet, save it as `masters/<sheet>.png` (for example `masters/witching-hour-01.png`) and run `python3 tools/ingest_art.py witching-hour-01`. The tool writes the quality 88 WebP to `design/`, lists the sheet in `card-art.js` and adds it to the offline cache. Until then those cards show their domain sigil. `tests/art-pipeline.test.js` checks the briefs and every ingested sheet.

@@ -1,6 +1,15 @@
 // One shared card-art renderer for offline, online, collection and marketplace.
 const originals=Object.freeze({'FN-033':'design/gravepup.webp','FN-035':'design/undertaker-wolf.webp'});
 const firstNightSheets = ['umbral', 'bloodmoon', 'gravebloom', 'abyssal', 'stormhowl', 'ironcrypt'];
+// Later-wave sheets (3x4, twelve cards each in ID order) that have been painted
+// and ingested. tools/ingest_art.py adds names here; see art-source/briefs/.
+const ILLUSTRATED_SHEETS=new Set([]);
+const waveSlugs=Object.freeze({WH:'witching-hour',LP:'long-procession',LF:'lantern-fair',BD:'before-dawn'});
+export function waveSheet(id){
+ const match=typeof id==='string'&&/^(WH|LP|LF|BD)-(\d{3})$/.exec(id);if(!match||match[2]==='000')return null;
+ const index=Number(match[2])-1,tile=index%12;
+ return {sheet:waveSlugs[match[1]]+'-'+String(Math.floor(index/12)+1).padStart(2,'0'),column:tile%3,row:Math.floor(tile/3)};
+}
 const symbols=Object.freeze({Gravebloom:'♰',Bloodmoon:'☽',Umbral:'◐',Abyssal:'≈',Stormhowl:'ϟ',Ironcrypt:'⬢',Moonless:'◇'});
 export function cardArt(id){
  if (typeof id === 'string' && /^AW-0(0[1-9]|[12][0-9]|3[0-6])$/.test(id)) {
@@ -9,6 +18,8 @@ export function cardArt(id){
    const tile = index % 12;
    return {file: 'design/' + sheet + '.webp', columns: 3, rows: 4, column: tile % 3, row: Math.floor(tile / 3)};
  }
+ const wave = waveSheet(id);
+ if (wave) return ILLUSTRATED_SHEETS.has(wave.sheet) ? {file: 'design/' + wave.sheet + '.webp', columns: 3, rows: 4, column: wave.column, row: wave.row} : null;
  if (typeof id !== 'string' || !/^FN-\d{3}$/.test(id)) return null;
  if (Object.hasOwn(originals, id)) return {file: originals[id]};
  const offset = Number(id.slice(3)) - 1;
