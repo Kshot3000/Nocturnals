@@ -177,13 +177,41 @@ This is a local/LAN development preview, not a deployed public service.
 Set HOST explicitly for LAN testing. For internet deployment, use HTTPS,
 rate limiting, persistence, operational monitoring, accounts, and abuse
 controls; rooms currently live only in memory and expire after inactivity.
-Ranked matchmaking, secure account recovery, second-player mulligan and
-durable cross-device reconnect remain open. Static GitHub Pages and offline
+The second player may replace up to three opening cards during the first
+player's opening turn, until their own first turn begins. Ranked matchmaking,
+secure account recovery and durable cross-device reconnect remain open. Static GitHub Pages and offline
 native clients cannot host the match API.
+
+## 600 cards — The Lantern Fair and Before Dawn
+
+The Lantern Fair (`LF-001`–`LF-120`) and Before Dawn (`BD-001`–`BD-084`) bring
+the catalog to **600 designed cards**. All 444 cards added after Awakening are
+duel-enabled offline, in the Deck Forge and in private multiplayer. Their
+illustrations are still to come. See
+[docs/LANTERN-FAIR-AND-BEFORE-DAWN.md](docs/LANTERN-FAIR-AND-BEFORE-DAWN.md).
+
+## The Long Procession — fourth card wave
+
+120 more cards (`LP-001`–`LP-120`) bring the catalog to 396, with 384
+duel-enabled. This wave adds 79 monsters, 27 Rites, 8 Relics and 6
+Nightmares. It introduces `effects.js`, a small data-driven effect system: a
+card's `effect` field names one generic action (damage, destroy, return,
+buff, rally, mend, armour, Stalk, draw, heal, drain, sweep or raise), and its
+rules text is generated from that field. New cards need data and tests, not
+engine code. See [docs/LONG-PROCESSION.md](docs/LONG-PROCESSION.md).
+
+## The Witching Hour — third card wave
+
+120 new monsters (`WH-001`–`WH-120`) bring the catalog to 276 cards, 264 of
+them duel-enabled. Each god gets two new evolution lines and 12 standalone
+monsters, plus 12 Moonless monsters. Every card uses only generic stats,
+keywords and evolution, so all of them work offline, in the Deck Forge and in
+private multiplayer. Free starters are unchanged. Balance is a draft and the
+illustrations are still to come. See [docs/WITCHING-HOUR.md](docs/WITCHING-HOUR.md).
 
 ## Awakening of the Gods — first expansion wave
 
-The catalog now has 156 cards (120 First Night + 36 Awakening). 144 are
+The catalog now has 156 cards (120 First Night + 36 Awakening). All 156 are
 enabled in the playtest engine. Six new cards per god, with 30 monsters
 and six Rites, are available in the free Deck Forge. The original starter
 set remains the source of all six free starters. The expansion has draft
