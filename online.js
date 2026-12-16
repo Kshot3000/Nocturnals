@@ -1,5 +1,7 @@
 import {gods,domains,starter,validateDeck,deckWeight} from './engine.js';
 import {cardArtNode,renderRelics,showCard} from './card-art.js';
+import {createFeel} from './feel.js';
+import {renderLadder,describeResult} from './ladder-ui.js';
 const $=id=>document.getElementById(id);
 const btn=(text,fn,kind='btn btn-ghost')=>{const b=document.createElement('button');b.className=kind;b.textContent=text;b.onclick=fn;return b;};
 for(const d of domains){const o=document.createElement('option');o.value=d;o.textContent=gods[d].name;$('faction').append(o);}
@@ -67,7 +69,10 @@ Promise.all(['first-night','awakening','witching-hour','long-procession','lanter
  if(!result.ok)throw Error('Card data unavailable');
  return (await result.json()).cards;
 })).then(sets=>{library=sets.flat();}).catch(()=>{}).finally(updateDeck);
-async function refreshProfile(){if(!profile)return;try{const record=await request('',undefined,profile.token,'./api/profile');$('profileStats').textContent=record.played+' played · '+record.wins+' wins · '+record.losses+' losses · '+record.draws+' draws';$('profileHistory').replaceChildren();for(const m of record.recent.slice(0,5)){const item=document.createElement('p');item.textContent=(m.winner===-1?'Draw':m.winner===m.seat?'Victory':'Defeat')+' · '+m.first_domain+' vs '+m.second_domain+' · '+m.reason;$('profileHistory').append(item);}$('profileCreate').hidden=true;$('profileRefresh').hidden=false;}catch(e){$('profileStats').textContent='Record unavailable: '+e.message;}}
+async function refreshProfile(){if(!profile)return;try{const record=await request('',undefined,profile.token,'./api/profile');$('profileStats').textContent=record.played+' played · '+record.wins+' wins · '+record.losses+' losses · '+record.draws+' draws';$('profileHistory').replaceChildren();for(const m of record.recent.slice(0,5)){const item=document.createElement('p');item.textContent=(m.winner===-1?'Draw':m.winner===m.seat?'Victory':'Defeat')+' · '+m.first_domain+' vs '+m.second_domain+' · '+m.reason;$('profileHistory').append(item);}$('profileCreate').hidden=true;$('profileRefresh').hidden=false;$('rankedMatch').disabled=!!queueTicket;$('rankedMatch').title='';await refreshLadder();}catch(e){$('profileStats').textContent='Record unavailable: '+e.message;}}
+// Night Ladder: rank, daily wins and quests for the guest profile.
+const ladderPanel=document.createElement('div');ladderPanel.id='ladderPanel';$('playerProfile').append(ladderPanel);
+async function refreshLadder(){if(!profile)return;try{const [view,top]=await Promise.all([request('',undefined,profile.token,'./api/ladder'),request('/top',undefined,null,'./api/ladder')]);renderLadder(ladderPanel,view,top,{onSwap:async index=>{try{renderLadder(ladderPanel,await request('/swap',{index},profile.token,'./api/ladder'),top,{});}catch(e){msg(e.message);}}});}catch(e){ladderPanel.textContent='Ladder unavailable: '+e.message;}}
 $('profileCreate').onclick=async()=>{if(profile)return;$('profileCreate').disabled=true;try{profile=await request('',{},null,'./api/profile');try{localStorage.setItem('nocturnals-profile',JSON.stringify(profile));}catch{}await refreshProfile();}catch(e){$('profileStats').textContent=e.message;}finally{$('profileCreate').disabled=false;}};
 $('profileRefresh').onclick=refreshProfile;
 try{profile=JSON.parse(localStorage.getItem('nocturnals-profile'));if(profile?.token)refreshProfile();else profile=null;}catch{profile=null;}
@@ -76,20 +81,28 @@ function syncClock(s){if(Number.isFinite(s.serverNow))clockOffset=s.serverNow-Da
 function updateClock(){
  if(state?.offer&&$('offerTime'))$('offerTime').textContent=Math.max(0,Math.ceil((state.offer.expires-Date.now()-clockOffset)/1000))+'s';
  const visible=!!(state?.deadline&&state.phase!=='finished');$('turnClock').hidden=!visible;if(!visible)return;const seconds=Math.max(0,Math.ceil((state.deadline-(Date.now()+clockOffset))/1000));$('turnClockLabel').textContent=(state.active===state.seat?'Your':'Opponent’s')+' clock · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');$('inspectClock').textContent=$('turnClockLabel').textContent;$('turnClock').classList.toggle('clock-urgent',seconds<=15);$('timeoutNotice').textContent=state.notice||'Two consecutive missed turns cause a forfeit.';}
-function open(value){resetView();storeSession(value);$('lobby').hidden=true;$('match').hidden=false;$('roomLabel').textContent='Room '+session.room;refresh();clearInterval(timer);timer=setInterval(refresh,1500);clearInterval(clockTimer);clockTimer=setInterval(updateClock,250);}
-async function refresh(){if(!session||busy)return;const current=session;try{const next=await request('/'+session.room+'/state');if(current!==session||busy)return;if(!state||next.revision>state.revision){resetView();state=next;render();}syncClock(next);msg('');}catch(e){if(current===session)msg(e.message+' · reconnecting');}}
-async function act(type,args={}){if(!session||!state||busy)return;busy=true;const current=session;try{const next=await request('/'+session.room+'/action',{revision:state.revision,type,...args});if(current===session){resetView();state=next;render();syncClock(next);msg('');}}catch(e){msg(e.message);}finally{busy=false;refresh();}}
+// Animate only events newer than the last state shown. A reconnect starts
+// fresh; a rematch restarts the stream at 1.
+const feel=createFeel();let lastSeq=null;
+function show(next){const before=feel.capture(),events=next.events||[],top=events.at(-1)?.seq??0;if(lastSeq!==null&&top<lastSeq)lastSeq=0;const fresh=lastSeq===null?[]:events.filter(e=>e.seq>lastSeq);lastSeq=top;resetView();state=next;render();if(fresh.length)feel.play(fresh,before,{you:next.seat,names:(next.players||[]).map(x=>x.god.name)});}
+function open(value){lastSeq=null;resetView();storeSession(value);$('lobby').hidden=true;$('match').hidden=false;$('roomLabel').textContent='Room '+session.room;refresh();clearInterval(timer);timer=setInterval(refresh,1500);clearInterval(clockTimer);clockTimer=setInterval(updateClock,250);}
+async function refresh(){if(!session||busy)return;const current=session;try{const next=await request('/'+session.room+'/state');if(current!==session||busy)return;if(!state||next.revision>state.revision)show(next);syncClock(next);msg('');}catch(e){if(current===session)msg(e.message+' · reconnecting');}}
+async function act(type,args={}){if(!session||!state||busy)return;busy=true;const current=session;try{const next=await request('/'+session.room+'/action',{revision:state.revision,type,...args});if(current===session){show(next);syncClock(next);msg('');}}catch(e){msg(e.message);}finally{busy=false;refresh();}}
 async function enter(join){if(busy)return;busy=true;try{const code=$('room').value.trim().toUpperCase();if(join&&!/^[A-F0-9]{12}$/.test(code))throw Error('Enter a valid room code');const result=await request(join?'/'+code+'/join':'',profileBody(),null);busy=false;open(result);}catch(e){msg(e.message);}finally{busy=false;}}
-function queueControls(waiting){for(const id of ['quickMatch','create','join','faction','deckChoice','room'])$(id).disabled=waiting;$('cancelQueue').hidden=!waiting;}
+function queueControls(waiting){for(const id of ['quickMatch','create','join','faction','deckChoice','room'])$(id).disabled=waiting;$('rankedMatch').disabled=waiting||!profile;$('cancelQueue').hidden=!waiting;}
 function rememberQueue(ticket){queueTicket=ticket;try{if(ticket)sessionStorage.setItem('nocturnals-queue',ticket);else sessionStorage.removeItem('nocturnals-queue');}catch{}}
 function stopQueue(){clearInterval(queueTimer);rememberQueue(null);queueControls(false);updateDeck();}
 function matched(match){stopQueue();open(match);}
-async function queuePoll(){if(!queueTicket||queueBusy)return;queueBusy=true;const ticket=queueTicket;try{const q=await request('/status',undefined,ticket,'./api/queue');if(ticket!==queueTicket)return;if(q.match)matched(q.match);else msg('Searching for a casual opponent…');}catch(e){if(ticket===queueTicket){msg(e.message);if(e.message.includes('expired'))stopQueue();}}finally{queueBusy=false;}}
-$('quickMatch').onclick=async()=>{if(queueBusy||session)return;queueBusy=true;queueControls(true);try{const q=await request('',profileBody(),null,'./api/queue');rememberQueue(q.ticket);if(q.match)matched(q.match);else{msg('Searching for a casual opponent…');queueTimer=setInterval(queuePoll,1500);}}catch(e){stopQueue();msg(e.message);}finally{queueBusy=false;}};
+async function queuePoll(){if(!queueTicket||queueBusy)return;queueBusy=true;const ticket=queueTicket;try{const q=await request('/status',undefined,ticket,'./api/queue');if(ticket!==queueTicket)return;if(q.match)matched(q.match);else msg('Searching for an opponent…');}catch(e){if(ticket===queueTicket){msg(e.message);if(e.message.includes('expired'))stopQueue();}}finally{queueBusy=false;}}
+async function findMatch(ranked){if(queueBusy||session)return;queueBusy=true;queueControls(true);try{const q=await request('',{...profileBody(),...(ranked?{ranked:true}:{})},null,'./api/queue');rememberQueue(q.ticket);if(q.match)matched(q.match);else{msg((ranked?'Searching for a ranked opponent…':'Searching for a casual opponent…'));queueTimer=setInterval(queuePoll,1500);}}catch(e){stopQueue();msg(e.message);}finally{queueBusy=false;}}
+$('quickMatch').onclick=()=>findMatch(false);
+{const ranked=btn('Find ranked match',()=>findMatch(true),'btn btn-blood');ranked.id='rankedMatch';ranked.disabled=true;ranked.title='Create a free guest profile to play ranked';$('quickMatch').after(ranked);}
+
 $('cancelQueue').onclick=async()=>{if(!queueTicket||queueBusy)return;queueBusy=true;try{await request('/cancel',{},queueTicket,'./api/queue');stopQueue();msg('Matchmaking cancelled.');}catch(e){msg(e.message);}finally{queueBusy=false;queuePoll();}};
 $('surrender').onclick=()=>{if(confirm('Surrender this duel?'))act('surrender');};
 $('create').onclick=()=>enter(false);$('join').onclick=()=>enter(true);
 $('leave').onclick=async()=>{if(busy)return;if(state?.offer){await act('dismissRematch');if(state?.offer||state?.phase!=='finished')return;}clearInterval(timer);clearInterval(clockTimer);resetView();session=state=null;try{sessionStorage.removeItem('nocturnals-room');}catch{}$('lobby').hidden=false;updateDeck();$('match').hidden=true;$('arena').hidden=true;msg('Local session ended. The room expires automatically.');};
+{const sound=btn('',()=>{feel.toggleSound();label();});const label=()=>{sound.textContent=feel.soundOn?'Sound on':'Sound off';sound.setAttribute('aria-pressed',String(feel.soundOn));};label();$('leave').after(sound);}
 $('copyRoom').onclick=async()=>{try{await navigator.clipboard.writeText(session.room);msg('Room code copied.');}catch{msg('Share room code '+session.room+' manually.');}};
 const swaps=new Set();
 function resetView(){
@@ -154,12 +167,12 @@ function renderSeries(s){
 function render(){const s=state;if(!s)return;renderSeries(s);updateClock();if(s.phase==='finished')refreshProfile();$('surrender').hidden=s.phase==='waiting'||s.phase==='finished';$('arena').hidden=s.phase==='waiting';if(s.phase==='waiting'){$('matchStatus').textContent='Waiting for another player. Share your room code.';return;}
  renderRelics($('ownRelics'),s.players[s.seat]);renderRelics($('enemyRelics'),s.players[1-s.seat]);
  const p=s.players[s.seat],e=s.players[1-s.seat],a=s.actions;
- $('matchStatus').textContent=s.phase==='finished'?(s.winner==='draw'?'Draw':s.winner===s.seat?'Victory':'Defeat')+(s.notice?' · '+s.notice:''):s.active===s.seat?'Your turn':'Opponent’s turn';
+ $('matchStatus').textContent=(s.ranked?'Ranked · ':'')+(s.phase==='finished'?(s.winner==='draw'?'Draw':s.winner===s.seat?'Victory':'Defeat')+(s.notice?' · '+s.notice:'')+(s.ladder?' · '+describeResult(s.ladder):''):s.active===s.seat?'Your turn':'Opponent’s turn');
  $('arena').dataset.player=p.domain.toLowerCase();$('arena').dataset.enemy=e.domain.toLowerCase();$('arena').dataset.phase=s.moonPhase.name.toLowerCase().replaceAll(' ','-');
  $('moon').textContent=s.moonPhase.icon+' '+s.moonPhase.name+' · Round '+s.round+' · '+s.moonPhase.rule;
  $('ownHero').textContent=p.god.name+' · '+p.hp+' HP · '+p.moon+'☾ · '+p.deckCount+' cards left';$('enemyHero').textContent=e.god.name+' · '+e.hp+' HP · '+e.handCount+' cards in hand'+(s.peek?' · Mirror saw: '+(s.peek.cards.join(', ')||'nothing'):'');
- $('ownHero').dataset.portrait=p.domain.toLowerCase();$('enemyHero').dataset.portrait=e.domain.toLowerCase();
- for(const [id,who] of [['ownBoard',p],['enemyBoard',e]]){const el=$(id);el.replaceChildren();who.board.forEach((m,i)=>{const b=btn(m?m.card.name+' · '+m.atk+'⚔ '+m.hp+'♥':'Empty',()=>{pending={kind:'attack',slot:i};render();},'slot '+(m?'filled':'empty'));if(m)b.prepend(cardArtNode(m.card));b.disabled=id==='enemyBoard'||!a?.attacks[i]?.length;el.append(b);});}
+ $('ownHero').dataset.portrait=p.domain.toLowerCase();$('enemyHero').dataset.portrait=e.domain.toLowerCase();$('ownHero').dataset.hero=s.seat;$('enemyHero').dataset.hero=1-s.seat;
+ for(const [id,who] of [['ownBoard',p],['enemyBoard',e]]){const el=$(id);el.replaceChildren();who.board.forEach((m,i)=>{const b=btn(m?m.card.name+' · '+m.atk+'⚔ '+m.hp+'♥':'Empty',()=>{pending={kind:'attack',slot:i};render();},'slot '+(m?'filled':'empty'));if(m){b.prepend(cardArtNode(m.card));b.dataset.seat=who===p?s.seat:1-s.seat;b.dataset.unit=m.id;}b.disabled=id==='enemyBoard'||!a?.attacks[i]?.length;el.append(b);});}
  const opening=(s.phase==='mulligan'&&!!a)||!!s.canMulligan;
  $('inspectBattle').disabled=!s.hand.length&&!p.board.some(Boolean)&&!e.board.some(Boolean);
  $('openingHint').textContent=opening?'Select up to three cards to replace. '+swaps.size+' selected.'+(s.canMulligan?' You can do this until your first turn begins.':''):'';
