@@ -30,8 +30,7 @@ Its lines are Twilight, Sunrise, Morning Glory, Ebb, Daybreak and Vault-Door.
 | Before Dawn | 84 |
 | **Total** | **600** |
 
-All 444 new cards are duel-enabled. The only cards not yet playable are the
-First Night preview cards still waiting on engine work.
+With the preview cards from #4 now on main, all 600 cards are duel-enabled.
 
 ## Testing and balance
 
@@ -41,9 +40,9 @@ names. It plays every Lantern Fair and Before Dawn card from hand, ascends all
 seeded duels against the six free starters from both seats, and resolves a
 Before Dawn Rite through the online match server.
 
-In bot simulations a Lantern Fair deck wins about 55% of games against the
-free starters, and a Before Dawn deck about 58%, where starter against starter
-is 51%. Balance is still a draft.
+In bot simulations on main after #4 and the abilities pass, a Lantern Fair deck wins about 54% of games against the
+free starters, and a Before Dawn deck about 65%, where starter against starter
+is about 53%. Balance is still a draft.
 
 ## Art
 

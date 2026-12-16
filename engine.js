@@ -23,7 +23,7 @@ export function phaseForRound(round){return moonPhases[(Math.max(1,round)-1)%moo
 const forms = ['Spawn','Stalker','Dreadform'];
 export function starter(cards, domain) {
   // Start with monsters, add supported faction Rites and neutral reinforcements; no unsupported text is silently enabled.
-  const pool = cards.filter(c=>c.set==='First Night'&&c.type==='Monster' && (c.domain===domain || c.domain==='Moonless') && (c.id!=='FN-100'||domain==='Ironcrypt') && supported(c));
+  const pool = cards.filter(c=>c.set==='First Night'&&c.type==='Monster' && (c.domain===domain || c.domain==='Moonless') && (c.id!=='FN-100'||domain==='Ironcrypt') && !['FN-025','FN-105','FN-106'].includes(c.id) && supported(c));
   const deck=[];
   const rites=cards.filter(c=>c.set==='First Night'&&c.type==='Rite'&&c.domain===domain&&c.id!=='FN-060'&&supported(c)).slice(0,2).flatMap(c=>[c,c]);
   const relics=cards.filter(c=>c.set==='First Night'&&c.type==='Relic'&&c.domain===domain&&['FN-094','FN-095'].includes(c.id));
@@ -33,7 +33,7 @@ export function starter(cards, domain) {
   return validateDeck(cards,domain,deck.map(c=>c.id));
 }
 const allowed = new Set(['AW-001','AW-002','AW-003','AW-004','AW-005','AW-006','AW-007','AW-008','AW-009','AW-010','AW-011','AW-012','AW-013','AW-014','AW-015','AW-016','AW-017','AW-018','AW-019','AW-020','AW-021','AW-022','AW-023','AW-024','FN-003','FN-005','FN-006','FN-037','FN-038','FN-051','FN-057','FN-067','FN-071','FN-074','FN-083','FN-102','FN-109','FN-113','FN-115','FN-001','FN-002','FN-004','FN-010','FN-007','FN-008','FN-009','FN-011','FN-012','FN-013','FN-049','FN-052','FN-054','FN-053','FN-055','FN-056','FN-058','FN-059','FN-061','FN-065','FN-066','FN-070','FN-068','FN-069','FN-072','FN-073','FN-075','FN-076','FN-081','FN-082','FN-084','FN-085','FN-087','FN-088','FN-089','FN-090','FN-091','FN-092','FN-027','FN-028','FN-029','FN-043','FN-044','FN-045','FN-110','FN-111','FN-114','FN-017','FN-018','FN-019','FN-020','FN-021','FN-022','FN-023','FN-024','FN-026','FN-033','FN-034','FN-035','FN-036','FN-039','FN-040','FN-041','FN-042','FN-097','FN-098','FN-099','FN-101','FN-103','FN-104','FN-107','FN-108']);
-for(const id of ['FN-062','FN-050','FN-060','FN-014','FN-030','FN-031','FN-047','FN-063','FN-118','FN-016','FN-032','FN-048','FN-064','FN-080','FN-086','FN-093','FN-094','FN-095','FN-096','FN-100','FN-119'])allowed.add(id);
+for(const id of ['FN-046','FN-079','FN-077','FN-120','FN-025','FN-112','FN-015','FN-078','FN-117','FN-105','FN-116','FN-106','FN-062','FN-050','FN-060','FN-014','FN-030','FN-031','FN-047','FN-063','FN-118','FN-016','FN-032','FN-048','FN-064','FN-080','FN-086','FN-093','FN-094','FN-095','FN-096','FN-100','FN-119'])allowed.add(id);
 for(let i=25;i<=36;i++)allowed.add('AW-0'+i);
 // The Witching Hour uses only generic stats, keywords and evolution lines.
 for(let i=1;i<=120;i++)allowed.add('WH-'+String(i).padStart(3,'0'));
@@ -71,7 +71,36 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
       m.bellBonus=bonus;
     }
   }
-  const summon=(p,c,token=false)=>{const i=p.board.indexOf(null);if(i<0)return false;p.board[i]={card:c,id:++s.serial,hp:c.health,atk:c.attack,ready:!!p.frenzy||c.keywords.includes('Frenzy'),attacked:false,born:p.turn,stalk:c.keywords.includes('Stalk'),token,armour:Math.max(Number(c.keywords.find(k=>k.startsWith('Armoured '))?.split(' ')[1]||0),p.board.some(m=>m?.card.id==='FN-083')?1:0)};syncBells(p);checkChain(p,p.board[i]);return true;};
+  // Mirror Twin copies the printed enemy card, not its damage or buffs. The
+  // copy keeps its own unit, takes Bell bonuses for the copied domain and
+  // reverts at end of turn with its damage carried over.
+  function becomeCopy(p,m,c){
+    const damage=maxHealth(m)-m.hp,wasReady=m.ready;
+    m.mirror=m.mirror||m.card;m.card=c;m.atk=c.attack+(m.tempAtk||0);m.hp=c.health+(m.bellBonus||0)-damage;
+    m.stalk=c.keywords.includes('Stalk')&&!m.attacked;m.ready=m.ready||(!m.attacked&&(!!p.frenzy||c.keywords.includes('Frenzy')));
+    m.armour=Math.max(armour(m),p.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);
+    syncBells(p);if(!wasReady)checkChain(p,m);
+  }
+  function revertCopies(){
+    for(const p of s.players)for(const m of p.board){
+      if(!m?.mirror||m.hp<=0)continue;
+      const damage=maxHealth(m)-m.hp,twin=m.mirror;delete m.mirror;
+      m.card=twin;m.atk=twin.attack;m.hp=twin.health+(m.bellBonus||0)-damage;
+      m.stalk=false;m.armour=Math.max(armour(m),p.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);
+      syncBells(p);say(m.card.name+' lets the reflection go.');
+    }
+  }
+  // Guest Book: the first enemy monster to enter makes its controller
+  // discard at random, once per game for each opponent, spending durability.
+  function signGuestBook(p,c){
+    const host=s.players[1-s.players.indexOf(p)],book=activeRelic(host,'FN-117');
+    if(!book||p.signedGuestBook||!p.hand.length)return;
+    p.signedGuestBook=true;
+    const lost=p.hand.splice(Math.floor(random()*p.hand.length),1)[0];p.discard.push(lost);
+    say(c.name+' signs the Guest Book. '+p.domain+' discards '+lost.name+'.');
+    spendDurability(host,book);
+  }
+  const summon=(p,c,token=false)=>{const i=p.board.indexOf(null);if(i<0)return false;p.board[i]={card:c,id:++s.serial,hp:c.health,atk:c.attack,ready:!!p.frenzy||c.keywords.includes('Frenzy'),attacked:false,born:p.turn,stalk:c.keywords.includes('Stalk'),token,armour:Math.max(Number(c.keywords.find(k=>k.startsWith('Armoured '))?.split(' ')[1]||0),p.board.some(m=>m?.card.id==='FN-083')?1:0)};syncBells(p);checkChain(p,p.board[i]);signGuestBook(p,c);return true;};
   const rot={...cards.find(c=>c.id==='FN-036'),attack:1,health:1};
   const owns=(p,id)=>p.board.some(m=>m?.card.id===id);
   const attackValue=(m,p,e)=>Math.max(0,m.atk+(m.card.domain==='Umbral'?p.board.filter(x=>x&&x!==m&&x.card.id==='FN-003').length:0)-(s.players[s.active]===e?e.board.filter(x=>x?.card.id==='FN-071').length:0));
@@ -79,6 +108,14 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
   const hurt=(m,n)=>{const shield=m.armour??0;const blocked=Math.min(shield,n);m.armour=shield-blocked;m.hp-=n-blocked;return n-blocked;};
   function heroHurt(p,n){
     if(p.immune)return 0;
+    // Lightning Rod Halo takes the first damage to its Nightcaller each turn.
+    const turn=s.players[0].turn+s.players[1].turn;
+    const halo=n>0&&p.relics.find(r=>r.card.id==='FN-078'&&!r.locked&&r.usedTurn!==turn&&p.board.some(m=>m?.id===r.bearer));
+    if(halo){
+      const bearer=p.board.find(m=>m?.id===halo.bearer);halo.usedTurn=turn;
+      hurt(bearer,n);say(halo.card.name+' draws '+n+' damage into '+bearer.card.name+'.');
+      spendDurability(p,halo);return 0;
+    }
     const absorbed=Math.min(p.shield||0,n);
     p.shield=(p.shield||0)-absorbed;
     const hit=n-absorbed;
@@ -94,8 +131,22 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
   const visible=(x)=>x.board.filter(m=>m&&!m.stalk);
   const stormDamage=(p,n)=>n+p.board.filter(m=>m?.card.id==='FN-074').length;
   const mill=p=>{if(p.deck.length)p.discard.push(p.deck.pop());};
-  const ping=(x,n)=>{const a=visible(x);if(a.length)hurt(a[Math.floor(random()*a.length)],n);};
-  const bounce=(x,m)=>{x.board[x.board.indexOf(m)]=null;if(!m.token)x.hand.push(m.card);};
+  // Weathervane Crown: once per turn its owner re-rolls a random hit that
+  // would not be lethal, when another target exists. The new roll stands.
+  const lethal=(m,n)=>n-Math.min(m.armour??0,n)>=m.hp;
+  const ping=(x,n)=>{
+    const a=visible(x);if(!a.length)return;
+    let target=a[Math.floor(random()*a.length)];
+    const owner=s.players[1-s.players.indexOf(x)],turn=s.players[0].turn+s.players[1].turn;
+    const crown=owner.relics.find(r=>r.card.id==='FN-079'&&!r.locked&&r.usedTurn!==turn);
+    if(crown&&a.length>1&&!lethal(target,n)){
+      crown.usedTurn=turn;target=a[Math.floor(random()*a.length)];
+      say(crown.card.name+' turns; the strike veers to '+target.card.name+'.');
+      spendDurability(owner,crown);
+    }
+    hurt(target,n);
+  };
+  const bounce=(x,m)=>{x.board[x.board.indexOf(m)]=null;if(!m.token)x.hand.push(m.mirror||m.card);};
   const has=(m,k)=>m && (m.card.keywords.includes(k)||(k==='Guard'&&m.card.id==='FN-026'));
   const destroyRelic=(owner,relic)=>{const i=owner.relics.indexOf(relic);if(i<0)return false;owner.relics.splice(i,1);syncBells(owner);owner.discard.push(relic.card);say(relic.card.name+' breaks.');for(const m of owner.board)if(m?.card.id==='FN-089')draw(owner);return true;};
   const spendDurability=(owner,relic)=>{relic.durability--;if(relic.durability<=0)destroyRelic(owner,relic);};
@@ -131,7 +182,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
   function cleanup(){
     // Remove the entire lethal batch before processing triggers.
     let dead=s.players.flatMap((p,pi)=>p.board.flatMap((m,i)=>m&&m.hp<=0?[{p,pi,m,i}]:[]));
-    for(const {p,m,i} of dead){p.board[i]=null;if(!m.token)p.discard.push(m.card);say(m.card.name+' falls.');}
+    for(const {p,m,i} of dead){p.board[i]=null;if(!m.token)p.discard.push(m.mirror||m.card);say(m.card.name+' falls.');}
     for(const {p,pi,m} of dead){
       for(const owner of s.players){
         for(const bell of [...owner.relics]){
@@ -149,24 +200,47 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
       for(const g of p.board)if(g?.card.id==='FN-040')draw(p);
       for(const g of e.board)if(g?.card.id==='FN-019')heal(e,2);else if(g?.card.id==='FN-069')draw(e);
     }
+    // Data-driven death abilities (effects.js) fire for the whole batch.
+    fx.died(dead);
+    // The Understudy takes the role of the last friendly monster to fall in
+    // the batch, keeping its own damage, until end of turn.
+    for(const [pi,p] of s.players.entries()){
+      const fallen=dead.filter(x=>x.pi===pi).at(-1);if(!fallen)continue;
+      for(const u of p.board)if(u&&u.hp>0&&(u.mirror||u.card).id==='FN-105'){becomeCopy(p,u,fallen.m.card);say('The Understudy takes the role of '+fallen.m.card.name+'.');}
+    }
+    if(s.players.some(p=>p.board.some(m=>m&&m.hp<=0)))return cleanup();
     finish();
   }
-  const fx=cardEffects({s,random,say,hurt,heroHurt,heal,draw,bounce,visible,maxHealth,spendDurability,stormDamage,cleanup});
+  const fx=cardEffects({s,random,say,hurt,heroHurt,heal,draw,bounce,visible,maxHealth,spendDurability,stormDamage,summon,cleanup});
   // A turn spans both boards. Ascending keeps the same unit ID, unlike a fresh summon.
   let turnStartSerial=0;
   function begin(i){
     turnStartSerial=s.serial;
-    s.active=i;const p=s.players[i],e=s.players[1-i];p.turn++;s.round=Math.max(...s.players.map(x=>x.turn));s.moonPhase=phaseForRound(s.round);p.summoned=false;p.offered=false;p.played=0;p.immune=false;p.debt=0;p.max=Math.min(9,p.max+1);p.moon=p.max;p.rite=false;p.keyUsed=false;for(const x of s.players)for(const m of x.board)if(m){m.armour=Math.max(armour(m),m.extraArmour||0,x.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);}for(const m of p.board)if(m){delete m.anchored;m.ready=true;m.attacked=false;if(m.stalkUntil===p.turn){m.stalk=false;delete m.stalkUntil;}if(m.armourUntil===p.turn){m.extraArmour=0;m.armour=armour(m);delete m.armourUntil;}}for(const deity of p.board.filter(m=>m?.card.id==='FN-006')){const target=p.board.find(m=>m&&m!==deity&&!m.stalk);if(target)target.stalk=true;}relicUpkeep(p,e);if(s.phase==='finished')return;if(p.skipDraw)p.skipDraw=false;else draw(p);say(p.domain+' · turn '+p.turn);finish();}
+    s.active=i;const p=s.players[i],e=s.players[1-i];p.turn++;s.round=Math.max(...s.players.map(x=>x.turn));s.moonPhase=phaseForRound(s.round);p.summoned=false;p.offered=false;p.played=0;p.immune=false;p.debt=0;p.max=Math.min(9,p.max+1);p.moon=p.max;p.rite=false;p.keyUsed=false;for(const x of s.players)for(const m of x.board)if(m){m.armour=Math.max(armour(m),m.extraArmour||0,x.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);}for(const m of p.board)if(m){delete m.anchored;m.ready=true;m.attacked=false;if(m.stalkUntil===p.turn){m.stalk=false;delete m.stalkUntil;}if(m.armourUntil===p.turn){m.extraArmour=0;m.armour=armour(m);delete m.armourUntil;}}for(const deity of p.board.filter(m=>m?.card.id==='FN-006')){const target=p.board.find(m=>m&&m!==deity&&!m.stalk);if(target)target.stalk=true;}relicUpkeep(p,e);if(s.phase==='finished')return;if(p.skipDraw)p.skipDraw=false;else draw(p);say(p.domain+' · turn '+p.turn);cleanup();}
   for(let i=0;i<3;i++)draw(s.players[0]);for(let i=0;i<4;i++)draw(s.players[1]);s.players[1].shard=true;
-  function start(indices=[]){if(s.phase!=='mulligan')return false;const p=s.players[0];const chosen=[...new Set(indices)].filter(i=>Number.isInteger(i)&&i>=0&&i<p.hand.length).sort((a,b)=>b-a);const returned=chosen.map(i=>p.hand.splice(i,1)[0]);for(const c of returned)draw(p);p.deck=shuffle([...p.deck,...returned]);s.phase='duel';begin(0);return true;}
+  // Seat 0 replaces up to three opening cards before the duel. Seat 1
+  // may do the same once, off-turn, until its own first turn begins;
+  // otherwise it keeps its hand.
+  s.mulled=[false,false];
+  function swapOpening(p,indices){
+    const chosen=[...new Set(indices)].filter(i=>Number.isInteger(i)&&i>=0&&i<p.hand.length).sort((a,b)=>b-a).slice(0,3);
+    const returned=chosen.map(i=>p.hand.splice(i,1)[0]);for(const c of returned)draw(p);p.deck=shuffle([...p.deck,...returned]);
+  }
+  function mulligan(indices=[]){
+    const p=s.players[1];if(s.phase!=='duel'||s.mulled[1]||p.turn>0||!Array.isArray(indices))return false;
+    swapOpening(p,indices);s.mulled[1]=true;say(p.domain+' replaces '+Math.min(3,new Set(indices).size)+' opening cards.');return true;
+  }
+  function start(indices=[]){if(s.phase!=='mulligan')return false;swapOpening(s.players[0],indices);s.mulled[0]=true;s.phase='duel';begin(0);return true;}
   function spellOptions(c,p,e){
  const out=[],add=(label,target=null,side=null,relic=false)=>out.push({kind:'rite',cost:c.cost+e.board.filter(m=>m?.card.id==='FN-005').length,label,target,side,relic});
  const monsters=(predicate)=>[p,e].forEach((x,side)=>x.board.forEach((m,i)=>{if(m&&(side===0||!m.stalk)&&predicate(m))add(m.card.name+' · '+(side===0?'friendly':'enemy')+' slot '+(i+1),i,side);}));
  switch(c.id){
- case 'FN-016':case 'FN-032':case 'FN-048':case 'FN-064':case 'FN-080':case 'FN-096':add('Unleash Nightmare');break;
+ case 'FN-077':add('Split '+stormDamage(p,4)+' damage, one point at a time');break;
+ case 'FN-016':case 'FN-032':case 'FN-048':case 'FN-064':case 'FN-080':case 'FN-096':case 'FN-120':add('Unleash Nightmare');break;
  case 'FN-119':e.hand.forEach((card,i)=>add('Discard '+card.name,i,1));break;
  case 'AW-019':case 'FN-011':p.board.forEach((m,i)=>{if(m)add(m.card.name,i,0);});break;
  case 'FN-060':monsters(m=>m.id>turnStartSerial);break;
+ case 'FN-112':add('Wait for the next enemy Rite costing 3 or less');break;
  case 'FN-012':monsters(m=>m.atk<=2);break;
  case 'FN-013':case 'FN-061':case 'FN-109':case 'FN-113':add('Cast rite');break;
  case 'FN-115':if(p.played===2)add('Draw three cards');break;
@@ -214,12 +288,20 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
  case 'FN-045':summon(p,p.discard.splice(o.target,1)[0]);break;
  case 'FN-110':draw(p);draw(p);if(p.hand.length)p.discard.push(p.hand.splice(Math.floor(random()*p.hand.length),1)[0]);break;
  case 'FN-111':if(m)hurt(m,1);else heal(p,2);break;
+ case 'FN-112':p.answers=(p.answers||0)+1;break;
+ case 'FN-077':s.pending={seat:s.active,kind:'split',left:stormDamage(p,4),card:c.name};break;
+ case 'FN-120':s.pending={seat:s.active,kind:'rent',queue:[s.active,1-s.active],card:c.name};settleRent();break;
  case 'FN-114':s.players.forEach(draw);break;
  default:if(c.effect)fx.cast(c,o,p,e);
  }p.discard.push(c);
  }
  // A direct summon must choose a legal target if one exists. Ascension
  // keeps the existing unit and does not fire on-summon effects.
+ function mirrorTwinOptions(e,cost){
+   const choices=[];
+   e.board.forEach((unit,target)=>{if(unit&&!unit.stalk)choices.push({kind:'summon',cost,side:1,target,label:'Summon · Copy '+unit.card.name+' · enemy slot '+(target+1)});});
+   return choices.length?choices:[{kind:'summon',cost,label:'Summon · No enemy to copy'}];
+ }
  function deepcallerOptions(p,e,cost){
    const choices=[];
    for(const side of [1,0]){
@@ -232,12 +314,20 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
    }
    return choices.length?choices:[{kind:'summon',cost,label:'Summon · No eligible target'}];
  }
- function options(i){const p=s.players[s.active],e=s.players[1-s.active],c=p.hand[i];if(s.phase!=='duel'||!c)return [];if(c.type==='Rite'||c.type==='Nightmare'){if(c.type==='Nightmare'&&p.nightmareUsed)return [];return spellOptions(c,p,e).filter(o=>o.cost<=p.moon).map(o=>c.type==='Nightmare'?{...o,kind:'nightmare'}:o);}const out=[];const tax=c.type==='Monster'?e.board.filter(m=>m?.card.id==='FN-051').length:0;const discount=c.type==='Monster'&&c.keywords.includes('Stalk')&&activeRelic(p,'FN-014')?1:0;
-    const price=Math.max(0,(c.type==='Monster'&&s.moonPhase.name==='Waxing Moon'&&!p.summoned?Math.max(1,c.cost-1):c.cost)+tax-discount);if(c.type==='Relic'){if(p.moon>=price&&p.relics.length<2)out.push({kind:'relic',cost:price});return out;}if(p.moon>=price&&p.board.includes(null)){
+ function options(i){const p=s.players[s.active],e=s.players[1-s.active],c=p.hand[i];if(s.phase!=='duel'||!c||s.pending)return [];if(c.type==='Rite'||c.type==='Nightmare'){if(c.type==='Nightmare'&&p.nightmareUsed)return [];return spellOptions(c,p,e).filter(o=>o.cost<=p.moon).map(o=>c.type==='Nightmare'?{...o,kind:'nightmare'}:o);}const out=[];const tax=c.type==='Monster'?e.board.filter(m=>m?.card.id==='FN-051').length:0;const discount=c.type==='Monster'&&c.keywords.includes('Stalk')&&activeRelic(p,'FN-014')?1:0;
+    const price=Math.max(0,(c.type==='Monster'&&s.moonPhase.name==='Waxing Moon'&&!p.summoned?Math.max(1,c.cost-1):c.cost)+tax-discount);if(c.type==='Relic'){if(p.moon>=price&&p.relics.length<2){if(c.id==='FN-078')p.board.forEach((m,bearer)=>{if(m)out.push({kind:'relic',cost:price,bearer,label:'Equip · Bearer '+m.card.name+' · slot '+(bearer+1)});});else out.push({kind:'relic',cost:price});}return out;}if(p.moon>=price&&p.board.includes(null)){
       if(c.id==='FN-050')out.push(...deepcallerOptions(p,e,price));
+      else if(c.id==='FN-106')out.push(...mirrorTwinOptions(e,price));
+      else if(c.id==='FN-025'){const prey=e.board.flatMap((m,target)=>m&&!m.stalk&&m.hp<maxHealth(m)?[{kind:'summon',cost:price,side:1,target,label:'Summon · Hunt '+m.card.name+' · enemy slot '+(target+1)}]:[]);out.push(...(prey.length?prey:[{kind:'summon',cost:price,label:'Summon · No wounded prey'}]));}
       else if(c.id==='FN-086'&&e.relics.length)e.relics.forEach((r,relic)=>out.push({kind:'summon',cost:price,relic,label:'Lock '+r.card.name}));else out.push({kind:'summon',cost:price,discount});}
-    p.board.forEach((m,slot)=>{if(!m||!c.line||c.line!==m.card.line||forms.indexOf(c.form)!==forms.indexOf(m.card.form)+1||m.born>=p.turn)return;const cost=Math.max(1,c.cost-m.card.cost-(s.moonPhase.name==='Full Moon'?1:0));if(cost>p.moon)return;if(c.form!=='Dreadform'||p.turn>=6)out.push({kind:'ascend',slot,cost});else p.board.forEach((other,offering)=>{if(other&&offering!==slot)out.push({kind:'ascend',slot,cost,offering});});});return out;}
-  function play(i,choice=0){const p=s.players[s.active],c=p.hand[i],o=options(i)[choice];if(!o)return false;p.moon-=o.cost;p.hand.splice(i,1);p.played=(p.played||0)+1;if(o.kind==='rite'||o.kind==='nightmare'){cast(c,o,p,s.players[1-s.active]);if(o.kind==='nightmare')p.nightmareUsed=true;stormTrigger(p,c);say(p.domain+(o.kind==='nightmare'?' unleashes ':' casts ')+c.name);cleanup();return true;}if(o.kind==='relic'){p.relics.push({card:c,durability:relicDurability,locked:0});syncBells(p);say(p.domain+' equips '+c.name);return true;}if(o.kind==='summon'){p.summoned=true;if(o.discount)spendDurability(p,activeRelic(p,'FN-014'));summon(p,c);const e=s.players[1-s.active];
+    p.board.forEach((m,slot)=>{if(!m||m.mirror||!c.line||c.line!==m.card.line||forms.indexOf(c.form)!==forms.indexOf(m.card.form)+1||m.born>=p.turn)return;const cost=Math.max(1,c.cost-m.card.cost-(s.moonPhase.name==='Full Moon'?1:0));if(cost>p.moon)return;if(c.form!=='Dreadform'||p.turn>=6)out.push({kind:'ascend',slot,cost});else p.board.forEach((other,offering)=>{if(other&&offering!==slot)out.push({kind:'ascend',slot,cost,offering});});});return out;}
+  function play(i,choice=0){const p=s.players[s.active],c=p.hand[i],o=options(i)[choice];if(!o)return false;p.moon-=o.cost;p.hand.splice(i,1);p.played=(p.played||0)+1;if(o.kind==='rite'&&c.cost<=3&&s.players[1-s.active].answers>0){s.players[1-s.active].answers--;p.discard.push(c);say(p.domain+' casts '+c.name+', but nobody answers. It is countered.');cleanup();return true;}if(o.kind==='rite'||o.kind==='nightmare'){cast(c,o,p,s.players[1-s.active]);if(o.kind==='rite')watchMirror(s.players[1-s.active],p);if(o.kind==='nightmare')p.nightmareUsed=true;stormTrigger(p,c);say(p.domain+(o.kind==='nightmare'?' unleashes ':' casts ')+c.name);cleanup();return true;}if(o.kind==='relic'){p.relics.push({card:c,durability:relicDurability,locked:0,...(o.bearer!==undefined?{bearer:p.board[o.bearer].id}:{})});syncBells(p);say(p.domain+' equips '+c.name);return true;}if(o.kind==='summon'){p.summoned=true;if(o.discount)spendDurability(p,activeRelic(p,'FN-014'));const born=p.board.indexOf(null);summon(p,c);const e=s.players[1-s.active];
+      if(c.id==='FN-025' && o.target!==undefined){const prey=e.board[o.target];prey.huntedOn=e.turn+1;say(prey.card.name+' is hunted and must attack next turn.');}
+      if(c.id==='FN-106' && o.target!==undefined && p.board[born]){
+        const model=e.board[o.target].card;
+        becomeCopy(p,p.board[born],model);
+        say('Mirror Twin becomes '+model.name+' until end of turn.');
+      }
       if(c.id==='FN-050' && o.target!==undefined){
         const owner=o.side?e:p,unit=owner.board[o.target];
         bounce(owner,unit);
@@ -245,15 +335,15 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
       }
       if(c.id==='FN-004'&&p.deck.length)say('Dustmoth sees '+p.deck.at(-1).name);if(c.id==='FN-008'&&visible(e).length)say('Mirror Imp echoes: '+visible(e)[0].card.flavour);if(c.id==='FN-010')for(const m of e.board)if(m)m.stalk=false;if(c.id==='FN-083')for(const m of p.board)if(m&&m.card.id!=='FN-083')m.armour=Math.max(m.armour||0,1);if(c.id==='FN-086'&&e.relics.length){const target=e.relics[o.relic??0];target.locked=2;syncBells(e);say(c.name+' locks '+target.card.name+' for 2 turns.');}if(c.id==='FN-054')e.skipDraw=true;if(c.id==='FN-068')ping(e,stormDamage(p,1));if(c.id==='FN-070')for(const m of e.board)if(m&&m.card.cost<=3)hurt(m,stormDamage(p,2));if(c.id==='FN-098')s.players.forEach(draw);if(c.id==='FN-103'){if(p.hand.length)p.discard.push(p.hand.splice(Math.floor(random()*p.hand.length),1)[0]);draw(p);}if(c.effect)fx.summoned(c,p,e);}else{const m=p.board[o.slot];const damage=maxHealth(m)-m.hp;m.card=c;m.hp=maxHealth(m)-damage;m.atk=c.attack+(m.tempAtk||0);m.armour=Math.max(armour(m),p.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);if(c.id==='FN-083')for(const z of p.board)if(z&&z!==m)z.armour=Math.max(z.armour||0,1);m.born=p.turn;m.stalk=c.keywords.includes('Stalk');if(o.offering!==undefined)p.board[o.offering].hp=0;}stormTrigger(p,c);say(p.domain+' '+(o.kind==='summon'?'summons ':'ascends to ')+c.name);cleanup();return true;}
   function stormTrigger(p,c){if(c.elements.includes('Storm'))for(const m of p.board.filter(m=>m?.card.id==='FN-067'))ping(s.players[1-s.active],stormDamage(p,1));}
-  function targets(slot){const p=s.players[s.active],e=s.players[1-s.active],m=p.board[slot];if(s.phase!=='duel'||p.attackLocked||!m?.ready||attackValue(m,p,e)<=0)return [];const visible=e.board.flatMap((v,i)=>v&&!v.stalk?[i]:[]);const guards=visible.filter(i=>has(e.board[i],'Guard'));const key=activeRelic(p,'FN-094');return guards.length&&(!key||p.keyUsed)?guards:[...visible,-1];}
+  function targets(slot){const p=s.players[s.active],e=s.players[1-s.active],m=p.board[slot];if(s.phase!=='duel'||s.pending||p.attackLocked||!m?.ready||attackValue(m,p,e)<=0)return [];const visible=e.board.flatMap((v,i)=>v&&!v.stalk?[i]:[]);const guards=visible.filter(i=>has(e.board[i],'Guard'));const key=activeRelic(p,'FN-094');return guards.length&&(!key||p.keyUsed)?guards:[...visible,-1];}
   const wheel=['Shadow','Spirit','Bone','Iron','Frost','Moon','Ember','Venom','Grave','Abyss','Storm','Blood'];
   const damage=(a,b,p,e)=>attackValue(a,p,e)+(a.card.elements.some(el=>b.card.elements.includes(wheel[(wheel.indexOf(el)+1)%wheel.length]))?1:0);
   function attack(slot,target){if(!targets(slot).includes(target))return false;const p=s.players[s.active],e=s.players[1-s.active],a=p.board[slot],guards=visible(e).filter(m=>has(m,'Guard'));if(guards.length&&!has(e.board[target],'Guard')){const key=activeRelic(p,'FN-094');if(!key)return false;p.keyUsed=true;spendDurability(p,key);}a.ready=false;a.attacked=true;a.stalk=false;let dealt=attackValue(a,p,e);
     if(target===-1){dealt=heroHurt(e,dealt);if(a.card.id==='FN-002'&&e.hand.length)e.discard.push(e.hand.splice(Math.floor(random()*e.hand.length),1)[0]);}else{const b=e.board[target];dealt=damage(a,b,p,e);let back=damage(b,a,e,p);dealt=hurt(b,dealt);back=hurt(a,back);if(b.card.id==='FN-037')a.atk=Math.max(0,a.atk-1);if(b.card.id==='FN-024'&&dealt>0)b.atk++;if(a.card.id==='FN-024'&&back>0)a.atk++;if(has(b,'Drain')||(b.card.elements.includes('Blood')&&e.board.some(m=>m?.card.id==='FN-022')))drain(e,back);}
-    if(has(a,'Drain')||(a.card.elements.includes('Blood')&&p.board.some(m=>m?.card.id==='FN-022')))drain(p,dealt);say(a.card.name+' strikes '+(target===-1?'the Nightcaller':e.board[target].card.name)+' for '+dealt);cleanup();return true;}
+    if(has(a,'Drain')||(a.card.elements.includes('Blood')&&p.board.some(m=>m?.card.id==='FN-022')))drain(p,dealt);fx.struck(a,p,e);say(a.card.name+' strikes '+(target===-1?'the Nightcaller':e.board[target].card.name)+' for '+dealt);cleanup();return true;}
   function riteCost(){return Math.max(0,(s.moonPhase.name==='New Moon'?1:2)-s.players[s.active].board.filter(m=>m?.card.id==='FN-102').length);}
   function riteOptions(){
-    const p=s.players[s.active],e=s.players[1-s.active];if(s.phase!=='duel'||p.rite||p.moon<riteCost())return [];
+    const p=s.players[s.active],e=s.players[1-s.active];if(s.phase!=='duel'||s.pending||p.rite||p.moon<riteCost())return [];
     const opts=[],add=(side,slot,label)=>opts.push({side,slot,label});
     const targets=(side,predicate)=>[p,e][side].board.forEach((m,i)=>{if(m&&(side===0||!m.stalk)&&predicate(m))add(side,i,m.card.name+' · '+(side===0?'friendly':'enemy'));});
     switch(p.domain){
@@ -264,6 +354,83 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
       case 'Stormhowl':targets(1,()=>true);add(1,-1,'Enemy Nightcaller');targets(0,()=>true);add(0,-1,'Your Nightcaller');break;
       case 'Ironcrypt':targets(0,m=>Math.max(armour(m),m.extraArmour||0)<1);break;
     }return opts;
+  }
+  // House Key: each unlocked Key may return one friendly Spawn per turn,
+  // spending 1 durability. Hidden allies count; a token dissolves.
+  // One-Way Mirror: once per turn, an enemy Rite shows its caster's hand to
+  // the Mirror's owner only. The chronicle stays silent about the cards.
+  function watchMirror(owner,caster){
+    const turn=s.players[0].turn+s.players[1].turn;
+    const mirror=owner.relics.find(r=>r.card.id==='FN-015'&&!r.locked&&r.usedTurn!==turn);
+    if(!mirror)return;
+    mirror.usedTurn=turn;owner.peek={turn,cards:caster.hand.map(c=>c.name)};
+    say(mirror.card.name+' glimpses '+caster.domain+"'s hand.");
+    spendDurability(owner,mirror);
+  }
+  // Some effects pause the turn for a decision: Skysplit assigns damage one
+  // point at a time, and The Rent Is Due asks each Nightcaller in turn order.
+  // Nothing else can happen until every choice is made.
+  function pendingOptions(){
+    const q=s.pending;if(!q||s.phase!=='duel')return [];
+    const me=s.players[q.seat],foe=s.players[1-q.seat],out=[];
+    if(q.kind==='split'){
+      foe.board.forEach((m,slot)=>{if(m&&!m.stalk)out.push({side:1,slot,label:'1 damage · '+m.card.name+' · enemy slot '+(slot+1)});});
+      out.push({side:1,slot:-1,label:'1 damage · enemy Nightcaller'});
+      me.board.forEach((m,slot)=>{if(m)out.push({side:0,slot,label:'1 damage · '+m.card.name+' · your slot '+(slot+1)});});
+      out.push({side:0,slot:-1,label:'1 damage · your Nightcaller'});
+    }else if(q.kind==='rent'){
+      out.push({pay:true,label:'Pay 4 Health'});
+      me.board.forEach((m,slot)=>{if(m)out.push({slot,label:'Sacrifice '+m.card.name+' · slot '+(slot+1)});});
+    }
+    return out;
+  }
+  function settleRent(){
+    const q=s.pending;
+    while(q===s.pending&&q?.kind==='rent'&&s.phase==='duel'&&!s.players[q.seat].board.some(Boolean))choose(0);
+  }
+  function choose(choice=0){
+    const q=s.pending,o=pendingOptions()[choice];if(!o)return false;
+    const me=s.players[q.seat],foe=s.players[1-q.seat];
+    if(q.kind==='split'){
+      const x=o.side?foe:me;if(o.slot<0)heroHurt(x,1);else hurt(x.board[o.slot],1);
+      q.left--;say(q.card+' strikes '+(o.slot<0?x.domain+"'s Nightcaller":x.board[o.slot].card.name)+' for 1.');
+      if(q.left<=0)s.pending=null;
+      cleanup();
+    }else{
+      if(o.pay){me.hp-=4;say(me.domain+' pays 4 Health.');}
+      else{const m=me.board[o.slot];m.hp=0;say(me.domain+' sacrifices '+m.card.name+'.');}
+      q.queue.shift();if(q.queue.length)q.seat=q.queue[0];else s.pending=null;
+      cleanup();settleRent();
+    }
+    if(s.phase!=='duel')s.pending=null;
+    return true;
+  }
+  // The practice AI's answer to a pending choice for its own seat.
+  function aiChoice(){
+    const q=s.pending,opts=pendingOptions(),me=s.players[q.seat],foe=s.players[1-q.seat];
+    if(q.kind==='split'){
+      const kill=opts.filter(o=>o.side===1&&o.slot>=0).sort((a,b)=>foe.board[a.slot].hp-foe.board[b.slot].hp)[0];
+      return opts.indexOf(kill&&foe.board[kill.slot].hp<=q.left?kill:opts.find(o=>o.side===1&&o.slot<0));
+    }
+    const cheap=opts.filter(o=>!o.pay).sort((a,b)=>me.board[a.slot].card.cost-me.board[b.slot].card.cost)[0];
+    return cheap&&(me.hp<=8||me.board[cheap.slot].card.cost<=3)?opts.indexOf(cheap):0;
+  }
+  function settle(seat){while(s.pending&&(seat===undefined||s.pending.seat===seat)&&s.phase==='duel')choose(aiChoice());}
+  function relicActions(){
+    const p=s.players[s.active];if(s.phase!=='duel'||s.pending)return [];
+    const out=[];
+    p.relics.forEach((r,relic)=>{
+      if(r.card.id!=='FN-116'||r.locked||r.usedTurn===p.turn)return;
+      p.board.forEach((m,slot)=>{if(m&&m.card.form==='Spawn')out.push({relic,slot,label:r.card.name+' · Return '+m.card.name+' · slot '+(slot+1)});});
+    });
+    return out;
+  }
+  function useRelic(choice=0){
+    const p=s.players[s.active],o=relicActions()[choice];if(!o)return false;
+    const key=p.relics[o.relic],m=p.board[o.slot];
+    key.usedTurn=p.turn;bounce(p,m);
+    say(m.token?m.card.name+' dissolves.':key.card.name+' returns '+m.card.name+' to hand.');
+    spendDurability(p,key);cleanup();return true;
   }
   function rite(choice=0){
     const p=s.players[s.active],e=s.players[1-s.active],o=riteOptions()[choice];if(!o)return false;
@@ -279,12 +446,25 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     p.moon-=price;p.rite=true;say(p.god.name+' invokes '+p.god.power);cleanup();return true;
   }
   function offeringOptions(){
-    const p=s.players[s.active];if(s.phase!=='duel'||s.moonPhase.name!=='Eclipse'||p.offered||p.moon>=9)return [];
+    const p=s.players[s.active];if(s.phase!=='duel'||s.pending||s.moonPhase.name!=='Eclipse'||p.offered||p.moon>=9)return [];
     return p.board.flatMap((m,i)=>m?[{slot:i,label:m.card.name}]:[]);
   }
   function offer(slot){const p=s.players[s.active];if(!offeringOptions().some(o=>o.slot===slot))return false;p.offered=true;p.moon=Math.min(9,p.moon+2);const name=p.board[slot].card.name;p.board[slot].hp=0;say(p.god.name+' offers '+name+' to the Eclipse');cleanup();return true;}
-  function shard(){const p=s.players[s.active];if(s.phase!=='duel'||!p.shard)return false;p.shard=false;p.moon++;return true;}
-  function end(){if(s.phase!=='duel')return false;const p=s.players[s.active];for(const m of p.board)if(m?.card.id==='FN-072')ping(s.players[1-s.active],stormDamage(p,1));else if(m?.card.id==='FN-057')s.players.forEach(mill);else if(m?.card.id==='FN-108')for(const ally of p.board)if(ally)ally.hp=Math.min(maxHealth(ally),ally.hp+1);for(const x of s.players)for(const m of x.board)if(m?.tempAtk){m.atk=Math.max(0,m.atk-m.tempAtk);m.tempAtk=0;}for(const relic of p.relics)if(relic.locked>0)relic.locked--;syncBells(p);p.attackLocked=false;p.frenzy=false;p.immune=false;if(p.debt)heroHurt(p,p.debt);p.debt=0;cleanup();if(s.phase==='duel')begin(1-s.active);return true;}
+  function shard(){const p=s.players[s.active];if(s.phase!=='duel'||s.pending||!p.shard)return false;p.shard=false;p.moon++;return true;}
+  // Huntcaller Doe: a hunted monster that has not attacked by end of turn
+  // strikes the enemy Nightcaller if it can, otherwise a legal Guard.
+  function forcedAttacks(){
+    const p=s.players[s.active];
+    p.board.forEach((m,slot)=>{
+      if(s.phase!=='duel'||!m||m.huntedOn!==p.turn||m.attacked)return;
+      const t=targets(slot);if(!t.length)return;
+      say(m.card.name+' is driven to attack.');attack(slot,t.includes(-1)?-1:t[0]);
+    });
+  }
+  function end(){if(s.phase!=='duel'||s.pending)return false;forcedAttacks();if(s.phase!=='duel')return true;const p=s.players[s.active];for(const m of p.board)if(m?.card.id==='FN-072')ping(s.players[1-s.active],stormDamage(p,1));else if(m?.card.id==='FN-057')s.players.forEach(mill);else if(m?.card.id==='FN-108')for(const ally of p.board)if(ally)ally.hp=Math.min(maxHealth(ally),ally.hp+1);for(const x of s.players)for(const m of x.board)if(m?.tempAtk){m.atk=Math.max(0,m.atk-m.tempAtk);m.tempAtk=0;}for(const spade of p.relics.filter(r=>r.card.id==='FN-046'&&!r.locked))if(p.discard.length>=5&&p.hp<30){heal(p,1);say(spade.card.name+' turns the Mulch: '+p.domain+' heals 1.');spendDurability(p,spade);}delete p.peek;for(const relic of p.relics)if(relic.locked>0)relic.locked--;syncBells(p);p.attackLocked=false;p.frenzy=false;p.immune=false;if(p.debt)heroHurt(p,p.debt);p.debt=0;cleanup();
+    // Copies revert after every end-of-turn death has resolved, so a role taken from one never outlasts the turn.
+    for(let k=0;k<3&&s.phase==='duel'&&s.players.some(x=>x.board.some(m=>m?.mirror));k++){revertCopies();cleanup();}
+    if(s.phase==='duel')begin(1-s.active);return true;}
   // Direct attacks leave board bonuses intact. A Guard bypass lasts one strike.
   function winningStrikes(){
     const p=s.players[s.active],e=s.players[1-s.active];
@@ -308,11 +488,24 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     for(const {slot} of winningStrikes())attack(slot,-1);
     return s.phase==='finished';
   }
-  function ai(){if(s.active!==1||s.phase!=='duel'||takeWin())return;shard();const gifts=offeringOptions();if(gifts.length&&s.players[1].moon<=2&&s.players[1].hand.some(c=>c.cost>s.players[1].moon&&c.cost<=s.players[1].moon+2)){gifts.sort((a,b)=>s.players[1].board[a.slot].atk-s.players[1].board[b.slot].atk);offer(gifts[0].slot);}for(let n=0;n<30&&s.phase==='duel';n++){let plays=s.players[1].hand.flatMap((c,i)=>options(i).map((o,j)=>({i,j,o,c})))
+  // Practice AI attacks: race when the enemy Nightcaller is in reach,
+  // otherwise take trades that kill a monster and survive, or that trade
+  // up into a costlier monster. Anything else goes face when it can.
+  function aiTarget(slot,t){
+    const p=s.players[s.active],e=s.players[1-s.active],a=p.board[slot];
+    const reach=p.board.reduce((sum,m,i)=>sum+(m&&targets(i).includes(-1)?attackValue(m,p,e):0),0);
+    if(t.includes(-1)&&reach>=e.hp)return -1;
+    const trades=t.filter(i=>i>=0).map(i=>{const b=e.board[i];const dealt=damage(a,b,p,e)-(b.armour??0),back=damage(b,a,e,p)-(a.armour??0);
+      return {i,kills:dealt>=b.hp,survives:back<a.hp,gain:b.card.cost-(back>=a.hp?a.card.cost:0),threat:attackValue(b,e,p)};})
+      .filter(x=>x.kills&&(x.survives||x.gain>0)).sort((x,y)=>y.gain-x.gain||y.threat-x.threat);
+    if(trades.length)return trades[0].i;
+    return t.includes(-1)?-1:t[0];
+  }
+  function ai(){if(s.active!==1||s.phase!=='duel')return;settle(1);if(s.pending||s.phase!=='duel'||takeWin())return;shard();const gifts=offeringOptions();if(gifts.length&&s.players[1].moon<=2&&s.players[1].hand.some(c=>c.cost>s.players[1].moon&&c.cost<=s.players[1].moon+2)){gifts.sort((a,b)=>s.players[1].board[a.slot].atk-s.players[1].board[b.slot].atk);offer(gifts[0].slot);}for(let n=0;n<30&&s.phase==='duel';n++){let plays=s.players[1].hand.flatMap((c,i)=>options(i).map((o,j)=>({i,j,o,c})))
       .filter(({c,o})=>c.id!=='FN-060'||o.side===1)
       .filter(({c,o})=>c.id!=='FN-050'||o.side!==0)
-      .sort((a,b)=>(b.o.kind==='ascend'?5:0)+b.c.cost-(a.o.kind==='ascend'?5:0)-a.c.cost);if(!plays.length)break;play(plays[0].i,plays[0].j);if(takeWin())return;}for(let i=0;i<5&&s.phase==='duel';i++){const t=targets(i);if(t.length)attack(i,t.includes(-1)?-1:t[0]);}if(s.phase==='duel'){rite(0);end();}}
-  return {s,winningStrikes,attackValue:(seat,slot)=>{const p=s.players[seat],m=p.board[slot];return m?attackValue(m,p,s.players[1-seat]):0;},start,options,play,targets,attack,riteOptions,riteCost,rite,offeringOptions,offer,shard,end,ai};
+      .sort((a,b)=>(b.o.kind==='ascend'?5:0)+b.c.cost-(a.o.kind==='ascend'?5:0)-a.c.cost);if(!plays.length)break;play(plays[0].i,plays[0].j);settle(1);if(s.pending||s.phase!=='duel')return;if(takeWin())return;}for(let i=0;i<5&&s.phase==='duel';i++){const t=targets(i);if(t.length)attack(i,aiTarget(i,t));}if(s.phase==='duel'){rite(0);end();}}
+  return {s,mulligan,winningStrikes,attackValue:(seat,slot)=>{const p=s.players[seat],m=p.board[slot];return m?attackValue(m,p,s.players[1-seat]):0;},start,options,play,targets,attack,riteOptions,riteCost,rite,relicActions,useRelic,pendingOptions,choose,settle,offeringOptions,offer,shard,end,ai};
 }
 
 // Coach observes the same legal actions as the duel UI; it never changes the rules.

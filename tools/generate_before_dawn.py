@@ -5,7 +5,7 @@
 of the night, when every monster hurries home. Same rules as The Long
 Procession: generic keywords plus at most one data-driven effect (effects.js).
 Art is a separate pipeline step; see docs/BEFORE-DAWN.md."""
-from wavegen import E, write
+from wavegen import E, A, T, write
 
 SET = "Before Dawn"
 PREFIX = "BD"
@@ -113,5 +113,43 @@ CARDS = {
 ],
 }
 
+# Named abilities for monsters that had only keywords (review: "make every
+# card feel unique"). wavegen.price() lowers stats to pay for each one.
+ABILITIES = {
+ "Greying Stalker": A("First Light Hunt","strike","draw",1),
+ "The Final Shadow": A("The Shadow That Stays","dawn","ping",2),
+ "Shutter Bat": A("Shutters Open","death","shock",1),
+ "Curfew Wraith": A("Home Before Light","summon","reveal"),
+ "Last Lamp Ghost": A("Blow Out the Lamp","strike","weaken",2),
+ "Red Sky Hound": A("Red Sky Warning","strike","shock",1),
+ "The Bloodred Dawn": A("Sunrise Feast","summon","drain",2),
+ "Gorged Bat": A("Too Full","death","heal",2),
+ "Last Supper Ghoul": A("Eat Fast","strike","grow",1),
+ "Crimson Rooster": A("Crow at Dawn","dawn","shock",1),
+ "Morning Glory Wight": A("Opens at Dawn","dawn","mend",1),
+ "The Garden at First Light": A("Everything Blooms","death","spawn",token=T("Dawn Bloom",3,3,"Guard")),
+ "Rooting Hog": A("Dig Up","death","draw",1),
+ "Fog-Bank Ghoul": A("Morning Mist","summon","weaken",1),
+ "Mossy Colossus": A("A Thousand Dawns","dawn","heal",2),
+ "Tidepool Horror": A("Left Behind","death","ping",1),
+ "The Morning Tide": A("The Tide Comes In","summon","fortify",1),
+ "Sea-Mist Wraith": A("Burns Away","death","weaken",1),
+ "Beached Leviathan": A("Stranded Brood","death","spawn",token=T("Stranded Spawn",2,2)),
+ "Lighthouse Keeper's Ghost": A("Lamp Off","summon","reveal"),
+ "Daybreak Gale": A("Angry Wind","strike","ping",1),
+ "The First Thunder of Morning": A("Wake the Valley","summon","ping",3),
+ "Ember Lark": A("Hedgerow Fire","death","ping",1),
+ "Sunrise Stag": A("First Light","strike","heal",2),
+ "Thunderhead Sentinel": A("Last Cloud Breaks","death","sweep",1),
+ "Shuttered Sentinel": A("Lock at Dawn","summon","fortify",1),
+ "The Door That Closes at Dawn": A("Night Warden","dawn","spawn",token=T("Night Warden",1,2,"Guard")),
+ "Rust Hound": A("Damp Joints","death","weaken",1),
+ "Crypt Warden": A("No Exceptions","dawn","mend",1),
+ "Bronze Bell-Golem": A("Toll the End","death","drain",2),
+ "Rooster of Omens": A("Omen","death","draw",1),
+ "Milk-Cart Ghost": A("Morning Delivery","summon","heal",3),
+ "Night Shift Golem": A("Clocking Off","dawn","heal",1),
+}
+
 if __name__ == "__main__":
-    write(CARDS, SET, PREFIX, "before-dawn.json")
+    write(CARDS, SET, PREFIX, "before-dawn.json", ABILITIES)

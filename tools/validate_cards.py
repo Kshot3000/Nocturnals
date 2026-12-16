@@ -101,7 +101,7 @@ EFFECT_KINDS = json.loads(subprocess.run(
     ["node", "--input-type=module", "-e", "import {effectKinds} from './effects.js';console.log(JSON.stringify(effectKinds))"],
     cwd=ROOT, check=True, capture_output=True, text=True).stdout)
 WAVES = [  # file, set name, id prefix, cards per god, Moonless cards, effects allowed
-    ("witching-hour", "The Witching Hour", "WH", 18, 12, False),
+    ("witching-hour", "The Witching Hour", "WH", 18, 12, True),
     ("long-procession", "The Long Procession", "LP", 18, 12, True),
     ("lantern-fair", "The Lantern Fair", "LF", 18, 12, True),
     ("before-dawn", "Before Dawn", "BD", 12, 12, True),
@@ -147,7 +147,11 @@ for f, set_name, prefix, per_god, moonless, effects in WAVES:
             if "effect" not in c: werr.append(f"{cid}: spells need an effect")
         if "effect" in c:
             if not effects: werr.append(f"{cid}: effects not allowed in {set_name}")
-            elif c["effect"].get("do") not in EFFECT_KINDS[c["type"]]: werr.append(f"{cid}: effect {c['effect'].get('do')} not supported on {c['type']}")
+            elif c["effect"].get("do") not in (EFFECT_KINDS["Monster"].get(c["effect"].get("when", "summon"), []) if c["type"] == "Monster" else EFFECT_KINDS[c["type"]]):
+                werr.append(f"{cid}: effect {c['effect'].get('do')} not supported on {c['type']} ({c['effect'].get('when', 'cast')})")
+            elif c["type"] != "Monster" and "when" in c["effect"]: werr.append(f"{cid}: only monsters choose a trigger")
+            elif c["effect"].get("do") == "spawn" and not (set(c["effect"]["token"].get("keywords", [])) <= GENERIC_KEYWORDS and c["effect"]["token"]["attack"] + c["effect"]["token"]["health"] <= 6):
+                werr.append(f"{cid}: token too large or uses unsupported keywords")
             elif printed[cid] is None: werr.append(f"{cid}: malformed effect")
         want_text = " ".join([k + "." for k in c["keywords"]] + ([printed[cid]] if printed.get(cid) else []))
         if c["text"] != want_text: werr.append(f"{cid}: text must be generated from keywords and effect")

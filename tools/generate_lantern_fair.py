@@ -5,7 +5,7 @@
 masks, fireworks, carousels and clockwork. Same rules as The Long Procession:
 generic keywords plus one data-driven effect (effects.js) per card at most.
 Art is a separate pipeline step; see docs/LANTERN-FAIR.md."""
-from wavegen import E, write
+from wavegen import E, A, T, write
 
 SET = "The Lantern Fair"
 PREFIX = "LF"
@@ -149,5 +149,55 @@ CARDS = {
 ],
 }
 
+# Named abilities for monsters that had only keywords (review: "make every
+# card feel unique"). wavegen.price() lowers stats to pay for each one.
+ABILITIES = {
+ "Porcelain Mask": A("Cracked Smile","strike","weaken",1),
+ "The Face Behind the Fair": A("Every Face","summon","reveal"),
+ "Ticket Taker Shade": A("Admit One","death","draw",1),
+ "Mirror Maze Lurker": A("Reflection Bites","strike","ping",1),
+ "Funhouse Glimmer": A("Warped Glass","strike","weaken",2),
+ "Velvet Rope Wraith": A("No Entry","dawn","heal",1),
+ "Ringmaster of Hush": A("The Show Begins","summon","spawn",token=T("Hushed Performer",2,2,"Stalk")),
+ "Strongman Brute": A("Ring the Bell","strike","grow",1),
+ "The Bloodied Champion": A("Undefeated","dawn","grow",1),
+ "Ring Toss Jackal": A("Ringer","strike","heal",1),
+ "Taffy Leech": A("Pulled Apart","death","heal",2),
+ "Bearded Hag": A("Pay to Leave","summon","weaken",1),
+ "Red Tent Matron": A("Feeding Time","dawn","ping",1),
+ "Lantern Gourd": A("Carved Grin","dawn","mend",1),
+ "The Harvest King": A("Royal Patch","dawn","spawn",token=T("Gourd Page",1,1)),
+ "Scarecrow Sentry": A("The Crows Know","summon","reveal"),
+ "Hayride Ghoul": A("One More Passenger","death","spawn",token=T("Hay Bale Ghoul",1,1)),
+ "Prize Marrow": A("First Prize","death","heal",3),
+ "Corn Maze Wight": A("Lost in the Maze","strike","draw",1),
+ "Blue-Ribbon Hog": A("Eat the Judges","strike","heal",2),
+ "Carousel Kelpie": A("Round Again","dawn","heal",1),
+ "The Drowned Carousel": A("Music Below","summon","fortify",1),
+ "Pier Gull Ghoul": A("Steal Chips","strike","heal",1),
+ "Tank Octopus": A("Ink Cloud","death","weaken",2),
+ "Dunk-Tank Siren": A("Splash","strike","weaken",1),
+ "Boardwalk Lurker": A("Under the Planks","death","ping",2),
+ "Pier Leviathan": A("It Has Noticed","dawn","ping",1),
+ "Rocket Hound": A("Burnout","death","ping",2),
+ "The Grand Finale": A("Encore","death","sweep",2),
+ "Spark Juggler": A("Dropped Spark","death","ping",1),
+ "Tightrope Hawk": A("High Wire","strike","shock",1),
+ "Thunder Drummer": A("Drumroll","summon","rally",attack=1),
+ "Cannonball Bear": A("Cannon Landing","summon","ping",2),
+ "Storm Ringmaster": A("Crack the Whip","strike","ping",1),
+ "Clockwork Duelist": A("Riposte","strike","grow",1),
+ "The Grand Automaton": A("Self-Winding","dawn","fortify",1),
+ "Tin Soldier": A("Last Volley","death","shock",1),
+ "Strongbox Mimic": A("The Takings","death","draw",1),
+ "Brass Bandleader": A("Strike Up the Band","summon","rally",attack=1),
+ "Iron Lung Golem": A("Slow Breath","dawn","heal",1),
+ "Cast-Iron Ogre": A("Still Warm","strike","grow",1),
+ "Lost Child Spirit": A("Found","death","heal",2),
+ "Carnival Barker": A("Roll Up","summon","reveal"),
+ "Tent Pole Golem": A("The Big Top Falls","death","sweep",1),
+ "Ghost Train Conductor": A("All Aboard","summon","spawn",token=T("Ghost Passenger",2,2)),
+}
+
 if __name__ == "__main__":
-    write(CARDS, SET, PREFIX, "lantern-fair.json")
+    write(CARDS, SET, PREFIX, "lantern-fair.json", ABILITIES)

@@ -9,7 +9,7 @@ effectText), so printed rules can never drift from what the engine does.
 
 Art is a separate pipeline step; see docs/LONG-PROCESSION.md.
 Run tools/validate_cards.py after regenerating."""
-from wavegen import E, write
+from wavegen import E, A, T, write
 
 SET = "The Long Procession"
 PREFIX = "LP"
@@ -153,5 +153,53 @@ CARDS = {
 ],
 }
 
+# Named abilities for monsters that had only keywords (review: "make every
+# card feel unique"). wavegen.price() lowers stats to pay for each one.
+ABILITIES = {
+ "Lanternless Page": A("Carry the Train","death","spawn",token=T("Train-Bearer",1,1,"Stalk")),
+ "Veilbearer": A("Lift the Veil","strike","weaken",1),
+ "The Mourner Without a Face": A("Uninvited","summon","weaken",2),
+ "Procession Shade": A("Tail of the Line","death","shock",1),
+ "Black-Veil Heron": A("Spear-Beak","strike","ping",1),
+ "Ash-Rosary Wraith": A("Count the Beads","dawn","heal",1),
+ "Dusk Cantor": A("Lead the Hymn","summon","rally",attack=1),
+ "Graveside Gorger": A("Weeping Feast","death","heal",3),
+ "The Feast After": A("Set the Table","dawn","drain",1),
+ "Pallbearer Hound": A("Fetch","death","draw",1),
+ "Red Veil Bride": A("Bouquet","strike","heal",2),
+ "Thornwreath Boar": A("Wreath of Thorns","death","ping",2),
+ "Bloodbell Ringer": A("Toll","strike","shock",1),
+ "Crimson Abbess": A("Convent Rites","dawn","mend",1),
+ "Garland Golem": A("Fresh Flowers","dawn","mend",1),
+ "The Evergreen Widow": A("Evergreen","dawn","heal",2),
+ "Shovel Toad": A("Dig Deep","death","spawn",token=T("Grave Toadlet",1,1)),
+ "Mulberry Ghoul": A("Fruit of Graves","strike","heal",2),
+ "Barrowback Ox": A("Driverless","death","spawn",token=T("Hearse Calf",2,2)),
+ "Lychgate Ent": A("The Gate Decides","summon","fortify",1),
+ "Wakelight Angler": A("Lure","strike","draw",1),
+ "The Drowned Procession": A("Still Walking","dawn","spawn",token=T("Drowned Mourner",1,2,"Guard")),
+ "Shroud Jelly": A("Lingering Sting","death","weaken",2),
+ "Tidewalker Monk": A("Low-Tide Prayer","summon","heal",2),
+ "Barnacle Pallbearer": A("Barnacle Shed","death","heal",2),
+ "Fogbound Ferryman": A("Coins on the Eyes","summon","draw",1),
+ "Sunken Steeple Eel": A("Bell Tower Strike","strike","ping",2),
+ "Stormcrier": A("Announce the Storm","strike","shock",1),
+ "The Thunder Herald": A("Trumpet Call","summon","rally",attack=1),
+ "Ember Acolyte": A("Censer Spill","death","ping",1),
+ "Gale Jackdaw": A("Steal the Coins","strike","draw",1),
+ "Charred Saint": A("Martyr's Fire","death","sweep",1),
+ "Pyre Sentinel": A("Bonfire Watch","dawn","ping",1),
+ "Iron Hearse-Hound": A("Pull Harder","strike","grow",1),
+ "The Iron Hearse": A("Every King","dawn","fortify",1),
+ "Ossuary Clerk": A("Catalogued","death","draw",1),
+ "Tomb Bulldog": A("Never Stops","strike","grow",1),
+ "Brass Psalter": A("Brass Hymn","dawn","heal",1),
+ "Coffinwright": A("Made to Fit","death","spawn",token=T("Iron Coffin",1,3,"Armoured 1")),
+ "Roadside Saint": A("Answered Prayer","summon","heal",2),
+ "Lost Mourner": A("Wrong Funeral","death","draw",1),
+ "Milestone Golem": A("Another Mile","strike","grow",1),
+ "Hollow Coachman": A("Your Coach Awaits","summon","weaken",2),
+}
+
 if __name__ == "__main__":
-    write(CARDS, SET, PREFIX, "long-procession.json")
+    write(CARDS, SET, PREFIX, "long-procession.json", ABILITIES)

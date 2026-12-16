@@ -16,13 +16,26 @@
       "keywords": [
         "Stalk"
       ],
-      "text": "Stalk.",
+      "text": "Stalk. Carry the Train: When this dies, summon a 1/1 Train-Bearer with Stalk.",
       "flavour": "He carries the procession's train and never once looks up.",
       "maxCopies": 2,
       "attack": 1,
       "health": 1,
       "line": "Train Line",
-      "form": "Spawn"
+      "form": "Spawn",
+      "effect": {
+        "do": "spawn",
+        "when": "death",
+        "name": "Carry the Train",
+        "token": {
+          "name": "Train-Bearer",
+          "attack": 1,
+          "health": 1,
+          "keywords": [
+            "Stalk"
+          ]
+        }
+      }
     },
     {
       "id": "LP-002",
@@ -38,13 +51,19 @@
       "keywords": [
         "Stalk"
       ],
-      "text": "Stalk.",
+      "text": "Stalk. Lift the Veil: After this attacks, a random enemy monster loses 1 Attack.",
       "flavour": "The veil she carries has a face pressed against it from the inside.",
       "maxCopies": 2,
-      "attack": 3,
+      "attack": 2,
       "health": 2,
       "line": "Train Line",
-      "form": "Stalker"
+      "form": "Stalker",
+      "effect": {
+        "do": "weaken",
+        "amount": 1,
+        "when": "strike",
+        "name": "Lift the Veil"
+      }
     },
     {
       "id": "LP-003",
@@ -61,13 +80,19 @@
       "keywords": [
         "Stalk"
       ],
-      "text": "Stalk.",
+      "text": "Stalk. Uninvited: When summoned, a random enemy monster loses 2 Attack.",
       "flavour": "Everyone at the funeral remembers her. Nobody invited her.",
       "maxCopies": 2,
       "attack": 5,
-      "health": 6,
+      "health": 5,
       "line": "Train Line",
-      "form": "Dreadform"
+      "form": "Dreadform",
+      "effect": {
+        "do": "weaken",
+        "amount": 2,
+        "when": "summon",
+        "name": "Uninvited"
+      }
     },
     {
       "id": "LP-004",
@@ -101,11 +126,17 @@
       "keywords": [
         "Stalk"
       ],
-      "text": "Stalk.",
+      "text": "Stalk. Tail of the Line: When this dies, deal 1 damage to the enemy Nightcaller.",
       "flavour": "It walks at the back, where nobody counts.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 2
+      "health": 2,
+      "effect": {
+        "do": "shock",
+        "amount": 1,
+        "when": "death",
+        "name": "Tail of the Line"
+      }
     },
     {
       "id": "LP-006",
@@ -119,11 +150,17 @@
       "cost": 3,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Spear-Beak: After this attacks, deal 1 damage to a random enemy monster.",
       "flavour": "It stands in the ditch and watches the coffins pass.",
       "maxCopies": 2,
-      "attack": 4,
-      "health": 3
+      "attack": 3,
+      "health": 3,
+      "effect": {
+        "do": "ping",
+        "amount": 1,
+        "when": "strike",
+        "name": "Spear-Beak"
+      }
     },
     {
       "id": "LP-007",
@@ -139,11 +176,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Count the Beads: At the start of your turn, restore 1 Health to your Nightcaller.",
       "flavour": "Each bead is a name. It has run out of string.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 4
+      "health": 3,
+      "effect": {
+        "do": "heal",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Count the Beads"
+      }
     },
     {
       "id": "LP-008",
@@ -157,11 +200,17 @@
       "cost": 5,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Lead the Hymn: When summoned, your monsters gain +1 Attack this turn.",
       "flavour": "He leads the hymn in a key the living cannot reach.",
       "maxCopies": 2,
       "attack": 5,
-      "health": 5
+      "health": 4,
+      "effect": {
+        "do": "rally",
+        "when": "summon",
+        "name": "Lead the Hymn",
+        "attack": 1
+      }
     },
     {
       "id": "LP-009",
@@ -412,13 +461,19 @@
       "keywords": [
         "Drain"
       ],
-      "text": "Drain.",
+      "text": "Drain. Weeping Feast: When this dies, restore 3 Health to your Nightcaller.",
       "flavour": "It weeps at funerals, between courses.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 4,
+      "health": 3,
       "line": "Wake Line",
-      "form": "Stalker"
+      "form": "Stalker",
+      "effect": {
+        "do": "heal",
+        "amount": 3,
+        "when": "death",
+        "name": "Weeping Feast"
+      }
     },
     {
       "id": "LP-021",
@@ -435,13 +490,19 @@
         "Drain",
         "Frenzy"
       ],
-      "text": "Drain. Frenzy.",
+      "text": "Drain. Frenzy. Set the Table: At the start of your turn, deal 1 damage to the enemy Nightcaller. Restore 1 Health to yours.",
       "flavour": "When the mourners go home, it sets the table.",
       "maxCopies": 1,
       "attack": 6,
-      "health": 7,
+      "health": 5,
       "line": "Wake Line",
-      "form": "Dreadform"
+      "form": "Dreadform",
+      "effect": {
+        "do": "drain",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Set the Table"
+      }
     },
     {
       "id": "LP-022",
@@ -455,11 +516,17 @@
       "cost": 2,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Fetch: When this dies, draw 1 card.",
       "flavour": "It carries the coffin by one handle, in its teeth.",
       "maxCopies": 2,
-      "attack": 3,
-      "health": 2
+      "attack": 2,
+      "health": 2,
+      "effect": {
+        "do": "draw",
+        "amount": 1,
+        "when": "death",
+        "name": "Fetch"
+      }
     },
     {
       "id": "LP-023",
@@ -475,11 +542,17 @@
       "keywords": [
         "Frenzy"
       ],
-      "text": "Frenzy.",
+      "text": "Frenzy. Bouquet: After this attacks, restore 2 Health to your Nightcaller.",
       "flavour": "She is walking down the wrong aisle very quickly.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 3
+      "health": 2,
+      "effect": {
+        "do": "heal",
+        "amount": 2,
+        "when": "strike",
+        "name": "Bouquet"
+      }
     },
     {
       "id": "LP-024",
@@ -493,11 +566,17 @@
       "cost": 4,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Wreath of Thorns: When this dies, deal 2 damage to a random enemy monster.",
       "flavour": "Someone hung a funeral wreath on its tusks. It kept it.",
       "maxCopies": 2,
-      "attack": 5,
-      "health": 3
+      "attack": 4,
+      "health": 3,
+      "effect": {
+        "do": "ping",
+        "amount": 2,
+        "when": "death",
+        "name": "Wreath of Thorns"
+      }
     },
     {
       "id": "LP-025",
@@ -513,11 +592,17 @@
       "keywords": [
         "Frenzy"
       ],
-      "text": "Frenzy.",
+      "text": "Frenzy. Toll: After this attacks, deal 1 damage to the enemy Nightcaller.",
       "flavour": "He rings the bell with his forehead.",
       "maxCopies": 2,
-      "attack": 5,
-      "health": 4
+      "attack": 4,
+      "health": 4,
+      "effect": {
+        "do": "shock",
+        "amount": 1,
+        "when": "strike",
+        "name": "Toll"
+      }
     },
     {
       "id": "LP-026",
@@ -533,11 +618,17 @@
       "keywords": [
         "Drain"
       ],
-      "text": "Drain.",
+      "text": "Drain. Convent Rites: At the start of your turn, restore 1 Health to each friendly monster.",
       "flavour": "Her convent takes a tithe in the old currency.",
       "maxCopies": 2,
       "attack": 5,
-      "health": 6
+      "health": 5,
+      "effect": {
+        "do": "mend",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Convent Rites"
+      }
     },
     {
       "id": "LP-027",
@@ -788,13 +879,19 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Fresh Flowers: At the start of your turn, restore 1 Health to each friendly monster.",
       "flavour": "It is woven from every flower ever laid on a grave.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 6,
+      "health": 5,
       "line": "Wreath Line",
-      "form": "Stalker"
+      "form": "Stalker",
+      "effect": {
+        "do": "mend",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Fresh Flowers"
+      }
     },
     {
       "id": "LP-039",
@@ -812,13 +909,19 @@
         "Guard",
         "Drain"
       ],
-      "text": "Guard. Drain.",
+      "text": "Guard. Drain. Evergreen: At the start of your turn, restore 2 Health to your Nightcaller.",
       "flavour": "She never stops mourning. She never stops growing.",
       "maxCopies": 1,
       "attack": 5,
-      "health": 9,
+      "health": 8,
       "line": "Wreath Line",
-      "form": "Dreadform"
+      "form": "Dreadform",
+      "effect": {
+        "do": "heal",
+        "amount": 2,
+        "when": "dawn",
+        "name": "Evergreen"
+      }
     },
     {
       "id": "LP-040",
@@ -832,11 +935,21 @@
       "cost": 2,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Dig Deep: When this dies, summon a 1/1 Grave Toadlet.",
       "flavour": "It digs graves for fun and fills them for company.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 3
+      "health": 3,
+      "effect": {
+        "do": "spawn",
+        "when": "death",
+        "name": "Dig Deep",
+        "token": {
+          "name": "Grave Toadlet",
+          "attack": 1,
+          "health": 1
+        }
+      }
     },
     {
       "id": "LP-041",
@@ -870,11 +983,17 @@
       "cost": 4,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Fruit of Graves: After this attacks, restore 2 Health to your Nightcaller.",
       "flavour": "It eats only fruit that falls on graves.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 5
+      "health": 4,
+      "effect": {
+        "do": "heal",
+        "amount": 2,
+        "when": "strike",
+        "name": "Fruit of Graves"
+      }
     },
     {
       "id": "LP-043",
@@ -888,11 +1007,21 @@
       "cost": 5,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Driverless: When this dies, summon a 2/2 Hearse Calf.",
       "flavour": "It pulls the hearse without a driver.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 7
+      "health": 5,
+      "effect": {
+        "do": "spawn",
+        "when": "death",
+        "name": "Driverless",
+        "token": {
+          "name": "Hearse Calf",
+          "attack": 2,
+          "health": 2
+        }
+      }
     },
     {
       "id": "LP-044",
@@ -908,11 +1037,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. The Gate Decides: When summoned, give your monsters Armoured 1 until your next turn.",
       "flavour": "It is the gate. It decides who comes in.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 8
+      "health": 7,
+      "effect": {
+        "do": "fortify",
+        "amount": 1,
+        "when": "summon",
+        "name": "The Gate Decides"
+      }
     },
     {
       "id": "LP-045",
@@ -1159,13 +1294,19 @@
       "keywords": [
         "Stalk"
       ],
-      "text": "Stalk.",
+      "text": "Stalk. Lure: After this attacks, draw 1 card.",
       "flavour": "It dangles a funeral candle in the deep and waits.",
       "maxCopies": 2,
-      "attack": 3,
-      "health": 3,
+      "attack": 2,
+      "health": 2,
       "line": "Lantern-Fish Line",
-      "form": "Stalker"
+      "form": "Stalker",
+      "effect": {
+        "do": "draw",
+        "amount": 1,
+        "when": "strike",
+        "name": "Lure"
+      }
     },
     {
       "id": "LP-057",
@@ -1182,13 +1323,26 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Still Walking: At the start of your turn, summon a 1/2 Drowned Mourner with Guard.",
       "flavour": "They walked into the sea singing. They are still walking.",
       "maxCopies": 2,
       "attack": 5,
-      "health": 7,
+      "health": 5,
       "line": "Lantern-Fish Line",
-      "form": "Dreadform"
+      "form": "Dreadform",
+      "effect": {
+        "do": "spawn",
+        "when": "dawn",
+        "name": "Still Walking",
+        "token": {
+          "name": "Drowned Mourner",
+          "attack": 1,
+          "health": 2,
+          "keywords": [
+            "Guard"
+          ]
+        }
+      }
     },
     {
       "id": "LP-058",
@@ -1204,11 +1358,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Lingering Sting: When this dies, a random enemy monster loses 2 Attack.",
       "flavour": "It drifts like a burial sheet and stings like a regret.",
       "maxCopies": 2,
       "attack": 1,
-      "health": 4
+      "health": 4,
+      "effect": {
+        "do": "weaken",
+        "amount": 2,
+        "when": "death",
+        "name": "Lingering Sting"
+      }
     },
     {
       "id": "LP-059",
@@ -1222,11 +1382,17 @@
       "cost": 3,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Low-Tide Prayer: When summoned, restore 2 Health to your Nightcaller.",
       "flavour": "He is walking to the island at low tide. The tide is coming in.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 5
+      "health": 4,
+      "effect": {
+        "do": "heal",
+        "amount": 2,
+        "when": "summon",
+        "name": "Low-Tide Prayer"
+      }
     },
     {
       "id": "LP-060",
@@ -1242,11 +1408,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Barnacle Shed: When this dies, restore 2 Health to your Nightcaller.",
       "flavour": "The coffin he carries has been at sea for a century.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 6
+      "health": 5,
+      "effect": {
+        "do": "heal",
+        "amount": 2,
+        "when": "death",
+        "name": "Barnacle Shed"
+      }
     },
     {
       "id": "LP-061",
@@ -1260,11 +1432,17 @@
       "cost": 5,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Coins on the Eyes: When summoned, draw 1 card.",
       "flavour": "He takes payment in coins left on the eyes.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 6
+      "health": 4,
+      "effect": {
+        "do": "draw",
+        "amount": 1,
+        "when": "summon",
+        "name": "Coins on the Eyes"
+      }
     },
     {
       "id": "LP-062",
@@ -1280,11 +1458,17 @@
       "keywords": [
         "Stalk"
       ],
-      "text": "Stalk.",
+      "text": "Stalk. Bell Tower Strike: After this attacks, deal 2 damage to a random enemy monster.",
       "flavour": "It lives in the bell tower of the drowned church.",
       "maxCopies": 2,
-      "attack": 6,
-      "health": 5
+      "attack": 5,
+      "health": 5,
+      "effect": {
+        "do": "ping",
+        "amount": 2,
+        "when": "strike",
+        "name": "Bell Tower Strike"
+      }
     },
     {
       "id": "LP-063",
@@ -1533,13 +1717,19 @@
       "keywords": [
         "Frenzy"
       ],
-      "text": "Frenzy.",
+      "text": "Frenzy. Announce the Storm: After this attacks, deal 1 damage to the enemy Nightcaller.",
       "flavour": "It announces the storm by becoming it.",
       "maxCopies": 2,
-      "attack": 4,
+      "attack": 3,
       "health": 2,
       "line": "Herald Line",
-      "form": "Stalker"
+      "form": "Stalker",
+      "effect": {
+        "do": "shock",
+        "amount": 1,
+        "when": "strike",
+        "name": "Announce the Storm"
+      }
     },
     {
       "id": "LP-075",
@@ -1555,13 +1745,19 @@
       "keywords": [
         "Frenzy"
       ],
-      "text": "Frenzy.",
+      "text": "Frenzy. Trumpet Call: When summoned, your monsters gain +1 Attack this turn.",
       "flavour": "Every procession has one. This one carries lightning in its trumpet.",
       "maxCopies": 2,
-      "attack": 7,
+      "attack": 6,
       "health": 4,
       "line": "Herald Line",
-      "form": "Dreadform"
+      "form": "Dreadform",
+      "effect": {
+        "do": "rally",
+        "when": "summon",
+        "name": "Trumpet Call",
+        "attack": 1
+      }
     },
     {
       "id": "LP-076",
@@ -1575,11 +1771,17 @@
       "cost": 2,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Censer Spill: When this dies, deal 1 damage to a random enemy monster.",
       "flavour": "He swings the censer too hard and sets the hymnals alight.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 3
+      "health": 3,
+      "effect": {
+        "do": "ping",
+        "amount": 1,
+        "when": "death",
+        "name": "Censer Spill"
+      }
     },
     {
       "id": "LP-077",
@@ -1595,11 +1797,17 @@
       "keywords": [
         "Frenzy"
       ],
-      "text": "Frenzy.",
+      "text": "Frenzy. Steal the Coins: After this attacks, draw 1 card.",
       "flavour": "It steals the funeral coins in a gust of wind.",
       "maxCopies": 2,
-      "attack": 3,
-      "health": 3
+      "attack": 2,
+      "health": 2,
+      "effect": {
+        "do": "draw",
+        "amount": 1,
+        "when": "strike",
+        "name": "Steal the Coins"
+      }
     },
     {
       "id": "LP-078",
@@ -1613,11 +1821,17 @@
       "cost": 4,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Martyr's Fire: When this dies, deal 1 damage to every enemy monster.",
       "flavour": "They tried to burn her. She tried to burn back.",
       "maxCopies": 2,
-      "attack": 5,
-      "health": 4
+      "attack": 4,
+      "health": 4,
+      "effect": {
+        "do": "sweep",
+        "amount": 1,
+        "when": "death",
+        "name": "Martyr's Fire"
+      }
     },
     {
       "id": "LP-079",
@@ -1653,11 +1867,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Bonfire Watch: At the start of your turn, deal 1 damage to a random enemy monster.",
       "flavour": "It guards the bonfire until the last ember dies.",
       "maxCopies": 2,
-      "attack": 6,
-      "health": 5
+      "attack": 5,
+      "health": 4,
+      "effect": {
+        "do": "ping",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Bonfire Watch"
+      }
     },
     {
       "id": "LP-081",
@@ -1909,13 +2129,19 @@
       "keywords": [
         "Armoured 1"
       ],
-      "text": "Armoured 1.",
+      "text": "Armoured 1. Pull Harder: After this attacks, this gains +1 Attack.",
       "flavour": "It pulls the iron hearse when the horses refuse.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 4,
+      "health": 3,
       "line": "Hearse Line",
-      "form": "Stalker"
+      "form": "Stalker",
+      "effect": {
+        "do": "grow",
+        "amount": 1,
+        "when": "strike",
+        "name": "Pull Harder"
+      }
     },
     {
       "id": "LP-093",
@@ -1933,13 +2159,19 @@
         "Guard",
         "Armoured 2"
       ],
-      "text": "Guard. Armoured 2.",
+      "text": "Guard. Armoured 2. Every King: At the start of your turn, give your monsters Armoured 1 until your next turn.",
       "flavour": "It has carried every king. It is waiting for you.",
       "maxCopies": 1,
       "attack": 4,
-      "health": 9,
+      "health": 8,
       "line": "Hearse Line",
-      "form": "Dreadform"
+      "form": "Dreadform",
+      "effect": {
+        "do": "fortify",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Every King"
+      }
     },
     {
       "id": "LP-094",
@@ -1953,11 +2185,17 @@
       "cost": 2,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Catalogued: When this dies, draw 1 card.",
       "flavour": "He catalogues the bones and loses none of them.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 3
+      "health": 2,
+      "effect": {
+        "do": "draw",
+        "amount": 1,
+        "when": "death",
+        "name": "Catalogued"
+      }
     },
     {
       "id": "LP-095",
@@ -1991,11 +2229,17 @@
       "cost": 4,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Never Stops: After this attacks, this gains +1 Attack.",
       "flavour": "It guards the crypt gate and never learned to stop.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 5
+      "health": 4,
+      "effect": {
+        "do": "grow",
+        "amount": 1,
+        "when": "strike",
+        "name": "Never Stops"
+      }
     },
     {
       "id": "LP-097",
@@ -2011,11 +2255,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Brass Hymn: At the start of your turn, restore 1 Health to your Nightcaller.",
       "flavour": "It sings the hymn on a brass reed and never misses a note.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 6
+      "health": 5,
+      "effect": {
+        "do": "heal",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Brass Hymn"
+      }
     },
     {
       "id": "LP-098",
@@ -2031,11 +2281,24 @@
       "keywords": [
         "Armoured 1"
       ],
-      "text": "Armoured 1.",
+      "text": "Armoured 1. Made to Fit: When this dies, summon a 1/3 Iron Coffin with Armoured 1.",
       "flavour": "Every coffin it builds fits someone in the room.",
       "maxCopies": 2,
-      "attack": 6,
-      "health": 5
+      "attack": 5,
+      "health": 4,
+      "effect": {
+        "do": "spawn",
+        "when": "death",
+        "name": "Made to Fit",
+        "token": {
+          "name": "Iron Coffin",
+          "attack": 1,
+          "health": 3,
+          "keywords": [
+            "Armoured 1"
+          ]
+        }
+      }
     },
     {
       "id": "LP-099",
@@ -2265,11 +2528,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Answered Prayer: When summoned, restore 2 Health to your Nightcaller.",
       "flavour": "Someone built a shrine to her. She has started to answer.",
       "maxCopies": 2,
       "attack": 1,
-      "health": 4
+      "health": 4,
+      "effect": {
+        "do": "heal",
+        "amount": 2,
+        "when": "summon",
+        "name": "Answered Prayer"
+      }
     },
     {
       "id": "LP-110",
@@ -2283,11 +2552,17 @@
       "cost": 3,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Wrong Funeral: When this dies, draw 1 card.",
       "flavour": "He followed the wrong procession and was too polite to leave.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 4
+      "health": 2,
+      "effect": {
+        "do": "draw",
+        "amount": 1,
+        "when": "death",
+        "name": "Wrong Funeral"
+      }
     },
     {
       "id": "LP-111",
@@ -2301,11 +2576,17 @@
       "cost": 4,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Another Mile: After this attacks, this gains +1 Attack.",
       "flavour": "It counts the miles to the graveyard and is never wrong.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 5
+      "health": 4,
+      "effect": {
+        "do": "grow",
+        "amount": 1,
+        "when": "strike",
+        "name": "Another Mile"
+      }
     },
     {
       "id": "LP-112",
@@ -2321,11 +2602,17 @@
       "keywords": [
         "Stalk"
       ],
-      "text": "Stalk.",
+      "text": "Stalk. Your Coach Awaits: When summoned, a random enemy monster loses 2 Attack.",
       "flavour": "His coach arrives for you whether you called or not.",
       "maxCopies": 2,
       "attack": 5,
-      "health": 5
+      "health": 4,
+      "effect": {
+        "do": "weaken",
+        "amount": 2,
+        "when": "summon",
+        "name": "Your Coach Awaits"
+      }
     },
     {
       "id": "LP-113",
