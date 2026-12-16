@@ -320,4 +320,4 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .table[data-enemy=ironcrypt] .arena-enemy .fx-b,.table[data-player=ironcrypt] .arena-player .fx-b{right:-50px;animation-direction:reverse}
 .table[data-enemy=ironcrypt] .arena-enemy .fx-sky,.table[data-player=ironcrypt] .arena-player .fx-sky{display:block;top:auto;bottom:-60px;width:320px;margin-left:-160px;background:radial-gradient(circle,#ff9d3d40,transparent 65%);animation-duration:3s}
 
-@media(prefers-reduced-motion:reduce){.arena-half .fx{opacity:.5}}
+@media(prefers-reduced-motion:reduce){.arena-half .fx:not(.fx-sigil){opacity:.5}}
