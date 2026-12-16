@@ -16,11 +16,17 @@
       "keywords": [
         "Stalk"
       ],
-      "text": "Stalk.",
+      "text": "Stalk. Whispered Name: After this attacks, deal 1 damage to the enemy Nightcaller.",
       "flavour": "It holds its breath so you will not hear yours.",
       "maxCopies": 2,
       "attack": 1,
       "health": 1,
+      "effect": {
+        "do": "shock",
+        "amount": 1,
+        "when": "strike",
+        "name": "Whispered Name"
+      },
       "line": "Hush Line",
       "form": "Spawn"
     },
@@ -38,11 +44,17 @@
       "keywords": [
         "Stalk"
       ],
-      "text": "Stalk.",
+      "text": "Stalk. Overheard: After this attacks, draw 1 card.",
       "flavour": "It repeats your secrets to the next room.",
       "maxCopies": 2,
-      "attack": 3,
+      "attack": 2,
       "health": 2,
+      "effect": {
+        "do": "draw",
+        "amount": 1,
+        "when": "strike",
+        "name": "Overheard"
+      },
       "line": "Hush Line",
       "form": "Stalker"
     },
@@ -61,11 +73,17 @@
       "keywords": [
         "Stalk"
       ],
-      "text": "Stalk.",
+      "text": "Stalk. Hush Falls: After this attacks, a random enemy monster loses 2 Attack.",
       "flavour": "A hundred mouths, and not one of them has ever made a sound.",
       "maxCopies": 2,
       "attack": 5,
-      "health": 5,
+      "health": 4,
+      "effect": {
+        "do": "weaken",
+        "amount": 2,
+        "when": "strike",
+        "name": "Hush Falls"
+      },
       "line": "Hush Line",
       "form": "Dreadform"
     },
@@ -81,11 +99,17 @@
       "cost": 2,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Last Flicker: When this dies, draw 1 card.",
       "flavour": "It burns without heat, and it burns for you.",
       "maxCopies": 2,
-      "attack": 2,
+      "attack": 1,
       "health": 2,
+      "effect": {
+        "do": "draw",
+        "amount": 1,
+        "when": "death",
+        "name": "Last Flicker"
+      },
       "line": "Lamplight Line",
       "form": "Spawn"
     },
@@ -103,11 +127,17 @@
       "keywords": [
         "Stalk"
       ],
-      "text": "Stalk.",
+      "text": "Stalk. Soot Veil: After this attacks, a random enemy monster loses 1 Attack.",
       "flavour": "Her veil is the soot on every chimney glass.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 3,
+      "health": 2,
+      "effect": {
+        "do": "weaken",
+        "amount": 1,
+        "when": "strike",
+        "name": "Soot Veil"
+      },
       "line": "Lamplight Line",
       "form": "Stalker"
     },
@@ -127,11 +157,17 @@
         "Stalk",
         "Frenzy"
       ],
-      "text": "Stalk. Frenzy.",
+      "text": "Stalk. Frenzy. Snuff the Lamps: At the start of your turn, deal 2 damage to a random enemy monster.",
       "flavour": "Every lamp she passes forgets how to be lit.",
       "maxCopies": 1,
-      "attack": 6,
-      "health": 5,
+      "attack": 5,
+      "health": 4,
+      "effect": {
+        "do": "ping",
+        "amount": 2,
+        "when": "dawn",
+        "name": "Snuff the Lamps"
+      },
       "line": "Lamplight Line",
       "form": "Dreadform"
     },
@@ -147,11 +183,16 @@
       "cost": 1,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Peep: When summoned, enemy monsters lose Stalk.",
       "flavour": "It has seen every room in the house. From the outside.",
       "maxCopies": 2,
       "attack": 1,
-      "health": 2
+      "health": 2,
+      "effect": {
+        "do": "reveal",
+        "when": "summon",
+        "name": "Peep"
+      }
     },
     {
       "id": "WH-008",
@@ -167,11 +208,24 @@
       "keywords": [
         "Stalk"
       ],
-      "text": "Stalk.",
+      "text": "Stalk. Empty Coat: When this dies, summon a 1/1 Empty Coat with Stalk.",
       "flavour": "Count the coats in the hall. Now count them again.",
       "maxCopies": 2,
-      "attack": 2,
-      "health": 1
+      "attack": 1,
+      "health": 1,
+      "effect": {
+        "do": "spawn",
+        "when": "death",
+        "name": "Empty Coat",
+        "token": {
+          "name": "Empty Coat",
+          "attack": 1,
+          "health": 1,
+          "keywords": [
+            "Stalk"
+          ]
+        }
+      }
     },
     {
       "id": "WH-009",
@@ -205,11 +259,17 @@
       "cost": 3,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Transcribe: When summoned, draw 1 card.",
       "flavour": "It writes down what the dark says, word for word.",
       "maxCopies": 2,
-      "attack": 3,
-      "health": 4
+      "attack": 2,
+      "health": 3,
+      "effect": {
+        "do": "draw",
+        "amount": 1,
+        "when": "summon",
+        "name": "Transcribe"
+      }
     },
     {
       "id": "WH-011",
@@ -245,11 +305,17 @@
       "keywords": [
         "Frenzy"
       ],
-      "text": "Frenzy.",
+      "text": "Frenzy. Doubt: When summoned, a random enemy monster loses 2 Attack.",
       "flavour": "It was never here. You must be imagining things.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 2
+      "health": 1,
+      "effect": {
+        "do": "weaken",
+        "amount": 2,
+        "when": "summon",
+        "name": "Doubt"
+      }
     },
     {
       "id": "WH-013",
@@ -263,11 +329,17 @@
       "cost": 4,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Half Here: After this attacks, this gains +1 Attack.",
       "flavour": "Half of it is always somewhere else.",
       "maxCopies": 2,
-      "attack": 5,
-      "health": 4
+      "attack": 4,
+      "health": 4,
+      "effect": {
+        "do": "grow",
+        "amount": 1,
+        "when": "strike",
+        "name": "Half Here"
+      }
     },
     {
       "id": "WH-014",
@@ -284,11 +356,17 @@
         "Stalk",
         "Frenzy"
       ],
-      "text": "Stalk. Frenzy.",
+      "text": "Stalk. Frenzy. The Hallway Lengthens: When this dies, deal 2 damage to a random enemy monster.",
       "flavour": "The hallway is longer at night. Something lives in the extra.",
       "maxCopies": 2,
-      "attack": 3,
-      "health": 2
+      "attack": 2,
+      "health": 2,
+      "effect": {
+        "do": "ping",
+        "amount": 2,
+        "when": "death",
+        "name": "The Hallway Lengthens"
+      }
     },
     {
       "id": "WH-015",
@@ -304,11 +382,17 @@
       "keywords": [
         "Stalk"
       ],
-      "text": "Stalk.",
+      "text": "Stalk. Patient Hands: After this attacks, a random enemy monster loses 2 Attack.",
       "flavour": "Soft hands. Patient hands.",
       "maxCopies": 2,
-      "attack": 5,
-      "health": 3
+      "attack": 4,
+      "health": 3,
+      "effect": {
+        "do": "weaken",
+        "amount": 2,
+        "when": "strike",
+        "name": "Patient Hands"
+      }
     },
     {
       "id": "WH-016",
@@ -324,11 +408,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Unheard Hymn: At the start of your turn, restore 1 Health to your Nightcaller.",
       "flavour": "He sings the harmony to a hymn nobody else can hear.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 6
+      "health": 5,
+      "effect": {
+        "do": "heal",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Unheard Hymn"
+      }
     },
     {
       "id": "WH-017",
@@ -345,11 +435,17 @@
         "Guard",
         "Drain"
       ],
-      "text": "Guard. Drain.",
+      "text": "Guard. Drain. Filed Nightmare: When summoned, draw 1 card.",
       "flavour": "She files every nightmare under the dreamer's name.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 6
+      "health": 5,
+      "effect": {
+        "do": "draw",
+        "amount": 1,
+        "when": "summon",
+        "name": "Filed Nightmare"
+      }
     },
     {
       "id": "WH-018",
@@ -365,11 +461,24 @@
       "keywords": [
         "Stalk"
       ],
-      "text": "Stalk.",
+      "text": "Stalk. Something Below: At the start of your turn, summon a 2/1 Understairs Thing with Stalk.",
       "flavour": "Every house has one. Every house is hiding it.",
       "maxCopies": 1,
-      "attack": 7,
-      "health": 7
+      "attack": 6,
+      "health": 6,
+      "effect": {
+        "do": "spawn",
+        "when": "dawn",
+        "name": "Something Below",
+        "token": {
+          "name": "Understairs Thing",
+          "attack": 2,
+          "health": 1,
+          "keywords": [
+            "Stalk"
+          ]
+        }
+      }
     },
     {
       "id": "WH-019",
@@ -407,11 +516,17 @@
       "keywords": [
         "Frenzy"
       ],
-      "text": "Frenzy.",
+      "text": "Frenzy. Taste of Blood: After this attacks, this gains +1 Attack.",
       "flavour": "It leaves a trail of red thorns and redder footprints.",
       "maxCopies": 2,
-      "attack": 3,
+      "attack": 2,
       "health": 2,
+      "effect": {
+        "do": "grow",
+        "amount": 1,
+        "when": "strike",
+        "name": "Taste of Blood"
+      },
       "line": "Thorn Line",
       "form": "Stalker"
     },
@@ -431,11 +546,24 @@
         "Frenzy",
         "Drain"
       ],
-      "text": "Frenzy. Drain.",
+      "text": "Frenzy. Drain. Thorn Court: When summoned, summon a 1/1 Thorn Courtier with Frenzy.",
       "flavour": "Her hedge maze has only one exit, and she is standing in it.",
       "maxCopies": 2,
       "attack": 5,
-      "health": 5,
+      "health": 4,
+      "effect": {
+        "do": "spawn",
+        "when": "summon",
+        "name": "Thorn Court",
+        "token": {
+          "name": "Thorn Courtier",
+          "attack": 1,
+          "health": 1,
+          "keywords": [
+            "Frenzy"
+          ]
+        }
+      },
       "line": "Thorn Line",
       "form": "Dreadform"
     },
@@ -453,11 +581,17 @@
       "keywords": [
         "Drain"
       ],
-      "text": "Drain.",
+      "text": "Drain. Swollen Pop: When this dies, restore 2 Health to your Nightcaller.",
       "flavour": "Small enough to miss. Thirsty enough to matter.",
       "maxCopies": 2,
       "attack": 1,
-      "health": 3,
+      "health": 2,
+      "effect": {
+        "do": "heal",
+        "amount": 2,
+        "when": "death",
+        "name": "Swollen Pop"
+      },
       "line": "Harvest Line",
       "form": "Spawn"
     },
@@ -476,11 +610,17 @@
         "Drain",
         "Guard"
       ],
-      "text": "Drain. Guard.",
+      "text": "Drain. Guard. Burst Gorge: When this dies, restore 3 Health to your Nightcaller.",
       "flavour": "Its armour is swollen from the last siege.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 4,
+      "health": 3,
+      "effect": {
+        "do": "heal",
+        "amount": 3,
+        "when": "death",
+        "name": "Burst Gorge"
+      },
       "line": "Harvest Line",
       "form": "Stalker"
     },
@@ -499,11 +639,17 @@
         "Drain",
         "Guard"
       ],
-      "text": "Drain. Guard.",
+      "text": "Drain. Guard. Harvest Tithe: At the start of your turn, deal 1 damage to the enemy Nightcaller. Restore 1 Health to yours.",
       "flavour": "Every autumn she counts the village. Every spring there are fewer.",
       "maxCopies": 1,
-      "attack": 6,
-      "health": 6,
+      "attack": 5,
+      "health": 5,
+      "effect": {
+        "do": "drain",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Harvest Tithe"
+      },
       "line": "Harvest Line",
       "form": "Dreadform"
     },
@@ -539,11 +685,17 @@
       "cost": 2,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Pilgrim's Sip: After this attacks, restore 1 Health to your Nightcaller.",
       "flavour": "It walks to the red moon every night and never arrives.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 2
+      "health": 2,
+      "effect": {
+        "do": "heal",
+        "amount": 1,
+        "when": "strike",
+        "name": "Pilgrim's Sip"
+      }
     },
     {
       "id": "WH-027",
@@ -559,11 +711,17 @@
       "keywords": [
         "Frenzy"
       ],
-      "text": "Frenzy.",
+      "text": "Frenzy. Last Laugh: When this dies, deal 1 damage to the enemy Nightcaller.",
       "flavour": "It laughs before the hunt and after it.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 2
+      "health": 2,
+      "effect": {
+        "do": "shock",
+        "amount": 1,
+        "when": "death",
+        "name": "Last Laugh"
+      }
     },
     {
       "id": "WH-028",
@@ -579,11 +737,17 @@
       "keywords": [
         "Drain"
       ],
-      "text": "Drain.",
+      "text": "Drain. Collect the Tithe: When summoned, deal 1 damage to the enemy Nightcaller. Restore 1 Health to yours.",
       "flavour": "One tenth of everything. Including you.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 3
+      "health": 2,
+      "effect": {
+        "do": "drain",
+        "amount": 1,
+        "when": "summon",
+        "name": "Collect the Tithe"
+      }
     },
     {
       "id": "WH-029",
@@ -618,11 +782,17 @@
       "cost": 4,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Tenderise: When summoned, deal 1 damage to a random enemy monster.",
       "flavour": "He seasons the meat himself.",
       "maxCopies": 2,
-      "attack": 5,
-      "health": 3
+      "attack": 4,
+      "health": 3,
+      "effect": {
+        "do": "ping",
+        "amount": 1,
+        "when": "summon",
+        "name": "Tenderise"
+      }
     },
     {
       "id": "WH-031",
@@ -638,11 +808,17 @@
       "keywords": [
         "Frenzy"
       ],
-      "text": "Frenzy.",
+      "text": "Frenzy. Impale: After this attacks, deal 1 damage to the enemy Nightcaller.",
       "flavour": "It charges at the first scent of a wound.",
       "maxCopies": 2,
-      "attack": 4,
-      "health": 2
+      "attack": 3,
+      "health": 2,
+      "effect": {
+        "do": "shock",
+        "amount": 1,
+        "when": "strike",
+        "name": "Impale"
+      }
     },
     {
       "id": "WH-032",
@@ -656,11 +832,21 @@
       "cost": 5,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Leftovers: When this dies, summon a 2/2 Leftover Ghoul.",
       "flavour": "Every day is a feast day if you are not picky.",
       "maxCopies": 2,
-      "attack": 6,
-      "health": 4
+      "attack": 5,
+      "health": 3,
+      "effect": {
+        "do": "spawn",
+        "when": "death",
+        "name": "Leftovers",
+        "token": {
+          "name": "Leftover Ghoul",
+          "attack": 2,
+          "health": 2
+        }
+      }
     },
     {
       "id": "WH-033",
@@ -676,11 +862,17 @@
       "keywords": [
         "Drain"
       ],
-      "text": "Drain.",
+      "text": "Drain. Small Cuts: At the start of your turn, deal 1 damage to a random enemy monster.",
       "flavour": "Her blessing stings. Her blessing lasts.",
       "maxCopies": 2,
-      "attack": 4,
-      "health": 4
+      "attack": 3,
+      "health": 3,
+      "effect": {
+        "do": "ping",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Small Cuts"
+      }
     },
     {
       "id": "WH-034",
@@ -717,11 +909,17 @@
         "Frenzy",
         "Drain"
       ],
-      "text": "Frenzy. Drain.",
+      "text": "Frenzy. Drain. Red Tide: When this dies, deal 1 damage to every enemy monster.",
       "flavour": "The river ran red for a week. Then the river moved.",
       "maxCopies": 2,
-      "attack": 5,
-      "health": 4
+      "attack": 4,
+      "health": 4,
+      "effect": {
+        "do": "sweep",
+        "amount": 1,
+        "when": "death",
+        "name": "Red Tide"
+      }
     },
     {
       "id": "WH-036",
@@ -738,11 +936,17 @@
         "Frenzy",
         "Drain"
       ],
-      "text": "Frenzy. Drain.",
+      "text": "Frenzy. Drain. Second Helping: After this attacks, this gains +1 Attack.",
       "flavour": "He says grace before every meal. The meal says it too.",
       "maxCopies": 1,
       "attack": 7,
-      "health": 7
+      "health": 6,
+      "effect": {
+        "do": "grow",
+        "amount": 1,
+        "when": "strike",
+        "name": "Second Helping"
+      }
     },
     {
       "id": "WH-037",
@@ -758,11 +962,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Last Petal: When this dies, restore 2 Health to your Nightcaller.",
       "flavour": "It blooms only on fresh soil.",
       "maxCopies": 2,
       "attack": 0,
       "health": 3,
+      "effect": {
+        "do": "heal",
+        "amount": 2,
+        "when": "death",
+        "name": "Last Petal"
+      },
       "line": "Lily Line",
       "form": "Spawn"
     },
@@ -780,11 +990,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Tend the Newborn: At the start of your turn, restore 1 Health to each friendly monster.",
       "flavour": "She tends the newest graves like a nursery.",
       "maxCopies": 2,
       "attack": 1,
-      "health": 5,
+      "health": 4,
+      "effect": {
+        "do": "mend",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Tend the Newborn"
+      },
       "line": "Lily Line",
       "form": "Stalker"
     },
@@ -803,11 +1019,24 @@
         "Guard",
         "Drain"
       ],
-      "text": "Guard. Drain.",
+      "text": "Guard. Drain. Weeping Seed: When this dies, summon a 2/2 Weeping Sprout with Guard.",
       "flavour": "Its petals weep, and the weeping waters the field.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 7,
+      "health": 6,
+      "effect": {
+        "do": "spawn",
+        "when": "death",
+        "name": "Weeping Seed",
+        "token": {
+          "name": "Weeping Sprout",
+          "attack": 2,
+          "health": 2,
+          "keywords": [
+            "Guard"
+          ]
+        }
+      },
       "line": "Lily Line",
       "form": "Dreadform"
     },
@@ -823,11 +1052,21 @@
       "cost": 2,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Buried Treat: When this dies, summon a 1/1 Buried Bone.",
       "flavour": "It buries the bones it loves. It loves all of them.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 3,
+      "health": 2,
+      "effect": {
+        "do": "spawn",
+        "when": "death",
+        "name": "Buried Treat",
+        "token": {
+          "name": "Buried Bone",
+          "attack": 1,
+          "health": 1
+        }
+      },
       "line": "Ossuary Line",
       "form": "Spawn"
     },
@@ -845,11 +1084,17 @@
       "keywords": [
         "Armoured 1"
       ],
-      "text": "Armoured 1.",
+      "text": "Armoured 1. Gnaw: After this attacks, restore 2 Health to your Nightcaller.",
       "flavour": "It has learned to wear its meals.",
       "maxCopies": 2,
-      "attack": 4,
+      "attack": 3,
       "health": 3,
+      "effect": {
+        "do": "heal",
+        "amount": 2,
+        "when": "strike",
+        "name": "Gnaw"
+      },
       "line": "Ossuary Line",
       "form": "Stalker"
     },
@@ -869,11 +1114,24 @@
         "Guard",
         "Armoured 1"
       ],
-      "text": "Guard. Armoured 1.",
+      "text": "Guard. Armoured 1. Rib Sapling: At the start of your turn, summon a 1/2 Rib Sapling with Guard.",
       "flavour": "The trees grow in rows of ribs, and the fruit is never ripe.",
       "maxCopies": 1,
       "attack": 6,
-      "health": 7,
+      "health": 5,
+      "effect": {
+        "do": "spawn",
+        "when": "dawn",
+        "name": "Rib Sapling",
+        "token": {
+          "name": "Rib Sapling",
+          "attack": 1,
+          "health": 2,
+          "keywords": [
+            "Guard"
+          ]
+        }
+      },
       "line": "Ossuary Line",
       "form": "Dreadform"
     },
@@ -889,11 +1147,17 @@
       "cost": 1,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Burn Down: When this dies, restore 2 Health to your Nightcaller.",
       "flavour": "It burns down into the earth, and lights the way for things below.",
       "maxCopies": 2,
       "attack": 1,
-      "health": 2
+      "health": 2,
+      "effect": {
+        "do": "heal",
+        "amount": 2,
+        "when": "death",
+        "name": "Burn Down"
+      }
     },
     {
       "id": "WH-044",
@@ -909,11 +1173,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Sing the Names: When summoned, restore 2 Health to your Nightcaller.",
       "flavour": "It sings the names on the headstones so they are not lost.",
       "maxCopies": 2,
       "attack": 1,
-      "health": 3
+      "health": 3,
+      "effect": {
+        "do": "heal",
+        "amount": 2,
+        "when": "summon",
+        "name": "Sing the Names"
+      }
     },
     {
       "id": "WH-045",
@@ -965,11 +1235,17 @@
       "cost": 3,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Moss Grows: At the start of your turn, restore 1 Health to each friendly monster.",
       "flavour": "Moss grows on the north side of it, and on the inside.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 4
+      "health": 3,
+      "effect": {
+        "do": "mend",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Moss Grows"
+      }
     },
     {
       "id": "WH-048",
@@ -985,11 +1261,17 @@
       "keywords": [
         "Frenzy"
       ],
-      "text": "Frenzy.",
+      "text": "Frenzy. Tolls for Thee: When this dies, draw 1 card.",
       "flavour": "It rings the bell for funerals that have not happened yet.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 2
+      "health": 1,
+      "effect": {
+        "do": "draw",
+        "amount": 1,
+        "when": "death",
+        "name": "Tolls for Thee"
+      }
     },
     {
       "id": "WH-049",
@@ -1005,11 +1287,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Spore Burst: When this dies, deal 2 damage to a random enemy monster.",
       "flavour": "It is mostly damp, and entirely patient.",
       "maxCopies": 2,
       "attack": 1,
-      "health": 7
+      "health": 6,
+      "effect": {
+        "do": "ping",
+        "amount": 2,
+        "when": "death",
+        "name": "Spore Burst"
+      }
     },
     {
       "id": "WH-050",
@@ -1023,11 +1311,21 @@
       "cost": 5,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Mushroom Ring: When this dies, summon a 2/2 Mushroom Fawn.",
       "flavour": "Its antlers are branches. Its branches bear mushrooms.",
       "maxCopies": 2,
-      "attack": 5,
-      "health": 5
+      "attack": 4,
+      "health": 5,
+      "effect": {
+        "do": "spawn",
+        "when": "death",
+        "name": "Mushroom Ring",
+        "token": {
+          "name": "Mushroom Fawn",
+          "attack": 2,
+          "health": 2
+        }
+      }
     },
     {
       "id": "WH-051",
@@ -1043,11 +1341,17 @@
       "keywords": [
         "Drain"
       ],
-      "text": "Drain.",
+      "text": "Drain. Pick Clean: When summoned, restore 2 Health to each friendly monster.",
       "flavour": "She takes only what the dead no longer need.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 6
+      "health": 5,
+      "effect": {
+        "do": "mend",
+        "amount": 2,
+        "when": "summon",
+        "name": "Pick Clean"
+      }
     },
     {
       "id": "WH-052",
@@ -1063,11 +1367,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Hibernate: At the start of your turn, restore 2 Health to your Nightcaller.",
       "flavour": "It hibernates in the hollow of a dead oak, and so does everything it catches.",
       "maxCopies": 2,
       "attack": 6,
-      "health": 5
+      "health": 4,
+      "effect": {
+        "do": "heal",
+        "amount": 2,
+        "when": "dawn",
+        "name": "Hibernate"
+      }
     },
     {
       "id": "WH-053",
@@ -1083,11 +1393,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Weeping Branches: At the start of your turn, deal 1 damage to a random enemy monster.",
       "flavour": "Do not nap beneath it.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 10
+      "health": 8,
+      "effect": {
+        "do": "ping",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Weeping Branches"
+      }
     },
     {
       "id": "WH-054",
@@ -1105,11 +1421,24 @@
         "Guard",
         "Drain"
       ],
-      "text": "Guard. Drain.",
+      "text": "Guard. Drain. Everything Returns: When this dies, summon a 3/3 Seedling of the Below with Guard.",
       "flavour": "Everything planted eventually returns to her.",
       "maxCopies": 1,
       "attack": 7,
-      "health": 10
+      "health": 9,
+      "effect": {
+        "do": "spawn",
+        "when": "death",
+        "name": "Everything Returns",
+        "token": {
+          "name": "Seedling of the Below",
+          "attack": 3,
+          "health": 3,
+          "keywords": [
+            "Guard"
+          ]
+        }
+      }
     },
     {
       "id": "WH-055",
@@ -1145,11 +1474,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Salt Spray: When this dies, deal 1 damage to a random enemy monster.",
       "flavour": "It grinds shipwrecks into sand.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 3,
+      "health": 2,
+      "effect": {
+        "do": "ping",
+        "amount": 1,
+        "when": "death",
+        "name": "Salt Spray"
+      },
       "line": "Brine Line",
       "form": "Stalker"
     },
@@ -1168,11 +1503,17 @@
         "Guard",
         "Drain"
       ],
-      "text": "Guard. Drain.",
+      "text": "Guard. Drain. Full Immersion: When summoned, give your monsters Armoured 1 until your next turn.",
       "flavour": "He baptises by full immersion, and he does not let go.",
       "maxCopies": 1,
       "attack": 5,
-      "health": 8,
+      "health": 7,
+      "effect": {
+        "do": "fortify",
+        "amount": 1,
+        "when": "summon",
+        "name": "Full Immersion"
+      },
       "line": "Brine Line",
       "form": "Dreadform"
     },
@@ -1212,11 +1553,17 @@
       "keywords": [
         "Armoured 1"
       ],
-      "text": "Armoured 1.",
+      "text": "Armoured 1. Numbing Bite: After this attacks, a random enemy monster loses 1 Attack.",
       "flavour": "It swims through ice the way others swim through water.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 4,
+      "health": 3,
+      "effect": {
+        "do": "weaken",
+        "amount": 1,
+        "when": "strike",
+        "name": "Numbing Bite"
+      },
       "line": "Rime Line",
       "form": "Stalker"
     },
@@ -1236,11 +1583,17 @@
         "Guard",
         "Armoured 1"
       ],
-      "text": "Guard. Armoured 1.",
+      "text": "Guard. Armoured 1. The Harbour Freezes: At the start of your turn, give your monsters Armoured 1 until your next turn.",
       "flavour": "When it surfaces, the harbour freezes around it.",
       "maxCopies": 2,
       "attack": 5,
-      "health": 6,
+      "health": 5,
+      "effect": {
+        "do": "fortify",
+        "amount": 1,
+        "when": "dawn",
+        "name": "The Harbour Freezes"
+      },
       "line": "Rime Line",
       "form": "Dreadform"
     },
@@ -1258,11 +1611,17 @@
       "keywords": [
         "Stalk"
       ],
-      "text": "Stalk.",
+      "text": "Stalk. Message in a Bottle: When this dies, draw 1 card.",
       "flavour": "Every ship carries one. Most crews never meet it.",
       "maxCopies": 2,
       "attack": 1,
-      "health": 1
+      "health": 1,
+      "effect": {
+        "do": "draw",
+        "amount": 1,
+        "when": "death",
+        "name": "Message in a Bottle"
+      }
     },
     {
       "id": "WH-062",
@@ -1278,11 +1637,16 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Sweep the Light: When summoned, enemy monsters lose Stalk.",
       "flavour": "It keeps the light lit so the ships come closer.",
       "maxCopies": 2,
       "attack": 1,
-      "health": 4
+      "health": 4,
+      "effect": {
+        "do": "reveal",
+        "when": "summon",
+        "name": "Sweep the Light"
+      }
     },
     {
       "id": "WH-063",
@@ -1296,11 +1660,17 @@
       "cost": 2,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Tangle: When summoned, a random enemy monster loses 1 Attack.",
       "flavour": "She still waits on the rocks. The rocks are underwater now.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 3
+      "health": 2,
+      "effect": {
+        "do": "weaken",
+        "amount": 1,
+        "when": "summon",
+        "name": "Tangle"
+      }
     },
     {
       "id": "WH-064",
@@ -1334,11 +1704,17 @@
       "keywords": [
         "Stalk"
       ],
-      "text": "Stalk.",
+      "text": "Stalk. Crush Depth: After this attacks, a random enemy monster loses 1 Attack.",
       "flavour": "It is flat because the deep pressed it that way.",
       "maxCopies": 2,
-      "attack": 3,
-      "health": 2
+      "attack": 2,
+      "health": 2,
+      "effect": {
+        "do": "weaken",
+        "amount": 1,
+        "when": "strike",
+        "name": "Crush Depth"
+      }
     },
     {
       "id": "WH-066",
@@ -1374,11 +1750,17 @@
       "keywords": [
         "Armoured 2"
       ],
-      "text": "Armoured 2.",
+      "text": "Armoured 2. Cold Comfort: At the start of your turn, restore 1 Health to your Nightcaller.",
       "flavour": "She walked into the sea in winter, and the sea kept her well.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 3
+      "health": 2,
+      "effect": {
+        "do": "heal",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Cold Comfort"
+      }
     },
     {
       "id": "WH-068",
@@ -1392,11 +1774,17 @@
       "cost": 5,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Pull Under: After this attacks, a random enemy monster loses 2 Attack.",
       "flavour": "It does not bite. It only pulls.",
       "maxCopies": 2,
-      "attack": 5,
-      "health": 5
+      "attack": 4,
+      "health": 5,
+      "effect": {
+        "do": "weaken",
+        "amount": 2,
+        "when": "strike",
+        "name": "Pull Under"
+      }
     },
     {
       "id": "WH-069",
@@ -1412,11 +1800,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Organ Swell: At the start of your turn, restore 1 Health to each friendly monster.",
       "flavour": "He still plays for the flooded cathedral. The fish attend.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 6
+      "health": 5,
+      "effect": {
+        "do": "mend",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Organ Swell"
+      }
     },
     {
       "id": "WH-070",
@@ -1432,11 +1826,17 @@
       "keywords": [
         "Drain"
       ],
-      "text": "Drain.",
+      "text": "Drain. Tidal Hymn: When summoned, restore 3 Health to your Nightcaller.",
       "flavour": "They sing the tide in, and the tide brings them more voices.",
       "maxCopies": 2,
       "attack": 5,
-      "health": 6
+      "health": 5,
+      "effect": {
+        "do": "heal",
+        "amount": 3,
+        "when": "summon",
+        "name": "Tidal Hymn"
+      }
     },
     {
       "id": "WH-071",
@@ -1452,11 +1852,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Tentacles: At the start of your turn, deal 2 damage to a random enemy monster.",
       "flavour": "Nobody has seen all of it at once.",
       "maxCopies": 2,
-      "attack": 7,
-      "health": 8
+      "attack": 6,
+      "health": 6,
+      "effect": {
+        "do": "ping",
+        "amount": 2,
+        "when": "dawn",
+        "name": "Tentacles"
+      }
     },
     {
       "id": "WH-072",
@@ -1474,11 +1880,17 @@
         "Guard",
         "Armoured 2"
       ],
-      "text": "Guard. Armoured 2.",
+      "text": "Guard. Armoured 2. Forgotten Shore: When this dies, deal 2 damage to every enemy monster.",
       "flavour": "It takes the shoreline and leaves no memory of the town.",
       "maxCopies": 1,
       "attack": 7,
-      "health": 9
+      "health": 8,
+      "effect": {
+        "do": "sweep",
+        "amount": 2,
+        "when": "death",
+        "name": "Forgotten Shore"
+      }
     },
     {
       "id": "WH-073",
@@ -1516,11 +1928,17 @@
       "keywords": [
         "Frenzy"
       ],
-      "text": "Frenzy.",
+      "text": "Frenzy. Thunderclap: After this attacks, deal 1 damage to the enemy Nightcaller.",
       "flavour": "Its hooves strike before you hear them.",
       "maxCopies": 2,
-      "attack": 3,
+      "attack": 2,
       "health": 2,
+      "effect": {
+        "do": "shock",
+        "amount": 1,
+        "when": "strike",
+        "name": "Thunderclap"
+      },
       "line": "Gale Line",
       "form": "Stalker"
     },
@@ -1538,11 +1956,17 @@
       "keywords": [
         "Frenzy"
       ],
-      "text": "Frenzy.",
+      "text": "Frenzy. Gale Force: After this attacks, deal 2 damage to a random enemy monster.",
       "flavour": "It is not a storm with a wolf in it. It is a wolf made of storm.",
       "maxCopies": 1,
       "attack": 7,
-      "health": 5,
+      "health": 4,
+      "effect": {
+        "do": "ping",
+        "amount": 2,
+        "when": "strike",
+        "name": "Gale Force"
+      },
       "line": "Gale Line",
       "form": "Dreadform"
     },
@@ -1558,11 +1982,17 @@
       "cost": 2,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Spark Out: When this dies, deal 1 damage to a random enemy monster.",
       "flavour": "A spark that learned to walk on its own.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 3,
+      "health": 2,
+      "effect": {
+        "do": "ping",
+        "amount": 1,
+        "when": "death",
+        "name": "Spark Out"
+      },
       "line": "Cinder Line",
       "form": "Spawn"
     },
@@ -1580,11 +2010,17 @@
       "keywords": [
         "Frenzy"
       ],
-      "text": "Frenzy.",
+      "text": "Frenzy. Mane Flares: After this attacks, this gains +1 Attack.",
       "flavour": "Its mane leaves scorch marks on the doorframe.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 3,
+      "health": 2,
+      "effect": {
+        "do": "grow",
+        "amount": 1,
+        "when": "strike",
+        "name": "Mane Flares"
+      },
       "line": "Cinder Line",
       "form": "Stalker"
     },
@@ -1604,11 +2040,17 @@
         "Frenzy",
         "Armoured 1"
       ],
-      "text": "Frenzy. Armoured 1.",
+      "text": "Frenzy. Armoured 1. Kiln Heat: At the start of your turn, deal 1 damage to the enemy Nightcaller.",
       "flavour": "Its crown was fired in lightning and cooled in rain.",
       "maxCopies": 2,
-      "attack": 5,
-      "health": 4,
+      "attack": 4,
+      "health": 3,
+      "effect": {
+        "do": "shock",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Kiln Heat"
+      },
       "line": "Cinder Line",
       "form": "Dreadform"
     },
@@ -1624,11 +2066,17 @@
       "cost": 1,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Last Spark: When this dies, deal 1 damage to the enemy Nightcaller.",
       "flavour": "It nests on the weathervane and sings in static.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 1
+      "health": 1,
+      "effect": {
+        "do": "shock",
+        "amount": 1,
+        "when": "death",
+        "name": "Last Spark"
+      }
     },
     {
       "id": "WH-080",
@@ -1662,11 +2110,17 @@
       "cost": 2,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Hailstone: When summoned, deal 1 damage to a random enemy monster.",
       "flavour": "It throws the ice it was born from.",
       "maxCopies": 2,
-      "attack": 3,
-      "health": 2
+      "attack": 2,
+      "health": 2,
+      "effect": {
+        "do": "ping",
+        "amount": 1,
+        "when": "summon",
+        "name": "Hailstone"
+      }
     },
     {
       "id": "WH-082",
@@ -1703,11 +2157,17 @@
         "Frenzy",
         "Stalk"
       ],
-      "text": "Frenzy. Stalk.",
+      "text": "Frenzy. Stalk. Tailwind: After this attacks, deal 1 damage to the enemy Nightcaller.",
       "flavour": "It rides the wind you cannot feel yet.",
       "maxCopies": 2,
-      "attack": 2,
-      "health": 1
+      "attack": 1,
+      "health": 1,
+      "effect": {
+        "do": "shock",
+        "amount": 1,
+        "when": "strike",
+        "name": "Tailwind"
+      }
     },
     {
       "id": "WH-084",
@@ -1721,11 +2181,17 @@
       "cost": 4,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Croak: At the start of your turn, deal 1 damage to the enemy Nightcaller.",
       "flavour": "When it croaks, the windows rattle.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 5
+      "health": 3,
+      "effect": {
+        "do": "shock",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Croak"
+      }
     },
     {
       "id": "WH-085",
@@ -1741,11 +2207,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Banked Coals: When this dies, deal 2 damage to a random enemy monster.",
       "flavour": "It sleeps on banked coals and wakes up cranky.",
       "maxCopies": 2,
-      "attack": 5,
-      "health": 4
+      "attack": 4,
+      "health": 4,
+      "effect": {
+        "do": "ping",
+        "amount": 2,
+        "when": "death",
+        "name": "Banked Coals"
+      }
     },
     {
       "id": "WH-086",
@@ -1781,11 +2253,17 @@
       "keywords": [
         "Drain"
       ],
-      "text": "Drain.",
+      "text": "Drain. Feed the Flame: At the start of your turn, restore 2 Health to your Nightcaller.",
       "flavour": "He feeds the flame and the flame feeds him.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 4
+      "health": 3,
+      "effect": {
+        "do": "heal",
+        "amount": 2,
+        "when": "dawn",
+        "name": "Feed the Flame"
+      }
     },
     {
       "id": "WH-088",
@@ -1801,11 +2279,17 @@
       "keywords": [
         "Frenzy"
       ],
-      "text": "Frenzy.",
+      "text": "Frenzy. Shatterwing: When summoned, deal 1 damage to a random enemy monster.",
       "flavour": "Its wings are panes of fused sand, still crackling.",
       "maxCopies": 2,
-      "attack": 7,
-      "health": 4
+      "attack": 6,
+      "health": 4,
+      "effect": {
+        "do": "ping",
+        "amount": 1,
+        "when": "summon",
+        "name": "Shatterwing"
+      }
     },
     {
       "id": "WH-089",
@@ -1822,11 +2306,17 @@
         "Guard",
         "Frenzy"
       ],
-      "text": "Guard. Frenzy.",
+      "text": "Guard. Frenzy. Thunderhead Collapse: When this dies, deal 1 damage to every enemy monster.",
       "flavour": "It drags the thunderheads across the sky like a plough.",
       "maxCopies": 2,
-      "attack": 6,
-      "health": 5
+      "attack": 5,
+      "health": 5,
+      "effect": {
+        "do": "sweep",
+        "amount": 1,
+        "when": "death",
+        "name": "Thunderhead Collapse"
+      }
     },
     {
       "id": "WH-090",
@@ -1842,11 +2332,17 @@
       "keywords": [
         "Frenzy"
       ],
-      "text": "Frenzy.",
+      "text": "Frenzy. Calm Centre: At the start of your turn, deal 2 damage to a random enemy monster.",
       "flavour": "At the centre, it is perfectly calm, and it is looking at you.",
       "maxCopies": 1,
-      "attack": 8,
-      "health": 7
+      "attack": 7,
+      "health": 6,
+      "effect": {
+        "do": "ping",
+        "amount": 2,
+        "when": "dawn",
+        "name": "Calm Centre"
+      }
     },
     {
       "id": "WH-091",
@@ -1885,11 +2381,17 @@
         "Guard",
         "Armoured 1"
       ],
-      "text": "Guard. Armoured 1.",
+      "text": "Guard. Armoured 1. Close Ranks: When summoned, give your monsters Armoured 1 until your next turn.",
       "flavour": "It guards the crypt door from both sides.",
       "maxCopies": 2,
       "attack": 1,
-      "health": 4,
+      "health": 3,
+      "effect": {
+        "do": "fortify",
+        "amount": 1,
+        "when": "summon",
+        "name": "Close Ranks"
+      },
       "line": "Rivet Line",
       "form": "Stalker"
     },
@@ -1908,11 +2410,17 @@
         "Guard",
         "Armoured 2"
       ],
-      "text": "Guard. Armoured 2.",
+      "text": "Guard. Armoured 2. Bolted Vows: At the start of your turn, give your monsters Armoured 1 until your next turn.",
       "flavour": "His vows are bolted on.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 5,
+      "health": 4,
+      "effect": {
+        "do": "fortify",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Bolted Vows"
+      },
       "line": "Rivet Line",
       "form": "Dreadform"
     },
@@ -1928,11 +2436,17 @@
       "cost": 2,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Last Nail: When this dies, deal 1 damage to the enemy Nightcaller.",
       "flavour": "It pulls the nails out one at a time, very slowly.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 3,
+      "health": 2,
+      "effect": {
+        "do": "shock",
+        "amount": 1,
+        "when": "death",
+        "name": "Last Nail"
+      },
       "line": "Coffin Line",
       "form": "Spawn"
     },
@@ -1951,11 +2465,24 @@
       "keywords": [
         "Armoured 1"
       ],
-      "text": "Armoured 1.",
+      "text": "Armoured 1. Empty Armour: When this dies, summon a 2/1 Empty Armour with Armoured 1.",
       "flavour": "It was buried in full armour, and it intends to use it.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 3,
+      "health": 2,
+      "effect": {
+        "do": "spawn",
+        "when": "death",
+        "name": "Empty Armour",
+        "token": {
+          "name": "Empty Armour",
+          "attack": 2,
+          "health": 1,
+          "keywords": [
+            "Armoured 1"
+          ]
+        }
+      },
       "line": "Coffin Line",
       "form": "Stalker"
     },
@@ -1975,11 +2502,24 @@
         "Guard",
         "Armoured 2"
       ],
-      "text": "Guard. Armoured 2.",
+      "text": "Guard. Armoured 2. Royal Guard: At the start of your turn, summon a 1/2 Tomb Guard with Guard.",
       "flavour": "His tomb was built to keep thieves out. It was not built to keep him in.",
       "maxCopies": 1,
-      "attack": 6,
-      "health": 6,
+      "attack": 5,
+      "health": 5,
+      "effect": {
+        "do": "spawn",
+        "when": "dawn",
+        "name": "Royal Guard",
+        "token": {
+          "name": "Tomb Guard",
+          "attack": 1,
+          "health": 2,
+          "keywords": [
+            "Guard"
+          ]
+        }
+      },
       "line": "Coffin Line",
       "form": "Dreadform"
     },
@@ -2035,11 +2575,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Rusty Tears: When this dies, restore 2 Health to your Nightcaller.",
       "flavour": "It was a fountain once. It still weeps rust.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 2
+      "health": 2,
+      "effect": {
+        "do": "heal",
+        "amount": 2,
+        "when": "death",
+        "name": "Rusty Tears"
+      }
     },
     {
       "id": "WH-100",
@@ -2055,11 +2601,16 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Stone Watch: When summoned, enemy monsters lose Stalk.",
       "flavour": "It sits so still that the pigeons trust it. Briefly.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 4
+      "health": 3,
+      "effect": {
+        "do": "reveal",
+        "when": "summon",
+        "name": "Stone Watch"
+      }
     },
     {
       "id": "WH-101",
@@ -2073,11 +2624,17 @@
       "cost": 3,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Hauls Back: When this dies, draw 1 card.",
       "flavour": "It hauls the coffins up the hill and the ghosts back down.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 4
+      "health": 3,
+      "effect": {
+        "do": "draw",
+        "amount": 1,
+        "when": "death",
+        "name": "Hauls Back"
+      }
     },
     {
       "id": "WH-102",
@@ -2094,11 +2651,17 @@
         "Armoured 1",
         "Stalk"
       ],
-      "text": "Armoured 1. Stalk.",
+      "text": "Armoured 1. Stalk. Rattle: After this attacks, a random enemy monster loses 1 Attack.",
       "flavour": "You hear its links rattle a moment too late.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 2
+      "health": 1,
+      "effect": {
+        "do": "weaken",
+        "amount": 1,
+        "when": "strike",
+        "name": "Rattle"
+      }
     },
     {
       "id": "WH-103",
@@ -2112,11 +2675,17 @@
       "cost": 4,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Battering: After this attacks, deal 1 damage to the enemy Nightcaller.",
       "flavour": "Every vault door has a dent shaped like its head.",
       "maxCopies": 2,
-      "attack": 5,
-      "health": 3
+      "attack": 4,
+      "health": 3,
+      "effect": {
+        "do": "shock",
+        "amount": 1,
+        "when": "strike",
+        "name": "Battering"
+      }
     },
     {
       "id": "WH-104",
@@ -2152,11 +2721,17 @@
       "keywords": [
         "Armoured 2"
       ],
-      "text": "Armoured 2.",
+      "text": "Armoured 2. Saint's Bones: When this dies, restore 3 Health to your Nightcaller.",
       "flavour": "Saints' bones rattle inside its chest.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 5
+      "health": 4,
+      "effect": {
+        "do": "heal",
+        "amount": 3,
+        "when": "death",
+        "name": "Saint's Bones"
+      }
     },
     {
       "id": "WH-106",
@@ -2173,11 +2748,17 @@
         "Armoured 1",
         "Drain"
       ],
-      "text": "Armoured 1. Drain.",
+      "text": "Armoured 1. Drain. Strike the Anvil: At the start of your turn, restore 1 Health to each friendly monster.",
       "flavour": "He blesses every blade by striking it.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 5
+      "health": 4,
+      "effect": {
+        "do": "mend",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Strike the Anvil"
+      }
     },
     {
       "id": "WH-107",
@@ -2194,11 +2775,17 @@
       "keywords": [
         "Armoured 2"
       ],
-      "text": "Armoured 2.",
+      "text": "Armoured 2. Ossify: After this attacks, this gains +1 Attack.",
       "flavour": "It stopped growing flesh centuries ago. It never stopped growing.",
       "maxCopies": 2,
       "attack": 7,
-      "health": 7
+      "health": 6,
+      "effect": {
+        "do": "grow",
+        "amount": 1,
+        "when": "strike",
+        "name": "Ossify"
+      }
     },
     {
       "id": "WH-108",
@@ -2215,11 +2802,17 @@
         "Guard",
         "Armoured 2"
       ],
-      "text": "Guard. Armoured 2.",
+      "text": "Guard. Armoured 2. Final Seal: At the start of your turn, give your monsters Armoured 2 until your next turn.",
       "flavour": "Behind it is the end of every key.",
       "maxCopies": 1,
       "attack": 6,
-      "health": 10
+      "health": 9,
+      "effect": {
+        "do": "fortify",
+        "amount": 2,
+        "when": "dawn",
+        "name": "Final Seal"
+      }
     },
     {
       "id": "WH-109",
@@ -2233,11 +2826,16 @@
       "cost": 1,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Light the Lamps: When summoned, enemy monsters lose Stalk.",
       "flavour": "He still makes his rounds, though the lamps are electric now.",
       "maxCopies": 2,
       "attack": 1,
-      "health": 2
+      "health": 2,
+      "effect": {
+        "do": "reveal",
+        "when": "summon",
+        "name": "Light the Lamps"
+      }
     },
     {
       "id": "WH-110",
@@ -2253,11 +2851,17 @@
       "keywords": [
         "Stalk"
       ],
-      "text": "Stalk.",
+      "text": "Stalk. Wrong Turn: When this dies, deal 1 damage to the enemy Nightcaller.",
       "flavour": "It waits where the roads meet and remembers who chose which way.",
       "maxCopies": 2,
       "attack": 1,
-      "health": 1
+      "health": 1,
+      "effect": {
+        "do": "shock",
+        "amount": 1,
+        "when": "death",
+        "name": "Wrong Turn"
+      }
     },
     {
       "id": "WH-111",
@@ -2291,11 +2895,17 @@
       "cost": 2,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Ring the Hour: At the start of your turn, restore 1 Health to your Nightcaller.",
       "flavour": "He rings the hour in towns that no longer exist.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 3
+      "health": 2,
+      "effect": {
+        "do": "heal",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Ring the Hour"
+      }
     },
     {
       "id": "WH-113",
@@ -2329,11 +2939,17 @@
       "cost": 3,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Unsent Letter: When summoned, draw 1 card.",
       "flavour": "It delivers letters that were never sent.",
       "maxCopies": 2,
-      "attack": 4,
-      "health": 3
+      "attack": 3,
+      "health": 2,
+      "effect": {
+        "do": "draw",
+        "amount": 1,
+        "when": "summon",
+        "name": "Unsent Letter"
+      }
     },
     {
       "id": "WH-115",
@@ -2370,11 +2986,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Toll Paid: When this dies, deal 2 damage to the enemy Nightcaller. Restore 2 Health to yours.",
       "flavour": "The bridge is free. Crossing back is not.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 6
+      "health": 5,
+      "effect": {
+        "do": "drain",
+        "amount": 2,
+        "when": "death",
+        "name": "Toll Paid"
+      }
     },
     {
       "id": "WH-117",
@@ -2390,11 +3012,17 @@
       "keywords": [
         "Frenzy"
       ],
-      "text": "Frenzy.",
+      "text": "Frenzy. Off the Clock: After this attacks, this gains +1 Attack.",
       "flavour": "It arrives at the hour that is not on any clock.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 3
+      "health": 2,
+      "effect": {
+        "do": "grow",
+        "amount": 1,
+        "when": "strike",
+        "name": "Off the Clock"
+      }
     },
     {
       "id": "WH-118",
@@ -2410,11 +3038,17 @@
       "keywords": [
         "Stalk"
       ],
-      "text": "Stalk.",
+      "text": "Stalk. Unwelcome: When summoned, a random enemy monster loses 2 Attack.",
       "flavour": "Count the chairs. Count the guests. Count again.",
       "maxCopies": 2,
-      "attack": 4,
-      "health": 3
+      "attack": 3,
+      "health": 3,
+      "effect": {
+        "do": "weaken",
+        "amount": 2,
+        "when": "summon",
+        "name": "Unwelcome"
+      }
     },
     {
       "id": "WH-119",
@@ -2431,11 +3065,17 @@
         "Guard",
         "Drain"
       ],
-      "text": "Guard. Drain.",
+      "text": "Guard. Drain. Reflection: At the start of your turn, restore 2 Health to your Nightcaller.",
       "flavour": "It drinks from the reflection, never the water.",
       "maxCopies": 2,
       "attack": 5,
-      "health": 5
+      "health": 4,
+      "effect": {
+        "do": "heal",
+        "amount": 2,
+        "when": "dawn",
+        "name": "Reflection"
+      }
     },
     {
       "id": "WH-120",
@@ -2452,11 +3092,17 @@
         "Stalk",
         "Drain"
       ],
-      "text": "Stalk. Drain.",
+      "text": "Stalk. Drain. Midnight Strikes: At the start of your turn, deal 2 damage to the enemy Nightcaller.",
       "flavour": "When it strikes, every clock in the world stops to listen.",
       "maxCopies": 1,
-      "attack": 7,
-      "health": 6
+      "attack": 6,
+      "health": 5,
+      "effect": {
+        "do": "shock",
+        "amount": 2,
+        "when": "dawn",
+        "name": "Midnight Strikes"
+      }
     }
   ]
 }

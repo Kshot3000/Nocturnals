@@ -200,6 +200,8 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
       for(const g of p.board)if(g?.card.id==='FN-040')draw(p);
       for(const g of e.board)if(g?.card.id==='FN-019')heal(e,2);else if(g?.card.id==='FN-069')draw(e);
     }
+    // Data-driven death abilities (effects.js) fire for the whole batch.
+    fx.died(dead);
     // The Understudy takes the role of the last friendly monster to fall in
     // the batch, keeping its own damage, until end of turn.
     for(const [pi,p] of s.players.entries()){
@@ -209,7 +211,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     if(s.players.some(p=>p.board.some(m=>m&&m.hp<=0)))return cleanup();
     finish();
   }
-  const fx=cardEffects({s,random,say,hurt,heroHurt,heal,draw,bounce,visible,maxHealth,spendDurability,stormDamage,cleanup});
+  const fx=cardEffects({s,random,say,hurt,heroHurt,heal,draw,bounce,visible,maxHealth,spendDurability,stormDamage,summon,cleanup});
   // A turn spans both boards. Ascending keeps the same unit ID, unlike a fresh summon.
   let turnStartSerial=0;
   function begin(i){
@@ -338,7 +340,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
   const damage=(a,b,p,e)=>attackValue(a,p,e)+(a.card.elements.some(el=>b.card.elements.includes(wheel[(wheel.indexOf(el)+1)%wheel.length]))?1:0);
   function attack(slot,target){if(!targets(slot).includes(target))return false;const p=s.players[s.active],e=s.players[1-s.active],a=p.board[slot],guards=visible(e).filter(m=>has(m,'Guard'));if(guards.length&&!has(e.board[target],'Guard')){const key=activeRelic(p,'FN-094');if(!key)return false;p.keyUsed=true;spendDurability(p,key);}a.ready=false;a.attacked=true;a.stalk=false;let dealt=attackValue(a,p,e);
     if(target===-1){dealt=heroHurt(e,dealt);if(a.card.id==='FN-002'&&e.hand.length)e.discard.push(e.hand.splice(Math.floor(random()*e.hand.length),1)[0]);}else{const b=e.board[target];dealt=damage(a,b,p,e);let back=damage(b,a,e,p);dealt=hurt(b,dealt);back=hurt(a,back);if(b.card.id==='FN-037')a.atk=Math.max(0,a.atk-1);if(b.card.id==='FN-024'&&dealt>0)b.atk++;if(a.card.id==='FN-024'&&back>0)a.atk++;if(has(b,'Drain')||(b.card.elements.includes('Blood')&&e.board.some(m=>m?.card.id==='FN-022')))drain(e,back);}
-    if(has(a,'Drain')||(a.card.elements.includes('Blood')&&p.board.some(m=>m?.card.id==='FN-022')))drain(p,dealt);say(a.card.name+' strikes '+(target===-1?'the Nightcaller':e.board[target].card.name)+' for '+dealt);cleanup();return true;}
+    if(has(a,'Drain')||(a.card.elements.includes('Blood')&&p.board.some(m=>m?.card.id==='FN-022')))drain(p,dealt);fx.struck(a,p,e);say(a.card.name+' strikes '+(target===-1?'the Nightcaller':e.board[target].card.name)+' for '+dealt);cleanup();return true;}
   function riteCost(){return Math.max(0,(s.moonPhase.name==='New Moon'?1:2)-s.players[s.active].board.filter(m=>m?.card.id==='FN-102').length);}
   function riteOptions(){
     const p=s.players[s.active],e=s.players[1-s.active];if(s.phase!=='duel'||s.pending||p.rite||p.moon<riteCost())return [];

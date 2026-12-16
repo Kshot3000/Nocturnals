@@ -11,6 +11,7 @@ Art is a separate pipeline step: these cards render the shared domain sigil
 fallback until their illustrations are committed (see docs/WITCHING-HOUR.md).
 Run tools/validate_cards.py after regenerating."""
 import json, pathlib
+from wavegen import E, effect_texts
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "data" / "witching-hour.json"
 SET = "The Witching Hour"
@@ -155,6 +156,122 @@ CARDS = {
 ],
 }
 
+# Named abilities, added after the first review ("make every card feel
+# unique"). Each entry: effect (see effects.js), then the Attack and Health
+# change that pays for it. Cards not listed keep only their keywords: they are
+# the stat-efficient baseline, as in First Night.
+def A(name, when, kind, n=None, **rest):
+    return E(kind, n, when=when, name=name, **rest)
+def T(name, attack, health, *keywords):
+    return {"name": name, "attack": attack, "health": health, **({"keywords": list(keywords)} if keywords else {})}
+
+ABILITIES = {
+ # Umbral
+ "Hushling": (A("Whispered Name","strike","shock",1), 0, 0),
+ "Whisperjack": (A("Overheard","strike","draw",1), -1, 0),
+ "The Quiet Choir": (A("Hush Falls","strike","weaken",2), 0, -1),
+ "Wickwisp": (A("Last Flicker","death","draw",1), -1, 0),
+ "Smokeglass Widow": (A("Soot Veil","strike","weaken",1), 0, -1),
+ "Lady of Unlit Lamps": (A("Snuff the Lamps","dawn","ping",2), -1, -1),
+ "Keyhole Watcher": (A("Peep","summon","reveal"), 0, 0),
+ "Coat-Rack Stranger": (A("Empty Coat","death","spawn",token=T("Empty Coat",1,1,"Stalk")), -1, 0),
+ "Vespertine Scribe": (A("Transcribe","summon","draw",1), -1, -1),
+ "Gaslight Shade": (A("Doubt","summon","weaken",2), 0, -1),
+ "Penumbra Fox": (A("Half Here","strike","grow",1), -1, 0),
+ "Unlit Hallway Thing": (A("The Hallway Lengthens","death","ping",2), -1, 0),
+ "Velvet Strangler": (A("Patient Hands","strike","weaken",2), -1, 0),
+ "Eyeless Choirboy": (A("Unheard Hymn","dawn","heal",1), 0, -1),
+ "Moonsick Archivist": (A("Filed Nightmare","summon","draw",1), 0, -1),
+ "The Understairs": (A("Something Below","dawn","spawn",token=T("Understairs Thing",2,1,"Stalk")), -1, -1),
+ # Bloodmoon
+ "Briartooth Stalker": (A("Taste of Blood","strike","grow",1), -1, 0),
+ "The Bramble Countess": (A("Thorn Court","summon","spawn",token=T("Thorn Courtier",1,1,"Frenzy")), 0, -1),
+ "Ticklet": (A("Swollen Pop","death","heal",2), 0, -1),
+ "Gorged Tick-Knight": (A("Burst Gorge","death","heal",3), 0, -1),
+ "Mother of the Red Harvest": (A("Harvest Tithe","dawn","drain",1), -1, -1),
+ "Fang Pilgrim": (A("Pilgrim's Sip","strike","heal",1), 0, 0),
+ "Scarlet Jackal": (A("Last Laugh","death","shock",1), 0, 0),
+ "Tithe Collector": (A("Collect the Tithe","summon","drain",1), 0, -1),
+ "Hemlock Butcher": (A("Tenderise","summon","ping",1), -1, 0),
+ "Crimson Lancer": (A("Impale","strike","shock",1), -1, 0),
+ "Feastday Ogre": (A("Leftovers","death","spawn",token=T("Leftover Ghoul",2,2)), -1, -1),
+ "Saint of Small Cuts": (A("Small Cuts","dawn","ping",1), -1, -1),
+ "Redwater Wyrm": (A("Red Tide","death","sweep",1), -1, 0),
+ "The Hungering Bishop": (A("Second Helping","strike","grow",1), 0, -1),
+ # Gravebloom
+ "Funeral Lily": (A("Last Petal","death","heal",2), 0, 0),
+ "Lilyhusk Matron": (A("Tend the Newborn","dawn","mend",1), 0, -1),
+ "The Mourning Bloom": (A("Weeping Seed","death","spawn",token=T("Weeping Sprout",2,2,"Guard")), 0, -1),
+ "Knucklebone Pup": (A("Buried Treat","death","spawn",token=T("Buried Bone",1,1)), 0, -1),
+ "Marrowhound": (A("Gnaw","strike","heal",2), -1, 0),
+ "The Bone Orchard": (A("Rib Sapling","dawn","spawn",token=T("Rib Sapling",1,2,"Guard")), 0, -2),
+ "Wormcandle": (A("Burn Down","death","heal",2), 0, 0),
+ "Barrow Wren": (A("Sing the Names","summon","heal",2), 0, 0),
+ "Gravemoss Elk": (A("Moss Grows","dawn","mend",1), 0, -1),
+ "Sexton Crow": (A("Tolls for Thee","death","draw",1), 0, -1),
+ "Mildew Giant": (A("Spore Burst","death","ping",2), 0, -1),
+ "Rotwood Stag": (A("Mushroom Ring","death","spawn",token=T("Mushroom Fawn",2,2)), -1, 0),
+ "Bonepicker Abbess": (A("Pick Clean","summon","mend",2), 0, -1),
+ "Hollow Orchard Bear": (A("Hibernate","dawn","heal",2), 0, -1),
+ "Cemetery Willow": (A("Weeping Branches","dawn","ping",1), 0, -2),
+ "The Gardener Below": (A("Everything Returns","death","spawn",token=T("Seedling of the Below",3,3,"Guard")), 0, -1),
+ # Abyssal
+ "Saltjaw Lurker": (A("Salt Spray","death","ping",1), 0, -1),
+ "The Brine Bishop": (A("Full Immersion","summon","fortify",1), 0, -1),
+ "Glacier Eel": (A("Numbing Bite","strike","weaken",1), 0, -1),
+ "Hoarfrost Leviathan": (A("The Harbour Freezes","dawn","fortify",1), 0, -1),
+ "Bilge Wisp": (A("Message in a Bottle","death","draw",1), 0, 0),
+ "Lighthouse Crab": (A("Sweep the Light","summon","reveal"), 0, 0),
+ "Kelp Widow": (A("Tangle","summon","weaken",1), 0, -1),
+ "Pressure Ray": (A("Crush Depth","strike","weaken",1), -1, 0),
+ "Icebound Pilgrim": (A("Cold Comfort","dawn","heal",1), 0, -1),
+ "Undertow Serpent": (A("Pull Under","strike","weaken",2), -1, 0),
+ "Drowned Organist": (A("Organ Swell","dawn","mend",1), 0, -1),
+ "Choir of the Sunk Bell": (A("Tidal Hymn","summon","heal",3), 0, -1),
+ "Blackwater Kraken": (A("Tentacles","dawn","ping",2), -1, -2),
+ "The Tide That Forgets": (A("Forgotten Shore","death","sweep",2), 0, -1),
+ # Stormhowl
+ "Thunderlope": (A("Thunderclap","strike","shock",1), -1, 0),
+ "The Howling Front": (A("Gale Force","strike","ping",2), 0, -1),
+ "Emberwick": (A("Spark Out","death","ping",1), 0, -1),
+ "Ashmane Lion": (A("Mane Flares","strike","grow",1), 0, -1),
+ "The Kiln Sovereign": (A("Kiln Heat","dawn","shock",1), -1, -1),
+ "Sparkwren": (A("Last Spark","death","shock",1), 0, 0),
+ "Hailstone Imp": (A("Hailstone","summon","ping",1), -1, 0),
+ "Gustwing Harrier": (A("Tailwind","strike","shock",1), -1, 0),
+ "Thunderbelly Toad": (A("Croak","dawn","shock",1), 0, -2),
+ "Smoulder Bear": (A("Banked Coals","death","ping",2), -1, 0),
+ "Pyre Monk": (A("Feed the Flame","dawn","heal",2), 0, -1),
+ "Stormglass Wyvern": (A("Shatterwing","summon","ping",1), -1, 0),
+ "Cloudcrusher Ox": (A("Thunderhead Collapse","death","sweep",1), -1, 0),
+ "The Eye of the Gale": (A("Calm Centre","dawn","ping",2), -1, -1),
+ # Ironcrypt
+ "Plated Gravewarden": (A("Close Ranks","summon","fortify",1), 0, -1),
+ "The Bulwark Abbot": (A("Bolted Vows","dawn","fortify",1), 0, -1),
+ "Coffin Nail Imp": (A("Last Nail","death","shock",1), 0, -1),
+ "Casket Knight": (A("Empty Armour","death","spawn",token=T("Empty Armour",2,1,"Armoured 1")), 0, -1),
+ "The Sarcophagus King": (A("Royal Guard","dawn","spawn",token=T("Tomb Guard",1,2,"Guard")), -1, -1),
+ "Cast-Iron Cherub": (A("Rusty Tears","death","heal",2), 0, 0),
+ "Gate Gargoyle": (A("Stone Watch","summon","reveal"), 0, -1),
+ "Mausoleum Mule": (A("Hauls Back","death","draw",1), 0, -1),
+ "Chainmail Wraith": (A("Rattle","strike","weaken",1), 0, -1),
+ "Crypt Ram": (A("Battering","strike","shock",1), -1, 0),
+ "Reliquary Golem": (A("Saint's Bones","death","heal",3), 0, -1),
+ "Anvil Chaplain": (A("Strike the Anvil","dawn","mend",1), 0, -1),
+ "Ossified Juggernaut": (A("Ossify","strike","grow",1), 0, -1),
+ "The Last Lock": (A("Final Seal","dawn","fortify",2), 0, -1),
+ # Moonless
+ "Lamplighter's Ghost": (A("Light the Lamps","summon","reveal"), 0, 0),
+ "Crossroads Crow": (A("Wrong Turn","death","shock",1), 0, 0),
+ "Wandering Bellringer": (A("Ring the Hour","dawn","heal",1), 0, -1),
+ "Pale Courier": (A("Unsent Letter","summon","draw",1), -1, -1),
+ "Midnight Toll-Keeper": (A("Toll Paid","death","drain",2), 0, -1),
+ "Clockless Hound": (A("Off the Clock","strike","grow",1), 0, -1),
+ "The Thirteenth Guest": (A("Unwelcome","summon","weaken",2), -1, 0),
+ "Moonwell Stag": (A("Reflection","dawn","heal",2), 0, -1),
+ "The Hour Itself": (A("Midnight Strikes","dawn","shock",2), -1, -1),
+}
+
 def build():
     cards, n = [], 0
     for domain, rows in CARDS.items():
@@ -165,13 +282,18 @@ def build():
             card = {
                 "id": f"{PREFIX}-{n:03d}", "name": name, "set": SET, "type": "Monster",
                 "domain": domain, "elements": elements.split("/"), "cost": cost,
-                "rarity": rarity, "keywords": keywords,
-                "text": " ".join(k + "." for k in keywords), "flavour": flavour,
+                "rarity": rarity, "keywords": keywords, "text": "", "flavour": flavour,
                 "maxCopies": 1 if rarity == "Mythic" else 2, "attack": atk, "health": hp,
             }
+            if name in ABILITIES:
+                effect, da, dh = ABILITIES.pop(name)
+                card["effect"], card["attack"], card["health"] = effect, atk + da, hp + dh
             if rest:
                 card["line"], card["form"] = rest
             cards.append(card)
+    assert not ABILITIES, f"abilities for unknown cards: {list(ABILITIES)}"
+    for card, text in zip(cards, effect_texts(cards)):
+        card["text"] = " ".join([k + "." for k in card["keywords"]] + ([text] if text else []))
     return cards
 
 if __name__ == "__main__":
