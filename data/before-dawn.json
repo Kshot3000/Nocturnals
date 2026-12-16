@@ -1,0 +1,1975 @@
+{
+  "set": "Before Dawn",
+  "version": "0.1",
+  "cards": [
+    {
+      "id": "BD-001",
+      "name": "Dewshade",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk.",
+      "flavour": "It hides in the last long shadow of the morning.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 1,
+      "line": "Twilight Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "BD-002",
+      "name": "Greying Stalker",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk. First Light Hunt: After this attacks, draw 1 card.",
+      "flavour": "The sky is paling. It hunts faster.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 2,
+      "line": "Twilight Line",
+      "form": "Stalker",
+      "effect": {
+        "do": "draw",
+        "amount": 1,
+        "when": "strike",
+        "name": "First Light Hunt"
+      }
+    },
+    {
+      "id": "BD-003",
+      "name": "The Final Shadow",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow",
+        "Moon"
+      ],
+      "cost": 7,
+      "rarity": "Mythic",
+      "keywords": [
+        "Stalk",
+        "Guard"
+      ],
+      "text": "Stalk. Guard. The Shadow That Stays: At the start of your turn, deal 2 damage to a random enemy monster.",
+      "flavour": "When the sun rises, it is the one shadow that stays.",
+      "maxCopies": 1,
+      "attack": 5,
+      "health": 5,
+      "line": "Twilight Line",
+      "form": "Dreadform",
+      "effect": {
+        "do": "ping",
+        "amount": 2,
+        "when": "dawn",
+        "name": "The Shadow That Stays"
+      }
+    },
+    {
+      "id": "BD-004",
+      "name": "Shutter Bat",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Shutters Open: When this dies, deal 1 damage to the enemy Nightcaller.",
+      "flavour": "It sleeps behind the shutters you open each morning.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3,
+      "effect": {
+        "do": "shock",
+        "amount": 1,
+        "when": "death",
+        "name": "Shutters Open"
+      }
+    },
+    {
+      "id": "BD-005",
+      "name": "Curfew Wraith",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard. Home Before Light: When summoned, enemy monsters lose Stalk.",
+      "flavour": "Home before light. It enforces that.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 4,
+      "effect": {
+        "do": "reveal",
+        "when": "summon",
+        "name": "Home Before Light"
+      }
+    },
+    {
+      "id": "BD-006",
+      "name": "Last Lamp Ghost",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 6,
+      "rarity": "Rare",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk. Blow Out the Lamp: After this attacks, a random enemy monster loses 2 Attack.",
+      "flavour": "It blows out the street lamps one by one, behind you.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 5,
+      "effect": {
+        "do": "weaken",
+        "amount": 2,
+        "when": "strike",
+        "name": "Blow Out the Lamp"
+      }
+    },
+    {
+      "id": "BD-007",
+      "name": "Sleepwalker",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, draw 1 card.",
+      "flavour": "It walks you back to bed and keeps what it found.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3,
+      "effect": {
+        "do": "draw",
+        "amount": 1
+      }
+    },
+    {
+      "id": "BD-008",
+      "name": "Pre-Dawn Prowler",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 5,
+      "rarity": "Rare",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk. When summoned, deal 2 damage to a random enemy monster.",
+      "flavour": "The last hunt of the night is always the worst.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 4,
+      "effect": {
+        "do": "ping",
+        "amount": 2
+      }
+    },
+    {
+      "id": "BD-009",
+      "name": "Draw the Curtains",
+      "set": "Before Dawn",
+      "type": "Rite",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Give a friendly monster Stalk until your next turn.",
+      "flavour": "Keep the light out a little longer.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "stalk"
+      }
+    },
+    {
+      "id": "BD-010",
+      "name": "Gone by Morning",
+      "set": "Before Dawn",
+      "type": "Rite",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "Return an enemy monster with cost 4 or less to its owner’s hand.",
+      "flavour": "Check the bed. Check under it.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "bounce",
+        "maxCost": 4
+      }
+    },
+    {
+      "id": "BD-011",
+      "name": "Blackout Blind",
+      "set": "Before Dawn",
+      "type": "Relic",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "At the start of your turn, draw 1 card.",
+      "flavour": "Through it, the morning never comes.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "draw",
+        "amount": 1
+      }
+    },
+    {
+      "id": "BD-012",
+      "name": "Endless Night",
+      "set": "Before Dawn",
+      "type": "Nightmare",
+      "domain": "Umbral",
+      "elements": [
+        "Shadow",
+        "Moon"
+      ],
+      "cost": 7,
+      "rarity": "Mythic",
+      "keywords": [],
+      "text": "Draw 5 cards.",
+      "flavour": "The dawn was cancelled. Nobody told the sun.",
+      "maxCopies": 1,
+      "effect": {
+        "do": "draw",
+        "amount": 5
+      }
+    },
+    {
+      "id": "BD-013",
+      "name": "Dawn Tick",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [
+        "Drain"
+      ],
+      "text": "Drain.",
+      "flavour": "It drinks one last drop before the light.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 2,
+      "line": "Sunrise Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "BD-014",
+      "name": "Red Sky Hound",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy. Red Sky Warning: After this attacks, deal 1 damage to the enemy Nightcaller.",
+      "flavour": "Red sky at morning. Shepherds, run.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 2,
+      "line": "Sunrise Line",
+      "form": "Stalker",
+      "effect": {
+        "do": "shock",
+        "amount": 1,
+        "when": "strike",
+        "name": "Red Sky Warning"
+      }
+    },
+    {
+      "id": "BD-015",
+      "name": "The Bloodred Dawn",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood",
+        "Ember"
+      ],
+      "cost": 6,
+      "rarity": "Epic",
+      "keywords": [
+        "Frenzy",
+        "Drain"
+      ],
+      "text": "Frenzy. Drain. Sunrise Feast: When summoned, deal 2 damage to the enemy Nightcaller. Restore 2 Health to yours.",
+      "flavour": "The sunrise is red because it ate first.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 5,
+      "line": "Sunrise Line",
+      "form": "Dreadform",
+      "effect": {
+        "do": "drain",
+        "amount": 2,
+        "when": "summon",
+        "name": "Sunrise Feast"
+      }
+    },
+    {
+      "id": "BD-016",
+      "name": "Gorged Bat",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Too Full: When this dies, restore 2 Health to your Nightcaller.",
+      "flavour": "Too full to fly home. Not too full to bite.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3,
+      "effect": {
+        "do": "heal",
+        "amount": 2,
+        "when": "death",
+        "name": "Too Full"
+      }
+    },
+    {
+      "id": "BD-017",
+      "name": "Last Supper Ghoul",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy. Eat Fast: After this attacks, this gains +1 Attack.",
+      "flavour": "It eats fast. Dawn is coming.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 3,
+      "effect": {
+        "do": "grow",
+        "amount": 1,
+        "when": "strike",
+        "name": "Eat Fast"
+      }
+    },
+    {
+      "id": "BD-018",
+      "name": "Crimson Rooster",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 5,
+      "rarity": "Rare",
+      "keywords": [
+        "Drain"
+      ],
+      "text": "Drain. Crow at Dawn: At the start of your turn, deal 1 damage to the enemy Nightcaller.",
+      "flavour": "It crows at dawn, and the dawn bleeds.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 3,
+      "effect": {
+        "do": "shock",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Crow at Dawn"
+      }
+    },
+    {
+      "id": "BD-019",
+      "name": "Hurried Feeder",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy. When summoned, restore 2 Health to your Nightcaller.",
+      "flavour": "It has one bite left before sunrise.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 1,
+      "effect": {
+        "do": "heal",
+        "amount": 2
+      }
+    },
+    {
+      "id": "BD-020",
+      "name": "Dawnflayer",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Venom"
+      ],
+      "cost": 5,
+      "rarity": "Epic",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy. When summoned, deal 2 damage to the enemy Nightcaller.",
+      "flavour": "It strips the night away with its claws.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 4,
+      "effect": {
+        "do": "shock",
+        "amount": 2
+      }
+    },
+    {
+      "id": "BD-021",
+      "name": "One Last Bite",
+      "set": "Before Dawn",
+      "type": "Rite",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Deal 1 damage to the enemy Nightcaller. Restore 1 Health to yours.",
+      "flavour": "Just one. Then home.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "drain",
+        "amount": 1
+      }
+    },
+    {
+      "id": "BD-022",
+      "name": "Bloodlust Before Dawn",
+      "set": "Before Dawn",
+      "type": "Rite",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "Your monsters gain +2 Attack this turn.",
+      "flavour": "No time left. Everything at once.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "rally",
+        "attack": 2
+      }
+    },
+    {
+      "id": "BD-023",
+      "name": "Red Sun Charm",
+      "set": "Before Dawn",
+      "type": "Relic",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "At the start of your turn, deal 1 damage to the enemy Nightcaller.",
+      "flavour": "It glows hotter as the night runs out.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "shock",
+        "amount": 1
+      }
+    },
+    {
+      "id": "BD-024",
+      "name": "The Sun Rises Red",
+      "set": "Before Dawn",
+      "type": "Nightmare",
+      "domain": "Bloodmoon",
+      "elements": [
+        "Blood",
+        "Ember"
+      ],
+      "cost": 7,
+      "rarity": "Mythic",
+      "keywords": [],
+      "text": "Deal 6 damage to the enemy Nightcaller. Restore 6 Health to yours.",
+      "flavour": "Every drop spilled tonight rises with the sun.",
+      "maxCopies": 1,
+      "effect": {
+        "do": "drain",
+        "amount": 6
+      }
+    },
+    {
+      "id": "BD-025",
+      "name": "Dew Sprout",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard.",
+      "flavour": "It drinks the morning dew from the gravestones.",
+      "maxCopies": 2,
+      "attack": 0,
+      "health": 3,
+      "line": "Morning Glory Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "BD-026",
+      "name": "Morning Glory Wight",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard. Opens at Dawn: At the start of your turn, restore 1 Health to each friendly monster.",
+      "flavour": "Its flowers open at dawn. So do the graves.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 2,
+      "line": "Morning Glory Line",
+      "form": "Stalker",
+      "effect": {
+        "do": "mend",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Opens at Dawn"
+      }
+    },
+    {
+      "id": "BD-027",
+      "name": "The Garden at First Light",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave",
+        "Spirit"
+      ],
+      "cost": 7,
+      "rarity": "Mythic",
+      "keywords": [
+        "Guard",
+        "Drain"
+      ],
+      "text": "Guard. Drain. Everything Blooms: When this dies, summon a 3/3 Dawn Bloom with Guard.",
+      "flavour": "Everything that died tonight blooms by morning.",
+      "maxCopies": 1,
+      "attack": 5,
+      "health": 7,
+      "line": "Morning Glory Line",
+      "form": "Dreadform",
+      "effect": {
+        "do": "spawn",
+        "when": "death",
+        "name": "Everything Blooms",
+        "token": {
+          "name": "Dawn Bloom",
+          "attack": 3,
+          "health": 3,
+          "keywords": [
+            "Guard"
+          ]
+        }
+      }
+    },
+    {
+      "id": "BD-028",
+      "name": "Rooting Hog",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Dig Up: When this dies, draw 1 card.",
+      "flavour": "It digs up whatever was buried last night.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 2,
+      "effect": {
+        "do": "draw",
+        "amount": 1,
+        "when": "death",
+        "name": "Dig Up"
+      }
+    },
+    {
+      "id": "BD-029",
+      "name": "Fog-Bank Ghoul",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Morning Mist: When summoned, a random enemy monster loses 1 Attack.",
+      "flavour": "It rolls in from the cemetery with the morning mist.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 4,
+      "effect": {
+        "do": "weaken",
+        "amount": 1,
+        "when": "summon",
+        "name": "Morning Mist"
+      }
+    },
+    {
+      "id": "BD-030",
+      "name": "Mossy Colossus",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 6,
+      "rarity": "Rare",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard. A Thousand Dawns: At the start of your turn, restore 2 Health to your Nightcaller.",
+      "flavour": "It has slept through a thousand dawns.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 7,
+      "effect": {
+        "do": "heal",
+        "amount": 2,
+        "when": "dawn",
+        "name": "A Thousand Dawns"
+      }
+    },
+    {
+      "id": "BD-031",
+      "name": "Early Gardener",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Bone"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, restore 1 Health to each friendly monster.",
+      "flavour": "She is up before the sun, digging.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3,
+      "effect": {
+        "do": "mend",
+        "amount": 1
+      }
+    },
+    {
+      "id": "BD-032",
+      "name": "Dawn Mourner",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Gravebloom",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 5,
+      "rarity": "Rare",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard. When summoned, restore 3 Health to your Nightcaller.",
+      "flavour": "She returns to the grave at first light, every day.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 6,
+      "effect": {
+        "do": "heal",
+        "amount": 3
+      }
+    },
+    {
+      "id": "BD-033",
+      "name": "Morning Dew",
+      "set": "Before Dawn",
+      "type": "Rite",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Restore 3 Health to a friendly monster.",
+      "flavour": "Fresh as the first day. Cold as the last.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "mend",
+        "amount": 3
+      }
+    },
+    {
+      "id": "BD-034",
+      "name": "Unearth",
+      "set": "Before Dawn",
+      "type": "Rite",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "Return a monster from your Mulch to your hand.",
+      "flavour": "Whatever was buried at midnight comes up at dawn.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "raise"
+      }
+    },
+    {
+      "id": "BD-035",
+      "name": "Sundial of Stones",
+      "set": "Before Dawn",
+      "type": "Relic",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "At the start of your turn, restore 2 Health to your Nightcaller.",
+      "flavour": "Its shadow points at a grave each hour.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "heal",
+        "amount": 2
+      }
+    },
+    {
+      "id": "BD-036",
+      "name": "Bloom of Dawn",
+      "set": "Before Dawn",
+      "type": "Nightmare",
+      "domain": "Gravebloom",
+      "elements": [
+        "Grave",
+        "Spirit"
+      ],
+      "cost": 5,
+      "rarity": "Mythic",
+      "keywords": [],
+      "text": "Deal 2 damage to every monster.",
+      "flavour": "The flowers open, and the smell fells everything nearby.",
+      "maxCopies": 1,
+      "effect": {
+        "do": "sweep",
+        "amount": 2,
+        "side": "all"
+      }
+    },
+    {
+      "id": "BD-037",
+      "name": "Ebb Crab",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "",
+      "flavour": "It scuttles back to the water as the sky lightens.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 2,
+      "line": "Ebb Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "BD-038",
+      "name": "Tidepool Horror",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard. Left Behind: When this dies, deal 1 damage to a random enemy monster.",
+      "flavour": "The tide went out and left it behind. It is not happy.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3,
+      "line": "Ebb Line",
+      "form": "Stalker",
+      "effect": {
+        "do": "ping",
+        "amount": 1,
+        "when": "death",
+        "name": "Left Behind"
+      }
+    },
+    {
+      "id": "BD-039",
+      "name": "The Morning Tide",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss",
+        "Frost"
+      ],
+      "cost": 6,
+      "rarity": "Epic",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard. The Tide Comes In: When summoned, give your monsters Armoured 1 until your next turn.",
+      "flavour": "It comes in with the dawn and takes the beach with it.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 6,
+      "line": "Ebb Line",
+      "form": "Dreadform",
+      "effect": {
+        "do": "fortify",
+        "amount": 1,
+        "when": "summon",
+        "name": "The Tide Comes In"
+      }
+    },
+    {
+      "id": "BD-040",
+      "name": "Sea-Mist Wraith",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Frost"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard. Burns Away: When this dies, a random enemy monster loses 1 Attack.",
+      "flavour": "It is the fog off the harbour before the sun burns it.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 4,
+      "effect": {
+        "do": "weaken",
+        "amount": 1,
+        "when": "death",
+        "name": "Burns Away"
+      }
+    },
+    {
+      "id": "BD-041",
+      "name": "Beached Leviathan",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 5,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Stranded Brood: When this dies, summon a 2/2 Stranded Spawn.",
+      "flavour": "Stranded at dawn. Still very much alive.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 4,
+      "effect": {
+        "do": "spawn",
+        "when": "death",
+        "name": "Stranded Brood",
+        "token": {
+          "name": "Stranded Spawn",
+          "attack": 2,
+          "health": 2
+        }
+      }
+    },
+    {
+      "id": "BD-042",
+      "name": "Lighthouse Keeper's Ghost",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard. Lamp Off: When summoned, enemy monsters lose Stalk.",
+      "flavour": "He turns the lamp off at dawn, every dawn, forever.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 4,
+      "effect": {
+        "do": "reveal",
+        "when": "summon",
+        "name": "Lamp Off"
+      }
+    },
+    {
+      "id": "BD-043",
+      "name": "Ebbtide Augur",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, draw 1 card.",
+      "flavour": "She reads the morning in what the tide left.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 4,
+      "effect": {
+        "do": "draw",
+        "amount": 1
+      }
+    },
+    {
+      "id": "BD-044",
+      "name": "Frostbitten Fisher",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Abyssal",
+      "elements": [
+        "Frost"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, deal 1 damage to a random enemy monster.",
+      "flavour": "He pulls up the night's catch. It pulls back.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 2,
+      "effect": {
+        "do": "ping",
+        "amount": 1
+      }
+    },
+    {
+      "id": "BD-045",
+      "name": "Outgoing Tide",
+      "set": "Before Dawn",
+      "type": "Rite",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Return an enemy monster with cost 3 or less to its owner’s hand.",
+      "flavour": "Everything goes back to sea by morning.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "bounce",
+        "maxCost": 3
+      }
+    },
+    {
+      "id": "BD-046",
+      "name": "Morning Frost",
+      "set": "Before Dawn",
+      "type": "Rite",
+      "domain": "Abyssal",
+      "elements": [
+        "Frost"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Deal 2 damage to an enemy monster.",
+      "flavour": "The first cold of the day bites hardest.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "damage",
+        "amount": 2
+      }
+    },
+    {
+      "id": "BD-047",
+      "name": "Tide Table",
+      "set": "Before Dawn",
+      "type": "Relic",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 2,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "At the start of your turn, restore 2 Health to your Nightcaller.",
+      "flavour": "It predicts every tide, and every drowning.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "heal",
+        "amount": 2
+      }
+    },
+    {
+      "id": "BD-048",
+      "name": "Ebb of Everything",
+      "set": "Before Dawn",
+      "type": "Nightmare",
+      "domain": "Abyssal",
+      "elements": [
+        "Abyss"
+      ],
+      "cost": 7,
+      "rarity": "Mythic",
+      "keywords": [],
+      "text": "Deal 4 damage to every enemy monster.",
+      "flavour": "The sea draws back before the dawn, and takes everything.",
+      "maxCopies": 1,
+      "effect": {
+        "do": "sweep",
+        "amount": 4
+      }
+    },
+    {
+      "id": "BD-049",
+      "name": "Morning Zephyr",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy.",
+      "flavour": "It blows the night away, and anything still in it.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 1,
+      "line": "Daybreak Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "BD-050",
+      "name": "Daybreak Gale",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy. Angry Wind: After this attacks, deal 1 damage to a random enemy monster.",
+      "flavour": "The first wind of the morning is the angriest.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 3,
+      "line": "Daybreak Line",
+      "form": "Stalker",
+      "effect": {
+        "do": "ping",
+        "amount": 1,
+        "when": "strike",
+        "name": "Angry Wind"
+      }
+    },
+    {
+      "id": "BD-051",
+      "name": "The First Thunder of Morning",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 7,
+      "rarity": "Mythic",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy. Wake the Valley: When summoned, deal 3 damage to a random enemy monster.",
+      "flavour": "It wakes the whole valley, and the valley runs.",
+      "maxCopies": 1,
+      "attack": 6,
+      "health": 5,
+      "line": "Daybreak Line",
+      "form": "Dreadform",
+      "effect": {
+        "do": "ping",
+        "amount": 3,
+        "when": "summon",
+        "name": "Wake the Valley"
+      }
+    },
+    {
+      "id": "BD-052",
+      "name": "Ember Lark",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Ember"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Hedgerow Fire: When this dies, deal 1 damage to a random enemy monster.",
+      "flavour": "It sings the sun up and sets the hedgerows burning.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 2,
+      "effect": {
+        "do": "ping",
+        "amount": 1,
+        "when": "death",
+        "name": "Hedgerow Fire"
+      }
+    },
+    {
+      "id": "BD-053",
+      "name": "Sunrise Stag",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Ember"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy. First Light: After this attacks, restore 2 Health to your Nightcaller.",
+      "flavour": "Its antlers catch the first light and keep it.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 3,
+      "effect": {
+        "do": "heal",
+        "amount": 2,
+        "when": "strike",
+        "name": "First Light"
+      }
+    },
+    {
+      "id": "BD-054",
+      "name": "Thunderhead Sentinel",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 5,
+      "rarity": "Rare",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard. Last Cloud Breaks: When this dies, deal 1 damage to every enemy monster.",
+      "flavour": "It is the last cloud of the night storm.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 6,
+      "effect": {
+        "do": "sweep",
+        "amount": 1,
+        "when": "death",
+        "name": "Last Cloud Breaks"
+      }
+    },
+    {
+      "id": "BD-055",
+      "name": "Dawnstrike Imp",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, deal 1 damage to a random enemy monster.",
+      "flavour": "It throws the first sunbeam like a spear.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3,
+      "effect": {
+        "do": "ping",
+        "amount": 1
+      }
+    },
+    {
+      "id": "BD-056",
+      "name": "Rolling Thunder",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 6,
+      "rarity": "Rare",
+      "keywords": [
+        "Frenzy"
+      ],
+      "text": "Frenzy. When summoned, deal 2 damage to the enemy Nightcaller.",
+      "flavour": "The storm is leaving, and it is leaving loudly.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 5,
+      "effect": {
+        "do": "shock",
+        "amount": 2
+      }
+    },
+    {
+      "id": "BD-057",
+      "name": "Flash of Dawn",
+      "set": "Before Dawn",
+      "type": "Rite",
+      "domain": "Stormhowl",
+      "elements": [
+        "Ember"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Deal 3 damage to an enemy monster.",
+      "flavour": "The sun comes up all at once.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "damage",
+        "amount": 3
+      }
+    },
+    {
+      "id": "BD-058",
+      "name": "Last Lightning",
+      "set": "Before Dawn",
+      "type": "Rite",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "Deal 3 damage to an enemy monster or the enemy Nightcaller.",
+      "flavour": "The storm's goodbye.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "damage",
+        "amount": 3,
+        "hero": true
+      }
+    },
+    {
+      "id": "BD-059",
+      "name": "Weather Rooster",
+      "set": "Before Dawn",
+      "type": "Relic",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "At the start of your turn, deal 1 damage to a random enemy monster.",
+      "flavour": "It crows at dawn, and the lightning answers.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "ping",
+        "amount": 1
+      }
+    },
+    {
+      "id": "BD-060",
+      "name": "Sunstorm",
+      "set": "Before Dawn",
+      "type": "Nightmare",
+      "domain": "Stormhowl",
+      "elements": [
+        "Storm",
+        "Ember"
+      ],
+      "cost": 7,
+      "rarity": "Mythic",
+      "keywords": [],
+      "text": "Deal 3 damage to every monster.",
+      "flavour": "Dawn and the storm arrive together. Nothing survives the meeting.",
+      "maxCopies": 1,
+      "effect": {
+        "do": "sweep",
+        "amount": 3,
+        "side": "all"
+      }
+    },
+    {
+      "id": "BD-061",
+      "name": "Bolt-Shut Larva",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [
+        "Armoured 1"
+      ],
+      "text": "Armoured 1.",
+      "flavour": "It seals itself in before daylight.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 2,
+      "line": "Vault-Door Line",
+      "form": "Spawn"
+    },
+    {
+      "id": "BD-062",
+      "name": "Shuttered Sentinel",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 4,
+      "rarity": "Rare",
+      "keywords": [
+        "Guard",
+        "Armoured 1"
+      ],
+      "text": "Guard. Armoured 1. Lock at Dawn: When summoned, give your monsters Armoured 1 until your next turn.",
+      "flavour": "At dawn it locks the crypt. At dusk it unlocks you.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 5,
+      "line": "Vault-Door Line",
+      "form": "Stalker",
+      "effect": {
+        "do": "fortify",
+        "amount": 1,
+        "when": "summon",
+        "name": "Lock at Dawn"
+      }
+    },
+    {
+      "id": "BD-063",
+      "name": "The Door That Closes at Dawn",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron",
+        "Bone"
+      ],
+      "cost": 7,
+      "rarity": "Mythic",
+      "keywords": [
+        "Guard",
+        "Armoured 2"
+      ],
+      "text": "Guard. Armoured 2. Night Warden: At the start of your turn, summon a 1/2 Night Warden with Guard.",
+      "flavour": "Inside, the night goes on forever.",
+      "maxCopies": 1,
+      "attack": 5,
+      "health": 5,
+      "line": "Vault-Door Line",
+      "form": "Dreadform",
+      "effect": {
+        "do": "spawn",
+        "when": "dawn",
+        "name": "Night Warden",
+        "token": {
+          "name": "Night Warden",
+          "attack": 1,
+          "health": 2,
+          "keywords": [
+            "Guard"
+          ]
+        }
+      }
+    },
+    {
+      "id": "BD-064",
+      "name": "Rust Hound",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Damp Joints: When this dies, a random enemy monster loses 1 Attack.",
+      "flavour": "The morning damp has got into its joints. It is not pleased.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3,
+      "effect": {
+        "do": "weaken",
+        "amount": 1,
+        "when": "death",
+        "name": "Damp Joints"
+      }
+    },
+    {
+      "id": "BD-065",
+      "name": "Crypt Warden",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 4,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard. No Exceptions: At the start of your turn, restore 1 Health to each friendly monster.",
+      "flavour": "Everyone inside before the sun. No exceptions.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 5,
+      "effect": {
+        "do": "mend",
+        "amount": 1,
+        "when": "dawn",
+        "name": "No Exceptions"
+      }
+    },
+    {
+      "id": "BD-066",
+      "name": "Bronze Bell-Golem",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 6,
+      "rarity": "Rare",
+      "keywords": [
+        "Armoured 1"
+      ],
+      "text": "Armoured 1. Toll the End: When this dies, deal 2 damage to the enemy Nightcaller. Restore 2 Health to yours.",
+      "flavour": "It tolls the end of the night.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 6,
+      "effect": {
+        "do": "drain",
+        "amount": 2,
+        "when": "death",
+        "name": "Toll the End"
+      }
+    },
+    {
+      "id": "BD-067",
+      "name": "Sexton of the Iron Bell",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, restore 2 Health to your Nightcaller.",
+      "flavour": "He rings the dawn bell to warn the dead.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3,
+      "effect": {
+        "do": "heal",
+        "amount": 2
+      }
+    },
+    {
+      "id": "BD-068",
+      "name": "Dawn Smith",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 5,
+      "rarity": "Rare",
+      "keywords": [
+        "Armoured 1"
+      ],
+      "text": "Armoured 1. When summoned, restore 2 Health to each friendly monster.",
+      "flavour": "He mends the night's damage before the day finds it.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 5,
+      "effect": {
+        "do": "mend",
+        "amount": 2
+      }
+    },
+    {
+      "id": "BD-069",
+      "name": "Bar the Door",
+      "set": "Before Dawn",
+      "type": "Rite",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Give a friendly monster Armoured 1 until your next turn.",
+      "flavour": "One bolt. One more night.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "armour",
+        "amount": 1
+      }
+    },
+    {
+      "id": "BD-070",
+      "name": "Iron Dawn",
+      "set": "Before Dawn",
+      "type": "Rite",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 3,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "Your monsters gain +2 Attack this turn.",
+      "flavour": "The armour catches the first light and goes to war.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "rally",
+        "attack": 2
+      }
+    },
+    {
+      "id": "BD-071",
+      "name": "Sealed Reliquary",
+      "set": "Before Dawn",
+      "type": "Relic",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 2,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "At the start of your turn, restore 1 Health to each friendly monster.",
+      "flavour": "What sleeps inside heals the ones who guard it.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "mend",
+        "amount": 1
+      }
+    },
+    {
+      "id": "BD-072",
+      "name": "Lock Down the Morning",
+      "set": "Before Dawn",
+      "type": "Nightmare",
+      "domain": "Ironcrypt",
+      "elements": [
+        "Iron"
+      ],
+      "cost": 5,
+      "rarity": "Mythic",
+      "keywords": [],
+      "text": "Your monsters gain +3 Attack this turn.",
+      "flavour": "Every gate shuts. Every guard draws.",
+      "maxCopies": 1,
+      "effect": {
+        "do": "rally",
+        "attack": 3
+      }
+    },
+    {
+      "id": "BD-073",
+      "name": "Rooster of Omens",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Omen: When this dies, draw 1 card.",
+      "flavour": "It crows only when something terrible is about to stop.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 2,
+      "effect": {
+        "do": "draw",
+        "amount": 1,
+        "when": "death",
+        "name": "Omen"
+      }
+    },
+    {
+      "id": "BD-074",
+      "name": "Milk-Cart Ghost",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Morning Delivery: When summoned, restore 3 Health to your Nightcaller.",
+      "flavour": "Rattling down the empty street at five in the morning.",
+      "maxCopies": 2,
+      "attack": 3,
+      "health": 3,
+      "effect": {
+        "do": "heal",
+        "amount": 3,
+        "when": "summon",
+        "name": "Morning Delivery"
+      }
+    },
+    {
+      "id": "BD-075",
+      "name": "Night Shift Golem",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Bone"
+      ],
+      "cost": 5,
+      "rarity": "Common",
+      "keywords": [
+        "Guard"
+      ],
+      "text": "Guard. Clocking Off: At the start of your turn, restore 1 Health to your Nightcaller.",
+      "flavour": "Clocking off soon. Not soon enough for you.",
+      "maxCopies": 2,
+      "attack": 4,
+      "health": 5,
+      "effect": {
+        "do": "heal",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Clocking Off"
+      }
+    },
+    {
+      "id": "BD-076",
+      "name": "Paperboy Wisp",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, draw 1 card.",
+      "flavour": "It delivers tomorrow's news tonight.",
+      "maxCopies": 2,
+      "attack": 1,
+      "health": 1,
+      "effect": {
+        "do": "draw",
+        "amount": 1
+      }
+    },
+    {
+      "id": "BD-077",
+      "name": "Dawn Chorus",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Moon"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "When summoned, restore 3 Health to your Nightcaller.",
+      "flavour": "A hundred birds, and every one is singing your name.",
+      "maxCopies": 2,
+      "attack": 2,
+      "health": 3,
+      "effect": {
+        "do": "heal",
+        "amount": 3
+      }
+    },
+    {
+      "id": "BD-078",
+      "name": "The Last Moonbeam",
+      "set": "Before Dawn",
+      "type": "Monster",
+      "domain": "Moonless",
+      "elements": [
+        "Moon"
+      ],
+      "cost": 6,
+      "rarity": "Epic",
+      "keywords": [
+        "Stalk"
+      ],
+      "text": "Stalk. When summoned, draw 2 cards.",
+      "flavour": "The moon leaves one beam behind each morning, to watch.",
+      "maxCopies": 2,
+      "attack": 5,
+      "health": 6,
+      "effect": {
+        "do": "draw",
+        "amount": 2
+      }
+    },
+    {
+      "id": "BD-079",
+      "name": "First Light",
+      "set": "Before Dawn",
+      "type": "Rite",
+      "domain": "Moonless",
+      "elements": [
+        "Moon"
+      ],
+      "cost": 2,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Deal 2 damage to an enemy monster.",
+      "flavour": "It burns the night-dwellers first.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "damage",
+        "amount": 2
+      }
+    },
+    {
+      "id": "BD-080",
+      "name": "Coffee and Ashes",
+      "set": "Before Dawn",
+      "type": "Rite",
+      "domain": "Moonless",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Restore 2 Health to your Nightcaller.",
+      "flavour": "Breakfast for the survivors.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "heal",
+        "amount": 2
+      }
+    },
+    {
+      "id": "BD-081",
+      "name": "Morning Paper",
+      "set": "Before Dawn",
+      "type": "Rite",
+      "domain": "Moonless",
+      "elements": [
+        "Spirit"
+      ],
+      "cost": 3,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "Draw 2 cards.",
+      "flavour": "Read all about it.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "draw",
+        "amount": 2
+      }
+    },
+    {
+      "id": "BD-082",
+      "name": "Sun in Your Eyes",
+      "set": "Before Dawn",
+      "type": "Rite",
+      "domain": "Moonless",
+      "elements": [
+        "Moon"
+      ],
+      "cost": 1,
+      "rarity": "Common",
+      "keywords": [],
+      "text": "A friendly monster gains +2 Attack this turn.",
+      "flavour": "Strike while they are blinking.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "buff",
+        "attack": 2
+      }
+    },
+    {
+      "id": "BD-083",
+      "name": "Alarm Clock",
+      "set": "Before Dawn",
+      "type": "Relic",
+      "domain": "Moonless",
+      "elements": [
+        "Bone"
+      ],
+      "cost": 2,
+      "rarity": "Rare",
+      "keywords": [],
+      "text": "At the start of your turn, deal 1 damage to the enemy Nightcaller.",
+      "flavour": "It rings at dawn, and keeps ringing.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "shock",
+        "amount": 1
+      }
+    },
+    {
+      "id": "BD-084",
+      "name": "Morning Star Lantern",
+      "set": "Before Dawn",
+      "type": "Relic",
+      "domain": "Moonless",
+      "elements": [
+        "Moon"
+      ],
+      "cost": 4,
+      "rarity": "Epic",
+      "keywords": [],
+      "text": "At the start of your turn, draw 1 card.",
+      "flavour": "The last star of the night, caught and kept.",
+      "maxCopies": 2,
+      "effect": {
+        "do": "draw",
+        "amount": 1
+      }
+    }
+  ]
+}
