@@ -254,6 +254,8 @@ $('deckImport').onclick=()=>{
   const {domain,ids}=decodeDeck(cards,$('deckCode').value);
   deckDomain=domain;
   $('deckDomain').value=domain;
+  $('deckSearch').value='';
+  $('ownedOnly').checked=false;
   deckDraft=ids;
   deckRender();
   $('deckMessage').textContent='Imported a '+domain+' deck. Save it to keep it on this device.';

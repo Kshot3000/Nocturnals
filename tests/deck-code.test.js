@@ -64,4 +64,7 @@ assert.throws(()=>decodeDeck(cards,forge('Umbral',entries.split('.').slice(1).jo
 assert.throws(()=>decodeDeck(cards,forge('Umbral','ZZ999x2')),/Invalid card/);
 assert.throws(()=>decodeDeck(cards,forge('Umbral','FN001')),/Unreadable deck entry/);
 assert.throws(()=>encodeDeck(cards,'Umbral',ids.slice(1)),/exactly 30/);
+// Huge pastes are refused before entries expand; whitespace padding is not counted.
+assert.throws(()=>decodeDeck(cards,forge('Umbral',Array(1000).fill('FN001x99').join('.'))),/too long/);
+assert.deepEqual(sorted(decodeDeck(cards,code.split('').join(' \n')).ids),sorted(ids));
 console.log('Deck codes round-trip for all six starters and reject tampered or illegal decks');

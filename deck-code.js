@@ -25,6 +25,9 @@ export function encodeDeck(cards,domain,ids){
 export function decodeDeck(cards,code){
  if(typeof code!=='string'||!code.trim())throw Error('Paste a deck code first');
  const text=code.replace(/\s+/g,'');
+ // A legal 30-slot code is well under 300 characters; refuse huge pastes
+ // before expanding entries, so a hostile code cannot stall the tab.
+ if(text.length>512)throw Error('Deck code is too long to be a 30-slot deck');
  const parts=text.split('-');
  if(parts.length!==4||parts[0].toUpperCase()!==VERSION)throw Error('Not a Nocturnals deck code (expected NM1-...)');
  const [,domainRaw,entries,check]=parts;
