@@ -40,8 +40,9 @@ function check(d,where){
    assert.ok(Number.isFinite(m.hp)&&Number.isFinite(m.atk)&&m.atk>=0,tag+': monster stats '+m.card.name);
    if(s.phase!=='finished')assert.ok(m.hp>0,tag+': dead monster left on board: '+m.card.name);
   }
-  for(const c of [...p.hand,...p.deck])assert.ok(c&&typeof c.id==='string',tag+': malformed card');
+  for(const c of [...p.hand,...p.deck,...p.discard])assert.ok(c&&typeof c.id==='string',tag+': malformed card');
   assert.ok(p.relics.length<=2,tag+': relic count');
+  for(const r of p.relics)assert.ok(r.card&&typeof r.card.id==='string'&&Number.isFinite(r.durability),tag+': malformed relic');
  }
  if(s.phase==='finished')assert.ok(s.winner===0||s.winner===1||s.winner==='draw','winner set');
  // The public state is shipped over the wire by the match server.
@@ -52,14 +53,19 @@ function check(d,where){
 let duels=0,actions=0,choices=0;
 // Pending choices (Split strikes, Rent and similar) block other actions until resolved.
 function resolve(d,rng,label){
+ let guard=0;
  while(d.s.pending&&d.s.phase==='duel'){
+  assert.ok(guard++<100,label+': pending choice never cleared');
   const opts=d.pendingOptions();
   assert.ok(opts.length>0,label+': pending choice with no options');
   assert.equal(d.choose(Math.floor(rng()*opts.length)),true,label+': an offered pending choice was rejected');
   choices++;check(d,label+' choice');
  }
 }
-for(const a of domains)for(const b of domains)for(let seed=1;seed<=Number(process.env.FUZZ_SEEDS||3);seed++){
+// A bad FUZZ_SEEDS must fail loudly, never pass vacuously with zero duels.
+const seeds=process.env.FUZZ_SEEDS===undefined?3:Number(process.env.FUZZ_SEEDS);
+assert.ok(Number.isInteger(seeds)&&seeds>0,'FUZZ_SEEDS must be a positive integer, got '+process.env.FUZZ_SEEDS);
+for(const a of domains)for(const b of domains)for(let seed=1;seed<=seeds;seed++){
  const rng=lcg(seed*7919+domains.indexOf(a)*131+domains.indexOf(b)*17);
  const d=game(cards,a,lcg(seed+1),randomDeck(a,rng),b,randomDeck(b,rng));
  const label=a+' v '+b+' seed '+seed;
@@ -90,4 +96,5 @@ for(const a of domains)for(const b of domains)for(let seed=1;seed<=Number(proces
  assert.equal(d.end(),false);assert.equal(d.play(0),false);assert.equal(d.attack(0,-1),false);
  duels++;
 }
+assert.equal(duels,domains.length*domains.length*seeds,'every pairing and seed must have run');
 console.log('Fuzz: '+duels+' random-deck duels, '+actions+' random legal actions, '+choices+' pending choices; invariants held and every duel ended');
