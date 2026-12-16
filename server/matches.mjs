@@ -57,7 +57,7 @@ export class MatchRooms{
  skillOf(profile){if(!profile||typeof this.profiles?.rating!=='function')return null;try{const r=this.profiles.rating(profile);return Number.isFinite(r.rating)&&Number.isFinite(r.rd)&&!isProvisional(r)?r.rating:null;}catch{return null;}}
  acceptable(a,b,now=this.now()){
   if(!a.ranked)return true;
-  const waited=Math.max(now-a.queued,now-b.queued);if(waited>=this.patienceMs)return true;
+  const waited=Math.max(0,now-a.queued,now-b.queued);if(waited>=this.patienceMs)return true;
   if(Math.abs(a.step-b.step)>3*(1+Math.floor(waited/10000)))return false;
   return a.skill===null||b.skill===null||Math.abs(a.skill-b.skill)<=200+20*waited/1000;
  }
@@ -69,7 +69,9 @@ export class MatchRooms{
   if(!opponent)return;
   const [host,guest]=opponent.order<entry.order?[opponent,entry]:[entry,opponent];
   const a=this.create({domain:host.domain,deck:host.deck,profileToken:host.profileToken},{ranked:entry.ranked});
-  const b=this.join(a.room,{domain:guest.domain,deck:guest.deck,profileToken:guest.profileToken});
+  // A failed join must not leave the new room behind: status polls retry the
+  // match, so one bad guest would otherwise leak a room per poll.
+  let b;try{b=this.join(a.room,{domain:guest.domain,deck:guest.deck,profileToken:guest.profileToken});}catch(e){this.rooms.delete(a.room);throw e;}
   host.match=a;guest.match=b;host.touched=guest.touched=now;
  }
  queueStatus(ticket){this.sweep();const q=this.queue.get(ticket);if(!q)fail('Queue ticket expired',404);q.touched=this.now();try{this.tryMatch(q);}catch(e){if(e.status!==503)throw e;}return {status:q.match?'matched':'waiting',...(q.match?{match:q.match}:{})};}

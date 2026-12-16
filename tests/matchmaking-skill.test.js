@@ -96,4 +96,19 @@ function setup(options={}){
   rooms.enqueue({domain:'Umbral',ranked:true,profileToken:a.token});
   assert.equal(rooms.enqueue({domain:'Umbral',ranked:true,profileToken:b.token}).status,'matched');
 }
+// A guest whose profile stops authenticating while queued must not leak a
+// room per status poll, and a backward clock step never shrinks the band.
+{
+  let clock=1_000_000;const revoked=new Set(),steps={a:0,b:15};
+  const rooms=new MatchRooms(cards,{now:()=>clock,
+    profiles:{authenticate:t=>revoked.has(t)?null:t,rating:()=>({rating:1500,rd:300}),record:()=>false},
+    ladder:{rank:id=>({step:steps[id]??0}),record:()=>null}});
+  const first=rooms.enqueue({domain:'Umbral',ranked:true,profileToken:'a'});
+  rooms.enqueue({domain:'Umbral',ranked:true,profileToken:'b'});
+  clock+=30_000;revoked.add('b');
+  for(let i=0;i<3;i++)assert.equal(rooms.queueStatus(first.ticket).status,'waiting');
+  assert.equal(rooms.rooms.size,0,'failed joins leave no rooms behind');
+  const at={ranked:true,queued:clock,step:0,skill:1500},near={ranked:true,queued:clock,step:3,skill:1500};
+  assert.equal(rooms.acceptable(at,near,clock-100_000),true,'backward clock keeps the opening band');
+}
 console.log('Ranked matchmaking bands, skill gate, patience and casual FIFO passed');
