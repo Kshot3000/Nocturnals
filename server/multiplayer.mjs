@@ -4,21 +4,27 @@ import {fileURLToPath} from 'node:url';
 import {resolve,extname} from 'node:path';
 import {GuestProfiles} from './profiles.mjs';
 import {MatchRooms} from './matches.mjs';
+import {NightLadder} from './ladder.mjs';
+import {RateLimiter,limitsFor,clientKey} from './rate-limit.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const cards=(await Promise.all(['first-night','awakening','witching-hour','long-procession','lantern-fair','before-dawn'].map(async set=>JSON.parse(await readFile(new URL('../data/'+set+'.json',import.meta.url)))))).flatMap(set=>set.cards);
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.webmanifest':'application/manifest+json','.md':'text/plain; charset=utf-8'};
-const assets=new Set(['index.html','online.html','online.js','engine.js','effects.js','app.js','academy-voice.js','card-art.js','codex.js','campaign.js','style.css','sw.js','manifest.webmanifest']);
-export function createMatchServer({profiles=new GuestProfiles(),rooms=new MatchRooms(cards,{profiles})}={}){
+const assets=new Set(['index.html','online.html','online.js','engine.js','effects.js','feel.js','ladder.js','ladder-ui.js','app.js','academy-voice.js','card-art.js','codex.js','deck-code.js','campaign.js','style.css','sw.js','manifest.webmanifest']);
+export function createMatchServer({profiles=new GuestProfiles(),ladder=new NightLadder(profiles.db),rooms=new MatchRooms(cards,{profiles,ladder}),limiter=new RateLimiter(),trustProxy=false}={}){
  const server=http.createServer(async(req,res)=>{
   const json=(status,value)=>{res.writeHead(status,{'content-type':'application/json','cache-control':'no-store','x-content-type-options':'nosniff'});res.end(JSON.stringify(value));};
   try{
    const url=new URL(req.url,'http://localhost'),path=url.pathname;
    if(path.startsWith('/api/')){
     const origin=req.headers.origin;if(origin&&(()=>{try{return new URL(origin).host!==req.headers.host;}catch{return true;}})())return json(403,{error:'Cross-origin requests denied'});
+    if(limiter){const verdict=limiter.take(clientKey(req,trustProxy),limitsFor(req.method,path));if(!verdict.ok){res.setHeader('retry-after',String(verdict.retryAfter));return json(429,{error:'Too many requests',retryAfter:verdict.retryAfter,limited:verdict.limited,bucketRetryAfter:verdict.bucketRetryAfter});}}
     const auth=req.headers.authorization?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];
     const body=async()=>{let n=0,parts=[];for await(const part of req){n+=part.length;if(n>8192)throw Object.assign(Error('Request too large'),{status:413});parts.push(part);}const value=JSON.parse(Buffer.concat(parts).toString()||'{}');if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Invalid body');return value;};
     if(path==='/api/profile'&&req.method==='POST')return json(201,profiles.create());
     if(path==='/api/profile'&&req.method==='GET')return json(200,profiles.stats(auth));
+    if(path==='/api/ladder'&&req.method==='GET')return json(200,ladder.view(profiles.authenticate(auth)));
+    if(path==='/api/ladder/swap'&&req.method==='POST'){const {index}=await body();if(!Number.isSafeInteger(index))return json(400,{error:'Choose a quest'});return json(200,ladder.swap(profiles.authenticate(auth),index));}
+    if(path==='/api/ladder/top'&&req.method==='GET')return json(200,ladder.leaderboard());
     if(path==='/api/queue'&&req.method==='POST')return json(201,rooms.enqueue(await body()));
     if(path==='/api/queue/status'&&req.method==='GET')return json(200,rooms.queueStatus(auth));
     if(path==='/api/queue/cancel'&&req.method==='POST')return json(200,rooms.cancelQueue(auth));
@@ -33,9 +39,9 @@ export function createMatchServer({profiles=new GuestProfiles(),rooms=new MatchR
    const bytes=await readFile(full);res.writeHead(200,{'content-type':mime[extname(full)],'x-content-type-options':'nosniff','cache-control':'no-cache'});res.end(req.method==='HEAD'?undefined:bytes);
   }catch(e){json(e.status|| (e.code==='ENOENT'?404:400),{error:e.status?e.message:'Request failed'});}
  });
- const timer=setInterval(()=>rooms.sweep(),1000);timer.unref();server.once('close',()=>{clearInterval(timer);profiles.close();});return server;
+ const timer=setInterval(()=>{rooms.sweep();limiter?.sweep();},1000);timer.unref();server.once('close',()=>{clearInterval(timer);profiles.close();});return server;
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const port=Number(process.env.PORT||8080),host=process.env.HOST||'127.0.0.1';
- createMatchServer({profiles:new GuestProfiles(process.env.NOCTURNALS_DB||'nocturnals-profiles.sqlite')}).listen(port,host,()=>console.log('Nocturnals match server listening on '+host+':'+port));
+ createMatchServer({profiles:new GuestProfiles(process.env.NOCTURNALS_DB||'nocturnals-profiles.sqlite'),trustProxy:process.env.NOCTURNALS_TRUST_PROXY==='1'}).listen(port,host,()=>console.log('Nocturnals match server listening on '+host+':'+port));
 }

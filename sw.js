@@ -1,11 +1,12 @@
-const CACHE='nocturnals-first-night-v42';
+const CACHE='nocturnals-first-night-v44';
 const FILES = [
   './codex.js',
+  './deck-code.js',
   './design/moonless-1.webp', './design/moonless-2.webp',
   './design/awakening-01.webp',
   './design/awakening-02.webp',
   './design/twelve-beasts.webp',
-  './', './index.html', './style.css?v=16', './app.js?v=24', './engine.js', './effects.js', './academy-voice.js', './card-art.js', './campaign.js',
+  './', './index.html', './style.css?v=16', './app.js?v=26', './engine.js', './effects.js', './feel.js', './ladder.js', './ladder-ui.js', './academy-voice.js', './card-art.js', './campaign.js',
   './design/umbral-cards.webp', './design/bloodmoon-cards.webp', './design/gravebloom-cards.webp',
   './design/abyssal-cards.webp', './design/stormhowl-cards.webp', './design/ironcrypt-cards.webp',
   './design/nightcallers.webp',
