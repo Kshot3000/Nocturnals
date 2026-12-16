@@ -6,7 +6,7 @@ import {MatchRooms} from '../server/matches.mjs';
 
 const load=set=>JSON.parse(readFileSync(new URL('../data/'+set+'.json',import.meta.url))).cards;
 const wave=load('long-procession');
-const all=[...load('first-night'),...load('awakening'),...load('witching-hour'),...wave];
+const all=[...load('first-night'),...load('awakening'),...load('witching-hour'),...wave,...load('lantern-fair'),...load('before-dawn')];
 const byName=new Map(all.map(c=>[c.name,c]));
 // Reference monsters get pinned test stats, so First Night balance changes
 // don't move these effect checks.
@@ -20,8 +20,8 @@ const card=name=>{
 };
 
 assert.equal(wave.length,120);
-assert.equal(all.length,396);
-assert.equal(all.filter(supported).length,all.filter(c=>/^(FN|AW)-/.test(c.id)).filter(supported).length+240);
+assert.equal(all.length,600);
+assert.equal(all.filter(supported).length,all.filter(c=>/^(FN|AW)-/.test(c.id)).filter(supported).length+444);
 assert.ok(wave.every(supported));
 for(const c of wave)if(c.effect)assert.ok(c.text.endsWith(effectText(c)),c.name);
 
@@ -155,6 +155,42 @@ const playFirst=(d,pred=()=>true)=>{const i=d.options(0).findIndex(pred);assert.
 {
   const {d,p}=table('Abyssal');p.hand=[card('Lighthouse Bell')];playFirst(d);p.hp=10;
   p.relics[0].locked=2;d.end();d.end();assert.equal(p.hp,10,'locked Relics do nothing');
+}
+
+// Monster ability triggers: death, start of turn, after attacking.
+{
+  // Death: spawn a token, which vanishes if returned to hand.
+  const {d:d2,e:e2,p:p2}=table('Gravebloom');p2.board[0]=unit(card('Shovel Toad'));p2.board[0].hp=1;
+  e2.board[0]=unit(card('Alley Wraith'),{ready:true});d2.s.active=1;d2.attack(0,0);
+  const toad=p2.board.find(m=>m?.card.name==='Grave Toadlet');assert.ok(toad&&toad.token,'death spawns a token');
+  p2.hand=[];e2.hand=[card('Low Tide')];e2.moon=9;
+  const i=d2.options(0).findIndex(o=>o.target===p2.board.indexOf(toad));assert.ok(d2.play(0,i));
+  assert.ok(!p2.hand.length&&!p2.board.includes(toad),'token dissolves when returned');
+}
+{
+  // Death abilities that kill cause another cleanup pass.
+  const {d,e,p}=table('Stormhowl');p.board[0]=unit(card('Rocket Hound'),{hp:1});e.board[0]=unit(card('Alley Wraith'),{hp:2,ready:true});e.board[1]=unit(card('Murkling'),{hp:2});
+  d.s.active=1;d.attack(0,0);
+  assert.ok(p.board.every(m=>!m||m.hp>0)&&e.board.every(m=>!m||m.hp>0),'no dead units linger');
+}
+{
+  // Start of turn: grow and fortify fire for the active player only.
+  const {d,p}=table('Bloodmoon');p.board[0]=unit(card('The Bloodied Champion'));p.board[1]=unit(card('Alley Wraith'));
+  const atk=p.board[0].atk;d.end();assert.equal(p.board[0].atk,atk,'not on the enemy turn');d.end();assert.equal(p.board[0].atk,atk+1);
+  const {d:d2,p:p2}=table('Ironcrypt');p2.board[0]=unit(card('The Grand Automaton'));p2.board[1]=unit(card('Alley Wraith'));
+  d2.end();d2.end();assert.equal(p2.board[1].armour,1);
+}
+{
+  // After attacking: shock, weaken.
+  const {d,e,p}=table('Stormhowl');p.board[0]=unit(card('Tightrope Hawk'),{ready:true});const hp=e.hp;
+  d.attack(0,-1);assert.equal(e.hp,hp-p.board[0].atk-1);
+  const {d:d2,e:e2,p:p2}=table('Abyssal');p2.board[0]=unit(card('Dunk-Tank Siren'),{ready:true});e2.board[0]=unit(card('Mulch Golem'));e2.board[0].hp=20;
+  d2.attack(0,0);assert.equal(e2.board[0].atk,3);
+}
+{
+  // Summon: reveal strips Stalk, weaken lowers attack.
+  const {d,e,p}=table('Gravebloom');e.board[0]=unit(card('Murkling'),{stalk:true});p.hand=[card('Scarecrow Sentry')];
+  playFirst(d,o=>o.kind==='summon');assert.equal(e.board[0].stalk,false);
 }
 
 // Every card can be played from hand in a supportive position.

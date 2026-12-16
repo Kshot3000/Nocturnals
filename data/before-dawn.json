@@ -38,13 +38,19 @@
       "keywords": [
         "Stalk"
       ],
-      "text": "Stalk.",
+      "text": "Stalk. First Light Hunt: After this attacks, draw 1 card.",
       "flavour": "The sky is paling. It hunts faster.",
       "maxCopies": 2,
-      "attack": 3,
-      "health": 3,
+      "attack": 2,
+      "health": 2,
       "line": "Twilight Line",
-      "form": "Stalker"
+      "form": "Stalker",
+      "effect": {
+        "do": "draw",
+        "amount": 1,
+        "when": "strike",
+        "name": "First Light Hunt"
+      }
     },
     {
       "id": "BD-003",
@@ -62,13 +68,19 @@
         "Stalk",
         "Guard"
       ],
-      "text": "Stalk. Guard.",
+      "text": "Stalk. Guard. The Shadow That Stays: At the start of your turn, deal 2 damage to a random enemy monster.",
       "flavour": "When the sun rises, it is the one shadow that stays.",
       "maxCopies": 1,
-      "attack": 6,
-      "health": 6,
+      "attack": 5,
+      "health": 5,
       "line": "Twilight Line",
-      "form": "Dreadform"
+      "form": "Dreadform",
+      "effect": {
+        "do": "ping",
+        "amount": 2,
+        "when": "dawn",
+        "name": "The Shadow That Stays"
+      }
     },
     {
       "id": "BD-004",
@@ -82,11 +94,17 @@
       "cost": 2,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Shutters Open: When this dies, deal 1 damage to the enemy Nightcaller.",
       "flavour": "It sleeps behind the shutters you open each morning.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 3
+      "health": 3,
+      "effect": {
+        "do": "shock",
+        "amount": 1,
+        "when": "death",
+        "name": "Shutters Open"
+      }
     },
     {
       "id": "BD-005",
@@ -102,11 +120,16 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Home Before Light: When summoned, enemy monsters lose Stalk.",
       "flavour": "Home before light. It enforces that.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 5
+      "health": 4,
+      "effect": {
+        "do": "reveal",
+        "when": "summon",
+        "name": "Home Before Light"
+      }
     },
     {
       "id": "BD-006",
@@ -122,11 +145,17 @@
       "keywords": [
         "Stalk"
       ],
-      "text": "Stalk.",
+      "text": "Stalk. Blow Out the Lamp: After this attacks, a random enemy monster loses 2 Attack.",
       "flavour": "It blows out the street lamps one by one, behind you.",
       "maxCopies": 2,
       "attack": 5,
-      "health": 6
+      "health": 5,
+      "effect": {
+        "do": "weaken",
+        "amount": 2,
+        "when": "strike",
+        "name": "Blow Out the Lamp"
+      }
     },
     {
       "id": "BD-007",
@@ -290,13 +319,19 @@
       "keywords": [
         "Frenzy"
       ],
-      "text": "Frenzy.",
+      "text": "Frenzy. Red Sky Warning: After this attacks, deal 1 damage to the enemy Nightcaller.",
       "flavour": "Red sky at morning. Shepherds, run.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 3,
+      "health": 2,
       "line": "Sunrise Line",
-      "form": "Stalker"
+      "form": "Stalker",
+      "effect": {
+        "do": "shock",
+        "amount": 1,
+        "when": "strike",
+        "name": "Red Sky Warning"
+      }
     },
     {
       "id": "BD-015",
@@ -314,13 +349,19 @@
         "Frenzy",
         "Drain"
       ],
-      "text": "Frenzy. Drain.",
+      "text": "Frenzy. Drain. Sunrise Feast: When summoned, deal 2 damage to the enemy Nightcaller. Restore 2 Health to yours.",
       "flavour": "The sunrise is red because it ate first.",
       "maxCopies": 2,
-      "attack": 6,
+      "attack": 5,
       "health": 5,
       "line": "Sunrise Line",
-      "form": "Dreadform"
+      "form": "Dreadform",
+      "effect": {
+        "do": "drain",
+        "amount": 2,
+        "when": "summon",
+        "name": "Sunrise Feast"
+      }
     },
     {
       "id": "BD-016",
@@ -334,11 +375,17 @@
       "cost": 2,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Too Full: When this dies, restore 2 Health to your Nightcaller.",
       "flavour": "Too full to fly home. Not too full to bite.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 3
+      "health": 3,
+      "effect": {
+        "do": "heal",
+        "amount": 2,
+        "when": "death",
+        "name": "Too Full"
+      }
     },
     {
       "id": "BD-017",
@@ -354,11 +401,17 @@
       "keywords": [
         "Frenzy"
       ],
-      "text": "Frenzy.",
+      "text": "Frenzy. Eat Fast: After this attacks, this gains +1 Attack.",
       "flavour": "It eats fast. Dawn is coming.",
       "maxCopies": 2,
-      "attack": 5,
-      "health": 3
+      "attack": 4,
+      "health": 3,
+      "effect": {
+        "do": "grow",
+        "amount": 1,
+        "when": "strike",
+        "name": "Eat Fast"
+      }
     },
     {
       "id": "BD-018",
@@ -374,11 +427,17 @@
       "keywords": [
         "Drain"
       ],
-      "text": "Drain.",
+      "text": "Drain. Crow at Dawn: At the start of your turn, deal 1 damage to the enemy Nightcaller.",
       "flavour": "It crows at dawn, and the dawn bleeds.",
       "maxCopies": 2,
-      "attack": 5,
-      "health": 4
+      "attack": 4,
+      "health": 3,
+      "effect": {
+        "do": "shock",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Crow at Dawn"
+      }
     },
     {
       "id": "BD-019",
@@ -545,13 +604,19 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Opens at Dawn: At the start of your turn, restore 1 Health to each friendly monster.",
       "flavour": "Its flowers open at dawn. So do the graves.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 3,
+      "health": 2,
       "line": "Morning Glory Line",
-      "form": "Stalker"
+      "form": "Stalker",
+      "effect": {
+        "do": "mend",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Opens at Dawn"
+      }
     },
     {
       "id": "BD-027",
@@ -569,13 +634,26 @@
         "Guard",
         "Drain"
       ],
-      "text": "Guard. Drain.",
+      "text": "Guard. Drain. Everything Blooms: When this dies, summon a 3/3 Dawn Bloom with Guard.",
       "flavour": "Everything that died tonight blooms by morning.",
       "maxCopies": 1,
       "attack": 5,
-      "health": 9,
+      "health": 7,
       "line": "Morning Glory Line",
-      "form": "Dreadform"
+      "form": "Dreadform",
+      "effect": {
+        "do": "spawn",
+        "when": "death",
+        "name": "Everything Blooms",
+        "token": {
+          "name": "Dawn Bloom",
+          "attack": 3,
+          "health": 3,
+          "keywords": [
+            "Guard"
+          ]
+        }
+      }
     },
     {
       "id": "BD-028",
@@ -589,11 +667,17 @@
       "cost": 2,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Dig Up: When this dies, draw 1 card.",
       "flavour": "It digs up whatever was buried last night.",
       "maxCopies": 2,
-      "attack": 3,
-      "health": 2
+      "attack": 2,
+      "health": 2,
+      "effect": {
+        "do": "draw",
+        "amount": 1,
+        "when": "death",
+        "name": "Dig Up"
+      }
     },
     {
       "id": "BD-029",
@@ -607,11 +691,17 @@
       "cost": 4,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Morning Mist: When summoned, a random enemy monster loses 1 Attack.",
       "flavour": "It rolls in from the cemetery with the morning mist.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 5
+      "health": 4,
+      "effect": {
+        "do": "weaken",
+        "amount": 1,
+        "when": "summon",
+        "name": "Morning Mist"
+      }
     },
     {
       "id": "BD-030",
@@ -627,11 +717,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. A Thousand Dawns: At the start of your turn, restore 2 Health to your Nightcaller.",
       "flavour": "It has slept through a thousand dawns.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 8
+      "health": 7,
+      "effect": {
+        "do": "heal",
+        "amount": 2,
+        "when": "dawn",
+        "name": "A Thousand Dawns"
+      }
     },
     {
       "id": "BD-031",
@@ -794,13 +890,19 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Left Behind: When this dies, deal 1 damage to a random enemy monster.",
       "flavour": "The tide went out and left it behind. It is not happy.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 4,
+      "health": 3,
       "line": "Ebb Line",
-      "form": "Stalker"
+      "form": "Stalker",
+      "effect": {
+        "do": "ping",
+        "amount": 1,
+        "when": "death",
+        "name": "Left Behind"
+      }
     },
     {
       "id": "BD-039",
@@ -817,13 +919,19 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. The Tide Comes In: When summoned, give your monsters Armoured 1 until your next turn.",
       "flavour": "It comes in with the dawn and takes the beach with it.",
       "maxCopies": 2,
       "attack": 5,
-      "health": 7,
+      "health": 6,
       "line": "Ebb Line",
-      "form": "Dreadform"
+      "form": "Dreadform",
+      "effect": {
+        "do": "fortify",
+        "amount": 1,
+        "when": "summon",
+        "name": "The Tide Comes In"
+      }
     },
     {
       "id": "BD-040",
@@ -839,11 +947,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Burns Away: When this dies, a random enemy monster loses 1 Attack.",
       "flavour": "It is the fog off the harbour before the sun burns it.",
       "maxCopies": 2,
       "attack": 1,
-      "health": 4
+      "health": 4,
+      "effect": {
+        "do": "weaken",
+        "amount": 1,
+        "when": "death",
+        "name": "Burns Away"
+      }
     },
     {
       "id": "BD-041",
@@ -857,11 +971,21 @@
       "cost": 5,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Stranded Brood: When this dies, summon a 2/2 Stranded Spawn.",
       "flavour": "Stranded at dawn. Still very much alive.",
       "maxCopies": 2,
-      "attack": 5,
-      "health": 5
+      "attack": 4,
+      "health": 4,
+      "effect": {
+        "do": "spawn",
+        "when": "death",
+        "name": "Stranded Brood",
+        "token": {
+          "name": "Stranded Spawn",
+          "attack": 2,
+          "health": 2
+        }
+      }
     },
     {
       "id": "BD-042",
@@ -877,11 +1001,16 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Lamp Off: When summoned, enemy monsters lose Stalk.",
       "flavour": "He turns the lamp off at dawn, every dawn, forever.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 5
+      "health": 4,
+      "effect": {
+        "do": "reveal",
+        "when": "summon",
+        "name": "Lamp Off"
+      }
     },
     {
       "id": "BD-043",
@@ -1043,13 +1172,19 @@
       "keywords": [
         "Frenzy"
       ],
-      "text": "Frenzy.",
+      "text": "Frenzy. Angry Wind: After this attacks, deal 1 damage to a random enemy monster.",
       "flavour": "The first wind of the morning is the angriest.",
       "maxCopies": 2,
-      "attack": 5,
+      "attack": 4,
       "health": 3,
       "line": "Daybreak Line",
-      "form": "Stalker"
+      "form": "Stalker",
+      "effect": {
+        "do": "ping",
+        "amount": 1,
+        "when": "strike",
+        "name": "Angry Wind"
+      }
     },
     {
       "id": "BD-051",
@@ -1065,13 +1200,19 @@
       "keywords": [
         "Frenzy"
       ],
-      "text": "Frenzy.",
+      "text": "Frenzy. Wake the Valley: When summoned, deal 3 damage to a random enemy monster.",
       "flavour": "It wakes the whole valley, and the valley runs.",
       "maxCopies": 1,
-      "attack": 7,
+      "attack": 6,
       "health": 5,
       "line": "Daybreak Line",
-      "form": "Dreadform"
+      "form": "Dreadform",
+      "effect": {
+        "do": "ping",
+        "amount": 3,
+        "when": "summon",
+        "name": "Wake the Valley"
+      }
     },
     {
       "id": "BD-052",
@@ -1085,11 +1226,17 @@
       "cost": 2,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Hedgerow Fire: When this dies, deal 1 damage to a random enemy monster.",
       "flavour": "It sings the sun up and sets the hedgerows burning.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 2
+      "health": 2,
+      "effect": {
+        "do": "ping",
+        "amount": 1,
+        "when": "death",
+        "name": "Hedgerow Fire"
+      }
     },
     {
       "id": "BD-053",
@@ -1105,11 +1252,17 @@
       "keywords": [
         "Frenzy"
       ],
-      "text": "Frenzy.",
+      "text": "Frenzy. First Light: After this attacks, restore 2 Health to your Nightcaller.",
       "flavour": "Its antlers catch the first light and keep it.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 4
+      "health": 3,
+      "effect": {
+        "do": "heal",
+        "amount": 2,
+        "when": "strike",
+        "name": "First Light"
+      }
     },
     {
       "id": "BD-054",
@@ -1125,11 +1278,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Last Cloud Breaks: When this dies, deal 1 damage to every enemy monster.",
       "flavour": "It is the last cloud of the night storm.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 7
+      "health": 6,
+      "effect": {
+        "do": "sweep",
+        "amount": 1,
+        "when": "death",
+        "name": "Last Cloud Breaks"
+      }
     },
     {
       "id": "BD-055",
@@ -1297,13 +1456,19 @@
         "Guard",
         "Armoured 1"
       ],
-      "text": "Guard. Armoured 1.",
+      "text": "Guard. Armoured 1. Lock at Dawn: When summoned, give your monsters Armoured 1 until your next turn.",
       "flavour": "At dawn it locks the crypt. At dusk it unlocks you.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 6,
+      "health": 5,
       "line": "Vault-Door Line",
-      "form": "Stalker"
+      "form": "Stalker",
+      "effect": {
+        "do": "fortify",
+        "amount": 1,
+        "when": "summon",
+        "name": "Lock at Dawn"
+      }
     },
     {
       "id": "BD-063",
@@ -1321,13 +1486,26 @@
         "Guard",
         "Armoured 2"
       ],
-      "text": "Guard. Armoured 2.",
+      "text": "Guard. Armoured 2. Night Warden: At the start of your turn, summon a 1/2 Night Warden with Guard.",
       "flavour": "Inside, the night goes on forever.",
       "maxCopies": 1,
-      "attack": 6,
-      "health": 6,
+      "attack": 5,
+      "health": 5,
       "line": "Vault-Door Line",
-      "form": "Dreadform"
+      "form": "Dreadform",
+      "effect": {
+        "do": "spawn",
+        "when": "dawn",
+        "name": "Night Warden",
+        "token": {
+          "name": "Night Warden",
+          "attack": 1,
+          "health": 2,
+          "keywords": [
+            "Guard"
+          ]
+        }
+      }
     },
     {
       "id": "BD-064",
@@ -1341,11 +1519,17 @@
       "cost": 2,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Damp Joints: When this dies, a random enemy monster loses 1 Attack.",
       "flavour": "The morning damp has got into its joints. It is not pleased.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 3
+      "health": 3,
+      "effect": {
+        "do": "weaken",
+        "amount": 1,
+        "when": "death",
+        "name": "Damp Joints"
+      }
     },
     {
       "id": "BD-065",
@@ -1361,11 +1545,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. No Exceptions: At the start of your turn, restore 1 Health to each friendly monster.",
       "flavour": "Everyone inside before the sun. No exceptions.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 6
+      "health": 5,
+      "effect": {
+        "do": "mend",
+        "amount": 1,
+        "when": "dawn",
+        "name": "No Exceptions"
+      }
     },
     {
       "id": "BD-066",
@@ -1381,11 +1571,17 @@
       "keywords": [
         "Armoured 1"
       ],
-      "text": "Armoured 1.",
+      "text": "Armoured 1. Toll the End: When this dies, deal 2 damage to the enemy Nightcaller. Restore 2 Health to yours.",
       "flavour": "It tolls the end of the night.",
       "maxCopies": 2,
       "attack": 5,
-      "health": 7
+      "health": 6,
+      "effect": {
+        "do": "drain",
+        "amount": 2,
+        "when": "death",
+        "name": "Toll the End"
+      }
     },
     {
       "id": "BD-067",
@@ -1525,11 +1721,17 @@
       "cost": 2,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Omen: When this dies, draw 1 card.",
       "flavour": "It crows only when something terrible is about to stop.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 3
+      "health": 2,
+      "effect": {
+        "do": "draw",
+        "amount": 1,
+        "when": "death",
+        "name": "Omen"
+      }
     },
     {
       "id": "BD-074",
@@ -1543,11 +1745,17 @@
       "cost": 3,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Morning Delivery: When summoned, restore 3 Health to your Nightcaller.",
       "flavour": "Rattling down the empty street at five in the morning.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 4
+      "health": 3,
+      "effect": {
+        "do": "heal",
+        "amount": 3,
+        "when": "summon",
+        "name": "Morning Delivery"
+      }
     },
     {
       "id": "BD-075",
@@ -1563,11 +1771,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Clocking Off: At the start of your turn, restore 1 Health to your Nightcaller.",
       "flavour": "Clocking off soon. Not soon enough for you.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 6
+      "health": 5,
+      "effect": {
+        "do": "heal",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Clocking Off"
+      }
     },
     {
       "id": "BD-076",

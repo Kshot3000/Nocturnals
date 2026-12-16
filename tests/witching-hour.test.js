@@ -36,7 +36,8 @@ for(const c of wave){
   assert.equal(unit.stalk,c.keywords.includes('Stalk'),c.name+' Stalk');
   assert.equal(unit.ready,c.keywords.includes('Frenzy'),c.name+' Frenzy');
   const armoured=Number(c.keywords.find(k=>k.startsWith('Armoured '))?.split(' ')[1]||0);
-  assert.equal(unit.armour,armoured,c.name+' Armoured');
+  const fortified=c.effect?.do==='fortify'&&(c.effect.when||'summon')==='summon'?c.effect.amount:0;
+  assert.equal(unit.armour,Math.max(armoured,fortified),c.name+' Armoured');
 }
 
 // Every new line ascends Spawn -> Stalker -> Dreadform on the same unit.

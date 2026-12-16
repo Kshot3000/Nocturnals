@@ -36,13 +36,19 @@
       "keywords": [
         "Stalk"
       ],
-      "text": "Stalk.",
+      "text": "Stalk. Cracked Smile: After this attacks, a random enemy monster loses 1 Attack.",
       "flavour": "Behind it there is nothing, and the nothing is smiling.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 4,
+      "health": 3,
       "line": "Mask Line",
-      "form": "Stalker"
+      "form": "Stalker",
+      "effect": {
+        "do": "weaken",
+        "amount": 1,
+        "when": "strike",
+        "name": "Cracked Smile"
+      }
     },
     {
       "id": "LF-003",
@@ -60,13 +66,18 @@
         "Stalk",
         "Frenzy"
       ],
-      "text": "Stalk. Frenzy.",
+      "text": "Stalk. Frenzy. Every Face: When summoned, enemy monsters lose Stalk.",
       "flavour": "Every mask at the fair is one of its faces.",
       "maxCopies": 2,
-      "attack": 6,
+      "attack": 5,
       "health": 4,
       "line": "Mask Line",
-      "form": "Dreadform"
+      "form": "Dreadform",
+      "effect": {
+        "do": "reveal",
+        "when": "summon",
+        "name": "Every Face"
+      }
     },
     {
       "id": "LF-004",
@@ -80,11 +91,17 @@
       "cost": 2,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Admit One: When this dies, draw 1 card.",
       "flavour": "Admit one. It never says one what.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 3
+      "health": 2,
+      "effect": {
+        "do": "draw",
+        "amount": 1,
+        "when": "death",
+        "name": "Admit One"
+      }
     },
     {
       "id": "LF-005",
@@ -100,11 +117,17 @@
       "keywords": [
         "Stalk"
       ],
-      "text": "Stalk.",
+      "text": "Stalk. Reflection Bites: After this attacks, deal 1 damage to a random enemy monster.",
       "flavour": "Every reflection is it. Only one of them bites.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 4
+      "health": 3,
+      "effect": {
+        "do": "ping",
+        "amount": 1,
+        "when": "strike",
+        "name": "Reflection Bites"
+      }
     },
     {
       "id": "LF-006",
@@ -120,11 +143,17 @@
       "keywords": [
         "Stalk"
       ],
-      "text": "Stalk.",
+      "text": "Stalk. Warped Glass: After this attacks, a random enemy monster loses 2 Attack.",
       "flavour": "It lives in the warped glass and prefers you shorter.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 4
+      "health": 3,
+      "effect": {
+        "do": "weaken",
+        "amount": 2,
+        "when": "strike",
+        "name": "Warped Glass"
+      }
     },
     {
       "id": "LF-007",
@@ -140,11 +169,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. No Entry: At the start of your turn, restore 1 Health to your Nightcaller.",
       "flavour": "Nobody gets past the rope. Nobody leaves past it either.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 6
+      "health": 5,
+      "effect": {
+        "do": "heal",
+        "amount": 1,
+        "when": "dawn",
+        "name": "No Entry"
+      }
     },
     {
       "id": "LF-008",
@@ -161,11 +196,24 @@
       "keywords": [
         "Stalk"
       ],
-      "text": "Stalk.",
+      "text": "Stalk. The Show Begins: When summoned, summon a 2/2 Hushed Performer with Stalk.",
       "flavour": "The show begins when the audience stops breathing.",
       "maxCopies": 1,
-      "attack": 7,
-      "health": 5
+      "attack": 5,
+      "health": 5,
+      "effect": {
+        "do": "spawn",
+        "when": "summon",
+        "name": "The Show Begins",
+        "token": {
+          "name": "Hushed Performer",
+          "attack": 2,
+          "health": 2,
+          "keywords": [
+            "Stalk"
+          ]
+        }
+      }
     },
     {
       "id": "LF-009",
@@ -414,13 +462,19 @@
       "keywords": [
         "Frenzy"
       ],
-      "text": "Frenzy.",
+      "text": "Frenzy. Ring the Bell: After this attacks, this gains +1 Attack.",
       "flavour": "He rings the bell with your head.",
       "maxCopies": 2,
-      "attack": 5,
+      "attack": 4,
       "health": 3,
       "line": "Strongman Line",
-      "form": "Stalker"
+      "form": "Stalker",
+      "effect": {
+        "do": "grow",
+        "amount": 1,
+        "when": "strike",
+        "name": "Ring the Bell"
+      }
     },
     {
       "id": "LF-021",
@@ -437,13 +491,19 @@
         "Frenzy",
         "Drain"
       ],
-      "text": "Frenzy. Drain.",
+      "text": "Frenzy. Drain. Undefeated: At the start of your turn, this gains +1 Attack.",
       "flavour": "Undefeated, because the losers are eaten.",
       "maxCopies": 1,
-      "attack": 7,
+      "attack": 6,
       "health": 5,
       "line": "Strongman Line",
-      "form": "Dreadform"
+      "form": "Dreadform",
+      "effect": {
+        "do": "grow",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Undefeated"
+      }
     },
     {
       "id": "LF-022",
@@ -457,11 +517,17 @@
       "cost": 2,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Ringer: After this attacks, restore 1 Health to your Nightcaller.",
       "flavour": "It catches the rings in its teeth and the throwers too.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 2
+      "health": 2,
+      "effect": {
+        "do": "heal",
+        "amount": 1,
+        "when": "strike",
+        "name": "Ringer"
+      }
     },
     {
       "id": "LF-023",
@@ -497,11 +563,17 @@
       "keywords": [
         "Drain"
       ],
-      "text": "Drain.",
+      "text": "Drain. Pulled Apart: When this dies, restore 2 Health to your Nightcaller.",
       "flavour": "Pulled, stretched and still clinging.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 4
+      "health": 3,
+      "effect": {
+        "do": "heal",
+        "amount": 2,
+        "when": "death",
+        "name": "Pulled Apart"
+      }
     },
     {
       "id": "LF-025",
@@ -515,11 +587,17 @@
       "cost": 4,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Pay to Leave: When summoned, a random enemy monster loses 1 Attack.",
       "flavour": "Pay a penny to see her. Pay a pound to leave.",
       "maxCopies": 2,
-      "attack": 5,
-      "health": 4
+      "attack": 4,
+      "health": 4,
+      "effect": {
+        "do": "weaken",
+        "amount": 1,
+        "when": "summon",
+        "name": "Pay to Leave"
+      }
     },
     {
       "id": "LF-026",
@@ -535,11 +613,17 @@
       "keywords": [
         "Drain"
       ],
-      "text": "Drain.",
+      "text": "Drain. Feeding Time: At the start of your turn, deal 1 damage to a random enemy monster.",
       "flavour": "Inside her tent it is always feeding time.",
       "maxCopies": 2,
       "attack": 5,
-      "health": 6
+      "health": 4,
+      "effect": {
+        "do": "ping",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Feeding Time"
+      }
     },
     {
       "id": "LF-027",
@@ -786,13 +870,19 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Carved Grin: At the start of your turn, restore 1 Health to each friendly monster.",
       "flavour": "Its grin is carved wider each night.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 4,
+      "health": 3,
       "line": "Pumpkin Line",
-      "form": "Stalker"
+      "form": "Stalker",
+      "effect": {
+        "do": "mend",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Carved Grin"
+      }
     },
     {
       "id": "LF-039",
@@ -808,13 +898,23 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Royal Patch: At the start of your turn, summon a 1/1 Gourd Page.",
       "flavour": "Crowned in vines, enthroned in the patch, fed by the fair.",
       "maxCopies": 2,
       "attack": 5,
-      "health": 7,
+      "health": 5,
       "line": "Pumpkin Line",
-      "form": "Dreadform"
+      "form": "Dreadform",
+      "effect": {
+        "do": "spawn",
+        "when": "dawn",
+        "name": "Royal Patch",
+        "token": {
+          "name": "Gourd Page",
+          "attack": 1,
+          "health": 1
+        }
+      }
     },
     {
       "id": "LF-040",
@@ -830,11 +930,16 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. The Crows Know: When summoned, enemy monsters lose Stalk.",
       "flavour": "The crows know better. You will learn.",
       "maxCopies": 2,
       "attack": 1,
-      "health": 4
+      "health": 4,
+      "effect": {
+        "do": "reveal",
+        "when": "summon",
+        "name": "The Crows Know"
+      }
     },
     {
       "id": "LF-041",
@@ -848,11 +953,21 @@
       "cost": 3,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "One More Passenger: When this dies, summon a 1/1 Hay Bale Ghoul.",
       "flavour": "It drives the cart into the dark field and comes back alone.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 4
+      "health": 3,
+      "effect": {
+        "do": "spawn",
+        "when": "death",
+        "name": "One More Passenger",
+        "token": {
+          "name": "Hay Bale Ghoul",
+          "attack": 1,
+          "health": 1
+        }
+      }
     },
     {
       "id": "LF-042",
@@ -868,11 +983,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. First Prize: When this dies, restore 3 Health to your Nightcaller.",
       "flavour": "First prize, every year. Nobody remembers entering.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 7
+      "health": 6,
+      "effect": {
+        "do": "heal",
+        "amount": 3,
+        "when": "death",
+        "name": "First Prize"
+      }
     },
     {
       "id": "LF-043",
@@ -888,11 +1009,17 @@
       "keywords": [
         "Stalk"
       ],
-      "text": "Stalk.",
+      "text": "Stalk. Lost in the Maze: After this attacks, draw 1 card.",
       "flavour": "The maze has one exit. It moves it.",
       "maxCopies": 2,
-      "attack": 5,
-      "health": 4
+      "attack": 4,
+      "health": 3,
+      "effect": {
+        "do": "draw",
+        "amount": 1,
+        "when": "strike",
+        "name": "Lost in the Maze"
+      }
     },
     {
       "id": "LF-044",
@@ -906,11 +1033,17 @@
       "cost": 6,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Eat the Judges: After this attacks, restore 2 Health to your Nightcaller.",
       "flavour": "Champion of the fair. Eater of the judges.",
       "maxCopies": 2,
       "attack": 5,
-      "health": 8
+      "health": 7,
+      "effect": {
+        "do": "heal",
+        "amount": 2,
+        "when": "strike",
+        "name": "Eat the Judges"
+      }
     },
     {
       "id": "LF-045",
@@ -1157,13 +1290,19 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Round Again: At the start of your turn, restore 1 Health to your Nightcaller.",
       "flavour": "Ride it once round. It decides when you get off.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 3,
+      "health": 2,
       "line": "Carousel Line",
-      "form": "Stalker"
+      "form": "Stalker",
+      "effect": {
+        "do": "heal",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Round Again"
+      }
     },
     {
       "id": "LF-057",
@@ -1181,13 +1320,19 @@
         "Guard",
         "Drain"
       ],
-      "text": "Guard. Drain.",
+      "text": "Guard. Drain. Music Below: When summoned, give your monsters Armoured 1 until your next turn.",
       "flavour": "The music still plays, twenty fathoms down.",
       "maxCopies": 1,
       "attack": 6,
-      "health": 8,
+      "health": 7,
       "line": "Carousel Line",
-      "form": "Dreadform"
+      "form": "Dreadform",
+      "effect": {
+        "do": "fortify",
+        "amount": 1,
+        "when": "summon",
+        "name": "Music Below"
+      }
     },
     {
       "id": "LF-058",
@@ -1201,11 +1346,17 @@
       "cost": 2,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Steal Chips: After this attacks, restore 1 Health to your Nightcaller.",
       "flavour": "It steals your chips and your fingers.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 3
+      "health": 3,
+      "effect": {
+        "do": "heal",
+        "amount": 1,
+        "when": "strike",
+        "name": "Steal Chips"
+      }
     },
     {
       "id": "LF-059",
@@ -1221,11 +1372,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Ink Cloud: When this dies, a random enemy monster loses 2 Attack.",
       "flavour": "The sign says do not tap the glass. It means for your sake.",
       "maxCopies": 2,
       "attack": 1,
-      "health": 6
+      "health": 5,
+      "effect": {
+        "do": "weaken",
+        "amount": 2,
+        "when": "death",
+        "name": "Ink Cloud"
+      }
     },
     {
       "id": "LF-060",
@@ -1241,11 +1398,17 @@
       "keywords": [
         "Stalk"
       ],
-      "text": "Stalk.",
+      "text": "Stalk. Splash: After this attacks, a random enemy monster loses 1 Attack.",
       "flavour": "Hit the target and she falls in. Miss and you do.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 5
+      "health": 4,
+      "effect": {
+        "do": "weaken",
+        "amount": 1,
+        "when": "strike",
+        "name": "Splash"
+      }
     },
     {
       "id": "LF-061",
@@ -1259,11 +1422,17 @@
       "cost": 5,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Under the Planks: When this dies, deal 2 damage to a random enemy monster.",
       "flavour": "It lives under the planks and counts the footsteps.",
       "maxCopies": 2,
       "attack": 5,
-      "health": 5
+      "health": 4,
+      "effect": {
+        "do": "ping",
+        "amount": 2,
+        "when": "death",
+        "name": "Under the Planks"
+      }
     },
     {
       "id": "LF-062",
@@ -1279,11 +1448,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. It Has Noticed: At the start of your turn, deal 1 damage to a random enemy monster.",
       "flavour": "The pier was built on its back. It has noticed.",
       "maxCopies": 2,
       "attack": 7,
-      "health": 9
+      "health": 7,
+      "effect": {
+        "do": "ping",
+        "amount": 1,
+        "when": "dawn",
+        "name": "It Has Noticed"
+      }
     },
     {
       "id": "LF-063",
@@ -1532,13 +1707,19 @@
       "keywords": [
         "Frenzy"
       ],
-      "text": "Frenzy.",
+      "text": "Frenzy. Burnout: When this dies, deal 2 damage to a random enemy monster.",
       "flavour": "Lit at one end and running at the other.",
       "maxCopies": 2,
-      "attack": 4,
+      "attack": 3,
       "health": 2,
       "line": "Firework Line",
-      "form": "Stalker"
+      "form": "Stalker",
+      "effect": {
+        "do": "ping",
+        "amount": 2,
+        "when": "death",
+        "name": "Burnout"
+      }
     },
     {
       "id": "LF-075",
@@ -1555,13 +1736,19 @@
       "keywords": [
         "Frenzy"
       ],
-      "text": "Frenzy.",
+      "text": "Frenzy. Encore: When this dies, deal 2 damage to every enemy monster.",
       "flavour": "Every firework at once, in the shape of a beast.",
       "maxCopies": 2,
-      "attack": 6,
+      "attack": 5,
       "health": 5,
       "line": "Firework Line",
-      "form": "Dreadform"
+      "form": "Dreadform",
+      "effect": {
+        "do": "sweep",
+        "amount": 2,
+        "when": "death",
+        "name": "Encore"
+      }
     },
     {
       "id": "LF-076",
@@ -1577,11 +1764,17 @@
       "keywords": [
         "Frenzy"
       ],
-      "text": "Frenzy.",
+      "text": "Frenzy. Dropped Spark: When this dies, deal 1 damage to a random enemy monster.",
       "flavour": "Six sparks in the air and one in your eye.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 1
+      "health": 1,
+      "effect": {
+        "do": "ping",
+        "amount": 1,
+        "when": "death",
+        "name": "Dropped Spark"
+      }
     },
     {
       "id": "LF-077",
@@ -1595,11 +1788,17 @@
       "cost": 3,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "High Wire: After this attacks, deal 1 damage to the enemy Nightcaller.",
       "flavour": "It walks the wire in a thunderstorm, for fun.",
       "maxCopies": 2,
-      "attack": 4,
-      "health": 3
+      "attack": 3,
+      "health": 3,
+      "effect": {
+        "do": "shock",
+        "amount": 1,
+        "when": "strike",
+        "name": "High Wire"
+      }
     },
     {
       "id": "LF-078",
@@ -1613,11 +1812,17 @@
       "cost": 4,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Drumroll: When summoned, your monsters gain +1 Attack this turn.",
       "flavour": "His drum is a stormcloud stretched on a hoop.",
       "maxCopies": 2,
-      "attack": 5,
-      "health": 3
+      "attack": 4,
+      "health": 3,
+      "effect": {
+        "do": "rally",
+        "when": "summon",
+        "name": "Drumroll",
+        "attack": 1
+      }
     },
     {
       "id": "LF-079",
@@ -1633,11 +1838,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Cannon Landing: When summoned, deal 2 damage to a random enemy monster.",
       "flavour": "Shot from the cannon, landed in the front row, stayed.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 6
+      "health": 5,
+      "effect": {
+        "do": "ping",
+        "amount": 2,
+        "when": "summon",
+        "name": "Cannon Landing"
+      }
     },
     {
       "id": "LF-080",
@@ -1653,11 +1864,17 @@
       "keywords": [
         "Frenzy"
       ],
-      "text": "Frenzy.",
+      "text": "Frenzy. Crack the Whip: After this attacks, deal 1 damage to a random enemy monster.",
       "flavour": "He cracks the whip and the sky answers.",
       "maxCopies": 2,
-      "attack": 8,
-      "health": 4
+      "attack": 7,
+      "health": 4,
+      "effect": {
+        "do": "ping",
+        "amount": 1,
+        "when": "strike",
+        "name": "Crack the Whip"
+      }
     },
     {
       "id": "LF-081",
@@ -1904,13 +2121,19 @@
       "keywords": [
         "Armoured 1"
       ],
-      "text": "Armoured 1.",
+      "text": "Armoured 1. Riposte: After this attacks, this gains +1 Attack.",
       "flavour": "It fences with a sword it was built holding.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 3,
+      "health": 2,
       "line": "Automaton Line",
-      "form": "Stalker"
+      "form": "Stalker",
+      "effect": {
+        "do": "grow",
+        "amount": 1,
+        "when": "strike",
+        "name": "Riposte"
+      }
     },
     {
       "id": "LF-093",
@@ -1926,13 +2149,19 @@
       "keywords": [
         "Armoured 2"
       ],
-      "text": "Armoured 2.",
+      "text": "Armoured 2. Self-Winding: At the start of your turn, give your monsters Armoured 1 until your next turn.",
       "flavour": "The fair's centrepiece. It has been winding itself.",
       "maxCopies": 1,
-      "attack": 7,
+      "attack": 6,
       "health": 5,
       "line": "Automaton Line",
-      "form": "Dreadform"
+      "form": "Dreadform",
+      "effect": {
+        "do": "fortify",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Self-Winding"
+      }
     },
     {
       "id": "LF-094",
@@ -1948,11 +2177,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Last Volley: When this dies, deal 1 damage to the enemy Nightcaller.",
       "flavour": "One leg, one musket, no fear.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 3
+      "health": 3,
+      "effect": {
+        "do": "shock",
+        "amount": 1,
+        "when": "death",
+        "name": "Last Volley"
+      }
     },
     {
       "id": "LF-095",
@@ -1968,11 +2203,17 @@
       "keywords": [
         "Armoured 1"
       ],
-      "text": "Armoured 1.",
+      "text": "Armoured 1. The Takings: When this dies, draw 1 card.",
       "flavour": "It holds the fair's takings, and the fair's pickpockets.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 5
+      "health": 3,
+      "effect": {
+        "do": "draw",
+        "amount": 1,
+        "when": "death",
+        "name": "The Takings"
+      }
     },
     {
       "id": "LF-096",
@@ -1986,11 +2227,17 @@
       "cost": 4,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Strike Up the Band: When summoned, your monsters gain +1 Attack this turn.",
       "flavour": "His band is made of the instruments of the last band.",
       "maxCopies": 2,
       "attack": 4,
-      "health": 5
+      "health": 4,
+      "effect": {
+        "do": "rally",
+        "when": "summon",
+        "name": "Strike Up the Band",
+        "attack": 1
+      }
     },
     {
       "id": "LF-097",
@@ -2006,11 +2253,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. Slow Breath: At the start of your turn, restore 1 Health to your Nightcaller.",
       "flavour": "It breathes for the fair, slow and loud.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 7
+      "health": 6,
+      "effect": {
+        "do": "heal",
+        "amount": 1,
+        "when": "dawn",
+        "name": "Slow Breath"
+      }
     },
     {
       "id": "LF-098",
@@ -2026,11 +2279,17 @@
       "keywords": [
         "Armoured 1"
       ],
-      "text": "Armoured 1.",
+      "text": "Armoured 1. Still Warm: After this attacks, this gains +1 Attack.",
       "flavour": "Moulded at the foundry next door, still warm.",
       "maxCopies": 2,
-      "attack": 6,
-      "health": 5
+      "attack": 5,
+      "health": 5,
+      "effect": {
+        "do": "grow",
+        "amount": 1,
+        "when": "strike",
+        "name": "Still Warm"
+      }
     },
     {
       "id": "LF-099",
@@ -2256,11 +2515,17 @@
       "keywords": [
         "Stalk"
       ],
-      "text": "Stalk.",
+      "text": "Stalk. Found: When this dies, restore 2 Health to your Nightcaller.",
       "flavour": "Have you seen my mother? Have you seen my face?",
       "maxCopies": 2,
       "attack": 1,
-      "health": 1
+      "health": 1,
+      "effect": {
+        "do": "heal",
+        "amount": 2,
+        "when": "death",
+        "name": "Found"
+      }
     },
     {
       "id": "LF-110",
@@ -2274,11 +2539,16 @@
       "cost": 2,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "Roll Up: When summoned, enemy monsters lose Stalk.",
       "flavour": "Roll up, roll up, roll in, roll under.",
       "maxCopies": 2,
       "attack": 2,
-      "health": 3
+      "health": 3,
+      "effect": {
+        "do": "reveal",
+        "when": "summon",
+        "name": "Roll Up"
+      }
     },
     {
       "id": "LF-111",
@@ -2294,11 +2564,17 @@
       "keywords": [
         "Guard"
       ],
-      "text": "Guard.",
+      "text": "Guard. The Big Top Falls: When this dies, deal 1 damage to every enemy monster.",
       "flavour": "It holds the big top up. It could let go.",
       "maxCopies": 2,
       "attack": 3,
-      "health": 6
+      "health": 5,
+      "effect": {
+        "do": "sweep",
+        "amount": 1,
+        "when": "death",
+        "name": "The Big Top Falls"
+      }
     },
     {
       "id": "LF-112",
@@ -2312,11 +2588,21 @@
       "cost": 6,
       "rarity": "Common",
       "keywords": [],
-      "text": "",
+      "text": "All Aboard: When summoned, summon a 2/2 Ghost Passenger.",
       "flavour": "All aboard. No returns.",
       "maxCopies": 2,
-      "attack": 7,
-      "health": 5
+      "attack": 5,
+      "health": 5,
+      "effect": {
+        "do": "spawn",
+        "when": "summon",
+        "name": "All Aboard",
+        "token": {
+          "name": "Ghost Passenger",
+          "attack": 2,
+          "health": 2
+        }
+      }
     },
     {
       "id": "LF-113",

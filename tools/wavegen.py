@@ -20,7 +20,31 @@ def effect_texts(cards):
                          input=json.dumps(cards), capture_output=True, text=True).stdout
     return json.loads(out)
 
-def build(CARDS, SET, PREFIX):
+# Named monster abilities (effects.js triggers). A(name, when, kind, n, ...)
+# builds the effect; T(...) describes a token for `spawn`.
+def A(name, when, kind, n=None, **rest):
+    return E(kind, n, when=when, name=name, **rest)
+
+def T(name, attack, health, *keywords):
+    return {"name": name, "attack": attack, "health": health, **({"keywords": list(keywords)} if keywords else {})}
+
+def price(cost, effect):
+    """Stat points an ability costs. Cheap monsters get small abilities free;
+    repeating start-of-turn pressure, card draw and big tokens cost extra."""
+    points = 1 if cost >= 3 else 0
+    if effect.get("when") == "dawn" and effect["do"] in ("ping", "shock", "spawn", "drain", "draw"): points += 1
+    if effect["do"] == "draw": points += 1
+    if effect["do"] == "spawn" and effect["token"]["attack"] + effect["token"]["health"] >= 4: points += 1
+    return points
+
+def pay(card, points):
+    for _ in range(points):
+        if card["attack"] > card["health"] and card["attack"] > 1: card["attack"] -= 1
+        elif card["health"] > 1: card["health"] -= 1
+        elif card["attack"] > 0: card["attack"] -= 1
+
+def build(CARDS, SET, PREFIX, ABILITIES=None):
+    abilities = dict(ABILITIES or {})
     cards, n = [], 0
     for domain, rows in CARDS.items():
         for row in rows:
@@ -41,14 +65,19 @@ def build(CARDS, SET, PREFIX):
                         "domain": domain, "elements": elements.split("/"), "cost": cost,
                         "rarity": rarity, "keywords": [], "text": "", "flavour": flavour,
                         "maxCopies": 1 if rarity == "Mythic" else 2, "effect": effect}
+            if card["type"] == "Monster" and card["name"] in abilities:
+                assert "effect" not in card, card["name"] + " already has an effect"
+                card["effect"] = abilities.pop(card["name"])
+                pay(card, price(card["cost"], card["effect"]))
             cards.append(card)
+    assert not abilities, f"abilities for unknown cards: {list(abilities)}"
     for card, text in zip(cards, effect_texts(cards)):
         card["text"] = " ".join([k + "." for k in card["keywords"]] + ([text] if text else []))
     return cards
 
 
-def write(CARDS, SET, PREFIX, filename):
-    cards = build(CARDS, SET, PREFIX)
+def write(CARDS, SET, PREFIX, filename, ABILITIES=None):
+    cards = build(CARDS, SET, PREFIX, ABILITIES)
     out = ROOT / "data" / filename
     out.write_text(json.dumps({"set": SET, "version": "0.1", "cards": cards}, indent=2, ensure_ascii=False) + "\n")
     print(f"wrote {len(cards)} cards to {out.relative_to(ROOT)}")
