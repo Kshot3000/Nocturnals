@@ -2,12 +2,13 @@
 import {randomBytes,randomInt} from 'node:crypto';
 import {game,domains,validateDeck} from '../engine.js';
 import {emptyStats,tally} from '../ladder.js';
+import {isProvisional} from './rating.mjs';
 const token=()=>randomBytes(32).toString('hex');
 const code=()=>randomBytes(6).toString('hex').toUpperCase();
 const fail=(message,status=400)=>{throw Object.assign(new Error(message),{status});};
 const clone=x=>structuredClone(x);
 export class MatchRooms{
- constructor(cards,{ttlMs=3600000,limit=500,now=Date.now,turnMs=90000,mulliganMs=60000,profiles=null,ladder=null}={}){this.ladder=ladder;this.cards=cards;this.rooms=new Map();this.queue=new Map();this.ttlMs=ttlMs;this.limit=limit;this.now=now;this.turnMs=turnMs;this.mulliganMs=mulliganMs;this.profiles=profiles;}
+ constructor(cards,{ttlMs=3600000,limit=500,now=Date.now,turnMs=90000,mulliganMs=60000,profiles=null,ladder=null,patienceMs=30000}={}){this.ladder=ladder;this.patienceMs=patienceMs;this.cards=cards;this.rooms=new Map();this.queue=new Map();this.ttlMs=ttlMs;this.limit=limit;this.now=now;this.turnMs=turnMs;this.mulliganMs=mulliganMs;this.profiles=profiles;}
  // Per-seat quest statistics, folded in from the public event stream.
  tally(r){if(!r.duel)return;const fresh=r.duel.s.events.filter(e=>e.seq>r.seenSeq);if(!fresh.length)return;r.seenSeq=fresh.at(-1).seq;r.stats.forEach((st,seat)=>tally(st,fresh,seat));}
  record(r,reason='combat'){this.tally(r);if(r.duel?.s.phase==='finished'&&!r.recorded){r.resultReason??=reason;r.completedAt??=this.now();try{this.profiles?.record({id:r.matchId,seats:r.seats,winner:r.duel.s.winner,reason:r.resultReason,completed:r.completedAt});
@@ -30,27 +31,48 @@ export class MatchRooms{
  seat(domain,deck,profileToken){if(!domains.includes(domain))fail('Unknown faction');if(deck!==undefined){try{validateDeck(this.cards,domain,deck);}catch{fail('Illegal deck');}}const profile=profileToken===undefined?null:this.profiles?.authenticate(profileToken);if(profileToken!==undefined&&!profile)fail('Profiles unavailable',503);return {domain,wins:0,deck:deck?clone(deck):undefined,token:token(),profile};}
  // Rooms opened by players are never ranked; only the ranked queue sets it.
  create({domain,deck,profileToken}={},{ranked=false}={}){this.sweep();if(this.rooms.size>=this.limit)fail('Rooms full',503);const first=this.seat(domain,deck,profileToken);let id;do{id=code();}while(this.rooms.has(id));this.rooms.set(id,{id,seats:[first],revision:0,touched:this.now(), duel:null,draws:0,deadline:null,missed:[0,0],notice:null,ranked:ranked===true&&!!this.ladder});return {room:id,seat:0,token:first.token};}
- // Casual and ranked queues are separate. Ranked needs a guest profile and
- // pairs the closest rank first; it never pairs a profile with itself.
+ // Casual and ranked queues are separate. Casual pairs the first waiting
+ // player. Ranked needs a guest profile, never pairs a profile with itself and
+ // waits for a fair opponent: the rank gap it accepts starts at one tier (3
+ // divisions) and widens by a tier every 10 s of waiting; once both players
+ // have settled skill estimates (Glicko-2, not provisional) their gap must be
+ // within 200 + 20 per second waited. After patienceMs anyone is accepted, so
+ // a quiet queue still finds a match. Waiting tickets retry on every status
+ // poll. Among acceptable opponents: closest rank, then closest skill, then
+ // whoever has waited longest.
  enqueue({domain,deck,profileToken,ranked=false}={}){
   this.sweep();ranked=ranked===true;
   if(ranked&&(!this.ladder||profileToken===undefined))fail('Create a free guest profile to play ranked',401);
   const candidate=this.seat(domain,deck,profileToken);
   if(this.queue.size>=this.limit*2)fail('Matchmaking full',503);
   const step=ranked?this.ladder.rank(candidate.profile).step:0;
-  const ticket=token(),entry={domain:candidate.domain,deck:candidate.deck,profile:candidate.profile,profileToken,touched:this.now(),match:null,ranked,step};
+  const ticket=token(),entry={domain:candidate.domain,deck:candidate.deck,profile:candidate.profile,profileToken,touched:this.now(),queued:this.now(),order:this.queueOrder=(this.queueOrder??0)+1,match:null,ranked,step,skill:ranked?this.skillOf(candidate.profile):null};
   if(ranked&&[...this.queue.values()].some(q=>q.ranked&&!q.match&&q.profile===entry.profile))fail('Already searching for a ranked match',409);
-  const waiting=[...this.queue.values()].filter(q=>!q.match&&q.ranked===ranked&&(!entry.profile||q.profile!==entry.profile))
-   .sort((a,b)=>Math.abs(a.step-step)-Math.abs(b.step-step))[0];
-  if(waiting){
-   const a=this.create({domain:waiting.domain,deck:waiting.deck,profileToken:waiting.profileToken},{ranked});
-   const b=this.join(a.room,{domain:entry.domain,deck:entry.deck,profileToken:entry.profileToken});
-   waiting.match=a;waiting.touched=this.now();entry.match=b;
-  }
+  // Match before queueing, so a failed room creation leaves no ghost ticket.
+  this.tryMatch(entry);
   this.queue.set(ticket,entry);
   return {ticket,status:entry.match?'matched':'waiting',...(entry.match?{match:entry.match}:{})};
  }
- queueStatus(ticket){this.sweep();const q=this.queue.get(ticket);if(!q)fail('Queue ticket expired',404);q.touched=this.now();return {status:q.match?'matched':'waiting',...(q.match?{match:q.match}:{})};}
+ // Settled hidden Glicko-2 estimate, or null if provisional or unreadable.
+ skillOf(profile){if(!profile||typeof this.profiles?.rating!=='function')return null;try{const r=this.profiles.rating(profile);return Number.isFinite(r.rating)&&Number.isFinite(r.rd)&&!isProvisional(r)?r.rating:null;}catch{return null;}}
+ acceptable(a,b,now=this.now()){
+  if(!a.ranked)return true;
+  const waited=Math.max(now-a.queued,now-b.queued);if(waited>=this.patienceMs)return true;
+  if(Math.abs(a.step-b.step)>3*(1+Math.floor(waited/10000)))return false;
+  return a.skill===null||b.skill===null||Math.abs(a.skill-b.skill)<=200+20*waited/1000;
+ }
+ tryMatch(entry){
+  if(entry.match)return;
+  const now=this.now(),skillGap=q=>entry.skill===null||q.skill===null?0:Math.abs(q.skill-entry.skill);
+  const opponent=[...this.queue.values()].filter(q=>q!==entry&&!q.match&&q.ranked===entry.ranked&&(!entry.profile||q.profile!==entry.profile)&&this.acceptable(entry,q,now))
+   .sort((a,b)=>Math.abs(a.step-entry.step)-Math.abs(b.step-entry.step)||skillGap(a)-skillGap(b)||a.order-b.order)[0];
+  if(!opponent)return;
+  const [host,guest]=opponent.order<entry.order?[opponent,entry]:[entry,opponent];
+  const a=this.create({domain:host.domain,deck:host.deck,profileToken:host.profileToken},{ranked:entry.ranked});
+  const b=this.join(a.room,{domain:guest.domain,deck:guest.deck,profileToken:guest.profileToken});
+  host.match=a;guest.match=b;host.touched=guest.touched=now;
+ }
+ queueStatus(ticket){this.sweep();const q=this.queue.get(ticket);if(!q)fail('Queue ticket expired',404);q.touched=this.now();try{this.tryMatch(q);}catch(e){if(e.status!==503)throw e;}return {status:q.match?'matched':'waiting',...(q.match?{match:q.match}:{})};}
  cancelQueue(ticket){this.sweep();const q=this.queue.get(ticket);if(!q)fail('Queue ticket expired',404);if(q.match)fail('Already matched; recover room instead',409);this.queue.delete(ticket);return {status:'cancelled'};}
  room(id){this.sweep();const r=this.rooms.get(id);if(!r)fail('Room unavailable',404);return r;}
  beginMatch(r,seats){

@@ -10,7 +10,8 @@ persistence in `server/ladder.mjs` (same SQLite file as guest profiles).
 
 ## Ranked
 - **Find ranked match** in Online duels. Needs a free guest profile. Ranked and
-  casual queues are separate; ranked pairs the closest rank first.
+  casual queues are separate. Casual pairs the first waiting player; ranked
+  waits for a fair opponent (see *Matchmaking* below).
 - Private rooms and rematches are never ranked, so friends can't farm rank.
 - **Tiers:** Gloam → Dusk → Gravelight → Midnight → Deep Night (divisions
   III, II, I, 100 points each) → **Long Night** (top; points keep counting).
@@ -25,9 +26,23 @@ persistence in `server/ladder.mjs` (same SQLite file as guest profiles).
 Separate from the visible rank, every finished duel between two guest
 profiles (casual or ranked) updates a hidden Glicko-2 rating in
 `server/rating.mjs`, shown as `skill` on the profile stats. It never changes
-tiers, points or rewards. Today the queue pairs the first waiting player, so
-the estimate is not yet used for matchmaking; once queues are deep enough to
-wait for a better pairing, it is the natural tiebreak inside a rank band.
+tiers, points or rewards. The ranked queue also uses it
+to keep pairings fair (below).
+
+## Matchmaking (ranked)
+Rules live in MatchRooms (server/matches.mjs); waiting tickets retry on
+every status poll (the client polls every 1.5 s).
+- **Rank band:** an opponent within one tier (3 divisions) pairs at once. The
+  band widens by another tier for every 10 s the longer-waiting player has
+  been in the queue.
+- **Skill gate:** when both players have a settled skill estimate (Glicko-2,
+  not provisional), their gap must be within 200 + 20 per second waited.
+  New or provisional players are matched on rank alone.
+- **Patience:** after 30 s in the queue anyone is accepted, so a quiet queue
+  still finds a match.
+- **Choice:** among acceptable opponents, closest rank, then closest skill,
+  then whoever has waited longest. The longer-waiting player hosts.
+- Casual queue: first waiting player, no bands.
 
 ## Daily (resets 00:00 UTC)
 - **Daily wins** (any online duel between profiles): 1st win +100 XP, 3rd
