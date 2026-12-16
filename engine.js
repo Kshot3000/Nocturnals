@@ -531,7 +531,16 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
       if(s.phase==='finished')return;
     }
     for(let i=0;i<5&&s.phase==='duel';i++){const t=targets(i);if(t.length){attack(i,aiTarget(i,t));yield;}}
+    for(let k=keyRescue();k>=0&&s.phase==='duel';k=keyRescue()){useRelic(k);yield;}
     if(s.phase==='duel'){if(rite(0))yield;end();yield;}
+  }
+  // House Key: after attacking, the practice AI saves a wounded Spawn that the
+  // enemy board could kill next turn by returning it to hand. Tokens would
+  // dissolve, so they are never chosen.
+  function keyRescue(){
+    const me=s.players[s.active],e=s.players[1-s.active];
+    const reach=Math.max(0,...e.board.map(x=>x?attackValue(x,e,me):0));
+    return relicActions().findIndex(({slot})=>{const m=me.board[slot];return !m.token&&m.hp<m.card.health&&reach>=m.hp+(m.armour||0);});
   }
   function ai(){for(const _ of aiSteps());}
   // Game feel: every public action appends what visibly changed to s.events

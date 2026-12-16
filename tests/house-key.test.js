@@ -75,3 +75,44 @@ function setup(){
   assert.deepEqual(d.relicActions(),[]);
 }
 console.log('House Key Spawn returns, once per turn per Key, durability, locks, tokens and multiplayer passed');
+
+// The practice AI (seat 1) uses the Key to save a wounded Spawn the enemy can kill.
+{
+  const fresh=()=>{
+    const d=game(cards,'Abyssal',()=>.5);d.start();
+    const [human,bot]=d.s.players;
+    d.end();
+    bot.hand=[card('116'),spawn];bot.moon=9;
+    assert.ok(d.play(0));assert.ok(d.play(0));
+    const m=bot.board.find(Boolean);m.ready=false;bot.hand=[];bot.moon=0;
+    human.board[0]={card:stalker,id:900,hp:stalker.health,atk:stalker.attack,ready:true,attacked:false,born:0,stalk:false,token:false,armour:0};
+    return {d,human,bot,m};
+  };
+  // Wounded and in reach: returned to hand, Key spends durability.
+  {
+    const {d,bot,m}=fresh();m.hp=1;
+    d.ai();
+    assert.ok(!bot.board.includes(m),'rescued');
+    assert.equal(bot.hand.at(-1).id,spawn.id);
+    assert.equal(bot.relics[0].durability,2);
+  }
+  // Healthy: stays on the board.
+  {
+    const {d,bot,m}=fresh();
+    d.ai();
+    assert.ok(bot.board.includes(m));assert.equal(bot.relics[0].durability,3);
+  }
+  // Wounded but out of reach (enemy board empty): stays.
+  {
+    const {d,human,bot,m}=fresh();m.hp=1;human.board[0]=null;
+    d.ai();
+    assert.ok(bot.board.includes(m));
+  }
+  // A wounded token would dissolve, so it is never chosen.
+  {
+    const {d,bot,m}=fresh();m.hp=1;m.token=true;
+    d.ai();
+    assert.ok(bot.board.includes(m));
+  }
+}
+console.log('Practice AI House Key rescue passed');
