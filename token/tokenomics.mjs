@@ -1,4 +1,4 @@
-// NOCT tokenomics: supply split, emission schedule and daily reward pools.
+// DUSK tokenomics: supply split, emission schedule and daily reward pools.
 // Pure JavaScript with BigInt atomic units so every number here matches what
 // the Aiken and Compact contracts enforce. No keys, wallets or network calls.
 

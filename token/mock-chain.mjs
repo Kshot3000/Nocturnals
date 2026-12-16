@@ -1,6 +1,6 @@
-// In-memory stand-in for the NOCT contracts, enforcing the same rules as
+// In-memory stand-in for the DUSK contracts, enforcing the same rules as
 // contracts/cardano/token (one-shot genesis, schedule vaults, burn-only) and
-// contracts/midnight/noct-rewards.compact (capped share, step releases).
+// contracts/midnight/dusk-rewards.compact (capped share, step releases).
 // Lets the game, tests and the rewards service run with no chain at all.
 import {loadConfig,supply,rewardsSchedule,teamSchedule,midnightSteps,unlockedAt,isValidSchedule} from './tokenomics.mjs';
 import {claimTree,verifyClaim} from './rewards.mjs';

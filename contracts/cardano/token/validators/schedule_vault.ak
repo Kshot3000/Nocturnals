@@ -1,4 +1,4 @@
-//// NOCT schedule vault: tokens leave only as fast as the schedule in the
+//// DUSK schedule vault: tokens leave only as fast as the schedule in the
 //// datum unlocks them. Used for the 80% player-rewards treasury and,
 //// if Kyle chooses vesting, for the 20% team allocation.
 //// REVIEW CANDIDATE. Preprod only until audited.
@@ -67,7 +67,7 @@ validator schedule_vault {
 
 const policy = #"aa000000000000000000000000000000000000000000000000000000"
 
-const name = "NOCT"
+const name = "DUSK"
 
 const operator = #"bb000000000000000000000000000000000000000000000000000000"
 

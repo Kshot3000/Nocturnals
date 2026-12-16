@@ -1,18 +1,18 @@
-# TOKEN — The Nocturnals game token (working ticker NOCT)
+# TOKEN — DUSK, the Nocturnals game token
 
 Status: design v0.1 (16 Dec 2026), contracts and an engine for **Preprod and
 mock mode only**. Nothing is minted, sold or listed. Mainnet is refused by the
-config loader. The name and ticker are placeholders, so Kyle picks the real
-ones (decision T1). Companion to [MIDNIGHT-CARDANO](MIDNIGHT-CARDANO.md).
+config loader. Kyle named the token **DUSK** on 16 Dec 2026. See T1 for a
+name collision to resolve before launch. Companion to [MIDNIGHT-CARDANO](MIDNIGHT-CARDANO.md).
 
 ## 1. Summary
 
 | | Kyle's direction | This design |
 |---|---|---|
 | Max supply | "Maybe 12 billion" | `maxSupply` in `token/config.json` = 12,000,000,000, 6 decimals, fixed forever by a one-shot Cardano policy |
-| Team | 20% at launch | 2.4B NOCT. Vest, lock or unlocked is a single config switch (T2). The draft uses vesting. |
-| Players | 80% as in-game rewards released slowly over years | 9.6B NOCT in a contract-enforced time-locked vault, released over 10 years on a decaying curve |
-| Chains | Cardano and Midnight | Cardano holds team + 75% of rewards (liquidity, wallets, DEXes). Midnight holds 25% of rewards as a capped, schedule-locked pool. No bridge. |
+| Developer | 20% at launch, to Kyle as the developer | 2.4B DUSK to Kyle's key. Vest, lock or unlocked is a single config switch (T2). The draft uses vesting. |
+| Players | 80% as in-game rewards released slowly over years | 9.6B DUSK in a contract-enforced time-locked vault, released over 10 years on a decaying curve |
+| Chains | Cardano and Midnight | Cardano holds the developer 20% + 75% of rewards (liquidity, wallets, DEXes). Midnight holds 25% of rewards as a capped, schedule-locked pool. No bridge. |
 | Model | Like GODS in Gods Unchained | Earn from ranked wins (daily pool), spend on fusing, forging and cosmetics, with non-binding governance. Staking yield is **not** in the launch scope (T6). |
 
 **What's built:** Aiken contracts (one-shot mint and schedule vault) with 26
@@ -38,9 +38,9 @@ Nocturnals keeps the parts that build a daily habit:
   games a day counting and a 1.5× bonus on the first 3 wins. A rank-tier
   multiplier runs from Gloam 1.0× to Long Night 2.2×, using the ladder's own
   tier names.
-- A **fixed daily NOCT pool**, shared in proportion to Embers and capped at 0.5%
+- A **fixed daily DUSK pool**, shared in proportion to Embers and capped at 0.5%
   of the pool per account, so bots and whales can't drain a day.
-- **Sinks** that recycle: spending NOCT on a fuse, forge or cosmetic burns
+- **Sinks** that recycle: spending DUSK on a fuse, forge or cosmetic burns
   50% and returns 50% to a recycle pool for future seasons.
 
 We deliberately leave out:
@@ -51,12 +51,12 @@ We deliberately leave out:
 
 ## 3. Supply and emission
 
-12,000,000,000 NOCT × 10^6 decimals = 1.2 × 10^16 atomic units. That is well
+12,000,000,000 DUSK × 10^6 decimals = 1.2 × 10^16 atomic units. That is well
 inside the int64 limits of both Cardano asset quantities and Midnight's
 `Uint<64>` mint amount, and the config loader checks it.
 
 **Tradeoffs of 12B (for Kyle):** a large supply means a low unit price and
-human-friendly reward numbers (day 1 pays ~5.9M NOCT across all players).
+human-friendly reward numbers (day 1 pays ~5.9M DUSK across all players).
 Exchanges and players may read big-supply tokens as "meme coins," though, and
 per-token price headlines look tiny. Supply is one config value: changing it
 before genesis rescales everything, including the Aiken parity tests (run
@@ -82,21 +82,21 @@ gives a flat release instead. Inside each year the unlock is linear, so the
 daily pool is exactly what the vault unlocks that day. Across all 3,650 days
 the pools add up to precisely 9.6B, and the tests check this.
 
-**Team (20% = 2.4B), three options (T2):** `vest` is the draft: nothing for
+**Developer allocation (20% = 2.4B, to Kyle), three options (T2):** the `team` beneficiary key in the contracts is Kyle's own key, held by Kyle and never by this codebase. `vest` is the draft: nothing for
 12 months, then 25% at the cliff and linear to 48 months. `lock` releases
 everything at once after 12 months. `unlocked` pays it all at genesis. Vesting
-is the norm. It tells players the team is staying, and it reduces the "insiders
+is the norm. It tells players the developer is staying, and it reduces the "insiders
 dump on players" risk that regulators and communities watch for.
 
 ## 4. How the chains enforce it
 
 ### Cardano (Aiken, Plutus V3), `contracts/cardano/token/`
 
-- `noct_mint`: a **one-shot policy** parameterised by a seed UTxO, so the
+- `dusk_mint`: a **one-shot policy** parameterised by a seed UTxO, so the
   genesis can happen exactly once. In that transaction it requires the
   minted quantity to equal `total`, rewards + team to equal total, and the
   rewards share to go to the schedule vault with the exact schedule datum. If
-  the team is vested or locked, the team share must also go to the vault.
+  the developer share is vested or locked, it must also go to the vault.
   After genesis the policy is **burn-only**.
 - `schedule_vault`: tokens leave only if what stays behind is at least the
   still-locked amount, given by `total − unlocked_at(schedule, tx start time)`.
@@ -111,7 +111,7 @@ dump on players" risk that regulators and communities watch for.
   The new `Token contracts` workflow runs fmt, check and build, and fails if the
   committed `plutus.json` drifts.
 
-### Midnight (Compact), `contracts/midnight/noct-rewards.compact`
+### Midnight (Compact), `contracts/midnight/dusk-rewards.compact`
 
 An unshielded token minted by the contract itself (`mintUnshieldedToken`,
 colour = `tokenType(domain, contract)`), capped at the Midnight share
@@ -145,16 +145,16 @@ Cardano-only token.
    vault, and players claim with a proof, once. In this PR the mock chain
    enforces this. An Aiken claims validator is the next contract.
 
-## 5. Spending NOCT (sinks)
+## 5. Spending DUSK (sinks)
 
 These are proposed, and none are built in the game yet:
 - **Fusing:** combine duplicate cards into a foil or "Bloodmoon" quality
-  version. The cost is NOCT plus an off-chain, earn-only "Moonshard" resource,
+  version. The cost is DUSK plus an off-chain, earn-only "Moonshard" resource,
   like GODS + Flux. It is cosmetic only, with no stat changes (SPEC-1 §8).
 - **Forging:** turn earned off-chain cards into tradable Cardano NFTs, with a
-  NOCT fee.
+  DUSK fee.
 - **Cosmetics:** card backs, arenas and god skins.
-- **Marketplace fee discount** when fees are paid in NOCT.
+- **Marketplace fee discount** when fees are paid in DUSK.
 - **Tournament entry:** only after the legal review (prize events with paid
   entry can count as gambling or contests in many places).
 
@@ -162,7 +162,7 @@ These are proposed, and none are built in the game yet:
 
 Proposed: holders vote on **non-binding** signals, such as which retired card
 set returns or which cosmetic theme comes next. Rules and balance stay with
-the designers (Sol's design authority). Voting weight is NOCT locked for the
+the designers (Sol's design authority). Voting weight is DUSK locked for the
 vote with no yield. Binding on-chain governance and treasury votes are out of
 scope until the legal review.
 
@@ -180,9 +180,16 @@ scope until the legal review.
 
 ## 8. Decisions for Kyle
 
-- **T1 Name and ticker.** "NOCT" is a placeholder. Run a trademark and ticker
-  collision search before choosing.
-- **T2 Team 20%:** vest (draft), lock, or unlocked at launch.
+- **T1 Name: DUSK (Kyle, 16 Dec 2026).** Collision to resolve: **DUSK is
+  already the ticker of Dusk Network**, an established privacy-focused layer-1
+  token listed on major exchanges and data sites (CoinGecko, Binance,
+  KuCoin). Wallets, explorers and exchanges key on tickers, so a second
+  DUSK could cause confusion and trademark trouble, especially as both are
+  privacy-chain related. Options: keep the name with a distinct ticker
+  (e.g. "Nocturnals Dusk", ticker NDUSK or DUSKN), or get a trademark
+  opinion before mainnet. Also, "Dusk" is a ranked tier name in the Night
+  Ladder; consider renaming the tier so players don't confuse the two.
+- **T2 Developer 20% (Kyle):** vest (draft), lock, or unlocked at launch. A single person holding 20% unlocked at launch is the setup communities and regulators scrutinise most; vesting or a lock is the common answer.
 - **T3 Max supply:** confirm 12B, or pick another value. It is one config value.
 - **T4 Chains:** a split cap of 75% Cardano and 25% Midnight for rewards
   (draft), or a Cardano-only token with Midnight used for privacy features.
@@ -195,7 +202,7 @@ scope until the legal review.
 - **T8 Emission:** 10 years with 20% yearly decay (draft), or another length
   or curve.
 - **T9 Who signs releases:** custody for the rewards operator key and the
-  team key (hardware wallet, multisig, or KMS). Recommended: a 2-of-3
+  developer key (Kyle) (hardware wallet, multisig, or KMS). Recommended: a 2-of-3
   multisig before mainnet.
 - **T10 Any token sale.** None is designed. Selling tokens raises the
   securities analysis sharply.
@@ -210,7 +217,7 @@ first:
   release (joined by the CFTC) set out categories, with in-game items given as
   a collectible example. A token can still be part of an **investment
   contract** when the issuer promises managerial efforts that buyers rely on
-  for profit. A team allocation, liquidity provision, price talk or staking
+  for profit. A developer allocation, liquidity provision, price talk or staking
   yield all push toward that. Regulation Crypto Assets (proposed August 2026,
   not final) would add startup exemptions and a safe harbor. Its status must be
   checked at launch time.
@@ -220,7 +227,7 @@ first:
   qualifies.
 - **Gambling and contests:** paid random packs, paid tournament entry and
   prize pools.
-- **Tax:** reward income reporting for players, and the team allocation.
+- **Tax:** reward income reporting for players, and the developer allocation to Kyle.
 - **App stores:** Apple and Google rules on crypto rewards and NFT features in
   mobile apps (the Android build).
 - **Sanctions and KYC** for claims at scale, and the consumer-protection

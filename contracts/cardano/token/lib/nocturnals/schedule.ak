@@ -1,4 +1,4 @@
-//// Release schedules for locked NOCT. A schedule is a list of breakpoints
+//// Release schedules for locked DUSK. A schedule is a list of breakpoints
 //// (time in POSIX milliseconds, cumulative amount unlocked by then), sorted by
 //// time. Between breakpoints the unlocked amount grows linearly; before the
 //// first it is the first amount; after the last it is the last amount.

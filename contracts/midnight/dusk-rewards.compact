@@ -2,7 +2,7 @@
 // Compact toolchain for the target network (0.36.1 / language 0.28 for
 // ledger 9 as of Dec 2026) and test on Preview/Preprod before anything else.
 //
-// Midnight share of the NOCT player-rewards pool (docs/TOKEN.md).
+// Midnight share of the DUSK player-rewards pool (docs/TOKEN.md).
 // The contract mints its whole capped share into itself exactly once, then
 // pays out no faster than a step schedule that is fixed before minting:
 // step i unlocks a cumulative amount once block time reaches its timestamp.
@@ -17,7 +17,7 @@ export struct Step {
 }
 
 export sealed ledger operatorHash: Bytes<32>;
-export sealed ledger domain: Bytes<32>;     // token domain separator, e.g. pad(32, "nocturnals:NOCT")
+export sealed ledger domain: Bytes<32>;     // token domain separator, e.g. pad(32, "nocturnals:DUSK")
 export sealed ledger cap: Uint<64>;         // this chain's rewards share, atomic units
 export ledger steps: Map<Uint<32>, Step>;
 export ledger stepCount: Uint<32>;

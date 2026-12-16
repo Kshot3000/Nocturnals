@@ -12,11 +12,11 @@
   },
   "validators": [
     {
-      "title": "noct_mint.noct_mint.mint",
+      "title": "dusk_mint.dusk_mint.mint",
       "redeemer": {
         "title": "action",
         "schema": {
-          "$ref": "#/definitions/noct_mint~1MintAction"
+          "$ref": "#/definitions/dusk_mint~1MintAction"
         }
       },
       "parameters": [
@@ -85,7 +85,7 @@
       "hash": "50fadcbd22a96284ff9f7a3536fba6ba7cf0b6ab312d922bc22b315e"
     },
     {
-      "title": "noct_mint.noct_mint.else",
+      "title": "dusk_mint.dusk_mint.else",
       "redeemer": {
         "schema": {}
       },
@@ -231,7 +231,7 @@
         }
       ]
     },
-    "noct_mint/MintAction": {
+    "dusk_mint/MintAction": {
       "title": "MintAction",
       "anyOf": [
         {

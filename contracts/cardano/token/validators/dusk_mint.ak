@@ -1,4 +1,4 @@
-//// NOCT fungible token: one-shot genesis that mints the whole fixed supply
+//// DUSK fungible token: one-shot genesis that mints the whole fixed supply
 //// exactly once, splitting it between the rewards vault and the team, then
 //// burn-only forever. REVIEW CANDIDATE. Preprod only until audited.
 
@@ -21,7 +21,7 @@ pub type MintAction {
 /// Parameters are fixed at compile time, so the policy id commits to the
 /// supply, the split and both schedules. team_schedule = [] means the team
 /// share is unlocked at launch (Kyle's decision D-T2).
-validator noct_mint(
+validator dusk_mint(
   seed: OutputReference,
   asset_name: ByteArray,
   total: Int,
@@ -126,14 +126,14 @@ const team_schedule =
 fn vault_out(beneficiary: ByteArray, amount: Int, sched: List<Step>) -> Output {
   let d: Data = VaultDatum {
     policy_id: policy,
-    asset_name: "NOCT",
+    asset_name: "DUSK",
     beneficiary,
     total: amount,
     schedule: sched,
   }
   Output {
     address: address.from_script(vault_hash),
-    value: assets.from_asset(policy, "NOCT", amount),
+    value: assets.from_asset(policy, "DUSK", amount),
     datum: InlineDatum(d),
     reference_script: None,
   }
@@ -162,14 +162,14 @@ fn genesis_tx(
       []
     },
     outputs,
-    mint: assets.from_asset(policy, "NOCT", minted),
+    mint: assets.from_asset(policy, "DUSK", minted),
   }
 }
 
 fn run(tx: Transaction, sched: List<Step>, action: MintAction) -> Bool {
-  noct_mint.mint(
+  dusk_mint.mint(
     seed_ref,
-    "NOCT",
+    "DUSK",
     1000,
     vault_hash,
     800,

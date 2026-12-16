@@ -1,12 +1,12 @@
-# NOCT token contracts (Cardano, Aiken)
+# DUSK token contracts (Cardano, Aiken)
 
 Review candidates for the Nocturnals game token. **Preprod only** until audited
 and approved by Kyle. See `docs/TOKEN.md` for the design.
 
-- `validators/noct_mint.ak` – one-shot policy: mints the fixed supply exactly once
+- `validators/dusk_mint.ak` – one-shot policy: mints the fixed supply exactly once
   (rewards share into the schedule vault, team share vested or unlocked), then
   burn-only.
-- `validators/schedule_vault.ak` – releases locked NOCT no faster than the
+- `validators/schedule_vault.ak` – releases locked DUSK no faster than the
   schedule in its datum; beneficiary signature required; one vault input per tx.
 - `lib/nocturnals/schedule.ak` – piecewise-linear unlock curve, mirrored by
   `token/tokenomics.mjs`.

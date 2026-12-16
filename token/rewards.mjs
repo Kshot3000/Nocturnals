@@ -1,4 +1,4 @@
-// Turns ranked results into daily NOCT reward claims (GODS-style daily
+// Turns ranked results into daily DUSK reward claims (GODS-style daily
 // play-and-earn): wins earn Embers, each UTC day's pool is shared pro rata by
 // Embers, with a per-account cap. Off-chain and deterministic; the output is
 // a Merkle root a claims contract can pay against later. No wallets here.

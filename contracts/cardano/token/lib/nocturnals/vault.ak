@@ -1,4 +1,4 @@
-//// Shared types for the NOCT schedule vault.
+//// Shared types for the DUSK schedule vault.
 
 use aiken/crypto.{VerificationKeyHash}
 use cardano/assets.{AssetName, PolicyId}

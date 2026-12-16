@@ -23,7 +23,7 @@ assert.equal(s.rewards, 9_600_000_000n * 10n ** 6n);
 assert.equal(s.cardanoRewards + s.midnightRewards, s.rewards);
 assert.equal(s.midnightRewards, 2_400_000_000n * 10n ** 6n);
 assert.ok(s.total < 2n ** 63n);
-console.log('Supply: ' + toTokens(s.total, c) + ' NOCT; team ' + toTokens(s.team, c) + '; rewards ' + toTokens(s.rewards, c));
+console.log('Supply: ' + toTokens(s.total, c) + ' DUSK; team ' + toTokens(s.team, c) + '; rewards ' + toTokens(s.rewards, c));
 
 // Emission: 10 decaying years, exact sum, strictly decreasing.
 const years = yearlyEmission(c);
@@ -54,7 +54,7 @@ assert.equal(poolSum, s.rewards);
 assert.equal(dailyPool(c, launch, 3650), 0n);
 assert.ok(firstDay > lastDay);
 assert.equal(dailyPool(c, launch, 0, s.cardanoRewards) + dailyPool(c, launch, 0, s.midnightRewards) - firstDay <= 1n, true);
-console.log('Daily player pool: day 1 ' + toTokens(firstDay, c) + ' NOCT, final day ' + toTokens(lastDay, c) + ' NOCT; 3,650 days sum to the 80% exactly');
+console.log('Daily player pool: day 1 ' + toTokens(firstDay, c) + ' DUSK, final day ' + toTokens(lastDay, c) + ' DUSK; 3,650 days sum to the 80% exactly');
 
 // Team modes.
 const vest = teamSchedule(c, launch);
