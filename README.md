@@ -138,7 +138,7 @@ This is a local/LAN development preview, not a deployed public service.
 Set HOST explicitly for LAN testing. For internet deployment, use HTTPS,
 rate limiting, persistence, operational monitoring, accounts, and abuse
 controls; rooms currently live only in memory and expire after inactivity.
-The second player may replace up to three opening cards during the first
+The second player may replace any number of opening cards (SPEC-1 §2) during the first
 player's opening turn, until their own first turn begins. Experimental ranked matchmaking requires a guest profile. Secure account
 recovery and durable cross-device reconnect remain open. Static GitHub Pages and offline
 native clients cannot host the match API.
