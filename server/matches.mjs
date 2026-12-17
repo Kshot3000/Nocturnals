@@ -18,6 +18,10 @@ const offTurn=s=>s.phase==='duel'&&!!s.pending&&s.pending.seat!==s.active;
 const publicPlayerOf=d=>p=>({domain:p.domain,god:p.god,hp:p.hp,moon:p.moon,max:p.max,turn:p.turn,board:p.board.map((m,i)=>m?{...clone(m),atk:d.attackValue(d.s.players.indexOf(p),i)}:null),relics:clone(p.relics),keyUsed:p.keyUsed,nightmareUsed:p.nightmareUsed,attackLocked:p.attackLocked,handCount:p.hand.length,deckCount:p.deck.length,discardCount:p.discard.length});
 const publicPending=s=>s.pending?{seat:s.pending.seat,kind:s.pending.kind,card:s.pending.card,left:s.pending.left??null}:null;
 const watchCode=()=>randomBytes(16).toString('hex');
+// Server-side callers (tournaments) seat a profile they authenticated earlier
+// by its id. A Symbol key can never arrive in a JSON request body, so players
+// cannot use it to claim someone else's profile.
+export const asProfile=Symbol('nocturnals.profile');
 export class MatchRooms{
  constructor(cards,{ttlMs=3600000,limit=500,now=Date.now,turnMs=90000,mulliganMs=60000,profiles=null,ladder=null,patienceMs=30000}={}){this.ladder=ladder;this.patienceMs=patienceMs;this.cards=cards;this.rooms=new Map();this.queue=new Map();this.watchers=new Map();this.ttlMs=ttlMs;this.limit=limit;this.now=now;this.turnMs=turnMs;this.mulliganMs=mulliganMs;this.profiles=profiles;}
  // Per-seat quest statistics, folded in from the public event stream.
@@ -49,9 +53,9 @@ export class MatchRooms{
   }
   r.revision++;r.turnLeft=null;r.deadline=s.phase==='finished'?null:this.now()+this.turnMs;this.driveAI(r);this.record(r,r.missed[seat]>=2?'timeout':'combat');
  }
- seat(domain,deck,profileToken){if(!domains.includes(domain))fail('Unknown faction');if(deck!==undefined){try{validateDeck(this.cards,domain,deck);}catch{fail('Illegal deck');}}const profile=profileToken===undefined?null:this.profiles?.authenticate(profileToken);if(profileToken!==undefined&&!profile)fail('Profiles unavailable',503);return {domain,wins:0,deck:deck?clone(deck):undefined,token:token(),profile};}
+ seat(domain,deck,profileToken,trusted){if(!domains.includes(domain))fail('Unknown faction');if(deck!==undefined){try{validateDeck(this.cards,domain,deck);}catch{fail('Illegal deck');}}const profile=typeof trusted==='string'?trusted:profileToken===undefined?null:this.profiles?.authenticate(profileToken);if(profileToken!==undefined&&!profile)fail('Profiles unavailable',503);return {domain,wins:0,deck:deck?clone(deck):undefined,token:token(),profile};}
  // Rooms opened by players are never ranked; only the ranked queue sets it.
- create({domain,deck,profileToken}={},{ranked=false}={}){this.sweep();if(this.rooms.size>=this.limit)fail('Rooms full',503);const first=this.seat(domain,deck,profileToken);let id;do{id=code();}while(this.rooms.has(id));this.rooms.set(id,{id,seats:[first],revision:0,touched:this.now(), duel:null,draws:0,deadline:null,missed:[0,0],notice:null,ranked:ranked===true&&!!this.ladder});return {room:id,seat:0,token:first.token};}
+ create(opts={},{ranked=false}={}){const {domain,deck,profileToken}=opts;this.sweep();if(this.rooms.size>=this.limit)fail('Rooms full',503);const first=this.seat(domain,deck,profileToken,opts[asProfile]);let id;do{id=code();}while(this.rooms.has(id));this.rooms.set(id,{id,seats:[first],revision:0,touched:this.now(), duel:null,draws:0,deadline:null,missed:[0,0],notice:null,ranked:ranked===true&&!!this.ladder});return {room:id,seat:0,token:first.token};}
  // Casual and ranked queues are separate. Casual pairs the first waiting
  // player. Ranked needs a guest profile, never pairs a profile with itself and
  // waits for a fair opponent: the rank gap it accepts starts at one tier (3
@@ -164,7 +168,7 @@ export class MatchRooms{
   }
   r.revision++;
  }
- join(id,{domain,deck,profileToken}={}){const r=this.room(id);if(r.seats.length!==1)fail('Room full',409);const second=this.seat(domain,deck,profileToken);if(second.profile&&second.profile===r.seats[0].profile)fail('Cannot play your own profile',409);this.beginMatch(r,[r.seats[0],second]);return {room:id,seat:1,token:second.token};}
+ join(id,opts={}){const {domain,deck,profileToken}=opts;const r=this.room(id);if(r.seats.length!==1)fail('Room full',409);const second=this.seat(domain,deck,profileToken,opts[asProfile]);if(second.profile&&second.profile===r.seats[0].profile)fail('Cannot play your own profile',409);this.beginMatch(r,[r.seats[0],second]);return {room:id,seat:1,token:second.token};}
  auth(id,t){const r=this.room(id);const seat=r.seats.findIndex(s=>s.token===t);if(seat<0)fail('Unauthorized',401);r.touched=this.now();return {r,seat};}
  state(id,t){const {r,seat}=this.auth(id,t);if(!r.duel)return {room:id,seat,revision:r.revision,phase:'waiting',deadline:null,serverNow:this.now(),watched:!!r.watch};
  const d=r.duel,s=d.s,own=s.players[seat],active=s.active===seat;

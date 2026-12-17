@@ -48,6 +48,18 @@ read `seat` from the latest view.
 
 The public view never shows profile ids, entry tokens or seat tokens.
 
-Tournaments live in server memory, like rooms: a server restart ends any
-bracket in progress. Saving them is a later step.
+## Restarts
+
+Brackets are saved in the profiles database (table `tournaments`), so a server
+restart keeps every tournament: open sign-ups, decided matches, who is out, the
+champion and every commitment. Duels themselves live in server memory like
+every room, so a match that was still being played when the server stopped is
+**replayed from the start** in a new room with the same locked decks. Entrants
+find it with their unchanged entry token (`GET /api/tournaments/:id`); the old
+seat token stops working. Finished tournaments are kept until they expire (6
+hours after the final), then deleted from the database too.
+
+Only a hash of each entry token is stored, and entrants are stored by profile
+id. Guest credentials are used once at sign-up and never kept: the server seats
+tournament players by the profile id it checked then.
 Creating and joining use the same rate-limit bucket as creating rooms.
