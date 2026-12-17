@@ -9,6 +9,7 @@ import {FairMatchRooms} from './fair-matches.mjs';
 import {createAnchor} from '../fairplay/anchor.mjs';
 import {RateLimiter,limitsFor,clientKey} from './rate-limit.mjs';
 import {replayTimeline} from './replay-timeline.mjs';
+import {Tournaments} from './tournaments.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const cards=(await Promise.all(['first-night','awakening','witching-hour','long-procession','lantern-fair','before-dawn'].map(async set=>JSON.parse(await readFile(new URL('../data/'+set+'.json',import.meta.url)))))).flatMap(set=>set.cards);
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.webmanifest':'application/manifest+json','.md':'text/plain; charset=utf-8'};
@@ -16,7 +17,7 @@ const assets=new Set(['index.html','online.html','online.js','watch.html','watch
 // Provably fair rooms are an opt-in preview: NOCTURNALS_FAIR_PLAY=1, with
 // NOCTURNALS_ANCHOR=off|mock (chain modes are not wired yet).
 export function defaultRooms(profiles,ladder,env=process.env){return env.NOCTURNALS_FAIR_PLAY==='1'?new FairMatchRooms(cards,{profiles,ladder,anchor:createAnchor(env.NOCTURNALS_ANCHOR||'off')}):new MatchRooms(cards,{profiles,ladder});}
-export function createMatchServer({profiles=new GuestProfiles(),ladder=new NightLadder(profiles.db),rooms=defaultRooms(profiles,ladder),limiter=new RateLimiter(),trustProxy=false}={}){
+export function createMatchServer({profiles=new GuestProfiles(),ladder=new NightLadder(profiles.db),rooms=defaultRooms(profiles,ladder),tournaments=new Tournaments(rooms),limiter=new RateLimiter(),trustProxy=false}={}){
  const server=http.createServer(async(req,res)=>{
   const json=(status,value)=>{res.writeHead(status,{'content-type':'application/json','cache-control':'no-store','x-content-type-options':'nosniff'});res.end(JSON.stringify(value));};
   try{
@@ -39,6 +40,10 @@ export function createMatchServer({profiles=new GuestProfiles(),ladder=new Night
     if(path==='/api/queue'&&req.method==='POST')return json(201,rooms.enqueue(await body()));
     if(path==='/api/queue/status'&&req.method==='GET')return json(200,rooms.queueStatus(auth));
     if(path==='/api/queue/cancel'&&req.method==='POST')return json(200,rooms.cancelQueue(auth));
+    if(path==='/api/tournaments'&&req.method==='GET')return json(200,tournaments.list());
+    if(path==='/api/tournaments'&&req.method==='POST')return json(201,tournaments.create(await body()));
+    const cup=path.match(/^\/api\/tournaments\/([a-f0-9]{16})(?:\/(join|leave))?$/);
+    if(cup){const [,id,action]=cup;if(!action&&req.method==='GET')return json(200,tournaments.view(id,auth));if(action==='join'&&req.method==='POST')return json(201,tournaments.join(id,await body()));if(action==='leave'&&req.method==='POST')return json(200,tournaments.leave(id,auth));}
     if(req.method==='POST'&&path==='/api/practice')return json(201,rooms.practice(await body()));
     if(path==='/api/fair/ticket'&&req.method==='POST'&&rooms.issueTicket)return json(201,rooms.issueTicket());
     if(req.method==='POST'&&path==='/api/rooms')return json(201,rooms.create(await body()));
@@ -54,7 +59,7 @@ export function createMatchServer({profiles=new GuestProfiles(),ladder=new Night
    const bytes=await readFile(full);res.writeHead(200,{'content-type':mime[extname(full)],'x-content-type-options':'nosniff','cache-control':'no-cache'});res.end(req.method==='HEAD'?undefined:bytes);
   }catch(e){json(e.status|| (e.code==='ENOENT'?404:400),{error:e.status?e.message:'Request failed'});}
  });
- const timer=setInterval(()=>{rooms.sweep();limiter?.sweep();},1000);timer.unref();server.once('close',()=>{clearInterval(timer);profiles.close();});return server;
+ const timer=setInterval(()=>{rooms.sweep();tournaments.sweep();limiter?.sweep();},1000);timer.unref();server.once('close',()=>{clearInterval(timer);profiles.close();});return server;
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const port=Number(process.env.PORT||8080),host=process.env.HOST||'127.0.0.1';
