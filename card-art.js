@@ -3,7 +3,7 @@ const originals=Object.freeze({'FN-033':'design/gravepup.webp','FN-035':'design/
 const firstNightSheets = ['umbral', 'bloodmoon', 'gravebloom', 'abyssal', 'stormhowl', 'ironcrypt'];
 // Later-wave sheets (3x4, twelve cards each in ID order) that have been painted
 // and ingested. tools/ingest_art.py adds names here; see art-source/briefs/.
-const ILLUSTRATED_SHEETS=new Set([]);
+const ILLUSTRATED_SHEETS=new Set(['witching-hour-01','witching-hour-02']);
 const waveSlugs=Object.freeze({WH:'witching-hour',LP:'long-procession',LF:'lantern-fair',BD:'before-dawn'});
 export function waveSheet(id){
  const match=typeof id==='string'&&/^(WH|LP|LF|BD)-(\d{3})$/.exec(id);if(!match||match[2]==='000')return null;
@@ -121,7 +121,7 @@ export function cardFace(card,{attack=card.attack,health=card.health,cost=card.c
 // Played cards keep the recognizable card frame, with a compact live stat rail.
 export function unitFace(unit,{attack,health}={}){
  const card=unit.card||unit,face=el('span','nc-unit');face.setAttribute('aria-hidden','true');
- face.dataset.domain=slug(card.domain);face.dataset.rarity=slug(card.rarity);if(card.form)face.dataset.form=slug(card.form);
+ face.dataset.card=card.id;face.dataset.domain=slug(card.domain);face.dataset.rarity=slug(card.rarity);if(card.form)face.dataset.form=slug(card.form);
  if(unit.armour)face.classList.add('armoured');if(unit.stalk)face.classList.add('stalking');
  const art=el('span','nc-art');art.append(cardArtNode(card));if(!cardArt(card.id))art.classList.add('unpainted');
  const plate=el('span','nc-uname');plate.append(el('span','',card.name));

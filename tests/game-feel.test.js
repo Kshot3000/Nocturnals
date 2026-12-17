@@ -87,4 +87,15 @@ for(const seed of [1,7,42,99]){
   assert.deepEqual(hot.map(s=>s.text),['Ironcrypt’s turn','Both Nightcallers fall']);
   assert.equal(planFeel([{seq:1,type:'damage',seat:0,unit:2,amount:2}],{you:0,names:['a','b'],reduced:true})[0].wait,0);
 }
+// Match an actual Ascend intent to its seat and printed card. Generic card
+// changes (including copy reversion) must not masquerade as ascensions.
+{
+  const evolve={type:'evolve',seat:0,unit:12,card:'FN-002',name:'Stalkshade'};
+  const play={type:'play',kind:'ascend',seat:0,card:{id:'FN-002',name:'Stalkshade'}};
+  const timeline=planFeel([play,{...evolve,seat:1},evolve,evolve]);
+  assert.deepEqual(timeline.map(step=>step.ascends),[false,true,false]);
+  assert.equal(planFeel([play,{type:'endTurn',seat:0},evolve])[0].ascends,false);
+  assert.equal(planFeel([play,{...evolve,card:'FN-003'}])[0].ascends,false);
+  assert.equal(planFeel([play,evolve],{reduced:true})[0].wait,0);
+}
 console.log('Game-feel events, stepwise AI parity, online events and animation plan passed');
