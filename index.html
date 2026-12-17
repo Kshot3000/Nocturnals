@@ -9,7 +9,7 @@
 <meta property="og:description" content="The dark TCG on Midnight. Collect. Evolve. Corrupt. Duel.">
 <meta property="og:image" content="design/key-art.webp">
 <meta name="theme-color" content="#100b19"><link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=24">
 </head>
 <body>
 <div class="moon-glow" aria-hidden="true"></div>
@@ -96,6 +96,7 @@
     <div class="lunar-banner"><span id="moonPhase">Waxing Moon</span><span id="moonRule">First summon costs 1 less.</span><span>Round <strong id="roundLabel">1</strong></span></div>
     <div class="duel-rail duel-rail-enemy" id="enemyRail">
    <button id="enemyHero" class="caller enemy hud-god" data-hud="god">
+     <span class="hud-portrait" data-feel-portrait aria-hidden="true"></span>
      <span class="hud-god-copy"><small data-hud="identity"></small><strong data-hud="name" id="enemyName"></strong>
      <span class="hud-health"><strong data-hud="health" id="enemyHpLabel">30</strong> Health <i data-hud="healthBar" aria-hidden="true"></i></span></span>
    </button>
@@ -111,6 +112,7 @@
     <div class="relic-row player-relics" id="playerRelics" hidden></div>
     <div class="duel-rail duel-rail-player" id="playerRail">
    <div id="playerHero" class="caller player hud-god" data-hud="god">
+     <span class="hud-portrait" data-feel-portrait aria-hidden="true"></span>
      <span class="hud-god-copy"><small data-hud="identity"></small><strong data-hud="name" id="playerName"></strong>
      <span class="hud-health"><strong data-hud="health" id="playerHpLabel">30</strong> Health <i data-hud="healthBar" aria-hidden="true"></i></span></span>
    </div>

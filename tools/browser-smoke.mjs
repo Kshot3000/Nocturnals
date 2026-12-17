@@ -302,6 +302,44 @@ try {
     assert.equal(await hostPage.locator('#arena').getAttribute('data-player'), hostDomain.toLowerCase());
     await guestPage.getByRole('button', {name:'End turn', exact:true}).click();
     await hostPage.getByRole('button', {name:'End turn', exact:true}).waitFor();
+    if (hostDomain === 'Bloodmoon' && guestDomain === 'Umbral') {
+      await hostPage.emulateMedia({reducedMotion:'no-preference'});
+      for (const [page, selector] of [[hostPage,'#enemyHero'],[guestPage,'#ownHero']]) {
+        await page.evaluate(selector => {
+          const animate=Element.prototype.animate;
+          window.hitEffects={};
+          Element.prototype.animate=function(frames,options){
+            const portrait=document.querySelector(selector+' [data-feel-portrait]');
+            const target=portrait.getBoundingClientRect();
+            const x=target.left+target.width/2,y=target.top+target.height/2;
+            if(this.classList.contains('feel-lifted')&&frames[1]?.transform?.startsWith('translate(')){
+              const from=this.getBoundingClientRect();
+              const [dx,dy]=frames[1].transform.match(/translate\(([-.\d]+)px,([-.\d]+)px\)/).slice(1).map(Number);
+              window.hitEffects.lungeError=Math.hypot(dx-.72*(x-from.left-from.width/2),dy-.72*(y-from.top-from.height/2));
+            }
+            if(this===portrait&&frames.some(frame=>frame.transform?.includes('translateX')))window.hitEffects.portraitShake=true;
+            if(this.classList.contains('feel-number')&&this.textContent==='−2'){
+              window.hitEffects.damageError=Math.hypot(parseFloat(this.style.left)-x,parseFloat(this.style.top)-y);
+              window.hitEffects.numberMoves=frames.some(frame=>frame.transform);
+            }
+            return animate.call(this,frames,options);
+          };
+        },selector);
+      }
+      await hostPage.locator('#ownBoard .filled').first().click();
+      await hostPage.getByRole('button',{name:'Attack enemy god'}).click();
+      for (const [page,side,animated] of [[hostPage,'enemy',true],[guestPage,'player',false]]) {
+        await page.waitForFunction(()=>Number.isFinite(window.hitEffects.damageError));
+        assert.equal(await page.locator('#'+side+'Rail [data-hud=health]').textContent(),'28');
+        const hit=await page.evaluate(()=>window.hitEffects);
+        assert.ok(hit.damageError<10,'damage number misses the portrait: '+hit.damageError);
+        assert.equal(hit.numberMoves,animated);
+        assert.equal(Boolean(hit.portraitShake),animated);
+        if(animated) assert.ok(hit.lungeError<1,'attack lunge misses the portrait: '+hit.lungeError);
+        else assert.equal(hit.lungeError,undefined);
+      }
+      console.log('Rustpup attack: both seats show 28 Health and portrait-anchored impact, with still feedback in reduced motion.');
+    }
     await host.context.close();
     await guest.context.close();
     console.log(hostDomain + ' vs ' + guestDomain + ': separate guest sessions, turn handoff and reload recovery.');
