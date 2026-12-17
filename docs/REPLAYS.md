@@ -15,6 +15,10 @@ sharing and tournament checks (gap 5 in GU-GAP-ANALYSIS.md).
   A timeout is logged against the seat the duel was waiting on: the
   opponent while its off-turn choice (such as the answer to The Rent Is
   Due) is open, otherwise the active player. Replays check that seat.
+- Practice rooms (server AI in seat 1) log each AI move as {type:'ai',
+  seat:1, level, seed}: the AI's answer to an open choice, or the rest of its
+  turn played by ai.js with that seed. ai.js is part of the rules
+  fingerprint, since a change to it changes what those steps do.
 - replayDuel(cards, {seed, seats, log}) rebuilds the duel and checks that
   every logged action is still legal. It takes an optional per-step
   callback so a viewer can show each intermediate state.
