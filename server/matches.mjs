@@ -11,8 +11,14 @@ const clone=x=>structuredClone(x);
 // The duel is waiting on the opponent, not the active player, while an
 // off-turn choice (such as its answer to The Rent Is Due) is open.
 const offTurn=s=>s.phase==='duel'&&!!s.pending&&s.pending.seat!==s.active;
+// Never send the other hand or either deck order. Omit internal chronicle
+// because some card effects reveal private information there. Shared by the
+// seat view and the spectator view, so neither can show more than the other.
+const publicPlayerOf=d=>p=>({domain:p.domain,god:p.god,hp:p.hp,moon:p.moon,max:p.max,turn:p.turn,board:p.board.map((m,i)=>m?{...clone(m),atk:d.attackValue(d.s.players.indexOf(p),i)}:null),relics:clone(p.relics),keyUsed:p.keyUsed,nightmareUsed:p.nightmareUsed,attackLocked:p.attackLocked,handCount:p.hand.length,deckCount:p.deck.length,discardCount:p.discard.length});
+const publicPending=s=>s.pending?{seat:s.pending.seat,kind:s.pending.kind,card:s.pending.card,left:s.pending.left??null}:null;
+const watchCode=()=>randomBytes(16).toString('hex');
 export class MatchRooms{
- constructor(cards,{ttlMs=3600000,limit=500,now=Date.now,turnMs=90000,mulliganMs=60000,profiles=null,ladder=null,patienceMs=30000}={}){this.ladder=ladder;this.patienceMs=patienceMs;this.cards=cards;this.rooms=new Map();this.queue=new Map();this.ttlMs=ttlMs;this.limit=limit;this.now=now;this.turnMs=turnMs;this.mulliganMs=mulliganMs;this.profiles=profiles;}
+ constructor(cards,{ttlMs=3600000,limit=500,now=Date.now,turnMs=90000,mulliganMs=60000,profiles=null,ladder=null,patienceMs=30000}={}){this.ladder=ladder;this.patienceMs=patienceMs;this.cards=cards;this.rooms=new Map();this.queue=new Map();this.watchers=new Map();this.ttlMs=ttlMs;this.limit=limit;this.now=now;this.turnMs=turnMs;this.mulliganMs=mulliganMs;this.profiles=profiles;}
  // Per-seat quest statistics, folded in from the public event stream.
  tally(r){if(!r.duel)return;const fresh=r.duel.s.events.filter(e=>e.seq>r.seenSeq);if(!fresh.length)return;r.seenSeq=fresh.at(-1).seq;r.stats.forEach((st,seat)=>tally(st,fresh,seat));}
  record(r,reason='combat'){this.tally(r);if(r.duel?.s.phase==='finished'&&!r.recorded){r.resultReason??=reason;r.completedAt??=this.now();try{this.profiles?.record({id:r.matchId,seats:r.seats,winner:r.duel.s.winner,reason:r.resultReason,completed:r.completedAt});
@@ -25,7 +31,7 @@ export class MatchRooms{
  // first, so the save is attempted again before a rematch can replace the
  // duel) instead of being lost to one transient database error.
  if(r.duel?.s.phase==='finished'&&r.recorded&&r.replay&&!r.replaySaved){try{this.profiles?.saveReplay?.(this.replayRecord(r),r.completedAt);r.replaySaved=true;}catch(e){console.error('Replay persistence failed:',e.message);}}}
- sweep(){for(const [id,r] of this.rooms)if(this.now()-r.touched>this.ttlMs)this.rooms.delete(id);else{if(r.offer&&this.now()>=r.offer.expires){r.offer=null;r.revision++;}this.expireTurn(r);this.record(r);}for(const [id,q] of this.queue)if(this.now()-q.touched>120000)this.queue.delete(id);}
+ sweep(){for(const [id,r] of this.rooms)if(this.now()-r.touched>this.ttlMs){this.rooms.delete(id);if(r.watch)this.watchers.delete(r.watch);}else{if(r.offer&&this.now()>=r.offer.expires){r.offer=null;r.revision++;}this.expireTurn(r);this.record(r);}for(const [id,q] of this.queue)if(this.now()-q.touched>120000)this.queue.delete(id);}
  expireTurn(r){
   if(!r.duel||r.deadline===null||this.now()<r.deadline)return;
   const d=r.duel,s=d.s;if(s.phase==='finished'){r.deadline=null;return;}
@@ -120,13 +126,30 @@ export class MatchRooms{
  }
  join(id,{domain,deck,profileToken}={}){const r=this.room(id);if(r.seats.length!==1)fail('Room full',409);const second=this.seat(domain,deck,profileToken);if(second.profile&&second.profile===r.seats[0].profile)fail('Cannot play your own profile',409);this.beginMatch(r,[r.seats[0],second]);return {room:id,seat:1,token:second.token};}
  auth(id,t){const r=this.room(id);const seat=r.seats.findIndex(s=>s.token===t);if(seat<0)fail('Unauthorized',401);r.touched=this.now();return {r,seat};}
- state(id,t){const {r,seat}=this.auth(id,t);if(!r.duel)return {room:id,seat,revision:r.revision,phase:'waiting',deadline:null,serverNow:this.now()};
+ state(id,t){const {r,seat}=this.auth(id,t);if(!r.duel)return {room:id,seat,revision:r.revision,phase:'waiting',deadline:null,serverNow:this.now(),watched:!!r.watch};
  const d=r.duel,s=d.s,own=s.players[seat],active=s.active===seat;
- // Never send the other hand or either deck order. Omit internal chronicle
- // because some card effects reveal private information there.
- const publicPlayer=p=>({domain:p.domain,god:p.god,hp:p.hp,moon:p.moon,max:p.max,turn:p.turn,board:p.board.map((m,i)=>m?{...clone(m),atk:d.attackValue(s.players.indexOf(p),i)}:null),relics:clone(p.relics),keyUsed:p.keyUsed,nightmareUsed:p.nightmareUsed,attackLocked:p.attackLocked,handCount:p.hand.length,deckCount:p.deck.length,discardCount:p.discard.length});
+ const publicPlayer=publicPlayerOf(d);
  const actions=active&&s.phase!=='finished'?{plays:own.hand.map((_,i)=>d.options(i)),attacks:own.board.map((_,i)=>d.targets(i)),rites:d.riteOptions(),riteCost:d.riteCost(),relicUses:d.relicActions(),offerings:d.offeringOptions(),shard:s.phase==='duel'&&!s.pending&&own.shard,end:s.phase==='duel'&&!s.pending}:null;
- return {series:{you:r.seats[seat].wins,opponent:r.seats[1-seat].wins,draws:r.draws},offer:r.offer&&{...r.offer},room:id,seat,revision:r.revision,phase:s.phase,active:s.active,winner:s.winner,round:s.round,moonPhase:s.moonPhase,players:s.players.map(publicPlayer),hand:clone(own.hand),canMulligan:seat===1&&s.phase==='duel'&&!s.mulled[1]&&own.turn===0,peek:clone(own.peek??null),seen:clone(own.seen??null),pending:s.pending?{seat:s.pending.seat,kind:s.pending.kind,card:s.pending.card,left:s.pending.left??null}:null,choices:s.pending?.seat===seat?d.pendingOptions():[],actions,deadline:r.deadline,serverNow:this.now(),missed:clone(r.missed),notice:r.notice,events:clone(s.events.slice(-60)),ranked:!!r.ranked,ladder:(r.seats[seat].profile&&r.ladder?.[r.seats[seat].profile])||null};
+ return {series:{you:r.seats[seat].wins,opponent:r.seats[1-seat].wins,draws:r.draws},offer:r.offer&&{...r.offer},room:id,seat,revision:r.revision,phase:s.phase,active:s.active,winner:s.winner,round:s.round,moonPhase:s.moonPhase,players:s.players.map(publicPlayer),hand:clone(own.hand),canMulligan:seat===1&&s.phase==='duel'&&!s.mulled[1]&&own.turn===0,peek:clone(own.peek??null),seen:clone(own.seen??null),pending:publicPending(s),choices:s.pending?.seat===seat?d.pendingOptions():[],actions,deadline:r.deadline,serverNow:this.now(),missed:clone(r.missed),notice:r.notice,events:clone(s.events.slice(-60)),ranked:!!r.ranked,watched:!!r.watch,ladder:(r.seats[seat].profile&&r.ladder?.[r.seats[seat].profile])||null};
+ }
+ // Live spectating. A seated player opens a watch link for the room; anyone
+ // holding it gets the spectator view, which is the public part of the seat
+ // view: no hand, peek, seen cards, choices, actions or ladder, never a seat
+ // token, the room code or the seed. Either player may open or close it, and
+ // it carries over to rematches in the same room. Opening or closing it
+ // doesn't bump the revision (no one's pending action goes stale); the seat
+ // view says watched:true while a link is open. Watching never keeps a room
+ // alive; the link dies with the room.
+ openWatch(id,t){const {r}=this.auth(id,t);if(!r.watch){let w;do{w=watchCode();}while(this.watchers.has(w));r.watch=w;this.watchers.set(w,id);}return {watch:r.watch,path:'/api/watch/'+r.watch};}
+ closeWatch(id,t){const {r}=this.auth(id,t);if(!r.watch)return {revoked:false};this.watchers.delete(r.watch);r.watch=null;return {revoked:true};}
+ spectate(w){
+  this.sweep();
+  const id=typeof w==='string'&&/^[a-f0-9]{32}$/.test(w)?this.watchers.get(w):undefined,r=id&&this.rooms.get(id);
+  if(!r||r.watch!==w)fail('Watch link unavailable',404);
+  const base={spectating:true,revision:r.revision,serverNow:this.now()};
+  if(!r.duel)return {...base,phase:'waiting',deadline:null};
+  const d=r.duel,s=d.s;
+  return {...base,series:{wins:r.seats.map(x=>x.wins),draws:r.draws},rematchOffered:!!r.offer,phase:s.phase,active:s.active,winner:s.winner,round:s.round,moonPhase:s.moonPhase,players:s.players.map(publicPlayerOf(d)),pending:publicPending(s),deadline:r.deadline,missed:clone(r.missed),notice:r.notice,events:clone(s.events.slice(-60)),ranked:!!r.ranked};
  }
  replayRecord(r){this.replayVersion??=replayVersion(this.cards);return clone({version:this.replayVersion,matchId:r.matchId,seed:r.replay.seed,seats:r.replay.seats,log:r.replay.log,winner:r.duel.s.winner,reason:r.resultReason??null,ranked:!!r.ranked});}
  // Both seats can fetch the exact replay once the duel is over (the seed is
