@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {MatchRooms} from '../server/matches.mjs';
 import {GuestProfiles} from '../server/profiles.mjs';
-import {REPLAY_FORMAT} from '../server/replay.mjs';
+import {REPLAY_FORMAT,newDuel,applyStep} from '../server/replay.mjs';
 import {replayTimeline,TIMELINE_STEP_LIMIT} from '../server/replay-timeline.mjs';
 import {createMatchServer} from '../server/multiplayer.mjs';
 import {domains} from '../engine.js';
@@ -60,6 +60,22 @@ for(const [k,[a,b]] of domains.flatMap(x=>domains.map(y=>[x,y])).entries()){
   const seqs=t.frames.flatMap(f=>f.events.map(e=>e.seq));
   assert.deepEqual(seqs,Array.from({length:live.eventSeq},(_x,i)=>i+1),'events covered once each');
   assert.ok(t.frames.at(-1).events.some(e=>e.type==='result'),'result event on the last frame');
+  // Every frame matches an independent rebuild: units carry the id the
+  // events reference and the effective attack (auras are not in raw atk),
+  // plus relics and discard counts, so a viewer never invents board state.
+  const d=newDuel(cards,rec.seed,rec.seats);
+  const checkFrame=fi=>{const f=t.frames[fi];d.s.players.forEach((p,seat)=>{
+    assert.equal(f.state.players[seat].discard,p.discard.length,'discard count');
+    assert.deepEqual(f.state.players[seat].relics.map(r=>r.card),p.relics.map(r=>r.card.id),'relics match');
+    p.board.forEach((m,slot)=>{const u=f.state.players[seat].board[slot];
+      if(!m)return assert.equal(u,null);
+      assert.equal(u.id,m.id,'unit id');assert.equal(u.attack,d.attackValue(seat,slot),'effective attack');
+      assert.equal(u.hp,m.hp);assert.equal(u.stalk,!!m.stalk);assert.equal(u.armour,m.armour||0);});
+  });};
+  checkFrame(0);rec.log.forEach((step,i)=>{applyStep(d,step);checkFrame(i+1);});
+  // An event naming a unit resolves in the frame before or after its step.
+  t.frames.forEach((f,i)=>{const ids=new Set([t.frames[i-1],f].filter(Boolean).flatMap(x=>x.state.players.flatMap(p=>p.board.filter(Boolean).map(u=>u.id))));
+    f.events.forEach(e=>{if(e.unit!=null)assert.ok(ids.has(e.unit),'event unit '+e.unit+' resolves at frame '+i);});});
   // No hand or deck card lists in any frame.
   const json=JSON.stringify(t.frames.map(f=>f.state));
   assert.equal(/"hand":\[|"deck":\[/.test(json),false,'hidden zones are counts only');

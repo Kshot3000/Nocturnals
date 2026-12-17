@@ -61,7 +61,9 @@ frames a viewer can step through without running the engine in the browser
   and holds that step, the public events it caused (damage, heals, deaths,
   turns, the result; each event appears in exactly one frame), and a board
   snapshot: phase, active seat, round, and per player god HP, Moonlight,
-  hand and deck sizes, and the units on the board.
+  hand, deck and discard sizes, relics, and the units on the board (each
+  with the id the events reference and its effective attack, auras
+  included, as the live board showed it).
 - Hands and decks are counts only in frames. The full record with both deck
   lists stays at GET /api/replays/:matchId.
 - compatibility is the replayCompatibility verdict. A record from a newer
