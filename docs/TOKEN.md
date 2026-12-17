@@ -10,9 +10,11 @@ only — 12B max, 2.4B developer, 9.6B player rewards over 10 years — see
 [MIDNIGHT-ONLY](MIDNIGHT-ONLY.md). The 50/50 Cardano/Midnight split this
 document originally designed is superseded. The code has not caught up yet:
 `token/config.json`, the tokenomics/mock chain and the Aiken contracts still
-model the old split, and the Compact contract is still the old Midnight-share
-review candidate. Sections below that describe that code describe what
-exists, not current direction; the contract migration is issue #62 slice 2.
+model the old split. The Compact contract migration (issue #62 slice 2)
+lands the full one-asset design as a review candidate: one-time capped
+genesis, 2.4B developer allocation, 9.6B schedule-locked rewards, claims and
+the 50/50 burn/recycle sink (§4). Sections below that describe the old-split
+code describe what exists, not current direction.
 
 ## 1. Summary
 
@@ -26,9 +28,12 @@ exists, not current direction; the contract migration is issue #62 slice 2.
 
 **What's built:** Aiken contracts (one-shot mint and schedule vault) with 27
 on-chain unit tests, including tests generated from the real 12B config. There
-is also a Midnight Compact contract draft and a JS tokenomics engine (supply,
-emission, daily pools, ranked-win rewards, Merkle claims). A mock chain
-enforces the same rules end to end, and `tests/token.test.js` covers it.
+is also the Midnight Compact one-asset contract (issue #62 slice 2, review
+candidate: one-time capped genesis, developer allocation, schedule-locked
+rewards, claims, sink — §4), a JS tokenomics engine (supply, emission, daily
+pools, ranked-win rewards, Merkle claims), a simulator of the Compact
+contract (`token/midnight-dusk.mjs`, `tests/dusk-one-asset.test.js`) and a
+mock chain that enforces the same rules end to end (`tests/token.test.js`).
 
 ## 2. What we take from GODS (and what we don't)
 
@@ -140,23 +145,35 @@ hardest, so expect questions about it.
 
 ### Midnight (Compact), `contracts/midnight/dusk-rewards.compact`
 
-An unshielded token minted by the contract itself (`mintUnshieldedToken`,
-colour = `tokenType(domain, contract)`), capped at the Midnight share
-(4.8B, half of player rewards). The operator appends monthly steps (122 for 10 years), seals the
-schedule (the last step must equal the cap), mints once, and then releases
-only up to the step whose time has passed (`blockTimeGte`). It is a review
-candidate. It compiles cleanly with toolchain 0.36.1 (4 circuits, proving
-keys generated; verified on Kyle's local build machine on 16 Dec 2026). The
-next step is simulator tests and a Preview/Preprod deployment. Payouts are unshielded
-(public) in this draft. A shielded variant would make player rewards private
-(T5).
+The full one-asset design (issue #62 slice 2, review candidate). A one-time
+capped genesis mints the whole 12B supply (`mintUnshieldedToken`, colour =
+`tokenType(domain, contract)`), pays the 2.4B developer share to the
+developer address sealed at construction in that same transaction (T2: the
+share cannot be redirected), and keeps the 9.6B rewards pool under a sealed
+step schedule (monthly steps — 122 for 10 years — the last step must equal
+the pool). The operator then releases only up to the step whose time has
+passed (`blockTimeGte`), bounded by cumulative unlocked amounts, and a sink
+circuit receives spent DUSK with the decided 50/50 burn/recycle split
+(config `sinks` 5000/5000): the recycle half stays in the contract for
+future seasons, the burn half is counted. It compiles cleanly with toolchain
+0.36.1 (5 circuits, proving keys generated). `token/midnight-dusk.mjs`
+simulates the contract's rules and `tests/dusk-one-asset.test.js` covers
+supply/genesis/schedule/claims/sinks and checks the contract's locked
+literals against the config on every suite run (the Compact analogue of the
+Aiken parity tests). Flagged, not decided here: stdlib 0.36.1 has no
+unshielded-burn primitive, so the contract parks the burn half in its balance
+instead of destroying it; recycle-pool redeployment and the in-game spending
+surfaces are undecided; deployment stays on Kyle's word. Payouts are
+unshielded (public) per T5; a shielded variant would make player rewards
+private (T5).
 
-**Why split supply instead of bridging:** a custom Midnight token can't move
-to Cardano without a bridge, and DUAL-CHAIN.md already rules out "mirrored
-duplicates, no bridge promise". Two fixed caps that add up to the published
-total keep the supply auditable on both chains. The cost is two separate
-assets with the same brand, which T4 asks Kyle to accept or replace with a
-Cardano-only token.
+**Why split supply instead of bridging (superseded 17 Dec 2026):** a custom
+Midnight token can't move to Cardano without a bridge, and DUAL-CHAIN.md
+already rules out "mirrored duplicates, no bridge promise". Two fixed caps
+that add up to the published total keep the supply auditable on both chains.
+The cost is two separate assets with the same brand, which T4 asks Kyle to
+accept or replace with a Cardano-only token. Kyle replaced the split with
+Midnight-only on 17 Dec 2026 (issue #62); the paragraph is kept as history.
 
 ### Off-chain rewards service, `token/rewards.mjs`
 
