@@ -145,7 +145,7 @@ export class MatchRooms{
  const d=r.duel;if(d.s.phase==='finished')fail('Match finished',409);if(type==='surrender'){r.replay?.log.push({type:'surrender',seat});d.s.winner=1-seat;d.s.phase='finished';r.deadline=null;r.notice=d.s.players[seat].domain+' surrendered.';this.record(r,'surrender');r.revision++;return this.state(id,t);}if(d.s.active!==seat&&!(type==='choose'&&d.s.pending?.seat===seat)&&!(type==='mulligan'&&seat===1))fail('Not your turn',409);
  const integer=n=>Number.isSafeInteger(n),wasOffTurn=offTurn(d.s);let ok=false;
  switch(type){
- case 'start':if(Array.isArray(mulligan)&&mulligan.length<=3&&mulligan.every(i=>integer(i)&&i>=0&&i<d.s.players[seat].hand.length))ok=d.start(mulligan);break;
+ case 'start':if(Array.isArray(mulligan)&&mulligan.length<=d.s.players[seat].hand.length&&mulligan.every(i=>integer(i)&&i>=0&&i<d.s.players[seat].hand.length))ok=d.start(mulligan);break;
  case 'play':if(integer(hand)&&integer(choice)&&hand>=0&&choice>=0)ok=d.play(hand,choice);break;
  case 'attack':if(integer(slot)&&integer(target)&&slot>=0&&slot<5&&target>=-1&&target<5)ok=d.attack(slot,target);break;
  case 'rite':if(integer(choice)&&choice>=0)ok=d.rite(choice);break;
@@ -153,7 +153,7 @@ export class MatchRooms{
  case 'relic':if(integer(choice)&&choice>=0)ok=d.useRelic(choice);break;
  case 'offer':if(integer(slot)&&slot>=0&&slot<5)ok=d.offer(slot);break;
  case 'shard':ok=d.shard();break;
- case 'mulligan':if(seat===1&&Array.isArray(mulligan)&&mulligan.length<=3&&mulligan.every(i=>integer(i)&&i>=0&&i<d.s.players[seat].hand.length))ok=d.mulligan(mulligan);break;
+ case 'mulligan':if(seat===1&&Array.isArray(mulligan)&&mulligan.length<=d.s.players[seat].hand.length&&mulligan.every(i=>integer(i)&&i>=0&&i<d.s.players[seat].hand.length))ok=d.mulligan(mulligan);break;
  case 'end':ok=d.end();break;
  default:fail('Unknown action');
  }if(!ok)fail('Illegal action',409);r.replay?.log.push({seat,type,...{start:{mulligan:Array.isArray(mulligan)?[...mulligan]:[]},mulligan:{mulligan:Array.isArray(mulligan)?[...mulligan]:[]},play:{hand,choice},attack:{slot,target},rite:{choice},choose:{choice},relic:{choice},offer:{slot}}[type]});if(type==='end')r.missed[seat]=0;
