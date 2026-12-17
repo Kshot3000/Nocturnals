@@ -271,6 +271,7 @@ try {
     if(domain==='Umbral'){
       await page.setViewportSize({width:744,height:740});
       await assertPaintedArena(page,'#table',false,domain);
+      await assertOpenLanes(page.locator('#table .painted-playfield'));
     }
     await page.setViewportSize({width:390,height:844});
     await page.emulateMedia({reducedMotion:'reduce'});
@@ -291,6 +292,17 @@ try {
       });
     }));
     assert.ok(clear,'god manifestations overlap card slots');
+    const portraits=await board.locator('.stage-god-art').evaluateAll(arts=>arts.map(a=>{
+      const css=getComputedStyle(a),box=a.getBoundingClientRect();
+      return [css.opacity,css.maskImage,box.width];
+    }));
+    assert.equal(portraits.length,2);
+    for(const [opacity,mask,width] of portraits){
+      assert.equal(opacity,'1','the inactive god remains fully legible');
+      assert.equal(mask,'none','a fade mask must not hide the portrait');
+      assert.ok(width>=56,'god portrait too small: '+width);
+    }
+
   }
 
   // Use a real divine power in the rule engine. The stage manifestation reacts,
@@ -317,6 +329,7 @@ try {
     const player=board.locator('.stage-god-player');
     assert.equal(await player.getAttribute('data-portrait'),'stormhowl');
     assert.equal(await player.getAttribute('data-active'),'true');
+    assert.equal(await player.locator('.stage-god-name').textContent(),'Ilsa Stormhowl');
     assert.equal(await board.locator('.stage-god-enemy').getAttribute('data-portrait'),'abyssal');
     assert.equal(await player.locator('.stage-god-art').evaluate(el=>getComputedStyle(el).animationName),reduced?'none':'noct-manifest');
     assert.equal(await player.evaluate(el=>getComputedStyle(el).pointerEvents),'none');

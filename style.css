@@ -642,32 +642,37 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  .duel-hud-table .hud-hand .hand-card:focus-visible,.duel-hud-table .hud-hand .hand-card.chosen{transform:none}
 }
 
-/* Liminal projections belong to the board, not the attackable HUD portrait. */
+/* Lit shrines make the gods readable without drawing over the card lanes. */
 .stage-god{
   pointer-events:none;position:absolute;z-index:0;display:grid;place-items:center;
   width:min(12%,142px);aspect-ratio:1;isolation:isolate;
-  --god-aura:color-mix(in srgb,var(--portrait-accent) 70%,#d5c4fa);
+  --god-aura:color-mix(in srgb,var(--portrait-accent) 72%,#f6ddb8);
+  --shrine-rim:color-mix(in srgb,var(--portrait-accent) 58%,#d8b677);
 }
 .stage-god-enemy{top:8%;left:0}
 .stage-god-player{right:0;bottom:8%}
-.stage-god-art,.stage-god-sigil,.stage-god-cast{
-  position:absolute;inset:0;border-radius:50%;
+.stage-god-art,.stage-god-sigil,.stage-god-cast{position:absolute;border-radius:50%}
+.stage-god-sigil{
+  inset:0 0 3%;border:1px solid var(--shrine-rim);
+  background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--god-aura) 24%,#101020),#0e0a14 74%);
+  box-shadow:0 3px 10px #000e,inset 0 0 0 3px #100b13,inset 0 0 0 4px var(--shrine-rim);
 }
 .stage-god-art{
-  inset:9%;border:0;box-shadow:none;
-  mask-image:radial-gradient(ellipse at 50% 43%,#000 24%,#000d 46%,transparent 68%);
-  opacity:.66;
+  inset:7% 7% 10%;border:1px solid color-mix(in srgb,var(--god-aura) 64%,#f7dfaa);
+  box-shadow:inset 0 0 14px #0007,0 0 4px #000;
+  filter:brightness(1.13) contrast(1.04);opacity:1;
 }
-.stage-god-sigil{
-  background:radial-gradient(circle,transparent 44%,var(--god-aura) 46%,transparent 48% 53%,var(--god-aura) 54%,transparent 56%);
-  opacity:.29;transform:scaleY(.88);
+.stage-god-name{
+  position:absolute;bottom:-2px;max-width:calc(100% + 15px);width:max-content;
+  padding:3px 6px;border:1px solid var(--shrine-rim);border-radius:5px;
+  background:#100b15;color:#fff1cc;text-align:center;font:700 clamp(.59rem,1vw,.82rem)/1.05 Georgia,serif;
+  text-shadow:0 1px #000;overflow-wrap:normal;
 }
-.stage-god[data-active=true] .stage-god-art{opacity:.91}
-.stage-god[data-active=true] .stage-god-sigil{opacity:.54}
-.stage-god-cast{
-  background:radial-gradient(circle,transparent 42%,var(--god-aura) 56%,transparent 73%);
-  opacity:0;
+.stage-god[data-active=true] .stage-god-sigil{
+  box-shadow:0 0 15px color-mix(in srgb,var(--god-aura) 65%,transparent),inset 0 0 0 3px #100b13,inset 0 0 0 4px #f1d69f;
 }
+.stage-god[data-active=true] .stage-god-name{border-color:#f1d69f}
+.stage-god-cast{inset:0;background:radial-gradient(circle,transparent 47%,var(--god-aura) 58%,transparent 72%);opacity:0}
 .duel-hud-table .painted-playfield .frontline{position:relative;z-index:1}
 :where(#arena):not(:is([data-player=gravebloom],[data-player=bloodmoon],[data-player=abyssal],[data-player=umbral])) .painted-playfield{
   padding:27px 0 23px;
@@ -676,14 +681,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .stage-god[data-active=true] .stage-god-art{animation:noct-manifest 5.4s ease-in-out infinite alternate}
 }
 @keyframes noct-manifest{
-  from{opacity:.70;transform:translateY(1px) scale(.99)}
-  to{opacity:.96;transform:translateY(-5px) scale(1.03)}
+  from{transform:translateY(0)}
+  to{transform:translateY(-3px) scale(1.025)}
 }
-@media(max-width:640px){
-  .duel-hud-table.table .painted-playfield{padding-top:57px;padding-bottom:57px}
-  .stage-god{width:53px}
-  .stage-god-enemy{top:0;left:6%}
-  .stage-god-player{bottom:0;right:6%}
+@media(max-width:830px){
+  .duel-hud-table.table .painted-playfield{padding-top:76px;padding-bottom:76px}
+  .stage-god{width:67px}
+  .stage-god-enemy{top:4px;left:6%}
+  .stage-god-player{bottom:4px;right:6%}
+  .stage-god-name{font-size:.62rem;padding:2px 4px}
 }
 
 /* Keep the full rule paragraph readable even when card-face type is small. */
