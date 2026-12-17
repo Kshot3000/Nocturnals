@@ -149,7 +149,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 [data-portrait=abyssal]{--portrait-x:0%;--portrait-y:100%;--portrait-accent:#7bd8dc}
 [data-portrait=stormhowl]{--portrait-x:50%;--portrait-y:100%;--portrait-accent:#b0bdfc}
 [data-portrait=ironcrypt]{--portrait-x:100%;--portrait-y:100%;--portrait-accent:#d7b894}
-.god-portrait,.caller[data-portrait]::before{background-image:url('design/nightcallers.webp');background-size:300% 200%;background-position:var(--portrait-x) var(--portrait-y);background-color:#18121f;border:1px solid var(--portrait-accent);box-shadow:0 0 22px color-mix(in srgb,var(--portrait-accent) 25%,transparent)}
+.god-portrait,.hud-portrait,.caller[data-portrait]::before{background-image:url('design/nightcallers.webp');background-size:300% 200%;background-position:var(--portrait-x) var(--portrait-y);background-color:#18121f;border:1px solid var(--portrait-accent);box-shadow:0 0 22px color-mix(in srgb,var(--portrait-accent) 25%,transparent)}
 .god-portrait{aspect-ratio:1;width:100%;max-width:240px;margin:12px auto 18px;border-radius:12px;display:block}
 .caller[data-portrait]{position:relative;min-height:76px;padding:10px 10px 10px 80px;align-content:center;text-align:left;display:grid}
 .caller[data-portrait]::before{content:'';width:60px;height:60px;border-radius:50%;position:absolute;top:50%;left:8px;transform:translateY(-50%)}
@@ -572,19 +572,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;text-align:left;
   grid-column:1;grid-row:1;width:100%;min-width:0;align-items:center;align-content:center;padding:0;
 }
-.duel-hud-table .duel-rail .hud-god[data-portrait]::before{
+.duel-hud-table .duel-rail .hud-god[data-portrait]::before{display:none}
+.duel-hud-table .duel-rail .hud-god .hud-portrait{
   width:66px;height:66px;border-radius:9px;border:1px solid var(--portrait-accent);
   box-shadow:inset 0 0 0 2px #0007,0 2px 7px #000b;animation:none;display:block;
 }
-.duel-hud-table .duel-rail .hud-god[data-active=true]::before{
+.duel-hud-table .duel-rail .hud-god[data-active=true] .hud-portrait{
   box-shadow:0 0 0 2px #dabb75,0 0 16px color-mix(in srgb,var(--portrait-accent) 60%,transparent);
 }
-.duel-hud-table .duel-rail .hud-god>span:not(.hp){max-width:none;color:inherit;background:none;padding:0;text-align:left}
+.duel-hud-table .duel-rail .hud-god>.hud-god-copy{max-width:none;color:inherit;background:none;padding:0;text-align:left}
 .duel-hud-table .hud-god-copy{display:grid;gap:2px;align-content:center;min-width:0}
 .hud-god-copy>small{color:var(--portrait-accent);font-weight:650;font-size:.67rem;letter-spacing:.08em;text-transform:uppercase}
 .hud-god-copy>strong{color:#fff2d7;font:700 clamp(.82rem,1.6vw,1.25rem)/1.08 Georgia,serif;overflow-wrap:anywhere}
 .duel-hud-table button.hud-god[data-portrait]:not(:disabled){cursor:crosshair;color:#ffe6ec}
-.duel-hud-table button.hud-god[data-portrait]:not(:disabled)::before{outline:2px dashed #ff9bb0;outline-offset:2px}
+.duel-hud-table button.hud-god[data-portrait]:not(:disabled) .hud-portrait{outline:2px dashed #ff9bb0;outline-offset:2px}
 .duel-hud-table button.hud-god[data-portrait]:not(:disabled):focus-visible{outline:2px solid #ffe4a8;outline-offset:3px;border-radius:8px}
 .hud-health{display:flex;align-items:center;gap:5px;color:#ffd4d2;font-size:.68rem}
 .hud-health>strong{font:700 1.17rem/1 Georgia,serif;color:#fff0e9}
@@ -620,7 +621,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media (max-width:540px){
  .duel-hud-table .duel-rail{grid-template-columns:minmax(0,1fr) 106px;padding:4px 5px;gap:5px}
  .duel-hud-table .duel-rail .hud-god[data-portrait]{gap:5px}
- .duel-hud-table .duel-rail .hud-god[data-portrait]::before{width:42px;height:50px}
+ .duel-hud-table .duel-rail .hud-god .hud-portrait{width:42px;height:50px}
  .hud-zones,.hud-god-copy>small{font-size:.59rem}
  .duel-hud-table .hand.hud-hand{justify-content:flex-start}
 }

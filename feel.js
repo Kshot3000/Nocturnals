@@ -4,7 +4,8 @@
 //
 // Board elements opt in with data attributes the clients set when they
 // render: units carry data-seat and data-unit (the unit's serial id), and
-// each Nightcaller carries data-hero (its seat). Clients call capture()
+// each Nightcaller carries data-hero (its seat) with an optional portrait
+// anchor. Clients call capture()
 // before an action, render the new state, then play() the new events, so a
 // monster that died can still be drawn as a fading ghost where it stood.
 
@@ -83,7 +84,8 @@ export function createFeel({root = globalThis.document, storage = null} = {}) {
   const reduced = () => !!win.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const unitEl = (seat, unit) => root.querySelector('[data-seat="' + seat + '"][data-unit="' + unit + '"]');
-  const heroEl = seat => root.querySelector('[data-hero="' + seat + '"]');
+  const portraitOf = el => el?.querySelector('[data-feel-portrait]') ?? el;
+  const heroEl = seat => portraitOf(root.querySelector('[data-hero="' + seat + '"]'));
   const center = r => ({x: r.left + r.width / 2, y: r.top + r.height / 2});
 
   function sound(name) {
@@ -115,7 +117,7 @@ export function createFeel({root = globalThis.document, storage = null} = {}) {
   function capture() {
     const units = new Map(), heroes = new Map();
     for (const el of root.querySelectorAll('[data-unit]')) units.set(el.dataset.seat + ':' + el.dataset.unit, {rect: el.getBoundingClientRect(), node: el.cloneNode(true)});
-    for (const el of root.querySelectorAll('[data-hero]')) heroes.set(el.dataset.hero, el.getBoundingClientRect());
+    for (const el of root.querySelectorAll('[data-hero]')) heroes.set(el.dataset.hero, portraitOf(el).getBoundingClientRect());
     return {units, heroes};
   }
 
@@ -170,7 +172,7 @@ export function createFeel({root = globalThis.document, storage = null} = {}) {
             const anim = a.animate([{transform: 'none'}, {transform: `translate(${dx}px,${dy}px) scale(1.08)`, offset: .45}, {transform: 'none'}],
               {duration: WAIT.lunge, easing: 'cubic-bezier(.35,0,.25,1)'});
             anim.onfinish = () => a.classList.remove('feel-lifted');
-            setTimeout(() => { sound('impact'); shake(target); }, WAIT.lunge * .45);
+            setTimeout(() => { sound('impact'); if (step.target !== null) shake(target); }, WAIT.lunge * .45);
           } else sound('impact');
           break;
         }
@@ -179,9 +181,9 @@ export function createFeel({root = globalThis.document, storage = null} = {}) {
           if (!r) break;
           const c = center(r);
           overlay('feel-number ' + step.tone, step.text, 1100,
-            [{opacity: 0, transform: 'translate(-50%,-30%) scale(.6)'}, {opacity: 1, transform: 'translate(-50%,-60%) scale(1.15)', offset: .18},
-             {opacity: 1, transform: 'translate(-50%,-90%) scale(1)', offset: .7}, {opacity: 0, transform: 'translate(-50%,-140%) scale(1)'}], c);
-          if (step.hero !== null) shake(heroEl(step.hero));
+            motion ? [{opacity: 0, transform: 'translate(-50%,-30%) scale(.6)'}, {opacity: 1, transform: 'translate(-50%,-60%) scale(1.15)', offset: .18},
+             {opacity: 1, transform: 'translate(-50%,-90%) scale(1)', offset: .7}, {opacity: 0, transform: 'translate(-50%,-140%) scale(1)'}] : [{opacity: 1, offset: 0}, {opacity: 1, offset: .72}, {opacity: 0}], c);
+          if (step.hero !== null && step.tone === 'hurt') shake(heroEl(step.hero));
           if (step.tone === 'heal') sound('heal');
           break;
         }
