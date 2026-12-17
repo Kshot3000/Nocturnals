@@ -10,19 +10,20 @@ const launch = Date.UTC(2027, 0, 1);
 
 // Config guards: never mainnet, totals must add up.
 assert.throws(() => loadConfig({...raw, mainnetEnabled: true}), /mainnetEnabled/);
-assert.throws(() => loadConfig({...raw, networks: {cardano: 'mainnet', midnight: 'preprod'}}), /network/);
+assert.throws(() => loadConfig({...raw, networks: {midnight: 'mainnet'}}), /network/);
+assert.throws(() => loadConfig({...raw, networks: {cardano: 'preprod', midnight: 'preprod'}}), /Midnight-only/);
+assert.throws(() => loadConfig({...raw, rewardsChainSplitBps: {cardano: 5000, midnight: 5000}}), /Midnight-only/);
+assert.throws(() => loadConfig({...raw, networks: {}}), /Midnight-only/);
 assert.throws(() => loadConfig({...raw, allocationBps: {team: 2000, rewards: 7000}}), /100%/);
 assert.throws(() => loadConfig({...raw, maxSupply: '99999999999999999'}), /maxSupply|int64/);
 assert.throws(() => loadConfig({...raw, decimals: 9, maxSupply: '12000000000'}), /decimals/);
 
-// Kyle's decisions (16 Dec 2026): 12B supply, 20% developer, 80% rewards split 50/50 Cardano/Midnight, 6 decimals.
+// Kyle's decisions: 12B supply, 20% developer, 80% rewards, 6 decimals; Midnight-only (17 Dec 2026), so all rewards are on Midnight.
 const s = supply(c);
 assert.equal(s.total, 12_000_000_000n * 10n ** 6n);
 assert.equal(s.team, 2_400_000_000n * 10n ** 6n);
 assert.equal(s.rewards, 9_600_000_000n * 10n ** 6n);
-assert.equal(s.cardanoRewards + s.midnightRewards, s.rewards);
-assert.equal(s.midnightRewards, 4_800_000_000n * 10n ** 6n);
-assert.equal(s.cardanoRewards, 4_800_000_000n * 10n ** 6n);
+assert.deepEqual(Object.keys(s).sort(), ['rewards', 'team', 'total'], 'no per-chain shares');
 assert.equal(c.emission.years, 10);
 assert.deepEqual([c.tradable, c.tokenSale, c.midnightPayouts, c.releaseSigner], [false, false, 'public', 'Kyle']);
 assert.ok(s.total < 2n ** 63n);
@@ -46,10 +47,10 @@ const cliff = [{at: 0, unlocked: 0n}, {at: year - 1, unlocked: 0n}, {at: year, u
 assert.deepEqual([year - 2, year, 4 * year].map(t => unlockedAt(cliff, t)), [0n, 250n, 1000n]);
 
 // Vault schedules are valid and end exactly at their amounts.
-const rs = rewardsSchedule(c, launch, s.cardanoRewards);
-assert.ok(isValidSchedule(rs, s.cardanoRewards));
+const rs = rewardsSchedule(c, launch);
+assert.ok(isValidSchedule(rs, s.rewards));
 assert.equal(unlockedAt(rs, launch), 0n);
-assert.equal(unlockedAt(rs, launch + 10 * YEAR_MS), s.cardanoRewards);
+assert.equal(unlockedAt(rs, launch + 10 * YEAR_MS), s.rewards);
 
 // Daily pools telescope to exactly the whole rewards supply.
 let poolSum = 0n, firstDay = dailyPool(c, launch, 0), lastDay;
@@ -57,7 +58,6 @@ for (let d = 0; d < 3650; d++) { lastDay = dailyPool(c, launch, d); poolSum += l
 assert.equal(poolSum, s.rewards);
 assert.equal(dailyPool(c, launch, 3650), 0n);
 assert.ok(firstDay > lastDay);
-assert.equal(dailyPool(c, launch, 0, s.cardanoRewards) + dailyPool(c, launch, 0, s.midnightRewards) - firstDay <= 1n, true);
 console.log('Daily player pool: day 1 ' + toTokens(firstDay, c) + ' DUSK, final day ' + toTokens(lastDay, c) + ' DUSK; 3,650 days sum to the 80% exactly');
 
 // Team modes.
@@ -74,9 +74,9 @@ assert.deepEqual([unlockedAt(lock, launch + 12 * MONTH_MS - 1), unlockedAt(lock,
 // Midnight steps fit the Compact contract: increasing, capped, Uint<64>.
 const steps = midnightSteps(c, launch);
 for (let i = 1; i < steps.length; i++) { assert.ok(steps[i].at > steps[i - 1].at); assert.ok(steps[i].unlocked >= steps[i - 1].unlocked); }
-assert.equal(steps.at(-1).unlocked, s.midnightRewards);
+assert.equal(steps.at(-1).unlocked, s.rewards);
 assert.ok(steps.length > 100 && steps.length < 130);
-console.log('Schedules: Cardano vault, ' + steps.length + ' Midnight monthly steps; developer share unlocked (vest/lock still supported)');
+console.log('Schedules: ' + steps.length + ' Midnight monthly steps cover all 9.6B rewards; developer share unlocked (vest/lock still supported)');
 
 // Rewards book: first 10 games/day, bonus on first 3 wins, tiers, fair-play filter.
 const book = new RewardsBook(c);
@@ -95,7 +95,7 @@ assert.deepEqual(fromLadderRows([{matchId: 'q', accountId: 'a', day, tier: 'Dusk
 
 // Settlement respects the pool and the per-account cap (0.5% of the pool).
 for (let i = 0; i < 400; i++) book.add({matchId: 'n' + i, accountId: 'p' + i, day, tier: 'Dusk', won: true});
-const pool = dailyPool(c, launch, 0, s.cardanoRewards), settled = book.settle(day, pool);
+const pool = dailyPool(c, launch, 0), settled = book.settle(day, pool);
 assert.equal(settled.paid + settled.unpaid, pool);
 assert.ok(settled.unpaid >= 0n);
 const cap = pool * 50n / 10000n;
@@ -117,13 +117,16 @@ console.log('Rewards: game caps, win bonus, tiers, fair-play filter, account cap
 const chain = new MockTokenChain(raw);
 chain.genesis({launchMs: launch});
 assert.throws(() => chain.genesis({launchMs: launch}), /one-shot/);
-assert.throws(() => chain.release('cardano-rewards', 1n, 'distributor', launch), /unlocked/);
+assert.throws(() => chain.release('midnight-rewards', 1n, 'distributor', launch - 1), /unlocked/);
+assert.deepEqual([...chain.vaults.keys()], ['midnight-rewards'], 'one rewards vault, on Midnight');
 assert.equal(chain.balance('team'), s.team, 'developer share paid at genesis');
 assert.equal(chain.vaults.has('team'), false);
-const dayOne = launch + DAY_MS;
-const fundable = chain.unlocked('cardano-rewards', dayOne);
-assert.ok(fundable >= settled.paid, 'one day of the Cardano vault covers one day of payouts');
-chain.release('cardano-rewards', settled.paid, 'distributor', dayOne);
+// Each month unlocks at its start, so launch-day rewards can be paid on launch day.
+assert.ok(chain.unlocked('midnight-rewards', launch) >= settled.paid, 'the first monthly step covers launch-day payouts');
+let monthSum = 0n; for (let d = 0; d < 30; d++) monthSum += dailyPool(c, launch, d);
+assert.equal(chain.unlocked('midnight-rewards', launch), monthSum, 'step 1 = exactly the first 30 daily pools');
+assert.equal(chain.unlocked('midnight-rewards', launch - 1), 0n, 'nothing before launch');
+chain.release('midnight-rewards', settled.paid, 'distributor', launch);
 const tree = chain.postRoot(day, settled);
 settled.payouts.slice(0, 5).forEach((p, i) => chain.claim(day, p, tree.proof(i)));
 assert.throws(() => chain.claim(day, settled.payouts[0], tree.proof(0)), /Already/);
@@ -139,8 +142,8 @@ assert.throws(() => loadConfig({...c, packs: {...c.packs, duskPrice: 5000}}), /d
 const before = chain.balance('alice'), spent = chain.spend('alice', 1_000_000n);
 assert.equal(spent.burned + spent.recycled, 1_000_000n);
 assert.equal(chain.balance('alice'), before - 1_000_000n);
-assert.equal(chain.unlocked('midnight-rewards', launch + 29 * DAY_MS), 0n);
-assert.ok(chain.unlocked('midnight-rewards', launch + 31 * DAY_MS) > 0n);
+assert.equal(chain.unlocked('midnight-rewards', launch + 29 * DAY_MS), chain.unlocked('midnight-rewards', launch), 'one step per month');
+assert.ok(chain.unlocked('midnight-rewards', launch + 31 * DAY_MS) > chain.unlocked('midnight-rewards', launch));
 chain.release('midnight-rewards', 1n, 'bob', launch + 31 * DAY_MS);
 const audit = chain.audit();
 assert.equal(audit.vaulted + audit.held + audit.burned, s.total);

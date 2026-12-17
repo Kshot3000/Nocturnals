@@ -37,9 +37,12 @@ material still informs the Midnight design, their chain allocation does not.
 
 This is a direction change, not a finished migration. On current main:
 
-- `token/config.json` still encodes the old 50/50 rewards split and a
-  Cardano network, `token/tokenomics.mjs` and `token/mock-chain.mjs` still
-  model a Cardano rewards vault. The Aiken contracts under
+- `token/config.json`, `token/tokenomics.mjs` and `token/mock-chain.mjs`
+  are Midnight-only: no chain split (the loader refuses one or any
+  non-Midnight network) and one Midnight vault for all 9.6B rewards. The
+  per-account daily cap is now 0.5% of the whole daily pool. Each monthly
+  step unlocks its month at the start of the month (still bounded by the
+  decay curve), so daily rewards can be claimed from launch day. The Aiken contracts under
   `contracts/cardano/` and their CI were retired on 17 Dec 2026 (issue #62
   slice 3; git history preserves them). The Compact contract
   (`contracts/midnight/dusk-rewards.compact`) is now the full one-asset
@@ -50,8 +53,11 @@ This is a direction change, not a finished migration. On current main:
   compiles with toolchain 0.36.1. It is still a review candidate — no
   deployment — and stdlib 0.36.1 has no unshielded burn, so the sink parks
   the burn half in the contract balance (flagged in the contract header).
-- `payments/config.json` and `payments/validate.mjs` still describe Cardano
-  ADA/NIGHT/USDCx revenue and an ADA marketplace fee. Checkout and the
+- The marketplace trade fee is NIGHT on Midnight (Kyle, 17 Dec 2026),
+  enforced by `payments/validate.mjs`; rate unset, marketplace disabled.
+  `payments/config.json` still carries the old Cardano revenue address and
+  ADA/NIGHT/USDCx currencies (used by the receipts and wallet code that
+  later slices retire). Checkout and the
   marketplace are disabled and the trade-fee rate is unset, so nothing can
   charge anyone; the config is annotated as superseded, and removing the
   Cardano revenue paths is a reviewed migration slice, not a silent edit
