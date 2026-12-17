@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 const CACHE='nocturnals-first-night-v65';
+=======
+const CACHE='nocturnals-first-night-v63';
+>>>>>>> 1fb25d669adda7ced717f4c90707ef410fdc25b4
 const FILES = [
   './codex.js',
   './deck-code.js',
