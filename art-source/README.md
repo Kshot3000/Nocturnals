@@ -41,3 +41,5 @@ To add a painted sheet, save it as `masters/<sheet>.png` (for example `masters/w
 - **Witching Hour 02 (WH-013–WH-024):** [original master](masters/witching-hour-02.png) and [runtime WebP](../design/witching-hour-02.webp). The last six Umbral and first six Bloodmoon cards of the set, including the Thorn and Harvest evolution lines. Generated with the built-in image tool using the [Witching Hour brief](briefs/witching-hour.md#witching-hour-02-wh-013wh-024).
 
 - **Witching Hour 03 (WH-025–WH-036):** [original master](masters/witching-hour-03.png) and [runtime WebP](../design/witching-hour-03.webp). Twelve portraits complete the set’s Bloodmoon art, from Bloodmoth to The Hungering Bishop. Generated with the built-in image tool using the [Witching Hour brief](briefs/witching-hour.md#witching-hour-03-wh-025wh-036).
+
+Portraits can be given a vertical focus in `card-art.js` when the rectangular gameplay crop would hide the subject. The full atlas art is unchanged; unlisted cards keep the default crop.
