@@ -1,4 +1,4 @@
-const CACHE='nocturnals-first-night-v73';
+const CACHE='nocturnals-first-night-v77';
 const FILES = [
   './codex.js',
   './deck-code.js',
@@ -6,12 +6,12 @@ const FILES = [
   './design/awakening-01.webp',
   './design/awakening-02.webp',
   './design/twelve-beasts.webp',
-  './', './index.html', './style.css?v=28', './app.js?v=33', './engine.js', './ai.js', './effects.js', './feel.js', './ladder.js', './ladder-ui.js', './academy-voice.js', './card-art.js', './duel-hud.js', './campaign.js',
+  './', './index.html', './style.css?v=29', './app.js?v=33', './engine.js', './ai.js', './effects.js', './feel.js', './ladder.js', './ladder-ui.js', './academy-voice.js', './card-art.js', './duel-hud.js', './campaign.js',
   './design/umbral-cards.webp', './design/bloodmoon-cards.webp', './design/gravebloom-cards.webp',
   './design/abyssal-cards.webp', './design/stormhowl-cards.webp', './design/ironcrypt-cards.webp',
   './design/nightcallers.webp',
   './design/arenas/gravebloom.svg', './design/arenas/gravebloom-cathedral.webp', './design/arenas/bloodmoon.svg', './design/arenas/bloodmoon-hunting-grounds.webp', './design/arenas/umbral.svg', './design/arenas/umbral-veiled-observatory.webp',
-  './design/arenas/abyssal.svg', './design/arenas/abyssal-drowned-cathedral.webp', './design/arenas/stormhowl.svg', './design/arenas/stormhowl-howling-spires.webp', './design/arenas/ironcrypt.svg',
+  './design/arenas/abyssal.svg', './design/arenas/abyssal-drowned-cathedral.webp', './design/arenas/stormhowl.svg', './design/arenas/stormhowl-howling-spires.webp', './design/arenas/ironcrypt.svg', './design/arenas/ironcrypt-bound-foundry.webp',
   './data/first-night.json', './data/awakening.json', './data/witching-hour.json', './data/long-procession.json', './data/lantern-fair.json', './data/before-dawn.json', './design/key-art.webp',
   './design/gravepup.webp', './design/undertaker-wolf.webp', './design/icon-192.png', './design/icon-512.png',
   './manifest.webmanifest', './ownership/ui.mjs', './ownership/wallets.mjs', './ownership/registry.json',
