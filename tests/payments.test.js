@@ -10,13 +10,17 @@ assert.throws(()=>revenueConfig({...c,checkoutEnabled:true}));
 assert.throws(()=>revenueConfig({...c,currencies:{...c.currencies,NIGHT:{assetId:'fake'}}}));
 assert.throws(()=>revenueConfig({...c,currencies:{...c.currencies,USDCx:{assetId:'fake'}}}));
 assert.throws(()=>revenueConfig({...c,currencies:{...c.currencies,USDC:{assetId:'lovelace'}}}));
-// DUSK-only packs and NFTs; ADA trade fee on the marketplace.
+// DUSK-only packs and NFTs; trade fee in NIGHT on Midnight (Kyle, 17 Dec 2026).
 assert.equal(c.packs.currency,'DUSK');assert.equal(c.nfts.currency,'DUSK');
 assert.throws(()=>revenueConfig({...c,currencies:{...c.currencies,ADA:{assetId:'lovelace',packPriceAtomic:'1990000'}}}),/only with DUSK/);
 assert.throws(()=>revenueConfig({...c,packs:{currency:'ADA'}}),/only with DUSK/);
 assert.throws(()=>revenueConfig({...c,marketplace:{...c.marketplace,enabled:true}}),/Marketplace/);
 assert.throws(()=>revenueConfig({...c,marketplace:{...c.marketplace,tradeFeeBps:5000}}),/Marketplace/);
 assert.equal(revenueConfig({...c,marketplace:{...c.marketplace,tradeFeeBps:250}}).marketplace.tradeFeeBps,250);
+assert.equal(c.marketplace.feeCurrency,'NIGHT');assert.equal(c.marketplace.feeChain,'midnight');assert.equal(c.marketplace.tradeFeeBps,null);
+assert.throws(()=>revenueConfig({...c,marketplace:{...c.marketplace,feeCurrency:'ADA'}}),/NIGHT on Midnight/);
+assert.throws(()=>revenueConfig({...c,marketplace:{...c.marketplace,feeCurrency:'DUSK'}}),/NIGHT on Midnight/);
+assert.throws(()=>revenueConfig({...c,marketplace:{...c.marketplace,feeChain:'cardano'}}),/NIGHT on Midnight/);
 console.log('ADA/NIGHT revenue address, authentic asset ID and disabled checkout checks passed');
 
 assert.ok(isMidnightMainnetPaymentAddress(c.midnight.revenueAddress));

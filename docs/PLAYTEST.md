@@ -53,3 +53,104 @@ Win rates after the change (6,000 duels): Gravebloom 53%, Bloodmoon 51%, **Umbra
 - a **baseline**: the deck win rate of the domains whose decks held it.
 
 A card is flagged when its whole interval is more than 2 points from its baseline. With 600 cards, a few flags in any one run are chance, so trust cards flagged under two different seeds. The bot casts the most expensive legal card first, so symmetric sweepers and board-clearing Nightmares are often cast against its own board and score low for that reason. Treat the report as a list of cards to playtest, not a verdict.
+
+# Balance check (2026-12-17): spell targeting fix, then re-measured
+
+## What was wrong with the bots
+Every Rite and Nightmare lists friendly targets before enemy ones, and both the
+practice AI (Normal) and the balance bots cast spells with option 0. So a
+damage Rite such as First Thunder hit the caster's **own** monster whenever it
+had one, and bounce Rites returned the caster's own monster. Rite-heavy decks
+were measured as weaker than they are, and their opponents as stronger.
+
+The engine now has `aiOption(i)`: for a Rite or Nightmare it tries every legal
+option on a private copy and keeps the one with the best material swing (both
+Nightcallers, both boards, the caster's own hand size), or holds the card when
+every option leaves the caster worse off. The Normal practice AI and the
+balance bots use it; Hard already looked ahead. This changes no card, rule or
+number.
+
+## Starters (`node tools/balance.mjs`, 3,000 duels)
+| Starter | Before fix | After fix |
+|---|---|---|
+| Gravebloom | 53.0% | **36.8%** |
+| Bloodmoon | 56.6% | **63.0%** |
+| Umbral | 44.1% | 45.2% |
+| Abyssal | 48.4% | 45.6% |
+| Stormhowl | 42.0% | **63.7%** |
+| Ironcrypt | 55.9% | 45.7% |
+
+First seat wins 51.3%, duels average 12 rounds.
+
+The December 15 Umbral buff (above) and its "Ironcrypt is strongest" note were
+measured with the self-targeting bot, so they should be re-judged with these
+numbers.
+
+## Starter balance pass (2026-12-17, applied, easy to revert)
+Kyle asked Claude to make the calls while Sol is away, so the starter spread
+above (37% to 64%) was fixed with **deck-list swaps only**: no card, rule or
+number changed. They live in `starterSwaps` in `engine.js`; deleting an entry
+restores that starter.
+
+| Starter | Swap |
+|---|---|
+| Gravebloom | 2 Fertile Ground (FN-043) → 2 Second Spring (FN-045); 1 Polite Skeleton (FN-099) → 1 Janitor of the Dark (FN-108) |
+| Umbral, Abyssal, Ironcrypt | 1 Polite Skeleton (FN-099) → 1 Janitor of the Dark (FN-108) |
+| Bloodmoon, Stormhowl | unchanged |
+
+Janitor of the Dark (Moonless 6-cost 5/7 Guard that heals friendly monsters
+each turn) gives the slower starters a late wall against the aggressive ones.
+Two copies pushed Gravebloom to 70%, so each gets one.
+
+`node tools/balance.mjs 120` (3,600 duels, practice AI on both sides):
+
+| Starter | Before | After |
+|---|---|---|
+| Gravebloom | 37.3% | **46.8%** |
+| Bloodmoon | 65.3% | **47.8%** |
+| Umbral | 44.0% | 50.4% |
+| Abyssal | 42.0% | 49.8% |
+| Stormhowl | 62.8% | **53.3%** |
+| Ironcrypt | 48.8% | 51.9% |
+
+First seat wins 52.5%. `tests/starter-balance.test.js` keeps a short round
+robin inside 40-60%.
+
+The cruder greedy bot (`node tools/balance-sim.mjs`) still rates Bloodmoon
+far ahead (85% before, 81% after) and Ironcrypt behind (25% → 33%): it
+attacks face every turn, which favours Drain and Frenzy. Human playtests
+should decide which bot is closer to real play.
+
+## All 600 cards (`node tools/card-sim.mjs 30000 1`, random legal decks)
+Domain deck win rates: Gravebloom 44.1%, Bloodmoon 69.3%, Umbral 38.7%,
+Abyssal 48.2%, Stormhowl 61.8%, Ironcrypt 38.0%. First seat wins 55.3% with
+random decks.
+
+Strong outliers (deck win rate interval above its domains' baseline by more
+than 2 points): The Bloodred Dawn BD-015 (74.4% vs 69.3%), The Brine Bishop
+WH-057, The Drowned Carousel LF-057, The Mourning Bloom WH-039, The Garden at
+First Light BD-027, The Iron Saint FN-083, Vesperfang FN-003, Mother Eclipse
+FN-006. All but Mother Eclipse are 7+ cost or Dreadform finishers.
+
+Weak outliers: six Nightmares (The Garden Takes All FN-048 33.8%, The Fair
+Never Ends LF-018, Endless Night BD-012, The Patch Remembers LF-054, The Ocean
+Notices You FN-064, High Water LP-072) and Weathervane Crown FN-079.
+
+The bots are simple, so these are leads to playtest, not verdicts.
+
+## Design notes for Sol (nothing here is changed)
+1. **Gravebloom starter looked weakest (37%)** and Stormhowl and Bloodmoon
+   strongest (63%). Fixed with deck-list swaps (section above); Sol may prefer
+   card changes instead.
+2. **Nightmares as a group underperform** (deck win rates 34-40% against
+   domain baselines of 39-48%), even now that the bot holds a Nightmare that
+   would hurt it. They cost 2 deck slots and 6-7 Moonlight; the symmetric ones
+   (The Garden Takes All) hit both boards. Possibly worth a look at slot
+   weight or cost.
+3. **Random-deck spread is wide**: Bloodmoon 69% vs Ironcrypt 38%.
+4. **The Umbral +1/+1 buff** was justified with the old bot; with fixed bots
+   Umbral sits at 45%, so it may still be wanted, but on new evidence.
+5. **First-seat advantage** is 55% with random decks (51% with starters).
+
+`card-sim.mjs` is slower now (about 4 minutes for 30,000 duels), because every
+spell is tried on a copy before it is cast.

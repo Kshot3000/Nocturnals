@@ -28,7 +28,7 @@ export function revenueConfig(config){
  if(!isMidnightMainnetPaymentAddress(config.midnight.revenueAddress))throw Error('Invalid Midnight mainnet treasury address');
  // Packs and NFTs are DUSK-only (Kyle, 17 Dec 2026): no ADA, NIGHT or USDCx pack price may exist.
  if(JSON.stringify(config).includes('packPriceAtomic')||config.packs?.currency!=='DUSK'||config.nfts?.currency!=='DUSK')throw Error('Packs and NFTs are bought only with DUSK');
- const m=config.marketplace;if(m?.enabled!==false||m?.feeCurrency!=='ADA'||!(m?.tradeFeeBps===null||(Number.isInteger(m?.tradeFeeBps)&&m.tradeFeeBps>0&&m.tradeFeeBps<=1000)))throw Error('Marketplace stays disabled; trade fee is ADA, at most 10%');
+ const m=config.marketplace;if(m?.enabled!==false||m?.feeCurrency!=='NIGHT'||m?.feeChain!=='midnight'||!(m?.tradeFeeBps===null||(Number.isInteger(m?.tradeFeeBps)&&m.tradeFeeBps>0&&m.tradeFeeBps<=1000)))throw Error('Marketplace stays disabled; trade fee is NIGHT on Midnight, at most 10%');
  if(config.checkoutEnabled!==false)throw Error('Checkout requires independently verified fulfillment and explicit activation');
  return Object.freeze({...config});
 }
