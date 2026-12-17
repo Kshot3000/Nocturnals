@@ -115,6 +115,8 @@ assert.ok(duels>=12&&steps>200,'watched '+duels+' duels over '+steps+' steps');
 // The client files: the pages are served, online.js has the share controls.
 {
   const online=readFileSync(new URL('../online.js',import.meta.url),'utf8'),page=readFileSync(new URL('../watch.js',import.meta.url),'utf8');
+  const css=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8').match(/style\.css\?v=(\d+)/)?.[1];
+  assert.ok(css('watch.html')&&css('watch.html')===css('online.html'),'watch.html uses the current style.css cache key');
   for(const s of ['Share watch link','Stop sharing','Spectators can watch',"method:'DELETE'","from './watch-view.js'"])assert.ok(online.includes(s),'online.js: '+s);
   assert.ok(page.includes("'./api/watch/'")&&page.includes('revoked or the room ended'),'watch.js polls the watch route and explains a 404');
   assert.ok(!/\b(act|action|authorization)\b/.test(page.replace(/\/\/.*$/gm,'')),'watch.js is read-only: no actions, no seat token');
