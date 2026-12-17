@@ -51,7 +51,8 @@ try {
   const paintedArenas = {
     Abyssal: ['Drowned Cathedral','abyssal-drowned-cathedral.webp','noct-caustics'],
     Bloodmoon: ['Crimson Hunting Grounds','bloodmoon-hunting-grounds.webp','noct-embers'],
-    Gravebloom: ['Garden That Keeps','gravebloom-cathedral.webp','noct-spores']
+    Gravebloom: ['Garden That Keeps','gravebloom-cathedral.webp','noct-spores'],
+    Umbral: ['Veiled Observatory','umbral-veiled-observatory.webp','noct-starlight']
   };
   async function assertPaintedArena(page, table, reduced, domain='Gravebloom') {
     const [title,file,motion] = paintedArenas[domain];
@@ -100,7 +101,7 @@ try {
     await page.getByRole('link',{name:'Explore the arenas'}).click();
     await page.waitForURL('**/#arenas');
     const gallery=page.locator('#arenas');
-    assert.equal(await gallery.locator('figure').count(),3);
+    assert.equal(await gallery.locator('figure').count(),4);
     await gallery.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
     const fits=await gallery.evaluate(el=>el.scrollWidth<=el.clientWidth+1);
     assert.ok(fits,'arena gallery spills horizontally');
@@ -120,6 +121,16 @@ try {
     assert.equal(await rail.locator('[data-state=available]').count(),Math.min(available,capacity));
     assert.equal(await rail.locator('[data-state=spent]').count(),Math.max(0,capacity-available));
     assert.equal(await rail.locator('[data-state=locked]').count(),9-capacity);
+    const portrait=await rail.locator('[data-feel-portrait]').evaluate(async el=>{
+      const css=getComputedStyle(el);
+      const url=css.backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
+      if(!url) return null;
+      const img=new Image(); img.src=url; await img.decode();
+      return {atlas:new URL(url).pathname, radius:css.borderRadius, width:el.offsetWidth};
+    });
+    assert.ok(portrait?.atlas.endsWith('/design/nightcallers.webp'),'portrait atlas must be visible, not masked by legacy styles');
+    assert.equal(portrait.radius,'9px');
+    assert.ok(portrait.width>=42);
     const name=await rail.locator('[data-hud=name]').textContent();
     assert.ok(name.length>0);
     const box=await rail.evaluate(e=>[e.scrollWidth,e.clientWidth]);
@@ -232,7 +243,7 @@ try {
 
   // Verify each faction surface and its distinct motion while playing a real
   // opening move, then shrink the in-progress table to a phone-sized view.
-  for (const [domain, creature] of [['Bloodmoon','Rustpup'],['Abyssal','Drownling']]) {
+  for (const [domain, creature] of [['Bloodmoon','Rustpup'],['Abyssal','Drownling'],['Umbral','Murkling']]) {
     const [,file] = paintedArenas[domain];
     const {page,context} = await freshPage();
     await page.setViewportSize({width:1280,height:900});
@@ -253,6 +264,10 @@ try {
     assert.equal(await page.locator('#playerLine .filled').count(),1);
     if (process.env.NOCTURNALS_CAPTURE_DIR)
       await page.locator('#table').screenshot({animations:'disabled',path:process.env.NOCTURNALS_CAPTURE_DIR+'/'+domain.toLowerCase()+'-1280.png'});
+    if(domain==='Umbral'){
+      await page.setViewportSize({width:744,height:740});
+      await assertPaintedArena(page,'#table',false,domain);
+    }
     await page.setViewportSize({width:390,height:844});
     await page.emulateMedia({reducedMotion:'reduce'});
     await assertPaintedArena(page,'#table',true,domain);
