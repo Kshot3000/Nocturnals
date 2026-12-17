@@ -7,6 +7,7 @@ import {readFileSync} from 'node:fs';
 import {MatchRooms} from '../server/matches.mjs';
 import {domains} from '../engine.js';
 import {createMatchServer} from '../server/multiplayer.mjs';
+import {FairMatchRooms} from '../server/fair-matches.mjs';
 
 const cards=['first-night','awakening','witching-hour','long-procession','lantern-fair','before-dawn'].flatMap(set=>JSON.parse(readFileSync(new URL('../data/'+set+'.json',import.meta.url))).cards);
 const lcg=seed=>{let n=seed>>>0;return()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);};
@@ -130,4 +131,25 @@ assert.ok(duels>=12&&steps>200,'spectated '+duels+' duels over '+steps+' steps')
     assert.equal((await fetch(base+'/api/watch/xyz')).status,404);
   }finally{await new Promise(r=>server.close(r));}
 }
-console.log('Live spectating: watch links (one per room, either seat, revocable, no revision bump), spectator view equals the public seat view over '+duels+' random duels / '+steps+' steps incl. timeouts and rematches, no hidden info or secrets, rooms expire under watchers, HTTP routes passed');
+
+// Fair-play rooms (#10) are watchable too, and the spectator gets none of the
+// fair record: no opening, transcript, server seeds, deck salts or tickets.
+{
+  const fair=new FairMatchRooms(cards,{now:()=>clock});
+  const t1=fair.issueTicket(),t2=fair.issueTicket();
+  const host=fair.create({domain:'Umbral',fairTicket:t1.ticket,clientSeed:'a'.repeat(64)});
+  const guest=fair.join(host.room,{domain:'Abyssal',fairTicket:t2.ticket,clientSeed:'b'.repeat(64)});
+  const {watch}=fair.openWatch(host.room,host.token),r=fair.rooms.get(host.room);
+  assert.equal(r.replay,null,'fair rooms log no plain replay');
+  assert.ok(fair.state(host.room,host.token).fair,'seats still see the fair opening');
+  const secrets=[host.token,guest.token,host.room,t1.ticket,t2.ticket,...r.fair.secrets.serverSeeds,...r.fair.secrets.decks.map(d=>d.salt)];
+  for(const stage of ['mulligan','duel']){
+    const view=fair.spectate(watch);
+    assert.equal(view.phase,stage);
+    for(const k of [...PRIVATE,'fair','transcript','opening','receipt','anchor'])assert.equal(k in view,false,'fair spectator: no '+k);
+    const text=JSON.stringify(view);
+    for(const secret of secrets)assert.equal(text.includes(secret),false,'fair spectator: no secret in the view');
+    if(stage==='mulligan')fair.act(host.room,host.token,{revision:fair.state(host.room,host.token).revision,type:'start',mulligan:[]});
+  }
+}
+console.log('Live spectating: watch links (one per room, either seat, revocable, no revision bump), spectator view equals the public seat view over '+duels+' random duels / '+steps+' steps incl. timeouts and rematches, no hidden info or secrets, rooms expire under watchers, fair rooms leak no seeds/salts/transcript, HTTP routes passed');

@@ -97,13 +97,17 @@ export class MatchRooms{
  queueStatus(ticket){this.sweep();const q=this.queue.get(ticket);if(!q)fail('Queue ticket expired',404);q.touched=this.now();try{this.tryMatch(q);}catch(e){if(e.status!==503)throw e;}return {status:q.match?'matched':'waiting',...(q.match?{match:q.match}:{})};}
  cancelQueue(ticket){this.sweep();const q=this.queue.get(ticket);if(!q)fail('Queue ticket expired',404);if(q.match)fail('Already matched; recover room instead',409);this.queue.delete(ticket);return {status:'cancelled'};}
  room(id){this.sweep();const r=this.rooms.get(id);if(!r)fail('Room unavailable',404);return r;}
+ // Subclasses (fair play) override where shuffles get their randomness.
+ // Returns the duel and, when it can be rebuilt exactly, its replay seed.
+ newDuel(r,seats){const seed=randomBytes(16).toString('hex');return {duel:newDuel(this.cards,seed,seats),seed};}
  beginMatch(r,seats){
   const [first,second]=seats;
   // Keep the last finished duel's replay available while a rematch is played.
   if(r.duel?.s.phase==='finished'&&r.replay)r.previousReplay=this.replayRecord(r);
-  const seed=randomBytes(16).toString('hex'),duel=newDuel(this.cards,seed,seats);
+  const matchId=randomBytes(16).toString('hex'),{duel,seed}=this.newDuel(r,seats,matchId);
   // Only the first duel in a ranked room is ranked; rematches are casual.
-  Object.assign(r,{seats,duel,matchId:randomBytes(16).toString('hex'),replay:{seed,seats:seats.map(x=>({domain:x.domain,deck:x.deck?clone(x.deck):null})),log:[]},recorded:false,replaySaved:false,ranked:!!r.ranked&&!r.duel,stats:[emptyStats(),emptyStats()],seenSeq:0,ladder:null,
+  // A duel without a replay seed (fair-play rooms keep their own transcript) logs no replay.
+  Object.assign(r,{seats,duel,matchId,replay:seed?{seed,seats:seats.map(x=>({domain:x.domain,deck:x.deck?clone(x.deck):null})),log:[]}:null,recorded:false,replaySaved:false,ranked:!!r.ranked&&!r.duel,stats:[emptyStats(),emptyStats()],seenSeq:0,ladder:null,
    resultReason:null,completedAt:null,notice:null,missed:[0,0],offer:null,
    deadline:this.now()+this.mulliganMs,turnLeft:null,revision:r.revision+1,touched:this.now()});
  }
@@ -164,7 +168,7 @@ export class MatchRooms{
  const d=r.duel;if(d.s.phase==='finished')fail('Match finished',409);if(type==='surrender'){r.replay?.log.push({type:'surrender',seat});d.s.winner=1-seat;d.s.phase='finished';r.deadline=null;r.notice=d.s.players[seat].domain+' surrendered.';this.record(r,'surrender');r.revision++;return this.state(id,t);}if(d.s.active!==seat&&!(type==='choose'&&d.s.pending?.seat===seat)&&!(type==='mulligan'&&seat===1))fail('Not your turn',409);
  const integer=n=>Number.isSafeInteger(n),wasOffTurn=offTurn(d.s);let ok=false;
  switch(type){
- case 'start':if(Array.isArray(mulligan)&&mulligan.length<=3&&mulligan.every(i=>integer(i)&&i>=0&&i<d.s.players[seat].hand.length))ok=d.start(mulligan);break;
+ case 'start':if(Array.isArray(mulligan)&&mulligan.length<=d.s.players[seat].hand.length&&mulligan.every(i=>integer(i)&&i>=0&&i<d.s.players[seat].hand.length))ok=d.start(mulligan);break;
  case 'play':if(integer(hand)&&integer(choice)&&hand>=0&&choice>=0)ok=d.play(hand,choice);break;
  case 'attack':if(integer(slot)&&integer(target)&&slot>=0&&slot<5&&target>=-1&&target<5)ok=d.attack(slot,target);break;
  case 'rite':if(integer(choice)&&choice>=0)ok=d.rite(choice);break;
@@ -172,7 +176,7 @@ export class MatchRooms{
  case 'relic':if(integer(choice)&&choice>=0)ok=d.useRelic(choice);break;
  case 'offer':if(integer(slot)&&slot>=0&&slot<5)ok=d.offer(slot);break;
  case 'shard':ok=d.shard();break;
- case 'mulligan':if(seat===1&&Array.isArray(mulligan)&&mulligan.length<=3&&mulligan.every(i=>integer(i)&&i>=0&&i<d.s.players[seat].hand.length))ok=d.mulligan(mulligan);break;
+ case 'mulligan':if(seat===1&&Array.isArray(mulligan)&&mulligan.length<=d.s.players[seat].hand.length&&mulligan.every(i=>integer(i)&&i>=0&&i<d.s.players[seat].hand.length))ok=d.mulligan(mulligan);break;
  case 'end':ok=d.end();break;
  default:fail('Unknown action');
  }if(!ok)fail('Illegal action',409);r.replay?.log.push({seat,type,...{start:{mulligan:Array.isArray(mulligan)?[...mulligan]:[]},mulligan:{mulligan:Array.isArray(mulligan)?[...mulligan]:[]},play:{hand,choice},attack:{slot,target},rite:{choice},choose:{choice},relic:{choice},offer:{slot}}[type]});if(type==='end')r.missed[seat]=0;

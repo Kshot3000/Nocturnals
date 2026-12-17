@@ -18,11 +18,17 @@ export function isMidnightMainnetPaymentAddress(s){
  let chk=1;for(const v of [...hrp].map(c=>c.charCodeAt(0)>>5).concat([0],[...hrp].map(c=>c.charCodeAt(0)&31),values)){const top=chk>>>25;chk=((chk&0x1ffffff)<<5)^v;for(let i=0;i<5;i++)if((top>>>i)&1)chk^=generators[i];}
  return (chk>>>0)===0x2bc830a3 && (values[51]&15)===0;
 }
+export const USDCX_CARDANO='1f3aec8bfe7ea4fe14c5f121e2a92e301afe414147860d557cac7e345553444378';
 export function revenueConfig(config){
  if(config.network!=='mainnet'||!isMainnetPaymentAddress(config.revenueAddress))throw Error('Invalid revenue address');
- if(config.currencies?.ADA?.assetId!=='lovelace'||config.currencies?.NIGHT?.assetId!=='0691b2fecca1ac4f53cb6dfb00b7013e561d1f34403b957cbb5af1fa4e49474854'||Object.keys(config.currencies).length!==2)throw Error('Only ADA and authentic Cardano NIGHT are accepted');
+ // USDCx: Circle xReserve on Cardano. Policy + asset name "USDCx" verified to
+ // hash to Circle's published fingerprint asset1e7eewpjw8ua3f2gpfx7y34ww9vjl63hayn80kl.
+ if(config.currencies?.ADA?.assetId!=='lovelace'||config.currencies?.NIGHT?.assetId!=='0691b2fecca1ac4f53cb6dfb00b7013e561d1f34403b957cbb5af1fa4e49474854'||config.currencies?.USDCx?.assetId!==USDCX_CARDANO||Object.keys(config.currencies).length!==3)throw Error('Only ADA, authentic Cardano NIGHT and authentic USDCx are accepted');
  if(config.midnight?.network!=='mainnet'||config.midnight?.currency!=='NIGHT'||config.midnight?.checkoutEnabled!==false)throw Error('Midnight checkout is not verified');
  if(!isMidnightMainnetPaymentAddress(config.midnight.revenueAddress))throw Error('Invalid Midnight mainnet treasury address');
+ // Packs and NFTs are DUSK-only (Kyle, 17 Dec 2026): no ADA, NIGHT or USDCx pack price may exist.
+ if(JSON.stringify(config).includes('packPriceAtomic')||config.packs?.currency!=='DUSK'||config.nfts?.currency!=='DUSK')throw Error('Packs and NFTs are bought only with DUSK');
+ const m=config.marketplace;if(m?.enabled!==false||m?.feeCurrency!=='ADA'||!(m?.tradeFeeBps===null||(Number.isInteger(m?.tradeFeeBps)&&m.tradeFeeBps>0&&m.tradeFeeBps<=1000)))throw Error('Marketplace stays disabled; trade fee is ADA, at most 10%');
  if(config.checkoutEnabled!==false)throw Error('Checkout requires independently verified fulfillment and explicit activation');
  return Object.freeze({...config});
 }
