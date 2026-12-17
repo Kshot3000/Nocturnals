@@ -39,6 +39,18 @@ GET /api/profile's recent list.
 - The server keeps the newest 20,000 saved replays (GuestProfiles option
   replayLimit) and drops the oldest.
 - A "Watch" button in the client is still to do.
+- Every record (live and saved) carries a version: {format, rules}. rules is
+  a 16-hex SHA-256 fingerprint of the rules code (engine.js, effects.js, and
+  server/replay.mjs itself) and
+  the card data the server loaded. replayCompatibility(cards, record) in
+  server/replay.mjs says whether a rebuild here is exact ('current'), from
+  before versions ('unversioned'), against changed cards or rules
+  ('rules-changed', it may diverge), or from a newer server ('newer-format').
+  A viewer or share link should check it before trusting a rebuild. Keeping
+  old replays watchable after a balance change would need the old card data
+  and engine kept by fingerprint; that is not built.
+- A finished replay shows both deck lists and the hidden hands. That's
+  normal for TCG replays, but it's worth knowing before sharing links.
 
 ## Share links
 A player can share a saved replay with anyone, no profile needed.
@@ -52,18 +64,26 @@ A player can share a saved replay with anyone, no profile needed.
 - Links stop working when the replay store drops the record (replayLimit).
 - A shared record shows both deck lists and the hidden hands, like the saved
   one. It carries no profile ids.
-- Every record (live and saved) carries a version: {format, rules}. rules is
-  a 16-hex SHA-256 fingerprint of the rules code (engine.js, effects.js, and
-  server/replay.mjs itself) and
-  the card data the server loaded. replayCompatibility(cards, record) in
-  server/replay.mjs says whether a rebuild here is exact ('current'), from
-  before versions ('unversioned'), against changed cards or rules
-  ('rules-changed', it may diverge), or from a newer server ('newer-format').
-  A viewer or share link should check it before trusting a rebuild. Keeping
-  old replays watchable after a balance change would need the old card data
-  and engine kept by fingerprint; that is not built.
-- A finished replay shows both deck lists and the hidden hands. That's
-  normal for TCG replays, but it's worth knowing before sharing links.
+
+## Replay timeline (for a viewer)
+GET /api/replays/:matchId/timeline, with the same guest-profile Bearer token
+and the same players-only rule as the saved replay, returns the duel as
+frames a viewer can step through without running the engine in the browser
+(server/replay-timeline.mjs, replayTimeline(cards, record)).
+- frames[0] is the duel before any action; frames[i] follows log step i-1
+  and holds that step, the public events it caused (damage, heals, deaths,
+  turns, the result; each event appears in exactly one frame), and a board
+  snapshot: phase, active seat, round, and per player god HP, Moonlight,
+  hand, deck and discard sizes, relics, and the units on the board (each
+  with the id the events reference and its effective attack, auras
+  included, as the live board showed it).
+- Hands and decks are counts only in frames. The full record with both deck
+  lists stays at GET /api/replays/:matchId.
+- compatibility is the replayCompatibility verdict. A record from a newer
+  server is refused (409). An unversioned or rules-changed record is rebuilt
+  anyway; if a step no longer applies, or the rebuilt winner differs, the
+  timeline stops there and diverged says at which step and why.
+- Logs over 5,000 steps are refused. The viewer UI itself is still to do.
 
 ## Tests
 tests/replay.test.js drives random duels through the server's public
