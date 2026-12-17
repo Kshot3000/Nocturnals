@@ -247,6 +247,56 @@ try {
     console.log('Gravepup · '+width+'px: inspect, cancel, one legal placement, one payment; motion preference respected.');
   }
 
+  // Actual hotseat Ascend, not a synthetic animation event. Seed the ordinary
+  // shuffle to open Rotling and Corpsebloom; keep both turns and costs real.
+  for (const reduced of [false,true]) {
+    const {page,context}=await freshPage();
+    await page.setViewportSize({width:reduced?390:1280,height:900});
+    await page.emulateMedia({reducedMotion:reduced?'reduce':'no-preference'});
+    await page.addInitScript(()=>{
+      const animate=Element.prototype.animate;
+      window.ascensionEffects=[];
+      Element.prototype.animate=function(frames,options){
+        const anim=animate.call(this,frames,options);
+        if(this.matches('.feel-ascend-old,.feel-ascend-seal')) {
+          const seal=this.matches('.feel-ascend-seal');
+          window.ascensionEffects.push({seal,wipe:frames.some(f=>f.clipPath),moves:frames.some(f=>f.transform)});
+        }
+        return anim;
+      };
+    });
+    await page.goto(base+'/#battle');
+    await page.locator('#mode').selectOption('hotseat');
+    await page.evaluate(()=>{
+      let r=2;
+      Math.random=()=>((r=(r*1664525+1013904223)>>>0)/2**32);
+    });
+    await page.locator('#newBtn').click();
+    await page.locator('#startBtn').click();
+    await page.locator('#hand').getByRole('button',{name:/^Rotling · Gravebloom/}).first().click();
+    await page.getByRole('button',{name:/^Place Rotling in slot 1/}).click();
+    const slot=page.locator('#playerLine .slot.filled');
+    const serial=await slot.getAttribute('data-unit');
+    await page.locator('#endTurnBtn').click();
+    await page.locator('#endTurnBtn').click();
+    await page.locator('#hand').getByRole('button',{name:/^Corpsebloom · Gravebloom/}).first().click();
+    await page.getByRole('button',{name:/^Ascend slot 1 · 1 ☾/}).click();
+    await assertPlayedCard(slot,'Corpsebloom',2,4);
+    assert.equal(await slot.getAttribute('data-unit'),serial);
+    assert.equal(await slot.locator('.nc-form').textContent(),'II');
+    assert.equal(await page.locator('#moonLabel').textContent(),'1/2');
+    await page.waitForFunction(()=>window.ascensionEffects.some(x=>x.seal));
+    assert.deepEqual(await page.evaluate(()=>window.ascensionEffects),[
+      ...(reduced?[]:[{seal:false,wipe:true,moves:false}]),{seal:true,wipe:false,moves:false}
+    ]);
+    if(process.env.NOCTURNALS_CAPTURE_DIR)
+      await page.locator('#table .painted-playfield').screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/ascension-'+(reduced?'reduce':'normal')+'.png'});
+    await slot.locator('.feel-ascend-seal').waitFor({state:'detached'});
+    assert.equal(await slot.locator('.feel-ascend-old').count(),0);
+    await context.close();
+    console.log('Rotling ascended in place; live card stats, costs, motion and cleanup verified ('+(reduced?'390px reduced':'1280px full')+').');
+  }
+
   // Verify each faction surface and its distinct motion while playing a real
   // opening move, then shrink the in-progress table to a phone-sized view.
   for (const [domain, creature] of [['Bloodmoon','Rustpup'],['Abyssal','Drownling'],['Umbral','Murkling'],['Stormhowl','Staticub'],['Ironcrypt','Rivetling']]) {

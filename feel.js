@@ -15,6 +15,7 @@ export function planFeel(events, {you = null, names = [], reduced = false} = {})
   const who = seat => names[seat] ?? 'Nightcaller ' + (seat + 1);
   const steps = [];
   const add = (kind, extra) => steps.push({kind, ...extra, wait: reduced ? (kind === 'banner' ? 500 : 0) : (extra.wait ?? WAIT[kind])});
+  let ascension;
   for (const e of events) {
     switch (e.type) {
       case 'attack': add('lunge', {seat: e.seat, unit: e.unit, target: e.target, targetSeat: e.targetSeat}); break;
@@ -23,6 +24,7 @@ export function planFeel(events, {you = null, names = [], reduced = false} = {})
           tone: e.type === 'damage' ? 'hurt' : 'heal', text: (e.type === 'damage' ? '−' : '+') + e.amount});
         break;
       case 'play': {
+        ascension = e.kind === 'ascend' ? {seat: e.seat, card: e.card.id} : null;
         const verb = {rite: 'casts', nightmare: 'unleashes', relic: 'equips'}[e.kind];
         if (verb) add('toast', {seat: e.seat, text: who(e.seat) + ' ' + verb + ' ' + e.card.name, tone: e.kind});
         break;
@@ -30,7 +32,15 @@ export function planFeel(events, {you = null, names = [], reduced = false} = {})
       case 'power': add('toast', {seat: e.seat, text: who(e.seat) + ' invokes ' + e.name, tone: 'power', invocation: true}); break;
       case 'offer': add('toast', {seat: e.seat, text: who(e.seat) + ' makes an Eclipse offering', tone: 'power'}); break;
       case 'summon': add('rise', {seat: e.seat, unit: e.unit}); break;
-      case 'evolve': add('evolve', {seat: e.seat, unit: e.unit, text: 'Ascends: ' + e.name}); break;
+      // The engine also emits evolve when a Mirror Twin changes or sheds its
+      // copy. Only a matching public Ascend play gets the ascension treatment.
+      case 'evolve': {
+        const ascends = ascension?.seat === e.seat && ascension.card === e.card;
+        if (ascends) ascension = null;
+        add('evolve', {seat: e.seat, unit: e.unit, card: e.card, ascends});
+        break;
+      }
+      case 'endTurn': ascension = null; break;
       case 'death': case 'leave': add('dissolve', {seat: e.seat, unit: e.unit, leave: e.type === 'leave'}); break;
       case 'turn':
         add('banner', {seat: e.seat, tone: 'turn',
@@ -54,6 +64,8 @@ const STYLE = `
 .feel-banner{position:fixed;inset:0;z-index:80;pointer-events:none;display:grid;place-items:center;font:700 clamp(2rem,7vw,4.5rem)/1 Cinzel,Georgia,serif;letter-spacing:.08em;color:#f6e7c8;text-shadow:0 0 18px rgba(150,110,255,.8),0 4px 16px #000;background:radial-gradient(ellipse at center,rgba(10,6,20,.55),transparent 65%)}
 .feel-banner.result{font-size:clamp(2.5rem,10vw,6rem)}
 .feel-lifted{position:relative;z-index:30}
+.nc-unit>.feel-ascend-old{z-index:1;pointer-events:none}
+.feel-ascend-seal{position:absolute;z-index:2;pointer-events:none;left:50%;top:26%;transform:translateX(-50%);padding:.25em .45em;border:1px solid #d6ad67;border-radius:4px;background:#170f21;color:#ffedc7;font:700 clamp(8px,10cqw,12px)/1.15 Georgia,serif;white-space:nowrap;letter-spacing:.06em}
 `;
 
 const SOUNDS = {
@@ -208,12 +220,40 @@ export function createFeel({root = globalThis.document, storage = null} = {}) {
           break;
         }
         case 'evolve': {
-          const el = unitEl(step.seat, step.unit);
+          const face = unitEl(step.seat, step.unit)?.querySelector('.nc-unit');
+          // A batch of online events may describe a form that is no longer on
+          // screen. Never badge the wrong form, nor draw anything after death.
+          if (!face || face.dataset.card !== step.card || !face.animate) break;
           sound('evolve');
-          el?.animate?.([{filter: 'brightness(2.4) drop-shadow(0 0 18px #b48cff)', transform: 'scale(1.12)'}, {filter: 'brightness(1)', transform: 'none'}],
-            {duration: motion ? 800 : 300, easing: 'ease-out'});
-          const r = rectOf(step.seat, step.unit);
-          if (r) overlay('feel-number heal', '✦', 900, [{opacity: 0}, {opacity: 1, offset: .3}, {opacity: 0, transform: 'translate(-50%,-120%)'}], center(r));
+          if (!step.ascends) {
+            face.animate([{outline: '1px solid #c39ee8'}, {outline: '1px solid transparent'}], {duration: 400});
+            break;
+          }
+          const previous = before.units.get(step.seat + ':' + step.unit)?.node.querySelector('.nc-unit');
+          const previousArt = previous?.querySelector('.nc-art');
+          if (motion && previousArt && previous.dataset.card !== step.card) {
+            // Swap the artwork in place; the new title, form and live gems
+            // never move or go behind an overlay.
+            const oldArt = previousArt.cloneNode(true);
+            oldArt.classList.add('feel-ascend-old');
+            face.append(oldArt);
+            const sweep = oldArt.animate([
+              {clipPath: 'inset(0 0 0 0)'},
+              {clipPath: 'inset(0 0 0 0)', offset: .18},
+              {clipPath: 'inset(100% 0 0 0)'}
+            ], {duration: 480, easing: 'ease-in-out', fill: 'forwards'});
+            sweep.onfinish = sweep.oncancel = () => oldArt.remove();
+          }
+          const seal = doc.createElement('span');
+          seal.className = 'feel-ascend-seal';
+          seal.textContent = 'Ascended';
+          face.append(seal);
+          const glow = '2px solid #e5bc74';
+          face.animate([{outline: glow}, {outline: glow, offset: .62}, {outline: '2px solid transparent'}],
+            {duration: 820, easing: 'ease-out'});
+          const linger = seal.animate([{opacity: 1}, {opacity: 1, offset: .64}, {opacity: 0}],
+            {duration: 820, fill: 'forwards'});
+          linger.onfinish = linger.oncancel = () => seal.remove();
           break;
         }
         case 'dissolve': {
