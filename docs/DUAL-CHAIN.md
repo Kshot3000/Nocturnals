@@ -1,4 +1,10 @@
 # Nocturnals dual-chain collectible architecture
+
+> **Superseded 2026-12-17.** Kyle made Nocturnals and DUSK Midnight-only
+> (issue #62); see [MIDNIGHT-ONLY](MIDNIGHT-ONLY.md) for current direction.
+> This document is kept as dated history — its Cardano allocation, ADA fees
+> and dual-chain plans are not current direction. Do not build new Cardano
+> slices from it.
 Target: Cardano and Midnight mainnet, with preproduction validation first.
 Cardano: unique asset names per copy and a one-shot minting policy that enforces
 quantity one; static CIP-25 metadata, immutable IPFS card artwork, edition ID.

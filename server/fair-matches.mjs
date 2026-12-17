@@ -41,6 +41,9 @@ export class FairMatchRooms extends MatchRooms{
   this.pendingFair = {serverSeed, clientSeed: clientSeed ?? null, deckSalt: deckSalt ?? null};
   try { const out = fn(); if (fairTicket !== undefined) this.tickets.delete(fairTicket); return out; } finally { this.pendingFair = null; }
  }
+ // The hash-chained transcript records player actions only; server AI moves
+ // would be missing from it, so practice stays on the plain match server.
+ practice(){ fail('Practice is not available on fair-play servers', 409); }
  create(opts = {}){ return this.withFair(opts, () => super.create(opts)); }
  join(id, opts = {}){ return this.withFair(opts, () => super.join(id, opts)); }
  seat(...args){

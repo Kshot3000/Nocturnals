@@ -27,6 +27,29 @@ try {
     assert.equal(await page.evaluate(() => Boolean(window.cardano || window.midnight)), false,
       'wallet globals present on ' + page.url());
   }
+  async function assertPaintedArena(page, table, reduced, domain='Gravebloom') {
+    const [title,file,motion] = domain === 'Bloodmoon'
+      ? ['Crimson Hunting Grounds','bloodmoon-hunting-grounds.webp','noct-embers']
+      : ['Garden That Keeps','gravebloom-cathedral.webp','noct-spores'];
+    const surface = page.locator(table+' .painted-playfield');
+    await surface.getByText(title,{exact:true}).waitFor();
+    const visual = await surface.evaluate(async (el, file) => {
+      const {backgroundImage} = getComputedStyle(el);
+      const url = [...backgroundImage.matchAll(/url\("([^"]+)"\)/g)]
+        .map(([,url])=>url).find(url=>new URL(url).pathname.endsWith('/'+file));
+      if (!url) return {};
+      const img = new Image(); img.src = url; await img.decode();
+      const rows = [...el.querySelectorAll('.frontline')].map(row=>row.children.length);
+      return {width:img.naturalWidth, height:img.naturalHeight, rows,
+        animation:getComputedStyle(el,'::before').animationName,
+        scroll:el.scrollWidth, available:el.clientWidth};
+    }, file);
+    assert.equal(visual.width,1536);
+    assert.equal(visual.height,1024);
+    assert.deepEqual(visual.rows,[5,5]);
+    assert.equal(visual.animation,reduced?'none':motion);
+    assert.ok(visual.scroll <= visual.available + 1, 'arena spills horizontally');
+  }
   const campaign = await freshPage();
   await campaign.page.goto(base + '/#campaign');
   await assertWalletFree(campaign.page);
@@ -36,10 +59,122 @@ try {
   await campaign.page.waitForFunction(() => /Stormhowl/.test(document.querySelector('#enemyName')?.textContent ?? ''));
   await campaign.page.locator('#startBtn').click();
   await campaign.page.locator('#endTurnBtn:enabled').waitFor({state: 'visible'});
+  assert.equal(await campaign.page.locator('#table .arena-title:visible').count(),0);
   await campaign.context.close();
   console.log('Wallet-free campaign: six starters, Abyssal chapter launch and opening hand accepted.');
 
-  for (const [hostDomain, guestDomain] of [['Bloodmoon', 'Umbral'], ['Umbral', 'Bloodmoon']]) {
+
+  // A deterministic practice shuffle keeps a real illustrated Gravepup in the
+  // opening hand. This leaves the app and its ordinary practice route intact.
+  for (const width of [390, 1280]) {
+    const context = await browser.newContext({
+      viewport: {width, height: width === 390 ? 844 : 900},
+      reducedMotion: width === 390 ? 'reduce' : 'no-preference'
+    });
+    const page = await context.newPage();
+    page.setDefaultTimeout(8000);
+    page.on('pageerror', error => errors.push(error.message));
+    await page.addInitScript(() => {
+      Math.random = () => 0;
+      const animate = Element.prototype.animate;
+      window.summonRises = 0;
+      Element.prototype.animate = function (frames, options) {
+        if (this.matches('#playerLine .slot.filled') && frames?.[0]?.opacity === 0) window.summonRises++;
+        return animate.call(this, frames, options);
+      };
+    });
+    await page.goto(base + '/#battle');
+    await assertWalletFree(page);
+    await page.locator('#startBtn').click();
+    await assertPaintedArena(page,'#table',width===390);
+    if (width === 390) {
+      const cached = await page.evaluate(async () => {
+        await navigator.serviceWorker.ready;
+        return !!(await caches.match('./design/arenas/gravebloom-cathedral.webp'));
+      });
+      assert.equal(cached,true,'arena must be available in the offline cache');
+      await context.setOffline(true);
+      await page.reload();
+      await page.locator('#startBtn').click();
+      await assertPaintedArena(page,'#table',true);
+    }
+    const pup = page.getByRole('button', {name:/^Gravepup · Gravebloom/}).first();
+    const place = page.getByRole('button', {name:'Place Gravepup in slot 1 for 1 Moonlight'});
+    const hand = page.locator('#hand > button');
+    const occupied = page.locator('#playerLine .filled');
+    const moon = page.locator('#moonLabel');
+    const before = [await moon.textContent(), await hand.count(), await occupied.count()];
+    await pup.click();
+    await place.waitFor();
+    assert.equal(await page.locator('#playerLine .summon-target').count(), 1);
+    assert.equal(await page.locator('#endTurnBtn').isDisabled(), true);
+    await page.locator('#inspectBattle').click();
+    await page.getByRole('dialog', {name:'Gravepup'}).waitFor();
+    await page.locator('#cardViewer img[src="design/gravepup.webp"]').waitFor();
+    await page.getByRole('button', {name:'Close card'}).click();
+    if (width === 390) {
+      await page.setViewportSize({width: 744, height: 844});
+      await place.waitFor();
+    }
+    assert.deepEqual([await moon.textContent(), await hand.count(), await occupied.count()], before);
+    await page.keyboard.press('Escape');
+    await place.waitFor({state:'detached'});
+    assert.equal(await pup.evaluate(el => document.activeElement === el), true);
+    assert.deepEqual([await moon.textContent(), await hand.count(), await occupied.count()], before);
+    await page.keyboard.press('Enter');
+    assert.equal(await place.evaluate(el => document.activeElement === el), true);
+    if (process.env.NOCTURNALS_CAPTURE_DIR) {
+      if (width === 390) await page.setViewportSize({width, height: 844});
+      await place.scrollIntoViewIfNeeded();
+      await page.locator('#table').screenshot({animations:'disabled',path:process.env.NOCTURNALS_CAPTURE_DIR+'/target-'+width+'.png'});
+    }
+    await page.keyboard.press('Enter');
+    assert.equal(await occupied.count(), before[2] + 1);
+    assert.match(await occupied.first().getAttribute('aria-label'), /^Gravepup/);
+    assert.equal(await hand.count(), before[1] - 1);
+    assert.equal(Number((await moon.textContent()).split('/')[0]), Number(before[0].split('/')[0]) - 1);
+    assert.equal(await place.count(), 0);
+    assert.equal(await page.evaluate(() => window.summonRises), width === 390 ? 0 : 1);
+    if (process.env.NOCTURNALS_CAPTURE_DIR) {
+      await page.locator('#table').screenshot({animations:'disabled',path:process.env.NOCTURNALS_CAPTURE_DIR+'/arena-'+width+'.png'});
+    }
+    await context.close();
+    console.log('Gravepup · '+width+'px: inspect, cancel, one legal placement, one payment; motion preference respected.');
+  }
+
+  // Bloodmoon uses the same surface with independent art and motion. Start
+  // a real duel, place Rustpup, then check the same board at phone size.
+  {
+    const {page,context} = await freshPage();
+    await page.setViewportSize({width:1280,height:900});
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.addInitScript(() => { Math.random = () => 0; });
+    await page.goto(base+'/#battle');
+    await page.locator('#domain').selectOption('Bloodmoon');
+    await page.locator('#newBtn').click();
+    await page.locator('#startBtn').click();
+    await assertPaintedArena(page,'#table',false,'Bloodmoon');
+    const cached = await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+      return !!(await caches.match('./design/arenas/bloodmoon-hunting-grounds.webp'));
+    });
+    assert.equal(cached,true,'Bloodmoon art must be in the offline cache');
+    await page.locator('#hand').getByRole('button',{name:/^Rustpup · Bloodmoon/}).first().click();
+    await page.getByRole('button',{name:/^Place Rustpup in slot 1/}).click();
+    assert.equal(await page.locator('#playerLine .filled').count(),1);
+    if (process.env.NOCTURNALS_CAPTURE_DIR)
+      await page.locator('#table').screenshot({animations:'disabled',path:process.env.NOCTURNALS_CAPTURE_DIR+'/bloodmoon-1280.png'});
+    await page.setViewportSize({width:390,height:844});
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await assertPaintedArena(page,'#table',true,'Bloodmoon');
+    assert.match(await page.locator('#playerLine .filled').getAttribute('aria-label'),/^Rustpup/);
+    if (process.env.NOCTURNALS_CAPTURE_DIR)
+      await page.locator('#table').screenshot({animations:'disabled',path:process.env.NOCTURNALS_CAPTURE_DIR+'/bloodmoon-390.png'});
+    await context.close();
+    console.log('Bloodmoon: Rustpup placed on the painted board; desktop, responsive phone, cached art and reduced motion checked.');
+  }
+
+  for (const [hostDomain, guestDomain] of [['Bloodmoon', 'Umbral'], ['Umbral', 'Bloodmoon'], ['Gravebloom', 'Stormhowl']]) {
     const host = await freshPage();
     const guest = await freshPage();
     const hostPage = host.page, guestPage = guest.page;
@@ -54,6 +189,11 @@ try {
     await guestPage.locator('#room').fill(room);
     await guestPage.locator('#join').click();
     await hostPage.getByRole('button', {name:'Keep all and begin'}).click();
+    if (hostDomain === 'Gravebloom' || hostDomain === 'Bloodmoon') {
+      await assertPaintedArena(hostPage,'#arena',true,hostDomain);
+      assert.equal(await guestPage.locator('#arena .arena-title:visible').count(),0);
+    }
+    if (guestDomain === 'Bloodmoon') await assertPaintedArena(guestPage,'#arena',true,guestDomain);
     await hostPage.getByRole('button', {name:'End turn', exact:true}).click();
     await guestPage.getByRole('button', {name:'End turn', exact:true}).waitFor();
     const moonBefore = await guestPage.locator('#moon').textContent();
