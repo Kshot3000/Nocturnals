@@ -30,8 +30,23 @@ export function starter(cards, domain) {
   for(const c of pool) for(let i=0;i<c.maxCopies && deck.length<30-rites.length-relics.length;i++) deck.push(c);
   deck.push(...rites,...relics);
   if(deck.length!==30) throw Error('Starter pool must yield 30 cards');
-  return validateDeck(cards,domain,deck.map(c=>c.id));
+  // Balance pass 2026-12-17 (docs/PLAYTEST.md): deck-list swaps only, no card
+  // changes. Each swap replaces one copy of the first id with the second.
+  const ids=deck.map(c=>c.id);
+  for(const [from,to] of starterSwaps[domain]||[]){const i=ids.indexOf(from);if(i<0)throw Error('Starter swap needs '+from);ids[i]=to;}
+  return validateDeck(cards,domain,ids);
 }
+// One Janitor of the Dark (FN-108), in place of one Polite Skeleton (FN-099),
+// gives the slower starters a late Guard that outlasts aggressive openings;
+// Second Spring (FN-045) replaces Fertile Ground (FN-043) in Gravebloom.
+// Bloodmoon and Stormhowl are unchanged. The campaign swaps Doorstep Cat and
+// Nameless Guest for its champions, so those two must stay in every starter.
+export const starterSwaps=Object.freeze({
+  Gravebloom:[['FN-043','FN-045'],['FN-043','FN-045'],['FN-099','FN-108']],
+  Umbral:[['FN-099','FN-108']],
+  Abyssal:[['FN-099','FN-108']],
+  Ironcrypt:[['FN-099','FN-108']],
+});
 const allowed = new Set(['AW-001','AW-002','AW-003','AW-004','AW-005','AW-006','AW-007','AW-008','AW-009','AW-010','AW-011','AW-012','AW-013','AW-014','AW-015','AW-016','AW-017','AW-018','AW-019','AW-020','AW-021','AW-022','AW-023','AW-024','FN-003','FN-005','FN-006','FN-037','FN-038','FN-051','FN-057','FN-067','FN-071','FN-074','FN-083','FN-102','FN-109','FN-113','FN-115','FN-001','FN-002','FN-004','FN-010','FN-007','FN-008','FN-009','FN-011','FN-012','FN-013','FN-049','FN-052','FN-054','FN-053','FN-055','FN-056','FN-058','FN-059','FN-061','FN-065','FN-066','FN-070','FN-068','FN-069','FN-072','FN-073','FN-075','FN-076','FN-081','FN-082','FN-084','FN-085','FN-087','FN-088','FN-089','FN-090','FN-091','FN-092','FN-027','FN-028','FN-029','FN-043','FN-044','FN-045','FN-110','FN-111','FN-114','FN-017','FN-018','FN-019','FN-020','FN-021','FN-022','FN-023','FN-024','FN-026','FN-033','FN-034','FN-035','FN-036','FN-039','FN-040','FN-041','FN-042','FN-097','FN-098','FN-099','FN-101','FN-103','FN-104','FN-107','FN-108']);
 for(const id of ['FN-046','FN-079','FN-077','FN-120','FN-025','FN-112','FN-015','FN-078','FN-117','FN-105','FN-116','FN-106','FN-062','FN-050','FN-060','FN-014','FN-030','FN-031','FN-047','FN-063','FN-118','FN-016','FN-032','FN-048','FN-064','FN-080','FN-086','FN-093','FN-094','FN-095','FN-096','FN-100','FN-119'])allowed.add(id);
 for(let i=25;i<=36;i++)allowed.add('AW-0'+i);
@@ -533,6 +548,29 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
   }
   // The practice AI plays one visible action per step, so a client can pace
   // and animate the opponent's turn. ai() runs every step at once.
+  // Spell choice for the practice AI and the balance bots: for a Rite or
+  // Nightmare, try each legal option on a private copy and keep the one that
+  // leaves the best material swing (both Nightcallers, both boards, own hand).
+  // Returns the option index, or -1 when every option leaves the caster worse
+  // off than not casting at all. Monsters and Relics keep option 0. This stops
+  // a damage Rite from landing on the caster's own monster just because
+  // friendly targets are listed first.
+  function aiOption(i){
+    const p=s.players[s.active],c=p.hand[i],opts=options(i);
+    if(!c||!opts.length)return -1;
+    if((c.type!=='Rite'&&c.type!=='Nightmare'))return 0;
+    const seat=s.active,worth=x=>{const me=x.players[seat],foe=x.players[1-seat],side=q=>q.board.reduce((n,m)=>n+(m&&m.hp>0?m.atk+m.hp:0),0);
+      if(x.phase==='finished')return x.winner===seat?1e6:x.winner==='draw'?0:-1e6;
+      return me.hp-foe.hp+side(me)-side(foe)+2*me.hand.length;};
+    let n=(s.serial*2654435761+i*40503)>>>0;const rand=()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);
+    const base=worth(s)-2;   // casting spends the card itself
+    let best=-1,bestValue=-Infinity;
+    opts.forEach((_,j)=>{
+      const f=fork(rand);if(!f.play(i,j))return;f.settle();
+      const v=worth(f.s);if(v>bestValue+1e-9){bestValue=v;best=j;}
+    });
+    return bestValue<base?-1:best;
+  }
   function* aiSteps(){
     if(s.active!==1||s.phase!=='duel')return;
     const me=s.players[1];
@@ -544,9 +582,11 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     const gifts=offeringOptions();
     if(gifts.length&&me.moon<=2&&me.hand.some(c=>c.cost>me.moon&&c.cost<=me.moon+2)){gifts.sort((a,b)=>me.board[a.slot].atk-me.board[b.slot].atk);offer(gifts[0].slot);yield;}
     for(let n=0;n<30&&s.phase==='duel';n++){
+      const spells=new Map();
       const plays=me.hand.flatMap((c,i)=>options(i).map((o,j)=>({i,j,o,c})))
         .filter(({c,o})=>c.id!=='FN-060'||o.side===1)
         .filter(({c,o})=>c.id!=='FN-050'||o.side!==0)
+        .filter(({c,i,j})=>{if(c.type!=='Rite'&&c.type!=='Nightmare')return true;if(!spells.has(i))spells.set(i,aiOption(i));return spells.get(i)===j;})
         .sort((a,b)=>(b.o.kind==='ascend'?5:0)+b.c.cost-(a.o.kind==='ascend'?5:0)-a.c.cost);
       if(!plays.length)break;
       play(plays[0].i,plays[0].j);settle(1);yield;
@@ -629,7 +669,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     return g;
   }
   function adopt(state,serial){for(const k of Object.keys(s))delete s[k];Object.assign(s,state);turnStartSerial=serial;}
-  return {s,fork,adopt,mulligan,winningStrikes,attackValue:(seat,slot)=>{const p=s.players[seat],m=p.board[slot];return m?attackValue(m,p,s.players[1-seat]):0;},start,options,play,targets,attack,riteOptions,riteCost,rite,relicActions,useRelic,pendingOptions,choose,settle,offeringOptions,offer,shard,end,ai,aiSteps};
+  return {s,fork,adopt,mulligan,winningStrikes,attackValue:(seat,slot)=>{const p=s.players[seat],m=p.board[slot];return m?attackValue(m,p,s.players[1-seat]):0;},start,options,aiOption,play,targets,attack,riteOptions,riteCost,rite,relicActions,useRelic,pendingOptions,choose,settle,offeringOptions,offer,shard,end,ai,aiSteps};
 }
 
 // Coach observes the same legal actions as the duel UI; it never changes the rules.

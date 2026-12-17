@@ -1,13 +1,56 @@
-// REVIEW CANDIDATE ONLY. Compiles with Compact toolchain 0.36.1 (language
-// 0.28, ledger 9; checked 16 Dec 2026). Not audited; add simulator tests and
-// test on Preview/Preprod before anything else.
+// REVIEW CANDIDATE ONLY — the full one-asset DUSK contract on Midnight
+// (issue #62 slice 2, Kyle's locked direction of 2026-12-17). Compiles with
+// the Compact toolchain 0.36.1 (language 0.28, ledger 9). Not audited. No
+// deployment: test networks/mock only, after review, on Kyle's word.
 //
-// Midnight share of the DUSK player-rewards pool (docs/TOKEN.md).
-// The contract mints its whole capped share into itself exactly once, then
-// pays out no faster than a step schedule that is fixed before minting:
-// step i unlocks a cumulative amount once block time reaches its timestamp.
-// The operator (the game's rewards service) must prove knowledge of its
-// secret to release; it cannot move more than the schedule allows, ever.
+// What this contract is, exactly as decided (issue #62, docs/MIDNIGHT-ONLY.md,
+// docs/TOKEN.md, token/config.json):
+//   - One DUSK asset, 12B max supply at 6 decimals, minted exactly once at
+//     genesis (T3 decided; the superseded Aiken mint policy enforced the same
+//     cap, and the simulator parity test checks these literals against the
+//     config on every suite run).
+//   - 2.4B developer allocation (20%, T2 decided): paid to the developer
+//     address sealed at construction, in the genesis transaction itself, so
+//     the share cannot be redirected. token/config.json team.mode is
+//     "unlocked" (straight to Kyle's wallet); the address is Kyle's and is
+//     supplied at deployment — this codebase never holds it.
+//   - 9.6B player rewards (80%, T8 decided): schedule-locked over 10 years on
+//     monthly steps with the 20%/year decay curve. The operator appends the
+//     steps, seals the schedule (the last step must equal the pool), then
+//     genesis mints. Nothing can ever be released faster than the sealed
+//     schedule — not Kyle, not the rewards service.
+//   - Claims: the operator pays a recipient up to the step whose time has
+//     passed (blockTimeGte), bounded by cumulative unlocked amounts. The
+//     off-chain Merkle distribution layer (token/rewards.mjs) feeds these
+//     payouts; an on-chain claims validator is a future contract.
+//   - Sinks: spent DUSK splits 50% burn / 50% recycle (token/config.json
+//     sinks 5000/5000, TOKEN.md §2). The recycle half stays in this contract
+//     as the pool for future seasons; the burn half is counted in `burned`.
+//
+// Uint bounds (checked): 12B * 10^6 = 1.2e16 atomic units < 2^64 (~1.8e19),
+// and also inside int64 like the rest of the repo. Every addition is bounded
+// before it happens: release() checks the addend against the cited step's
+// headroom before adding; sink() bounds both halves by maxTotal before
+// summing; the burned/recycled counters carry wraparound guards. Compact has
+// no `/` or `%` on Uint, so the sink split arrives as two halves and the
+// contract enforces the decided floor-50/50 ratio (recycle == burn or burn+1,
+// matching the mock chain's floor(n * burnBps / 10000)) instead of computing
+// bps arithmetic in-circuit.
+//
+// Flagged, NOT decided here (do not read these as design):
+//   - Compact stdlib 0.36.1 has no unshielded-burn primitive (only
+//     shieldedBurnAddress, which is for shielded coins), so the burn half
+//     cannot be destroyed on-chain by this contract version: it is parked in
+//     this contract's balance and counted in `burned`, unreachable by
+//     release(). A platform unshielded burn address or a future stdlib
+//     function is needed for a true burn. Flagged for Kyle/team.
+//   - How the recycle pool is redeployed in future seasons is undecided.
+//   - The in-game spending surfaces (packs/fuse/forge/cosmetics) do not exist
+//     yet; this contract provides the sink mechanism, not game rules. Pack
+//     price (5,000 DUSK, decided) and NFT price (unset) stay Kyle's gates.
+//   - No pricing, fees, rarity, legal or release rules are set here, and the
+//     superseded 50/50 Cardano/Midnight chain split is gone: all 9.6B of
+//     player rewards live on Midnight (issue #62).
 pragma language_version >= 0.28;
 import CompactStandardLibrary;
 
@@ -16,21 +59,34 @@ export struct Step {
   unlocked: Uint<64>   // cumulative atomic units unlocked at this step
 }
 
+// Kyle's locked parameters (issue #62; token/config.json at 6 decimals).
+// tests/dusk-one-asset.test.js checks these literals against the config; a
+// config change must update them deliberately, not silently.
+export sealed ledger maxTotal: Uint<64>;     // 12,000,000,000 DUSK * 10^6
+export sealed ledger devShare: Uint<64>;     // 2.4B * 10^6 (20%, T2)
+export sealed ledger rewardsPool: Uint<64>;  // 9.6B * 10^6 (80%, T8)
 export sealed ledger operatorHash: Bytes<32>;
-export sealed ledger domain: Bytes<32>;     // token domain separator, e.g. pad(32, "nocturnals:DUSK")
-export sealed ledger cap: Uint<64>;         // this chain's rewards share, atomic units
+export sealed ledger domain: Bytes<32>;      // token domain separator, e.g. pad(32, "nocturnals:DUSK")
+export sealed ledger developer: UserAddress; // genesis payee (Kyle's wallet, T2)
+
 export ledger steps: Map<Uint<32>, Step>;
 export ledger stepCount: Uint<32>;
 export ledger scheduleSealed: Boolean;
 export ledger minted: Boolean;
-export ledger released: Uint<64>;
+export ledger released: Uint<64>;   // rewards-pool units paid out so far
+export ledger burned: Uint<64>;     // sink burn share, cumulative (parked, see header)
+export ledger recycled: Uint<64>;   // sink recycle share, cumulative (kept in this contract)
 
 witness operatorSecret(): Bytes<32>;
 
-constructor(operatorCommitment: Bytes<32>, tokenDomain: Bytes<32>, rewardsCap: Uint<64>) {
+constructor(operatorCommitment: Bytes<32>, tokenDomain: Bytes<32>, devAddress: UserAddress) {
   operatorHash = disclose(operatorCommitment);
   domain = disclose(tokenDomain);
-  cap = disclose(rewardsCap);
+  developer = disclose(devAddress);
+  maxTotal = 12000000000000000;    // 12B * 10^6, inside Uint<64>
+  devShare = 2400000000000000;     // 2.4B * 10^6
+  rewardsPool = 9600000000000000;  // 9.6B * 10^6
+  assert((devShare + rewardsPool) == maxTotal, "Allocation must sum to max supply");
 }
 
 circuit authorize(): [] {
@@ -43,7 +99,7 @@ export circuit addStep(at: Uint<64>, unlocked: Uint<64>): [] {
   assert(!scheduleSealed, "Schedule is sealed");
   const t = disclose(at);
   const u = disclose(unlocked);
-  assert(u <= cap, "Step exceeds cap");
+  assert(u <= rewardsPool, "Step exceeds cap");
   if (stepCount > 0) {
     const prev = steps.lookup((stepCount - 1) as Uint<32>);
     assert(t > prev.at, "Step times must increase");
@@ -53,25 +109,31 @@ export circuit addStep(at: Uint<64>, unlocked: Uint<64>): [] {
   stepCount = (stepCount + 1) as Uint<32>;
 }
 
-// Freeze the schedule; the final step must unlock exactly the cap.
+// Freeze the schedule; the final step must unlock exactly the pool.
 export circuit sealSchedule(): [] {
   authorize();
   assert(!scheduleSealed, "Schedule is sealed");
   assert(stepCount > 0, "Empty schedule");
-  assert(steps.lookup((stepCount - 1) as Uint<32>).unlocked == cap, "Schedule must end at the cap");
+  assert(steps.lookup((stepCount - 1) as Uint<32>).unlocked == rewardsPool, "Schedule must end at the pool");
   scheduleSealed = true;
 }
 
-// One-time mint of the capped share into the contract itself.
+// One-time genesis: mint the whole capped supply exactly once, pay the
+// developer share to the sealed developer address in this same transaction
+// (T2: it cannot be redirected), and keep the rewards pool here under the
+// sealed schedule.
 export circuit genesis(): [] {
   authorize();
   assert(scheduleSealed, "Seal the schedule first");
   assert(!minted, "Already minted");
-  mintUnshieldedToken(domain, cap, left<ContractAddress, UserAddress>(kernel.self()));
+  mintUnshieldedToken(domain, maxTotal, left<ContractAddress, UserAddress>(kernel.self()));
+  sendUnshielded(tokenType(domain, kernel.self()), devShare as Uint<128>, right<ContractAddress, UserAddress>(developer));
   minted = true;
 }
 
-// Pay `amount` to `recipient`, citing a step whose time has passed.
+// Pay `amount` to `recipient`, citing a step whose time has passed. The
+// addend is bounded by the cited step's headroom BEFORE it is added, so the
+// Uint<64> accumulator can never overflow.
 export circuit release(step: Uint<32>, amount: Uint<64>, recipient: UserAddress): [] {
   authorize();
   assert(minted, "Not minted");
@@ -79,8 +141,37 @@ export circuit release(step: Uint<32>, amount: Uint<64>, recipient: UserAddress)
   assert(steps.member(i), "Unknown step");
   const s = steps.lookup(i);
   assert(blockTimeGte(s.at), "Step not unlocked yet");
+  assert(released <= s.unlocked, "Released exceeds step");
+  const headroom = s.unlocked - released;
   const a = disclose(amount);
-  assert(released + a <= s.unlocked, "Exceeds unlocked amount");
+  assert(a <= headroom, "Exceeds unlocked amount");
   released = (released + a) as Uint<64>;
   sendUnshielded(tokenType(domain, kernel.self()), a as Uint<128>, right<ContractAddress, UserAddress>(disclose(recipient)));
+}
+
+// Spend sink: `burnAmt` + `recycleAmt` DUSK arrive in this transaction
+// (receiveUnshielded validates the incoming transfer). The decided 50/50
+// split (config sinks 5000/5000) is enforced as recycle == burn or burn + 1
+// (floor semantics; Compact has no division on Uint). The recycle half stays
+// in this contract for future seasons; the burn half is counted in `burned` —
+// stdlib 0.36.1 has no unshielded burn, so it is parked here, not destroyed
+// (flagged in the header; a true burn needs a platform burn address).
+export circuit sink(burnAmt: Uint<64>, recycleAmt: Uint<64>): [] {
+  authorize();
+  assert(minted, "Not minted");
+  const b = disclose(burnAmt);
+  const r = disclose(recycleAmt);
+  assert(b <= maxTotal && r <= maxTotal, "Amount out of range");
+  const n = b + r;
+  assert(n <= maxTotal, "Spend exceeds total supply");
+  receiveUnshielded(tokenType(domain, kernel.self()), n as Uint<128>);
+  assert(r == b || r == b + 1, "Sink split must be the decided 50/50");
+  // Uint addition yields the exact wider range (Uint<0..2^65-1>, no wrap);
+  // assert the counter stays inside Uint<64> before the narrowing cast.
+  const nb = burned + b;
+  assert(nb <= 18446744073709551615, "Burned counter overflow");
+  burned = nb as Uint<64>;
+  const nr = recycled + r;
+  assert(nr <= 18446744073709551615, "Recycled counter overflow");
+  recycled = nr as Uint<64>;
 }

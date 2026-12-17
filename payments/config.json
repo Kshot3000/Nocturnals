@@ -1,5 +1,5 @@
 {
-  "status": "SUPERSEDED CARDANO PATHS (Kyle, 2026-12-17, issue #62): Nocturnals is Midnight-only. The Cardano network, revenue address, ADA/NIGHT/USDCx currencies and ADA marketplace fee below are the old design, kept only until a reviewed migration slice removes them with their validator and tests. Checkout and marketplace are disabled and the trade-fee rate is unset; nothing here can charge anyone.",
+  "status": "SUPERSEDED CARDANO PATHS (Kyle, 2026-12-17, issue #62): Nocturnals is Midnight-only. The Cardano network, revenue address, ADA/NIGHT/USDCx currencies below are the old design, kept only until a reviewed migration slice removes them with their validator and tests. Checkout and marketplace are disabled and the trade-fee rate is unset; nothing here can charge anyone.",
   "network": "mainnet",
   "revenueAddress": "addr1qym9ftpd9fgvz4j2nx32fjw00cc6ae794ussweu0lpa3l8fduv53ya649xxk3j706maxzjfcmf66x36929pzshgjqtsqmygm97",
   "checkoutEnabled": false,
@@ -31,8 +31,9 @@
   },
   "marketplace": {
     "enabled": false,
-    "feeCurrency": "ADA",
+    "feeCurrency": "NIGHT",
+    "feeChain": "midnight",
     "tradeFeeBps": null,
-    "note": "Revenue: an ADA fee on player-to-player NFT trades. Fee size is Kyle's to set."
+    "note": "Revenue: a fee in NIGHT on Midnight, on player-to-player NFT trades (Kyle, 17 Dec 2026), paid to the Midnight treasury. DUSK stays earn-and-spend. Fee rate is Kyle's to set."
   }
 }
