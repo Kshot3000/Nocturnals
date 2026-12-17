@@ -1,10 +1,24 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {createMatchServer} from '../server/multiplayer.mjs';
+import {createMatchServer,defaultRooms} from '../server/multiplayer.mjs';
+import {GuestProfiles} from '../server/profiles.mjs';
+import {NightLadder} from '../server/ladder.mjs';
+import {newDuel} from '../server/replay.mjs';
 
 const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
-const server = createMatchServer();
+// Fixture only: keep ordinary private match transport and rendering, but
+// guarantee one playable Rustpup in the host hand for the board-card check.
+const profiles = new GuestProfiles();
+const ladder = new NightLadder(profiles.db);
+const rooms = defaultRooms(profiles,ladder,{});
+const randomDuel = rooms.newDuel.bind(rooms);
+rooms.newDuel = (room,seats,id) => {
+  if (seats[0].domain !== 'Bloodmoon' || seats[1].domain !== 'Umbral') return randomDuel(room,seats,id);
+  const seed = '00000000000000000000000000000002';
+  return {duel:newDuel(rooms.cards,seed,seats),seed};
+};
+const server = createMatchServer({profiles,ladder,rooms});
 let browser;
 try {
   await new Promise((resolve, reject) => {
@@ -53,6 +67,45 @@ try {
     assert.equal(visual.animation,reduced?'none':motion);
     assert.ok(visual.scroll <= visual.available + 1, 'arena spills horizontally');
   }
+  async function assertPlayedCard(boardSlot, name, attack, health) {
+    const card = boardSlot.locator('.nc-unit');
+    await card.waitFor();
+    const label = card.locator('.nc-uname');
+    assert.equal(await label.textContent(),name);
+    assert.equal(await label.isVisible(),true,'played name stays visible');
+    assert.equal(await card.locator('.nc-atk .nc-val').textContent(),String(attack));
+    assert.equal(await card.locator('.nc-hp .nc-val').textContent(),String(health));
+    const frame = await card.evaluate(el => {
+      const style=getComputedStyle(el), bounds=el.getBoundingClientRect();
+      return {corner:style.borderTopLeftRadius, rim:getComputedStyle(el.querySelector('.nc-rim')).display,
+        ratio:bounds.width/bounds.height};
+    });
+    assert.equal(parseFloat(frame.corner),6,'played card uses the rectangular frame');
+    assert.notEqual(frame.rim,'none');
+    assert.ok(frame.ratio>0.70 && frame.ratio<0.82,'played card stays portrait');
+  }
+
+  // Test the public landing entry and its real game assets at phone size.
+  {
+    const {page,context} = await freshPage();
+    await page.setViewportSize({width:390,height:844});
+    await page.goto(base+'/');
+    await page.getByRole('link',{name:'Explore the arenas'}).click();
+    await page.waitForURL('**/#arenas');
+    const gallery=page.locator('#arenas');
+    assert.equal(await gallery.locator('figure').count(),3);
+    await gallery.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
+    const fits=await gallery.evaluate(el=>el.scrollWidth<=el.clientWidth+1);
+    assert.ok(fits,'arena gallery spills horizontally');
+    await gallery.getByRole('link',{name:'Open the Battle Table'}).click();
+    await page.waitForURL('**/#battle');
+    await page.locator('#startBtn').waitFor();
+    if (process.env.NOCTURNALS_CAPTURE_DIR)
+      await gallery.screenshot({animations:'disabled',path:process.env.NOCTURNALS_CAPTURE_DIR+'/arena-gallery.png'});
+    await context.close();
+    console.log('Website: painted gallery images decode and open the Battle Table at 390px.');
+  }
+
   const campaign = await freshPage();
   await campaign.page.goto(base + '/#campaign');
   await assertWalletFree(campaign.page);
@@ -134,6 +187,7 @@ try {
     await page.keyboard.press('Enter');
     assert.equal(await occupied.count(), before[2] + 1);
     assert.match(await occupied.first().getAttribute('aria-label'), /^Gravepup/);
+    await assertPlayedCard(occupied.first(),'Gravepup',1,2);
     assert.equal(await hand.count(), before[1] - 1);
     assert.equal(Number((await moon.textContent()).split('/')[0]), Number(before[0].split('/')[0]) - 1);
     assert.equal(await place.count(), 0);
@@ -196,6 +250,12 @@ try {
     for (const [page,domain] of [[hostPage,hostDomain],[guestPage,guestDomain]]) {
       if (Object.hasOwn(paintedArenas,domain)) await assertPaintedArena(page,'#arena',true,domain);
       else assert.equal(await page.locator('#arena .arena-title:visible').count(),0);
+    }
+    if (hostDomain === 'Bloodmoon' && guestDomain === 'Umbral') {
+      await hostPage.locator('#hand').getByRole('button',{name:/^Rustpup ·/}).first().click();
+      await hostPage.locator('#choices').getByRole('button',{name:/^summon/i}).first().click();
+      await assertPlayedCard(hostPage.locator('#ownBoard .filled').first(),'Rustpup',2,1);
+      await assertPlayedCard(guestPage.locator('#enemyBoard .filled').first(),'Rustpup',2,1);
     }
     await hostPage.getByRole('button', {name:'End turn', exact:true}).click();
     await guestPage.getByRole('button', {name:'End turn', exact:true}).waitFor();

@@ -104,13 +104,14 @@ export function cardFace(card,{attack=card.attack,health=card.health,cost=card.c
  else face.append(el('span','nc-kind',card.type==='Relic'?'⚱':card.type==='Nightmare'?'☠':'✧'));
  return face;
 }
-// Board unit: art-forward token with attack/health gems, like a card in play.
+// Played cards keep the recognizable card frame, with a compact live stat rail.
 export function unitFace(unit,{attack,health}={}){
  const card=unit.card||unit,face=el('span','nc-unit');face.setAttribute('aria-hidden','true');
  face.dataset.domain=slug(card.domain);face.dataset.rarity=slug(card.rarity);if(card.form)face.dataset.form=slug(card.form);
  if(unit.armour)face.classList.add('armoured');if(unit.stalk)face.classList.add('stalking');
  const art=el('span','nc-art');art.append(cardArtNode(card));if(!cardArt(card.id))art.classList.add('unpainted');
- face.append(el('span','nc-rim'),art,el('span','nc-uname',card.name));
+ const plate=el('span','nc-uname');plate.append(el('span','',card.name));
+ face.append(el('span','nc-rim'),art,plate,el('span','nc-board-seal',symbols[card.domain]||'✦'),el('i','nc-rarity'));
  if(card.form)face.append(el('span','nc-form',card.form==='Spawn'?'I':card.form==='Stalker'?'II':'III'));
  face.append(gem('nc-atk',attack??card.attack,card.attack),gem('nc-hp',health??card.health,card.health));
  if(unit.armour)face.append(gem('nc-armour',unit.armour));
