@@ -1,0 +1,47 @@
+// REVIEW CANDIDATE ONLY. Not compiled in CI; compile and test with the
+// Compact toolchain that matches the target network (0.36.1 / language 0.28
+// for ledger 9 as of Dec 2026) on Preview or Preprod before any deployment.
+//
+// Public, append-only ledger of fair-play duels (docs/MIDNIGHT-CARDANO.md).
+// The match server opens each match with a hash of its opening record
+// (deck commitments + seed commitments) and closes it with the receipt hash
+// (action-chain head, winner, final state hash). Decklists, hands and seeds
+// never touch the chain; only 32-byte hashes do. Anyone holding the
+// transcript can recompute both hashes and check them against this ledger.
+pragma language_version >= 0.28;
+import CompactStandardLibrary;
+
+export sealed ledger operatorHash: Bytes<32>;
+export ledger openings: Map<Bytes<32>, Bytes<32>>;   // matchKey -> openingHash
+export ledger receipts: Map<Bytes<32>, Bytes<32>>;   // matchKey -> receiptHash
+export ledger closedMatches: Counter;
+
+// The operator's secret stays in the server's private state; the proof shows
+// knowledge of it without revealing it (same pattern as card-issuer.compact).
+witness operatorSecret(): Bytes<32>;
+
+constructor(operatorCommitment: Bytes<32>) {
+  operatorHash = disclose(operatorCommitment);
+}
+
+circuit authorize(): [] {
+  assert(persistentHash<Bytes<32>>(operatorSecret()) == operatorHash, "Unauthorized operator");
+}
+
+// matchKey = SHA-256 tagged hash of the server's match id, so ids of any
+// length map to one fixed-size key.
+export circuit openMatch(matchKey: Bytes<32>, openingHash: Bytes<32>): [] {
+  authorize();
+  const key = disclose(matchKey);
+  assert(!openings.member(key), "Match already opened");
+  openings.insert(key, disclose(openingHash));
+}
+
+export circuit closeMatch(matchKey: Bytes<32>, receiptHash: Bytes<32>): [] {
+  authorize();
+  const key = disclose(matchKey);
+  assert(openings.member(key), "Unknown match");
+  assert(!receipts.member(key), "Match already closed");
+  receipts.insert(key, disclose(receiptHash));
+  closedMatches.increment(1);
+}
