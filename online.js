@@ -1,8 +1,9 @@
-import {paintDuelRail,paintHandLabel} from './duel-hud.js';
+import {paintDuelRail,paintHandLabel,paintStageGods} from './duel-hud.js';
 import {gods,domains,starter,validateDeck,deckWeight} from './engine.js';
 import {cardArtNode,cardFace,unitFace,renderRelics,showCard} from './card-art.js';
 import {createFeel} from './feel.js';
 import {renderLadder,describeResult} from './ladder-ui.js';
+import {MATCH_ID,replayLink,sharedLink} from './replay-view.js';
 import {watchUrl} from './watch-view.js';
 const $=id=>document.getElementById(id);
 const btn=(text,fn,kind='btn btn-ghost')=>{const b=document.createElement('button');b.className=kind;b.textContent=text;b.onclick=fn;return b;};
@@ -74,11 +75,13 @@ Promise.all(['first-night','awakening','witching-hour','long-procession','lanter
  if(!result.ok)throw Error('Card data unavailable');
  return (await result.json()).cards;
 })).then(sets=>{library=sets.flat();}).catch(()=>{}).finally(updateDeck);
-async function refreshProfile(){if(!profile)return;try{const record=await request('',undefined,profile.token,'./api/profile');$('profileStats').textContent=record.played+' played · '+record.wins+' wins · '+record.losses+' losses · '+record.draws+' draws';$('profileHistory').replaceChildren();for(const m of record.recent.slice(0,5)){const item=document.createElement('p');item.textContent=(m.winner===-1?'Draw':m.winner===m.seat?'Victory':'Defeat')+' · '+m.first_domain+' vs '+m.second_domain+' · '+m.reason;$('profileHistory').append(item);}const split=(label,rows)=>{if(!rows?.length)return;const line=document.createElement('p');line.textContent=label+rows.slice(0,6).map(r=>r.domain+' '+r.wins+'–'+r.losses+(r.draws?'–'+r.draws:'')+' ('+r.winRate+'%)').join(' · ');$('profileHistory').append(line);};split('As: ',record.byGod);split('Against: ',record.vsGod);if(record.opponents?.length){const line=document.createElement('p');line.textContent='Recent opponents: '+record.opponents.slice(0,5).map(r=>'#'+r.opponent+' ('+r.lastGod+') '+r.wins+'–'+r.losses+(r.draws?'–'+r.draws:'')).join(' · ');$('profileHistory').append(line);}$('profileCreate').hidden=true;$('profileRefresh').hidden=false;$('rankedMatch').disabled=!!queueTicket;$('rankedMatch').title='';await refreshLadder();}catch(e){$('profileStats').textContent='Record unavailable: '+e.message;}}
+async function refreshProfile(){if(!profile)return;try{const record=await request('',undefined,profile.token,'./api/profile');$('profileStats').textContent=record.played+' played · '+record.wins+' wins · '+record.losses+' losses · '+record.draws+' draws';$('profileHistory').replaceChildren();for(const m of record.recent.slice(0,5)){const item=document.createElement('p');item.textContent=(m.winner===-1?'Draw':m.winner===m.seat?'Victory':'Defeat')+' · '+m.first_domain+' vs '+m.second_domain+' · '+m.reason;if(m.saved&&MATCH_ID.test(m.id)){const watch=document.createElement('a');watch.href=replayLink(m.id);watch.textContent='Watch replay';item.append(' · ',watch,' ',btn('Share replay',()=>shareReplay(m.id)));}$('profileHistory').append(item);}const split=(label,rows)=>{if(!rows?.length)return;const line=document.createElement('p');line.textContent=label+rows.slice(0,6).map(r=>r.domain+' '+r.wins+'–'+r.losses+(r.draws?'–'+r.draws:'')+' ('+r.winRate+'%)').join(' · ');$('profileHistory').append(line);};split('As: ',record.byGod);split('Against: ',record.vsGod);if(record.opponents?.length){const line=document.createElement('p');line.textContent='Recent opponents: '+record.opponents.slice(0,5).map(r=>'#'+r.opponent+' ('+r.lastGod+') '+r.wins+'–'+r.losses+(r.draws?'–'+r.draws:'')).join(' · ');$('profileHistory').append(line);}$('profileCreate').hidden=true;$('profileRefresh').hidden=false;$('rankedMatch').disabled=!!queueTicket;$('rankedMatch').title='';await refreshLadder();}catch(e){$('profileStats').textContent='Record unavailable: '+e.message;}}
 // Night Ladder: rank, daily wins and quests for the guest profile.
 const ladderPanel=document.createElement('div');ladderPanel.id='ladderPanel';$('playerProfile').append(ladderPanel);
 async function refreshLadder(){if(!profile)return;try{const [view,top]=await Promise.all([request('',undefined,profile.token,'./api/ladder'),request('/top',undefined,null,'./api/ladder')]);renderLadder(ladderPanel,view,top,{onSwap:async index=>{try{renderLadder(ladderPanel,await request('/swap',{index},profile.token,'./api/ladder'),top,{});}catch(e){msg(e.message);}}});}catch(e){ladderPanel.textContent='Ladder unavailable: '+e.message;}}
 $('profileCreate').onclick=async()=>{if(profile)return;$('profileCreate').disabled=true;try{profile=await request('',{},null,'./api/profile');try{localStorage.setItem('nocturnals-profile',JSON.stringify(profile));}catch{}await refreshProfile();}catch(e){$('profileStats').textContent=e.message;}finally{$('profileCreate').disabled=false;}};
+// A new share link replaces your previous one for that match (the old link stops working).
+async function shareReplay(id){if(!profile)return;try{const link=await request('',{},profile.token,'./api/replays/'+id+'/share');const url=new URL(sharedLink(link.token),location.href).href;try{await navigator.clipboard.writeText(url);msg('Replay link copied. Anyone with it can watch; any earlier link for this match stops working.');}catch{msg('Share this replay link manually: '+url);}refreshProfile();}catch(e){msg('Replay link unavailable: '+e.message);}}
 $('profileRefresh').onclick=refreshProfile;
 try{profile=JSON.parse(localStorage.getItem('nocturnals-profile'));if(profile?.token)refreshProfile();else profile=null;}catch{profile=null;}
 function storeSession(value){session=value;try{sessionStorage.setItem('nocturnals-room',JSON.stringify(value));}catch{}}
@@ -184,6 +187,7 @@ function render(){const s=state;if(!s)return;renderSeries(s);updateClock();if(s.
  $('arena').dataset.player=p.domain.toLowerCase();$('arena').dataset.enemy=e.domain.toLowerCase();$('arena').dataset.phase=s.moonPhase.name.toLowerCase().replaceAll(' ','-');
  $('moon').textContent=s.moonPhase.icon+' '+s.moonPhase.name+' · Round '+s.round+' · '+s.moonPhase.rule;
  const activeDuel=s.phase==='duel';
+ paintStageGods($('arena'),{player:p,enemy:e,seat:s.seat,active:activeDuel?s.active:null});
  paintDuelRail($('enemyRail'),e,{seat:1-s.seat,active:activeDuel&&s.active!==s.seat,label:'Opponent',
   handCount:e.handCount,deckCount:e.deckCount,note:s.peek?'Mirror saw: '+(s.peek.cards.join(', ')||'nothing'):''});
  paintDuelRail($('playerRail'),p,{seat:s.seat,active:activeDuel&&s.active===s.seat,label:'You',

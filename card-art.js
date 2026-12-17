@@ -61,15 +61,29 @@ export function showCard(card,context='',live=''){
  detail.textContent=[card.domain,card.form||card.type,card.rarity,card.cost==null?null:card.cost+' ☾ base'].filter(Boolean).join(' · ');
  const stats=document.createElement('p');
  stats.textContent=live||(card.attack!=null?card.attack+' attack · '+card.health+' health':'');
+ const copy=document.createElement('section');
+ copy.className='inspect-copy';
+ const heading=document.createElement('h3');
+ heading.textContent='Card rules';
  const rules=document.createElement('p');
- rules.textContent=card.text||'No special ability';
- const flavour=document.createElement('em');
- flavour.textContent=card.flavour||'';
+ rules.className='inspect-rules';
+ rules.append(...(card.text?rulesNodes(card):['No special ability.']));
+ copy.append(heading,rules);
+ if(card.flavour){
+  const lore=document.createElement('p');
+  lore.className='inspect-lore';
+  const loreLabel=document.createElement('strong');
+  loreLabel.textContent='Lore';
+  const flavour=document.createElement('em');
+  flavour.textContent=card.flavour;
+  lore.append(loreLabel,flavour);
+  copy.append(lore);
+ }
  const label=document.createElement('p');
  label.textContent=context;
  label.setAttribute('aria-live','polite');
  $('browseCards').hidden=!context;
- $('featuredDetail').replaceChildren(label,cardFace(card),name,detail,stats,rules,flavour);
+ $('featuredDetail').replaceChildren(label,cardFace(card),name,detail,stats,copy);
  const viewer=$('cardViewer');
  if(!viewer.open)viewer.showModal();
  viewer.scrollTop=0;
