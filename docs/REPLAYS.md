@@ -12,6 +12,9 @@ sharing and tournament checks (gap 5 in GU-GAP-ANALYSIS.md).
 - The server logs every accepted action with its seat: start, mulligan,
   play, attack, rite, choose, relic, offer, shard, end, plus surrender and
   turn-clock timeouts (opening hand auto-start, turn pass, forfeit).
+  A timeout is logged against the seat the duel was waiting on: the
+  opponent while its off-turn choice (such as the answer to The Rent Is
+  Due) is open, otherwise the active player. Replays check that seat.
 - replayDuel(cards, {seed, seats, log}) rebuilds the duel and checks that
   every logged action is still legal. It takes an optional per-step
   callback so a viewer can show each intermediate state.
@@ -35,16 +38,64 @@ GET /api/profile's recent list.
 - Duels between two anonymous players aren't saved (no profile to own them).
 - The server keeps the newest 20,000 saved replays (GuestProfiles option
   replayLimit) and drops the oldest.
-- Public share links and a "Watch" button in the client are still to do.
-- A saved record carries no card-data or engine version yet, so it rebuilds
-  against the current cards and engine: a later balance or rules change can
-  make an old replay diverge. Version the record before promising long-lived
-  share links.
+- A "Watch" button in the client is still to do.
+- Every record (live and saved) carries a version: {format, rules}. rules is
+  a 16-hex SHA-256 fingerprint of the rules code (engine.js, effects.js, and
+  server/replay.mjs itself) and
+  the card data the server loaded. replayCompatibility(cards, record) in
+  server/replay.mjs says whether a rebuild here is exact ('current'), from
+  before versions ('unversioned'), against changed cards or rules
+  ('rules-changed', it may diverge), or from a newer server ('newer-format').
+  A viewer or share link should check it before trusting a rebuild. Keeping
+  old replays watchable after a balance change would need the old card data
+  and engine kept by fingerprint; that is not built.
 - A finished replay shows both deck lists and the hidden hands. That's
   normal for TCG replays, but it's worth knowing before sharing links.
+
+## Share links
+A player can share a saved replay with anyone, no profile needed.
+- POST /api/replays/:matchId/share (guest Bearer token, players only, 404
+  for anyone else) returns 201 {token, path}. path is
+  /api/shared-replays/:token, which anyone can GET for the saved record.
+- The server stores only a hash of the token. Sharing again gives you a new
+  link and the old one stops working. Each player's link is separate.
+- DELETE /api/replays/:matchId/share revokes your link ({revoked: true}, or
+  false if you had none).
+- Links stop working when the replay store drops the record (replayLimit).
+- GET /api/shared-replays/:token/timeline returns the same viewer timeline
+  the players get (409 if it can't be built), so a shared link can be
+  watched without running the engine in the browser.
+- Each match in GET /api/profile's recent list carries saved (its replay is
+  still stored, so Watch can work) and shared (you have a live link for it).
+- A shared record shows both deck lists and the hidden hands, like the saved
+  one. It carries no profile ids.
+
+## Replay timeline (for a viewer)
+GET /api/replays/:matchId/timeline, with the same guest-profile Bearer token
+and the same players-only rule as the saved replay, returns the duel as
+frames a viewer can step through without running the engine in the browser
+(server/replay-timeline.mjs, replayTimeline(cards, record)).
+- frames[0] is the duel before any action; frames[i] follows log step i-1
+  and holds that step, the public events it caused (damage, heals, deaths,
+  turns, the result; each event appears in exactly one frame), and a board
+  snapshot: phase, active seat, round, and per player god HP, Moonlight,
+  hand, deck and discard sizes, relics, and the units on the board (each
+  with the id the events reference and its effective attack, auras
+  included, as the live board showed it).
+- Hands and decks are counts only in frames. The full record with both deck
+  lists stays at GET /api/replays/:matchId.
+- compatibility is the replayCompatibility verdict. A record from a newer
+  server is refused (409). An unversioned or rules-changed record is rebuilt
+  anyway; if a step no longer applies, or the rebuilt winner differs, the
+  timeline stops there and diverged says at which step and why.
+- Logs over 5,000 steps are refused. The viewer UI itself is still to do.
 
 ## Tests
 tests/replay.test.js drives random duels through the server's public
 actions, including timeouts, mulligans, pending choices, surrenders and
 rematches, and checks that the rebuilt state equals the live state exactly.
 It also covers a tampered log and the HTTP route.
+
+tests/replay-shares.test.js covers share links: opening without a profile,
+hashed storage, re-minting, per-player links, revoking, strangers, links
+dying with dropped replays, and the HTTP routes.
