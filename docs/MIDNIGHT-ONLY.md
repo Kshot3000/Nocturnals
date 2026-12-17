@@ -78,6 +78,7 @@ This is a direction change, not a finished migration. On current main:
 5. Cards and marketplace: shielded card issuer, ownership reads/proofs,
    marketplace/escrow design with fees unset and disabled.
 6. DUST onboarding fallback, only where players' own DUST is not enough.
+   Design + mock sponsor policy: [DUST-SPONSOR](DUST-SPONSOR.md).
 
 Acceptance for closing issue #62: current docs/config/code have no active
 Cardano direction, exact-tree tests/validator/CI green, Compact contracts
