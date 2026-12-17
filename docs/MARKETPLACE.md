@@ -20,9 +20,15 @@ These are decisions, not engineering tasks. Nothing in this slice makes them:
   arithmetic is reviewed ahead of that decision.
 - NFT pricing, legal review, test-network deployment, mainnet and launch.
 
-Honest economics: DUSK is earned in play and spent in game. A DUSK-denominated
-fee would not create cash revenue, and mNIGHT bridging is currently off, so
-this marketplace is a player-economy feature, not a revenue line.
+Currencies: listings are priced in **DUSK**, which is earned in play and spent
+in game. The trade fee is **NIGHT on Midnight** (Kshot's decision, 17 Dec
+2026, enforced for `payments/config.json` by `payments/validate.mjs`), with
+the rate still unset. The mock requires `feeCurrency: "NIGHT"` and
+`feeChain: "midnight"` and its test checks they match the payments config,
+so the two fee surfaces cannot drift. Because the fee is a separate NIGHT
+payment, it is never taken out of the DUSK price: the seller always receives
+the full DUSK price. `splitPrice()` is generic fee arithmetic for whichever
+amount a rate is applied to once one exists.
 
 ## Trade rules the mock enforces
 
@@ -61,8 +67,9 @@ that it compiles or that these primitives behave exactly as written.
   seller key does not have to be public on the listing.
 - **Expiry.** Contracts cannot run on a timer; expiry is a circuit anyone may
   call after the deadline, which returns the card to the seller.
-- **Fee.** No fee output exists until Kshot sets a rate; adding one is a
-  contract change with its own review.
+- **Fee.** No fee output exists until Kshot sets a rate. When one does, the
+  buy circuit also takes a NIGHT input for the fee to the Midnight treasury;
+  that is a contract change with its own review.
 
 ### Privacy, stated plainly
 

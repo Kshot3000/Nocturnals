@@ -7,7 +7,7 @@ import {MarketEscrow,MockLedger,validateConfig,splitPrice,amount,ESCROW,REASONS 
 const example=JSON.parse(await readFile(new URL('../market/config.example.json',import.meta.url)));
 const S='5e'.repeat(32),B='b0'.repeat(32),C='c0'.repeat(32);
 const card=n=>n.toString(16).padStart(64,'0');
-const base=()=>({enabled:true,unit:'DUSK-base-unit',tradeFeeBps:null,minPrice:'10',maxPrice:'1000000',maxListingMs:86400000,maxActivePerSeller:3});
+const base=()=>({enabled:true,unit:'DUSK-base-unit',feeCurrency:'NIGHT',feeChain:'midnight',tradeFeeBps:null,minPrice:'10',maxPrice:'1000000',maxListingMs:86400000,maxActivePerSeller:3});
 const mk=(cfg=base())=>{
  const clock={t:Date.UTC(2026,11,17,12)};const ledger=new MockLedger();
  for(let i=1;i<=6;i++)ledger.mint(card(i),S);
@@ -31,6 +31,14 @@ const mk=(cfg=base())=>{
 // The fee gate: any configured fee rate, even 0, is rejected.
 for(const bps of [0,250,10000])assert.throws(()=>validateConfig({...base(),tradeFeeBps:bps}),/Kshot's gate/);
 assert.throws(()=>validateConfig({...base(),checkout:true}),/unknown key/);
+for(const [k,v] of [['feeCurrency','DUSK'],['feeCurrency','ADA'],['feeChain','cardano'],['feeCurrency',undefined]])assert.throws(()=>validateConfig({...base(),[k]:v}),/NIGHT on midnight/);
+
+// The mock's fee surface matches the payments config: NIGHT on Midnight, rate unset, disabled.
+{
+ const pay=JSON.parse(await readFile(new URL('../payments/config.json',import.meta.url))).marketplace;
+ assert.equal(example.feeCurrency,pay.feeCurrency);assert.equal(example.feeChain,pay.feeChain);
+ assert.equal(pay.tradeFeeBps,null);assert.equal(pay.enabled,false);
+}
 assert.throws(()=>validateConfig({...base(),unit:'ADA'}),/unit/);
 assert.throws(()=>validateConfig({...base(),minPrice:'9',maxPrice:'8'}),/minPrice > maxPrice/);
 assert.throws(()=>validateConfig({...base(),minPrice:10}),/positive integer strings/,'Number prices are refused');

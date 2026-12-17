@@ -7,7 +7,8 @@
 // down and tested first. See docs/MARKETPLACE.md.
 //
 // Gates that stay Kshot's (issue #62): the marketplace ships DISABLED and the
-// trade-fee rate is UNSET. A config with a fee rate other than null is
+// trade-fee rate is UNSET. Listings are priced in DUSK; the fee, when a rate
+// exists, is charged in NIGHT on Midnight, never taken out of the DUSK price. A config with a fee rate other than null is
 // rejected, so no code path here can charge a fee. splitPrice() exists only so
 // the fee arithmetic is reviewed before anyone sets a rate.
 //
@@ -34,7 +35,7 @@ export const REASONS=Object.freeze({
 });
 
 const HEX64=/^[0-9a-f]{64}$/;
-const KEYS=new Set(['status','enabled','unit','tradeFeeBps','minPrice','maxPrice','maxListingMs','maxActivePerSeller']);
+const KEYS=new Set(['status','enabled','unit','feeCurrency','feeChain','tradeFeeBps','minPrice','maxPrice','maxListingMs','maxActivePerSeller']);
 const bad=m=>{throw Error('Invalid marketplace config: '+m);};
 export const isKey=s=>typeof s==='string'&&HEX64.test(s);
 
@@ -60,6 +61,10 @@ export function validateConfig(c){
  for(const k of Object.keys(c))if(!KEYS.has(k))bad('unknown key '+k);
  if(typeof c.enabled!=='boolean')bad('enabled must be boolean');
  if(c.unit!=='DUSK-base-unit')bad('unit must be DUSK-base-unit');
+ // Prices are DUSK; the trade fee, once Kshot sets a rate, is NIGHT on
+ // Midnight (his 17 Dec 2026 decision, enforced for payments/config.json by
+ // payments/validate.mjs). The mock mirrors that so the two cannot drift.
+ if(c.feeCurrency!=='NIGHT'||c.feeChain!=='midnight')bad('trade fee must be NIGHT on midnight (payments/config.json marketplace)');
  if(c.tradeFeeBps!==null)bad('tradeFeeBps must stay null: the trade-fee rate is Kshot\'s gate (issue #62)');
  const minPrice=amount(c.minPrice),maxPrice=amount(c.maxPrice);
  if(minPrice===null||maxPrice===null)bad('minPrice and maxPrice must be positive integer strings');
