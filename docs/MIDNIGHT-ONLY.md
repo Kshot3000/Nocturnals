@@ -40,12 +40,15 @@ This is a direction change, not a finished migration. On current main:
 - `token/config.json` still encodes the old 50/50 rewards split and a
   Cardano network, `token/tokenomics.mjs` and `token/mock-chain.mjs` still
   model a Cardano rewards vault, and the Aiken contracts under
-  `contracts/cardano/` still exist with their CI. The Compact rewards
-  contract (`contracts/midnight/dusk-rewards.compact`) takes its cap as a
-  constructor parameter, but it has only been reviewed as the old Midnight
-  share: it is not yet the full one-asset design (one-time capped genesis,
-  2.4B developer allocation, 9.6B schedule-locked rewards, claims,
-  burn/recycle sinks, simulator tests).
+  `contracts/cardano/` still exist with their CI. The Compact contract
+  (`contracts/midnight/dusk-rewards.compact`) is now the full one-asset
+  design (issue #62 slice 2): one-time capped genesis of the 12B supply,
+  2.4B developer allocation paid at genesis, 9.6B schedule-locked rewards
+  with monthly steps, schedule-gated claims, and a 50/50 burn/recycle sink,
+  with simulator tests and contract/config parity checks in the suite. It
+  compiles with toolchain 0.36.1. It is still a review candidate — no
+  deployment — and stdlib 0.36.1 has no unshielded burn, so the sink parks
+  the burn half in the contract balance (flagged in the contract header).
 - `payments/config.json` and `payments/validate.mjs` still describe Cardano
   ADA/NIGHT/USDCx revenue and an ADA marketplace fee. Checkout and the
   marketplace are disabled and the trade-fee rate is unset, so nothing can
