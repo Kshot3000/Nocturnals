@@ -86,6 +86,41 @@ The December 15 Umbral buff (above) and its "Ironcrypt is strongest" note were
 measured with the self-targeting bot, so they should be re-judged with these
 numbers.
 
+## Starter balance pass (2026-12-17, applied, easy to revert)
+Kyle asked Claude to make the calls while Sol is away, so the starter spread
+above (37% to 64%) was fixed with **deck-list swaps only**: no card, rule or
+number changed. They live in `starterSwaps` in `engine.js`; deleting an entry
+restores that starter.
+
+| Starter | Swap |
+|---|---|
+| Gravebloom | 2 Fertile Ground (FN-043) → 2 Second Spring (FN-045); 1 Polite Skeleton (FN-099) → 1 Janitor of the Dark (FN-108) |
+| Umbral, Abyssal, Ironcrypt | 1 Polite Skeleton (FN-099) → 1 Janitor of the Dark (FN-108) |
+| Bloodmoon, Stormhowl | unchanged |
+
+Janitor of the Dark (Moonless 6-cost 5/7 Guard that heals friendly monsters
+each turn) gives the slower starters a late wall against the aggressive ones.
+Two copies pushed Gravebloom to 70%, so each gets one.
+
+`node tools/balance.mjs 120` (3,600 duels, practice AI on both sides):
+
+| Starter | Before | After |
+|---|---|---|
+| Gravebloom | 37.3% | **46.8%** |
+| Bloodmoon | 65.3% | **47.8%** |
+| Umbral | 44.0% | 50.4% |
+| Abyssal | 42.0% | 49.8% |
+| Stormhowl | 62.8% | **53.3%** |
+| Ironcrypt | 48.8% | 51.9% |
+
+First seat wins 52.5%. `tests/starter-balance.test.js` keeps a short round
+robin inside 40-60%.
+
+The cruder greedy bot (`node tools/balance-sim.mjs`) still rates Bloodmoon
+far ahead (85% before, 81% after) and Ironcrypt behind (25% → 33%): it
+attacks face every turn, which favours Drain and Frenzy. Human playtests
+should decide which bot is closer to real play.
+
 ## All 600 cards (`node tools/card-sim.mjs 30000 1`, random legal decks)
 Domain deck win rates: Gravebloom 44.1%, Bloodmoon 69.3%, Umbral 38.7%,
 Abyssal 48.2%, Stormhowl 61.8%, Ironcrypt 38.0%. First seat wins 55.3% with
@@ -104,8 +139,9 @@ Notices You FN-064, High Water LP-072) and Weathervane Crown FN-079.
 The bots are simple, so these are leads to playtest, not verdicts.
 
 ## Design notes for Sol (nothing here is changed)
-1. **Gravebloom starter now looks weakest (37%)** and Stormhowl and Bloodmoon
-   strongest (63%). Aggressive starters beat the slower ones under bot play.
+1. **Gravebloom starter looked weakest (37%)** and Stormhowl and Bloodmoon
+   strongest (63%). Fixed with deck-list swaps (section above); Sol may prefer
+   card changes instead.
 2. **Nightmares as a group underperform** (deck win rates 34-40% against
    domain baselines of 39-48%), even now that the bot holds a Nightmare that
    would hurt it. They cost 2 deck slots and 6-7 Moonlight; the symmetric ones
