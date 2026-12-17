@@ -4,6 +4,13 @@ import {createMatchServer,defaultRooms} from '../server/multiplayer.mjs';
 import {GuestProfiles} from '../server/profiles.mjs';
 import {NightLadder} from '../server/ladder.mjs';
 import {newDuel} from '../server/replay.mjs';
+import {healthReadout,moonlightReadout} from '../duel-hud.js';
+
+assert.deepEqual(healthReadout(15),{value:15,percent:50});
+assert.equal(healthReadout(-3).value,0);
+assert.deepEqual(moonlightReadout(3,1),{
+  text:'3/1',bonus:2,pips:['available',...Array(8).fill('locked')]
+});
 
 const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
@@ -106,6 +113,18 @@ try {
     console.log('Website: painted gallery images decode and open the Battle Table at 390px.');
   }
 
+  async function assertGodRail(page, side, health, available, capacity) {
+    const rail=page.locator('#'+side+'Rail');
+    assert.equal(await rail.locator('[data-hud=health]').textContent(),String(health));
+    assert.equal(await rail.locator('[data-hud=moonLabel]').textContent(),available+'/'+capacity);
+    assert.equal(await rail.locator('[data-state=available]').count(),Math.min(available,capacity));
+    assert.equal(await rail.locator('[data-state=spent]').count(),Math.max(0,capacity-available));
+    assert.equal(await rail.locator('[data-state=locked]').count(),9-capacity);
+    const name=await rail.locator('[data-hud=name]').textContent();
+    assert.ok(name.length>0);
+    const box=await rail.evaluate(e=>[e.scrollWidth,e.clientWidth]);
+    assert.ok(box[0]<=box[1]+1,side+' god rail overflows: '+box.join('/'));
+  }
   const campaign = await freshPage();
   await campaign.page.goto(base + '/#campaign');
   await assertWalletFree(campaign.page);
@@ -160,6 +179,10 @@ try {
     const occupied = page.locator('#playerLine .filled');
     const moon = page.locator('#moonLabel');
     const before = [await moon.textContent(), await hand.count(), await occupied.count()];
+    await assertGodRail(page,'player',30,1,1);
+    await assertGodRail(page,'enemy',30,0,0);
+    assert.match(await page.locator('#handLabel').textContent(),/^Your hand · 4 cards$/);
+    assert.equal(await page.locator('#playerHero').getAttribute('data-active'),'true');
     await pup.click();
     await place.waitFor();
     assert.equal(await page.locator('#playerLine .summon-target').count(), 1);
@@ -188,6 +211,14 @@ try {
     assert.equal(await occupied.count(), before[2] + 1);
     assert.match(await occupied.first().getAttribute('aria-label'), /^Gravepup/);
     await assertPlayedCard(occupied.first(),'Gravepup',1,2);
+    await assertGodRail(page,'player',30,0,1);
+    assert.match(await page.locator('#handLabel').textContent(),/^Your hand · 3 cards$/);
+    if(width===390){
+      await page.setViewportSize({width:320,height:740});
+      await assertGodRail(page,'player',30,0,1);
+      await assertGodRail(page,'enemy',30,0,0);
+      await page.setViewportSize({width,height:844});
+    }
     assert.equal(await hand.count(), before[1] - 1);
     assert.equal(Number((await moon.textContent()).split('/')[0]), Number(before[0].split('/')[0]) - 1);
     assert.equal(await place.count(), 0);
@@ -256,6 +287,8 @@ try {
       await hostPage.locator('#choices').getByRole('button',{name:/^summon/i}).first().click();
       await assertPlayedCard(hostPage.locator('#ownBoard .filled').first(),'Rustpup',2,1);
       await assertPlayedCard(guestPage.locator('#enemyBoard .filled').first(),'Rustpup',2,1);
+      await assertGodRail(hostPage,'player',30,0,1);
+      await assertGodRail(guestPage,'enemy',30,0,1);
     }
     await hostPage.getByRole('button', {name:'End turn', exact:true}).click();
     await guestPage.getByRole('button', {name:'End turn', exact:true}).waitFor();
