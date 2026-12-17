@@ -680,7 +680,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   to{opacity:.96;transform:translateY(-5px) scale(1.03)}
 }
 @media(max-width:640px){
-  .duel-hud-table.table .painted-playfield{padding-top:50px;padding-bottom:47px}
+  .duel-hud-table.table .painted-playfield{padding-top:57px;padding-bottom:57px}
   .stage-god{width:53px}
   .stage-god-enemy{top:0;left:6%}
   .stage-god-player{bottom:0;right:6%}
