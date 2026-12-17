@@ -66,10 +66,13 @@ Creative continuity: **[VISUAL-HANDOFF — original design and artwork checkpoin
 
 ## Blockchain scope
 
-Free play does not depend on a chain. The project includes wallet inventory
-viewing and test-network registry work. Production minting, paid checkout,
-and cryptographically verifiable match fairness are not features of the current
-playtest. See [dual-chain plans](docs/DUAL-CHAIN.md).
+Free play does not depend on a chain. Nocturnals and its DUSK token are
+**Midnight-only** (Kyle, 2026-12-17), superseding the earlier Cardano +
+Midnight direction; the migration is in progress and older Cardano code and
+site copy still exist on main. The project includes wallet inventory viewing
+and test-network registry work. Production minting, paid checkout, and
+cryptographically verifiable match fairness are not features of the current
+playtest. See [Midnight-only direction](docs/MIDNIGHT-ONLY.md).
 
 ## Repository layout
 
