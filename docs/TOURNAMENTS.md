@@ -42,5 +42,12 @@ check that for themselves. Anchoring commitments on Midnight is a later step.
 | `GET /api/tournaments/:id` | Public bracket: entrants by number and patron, commitments, rounds, champion; decks and salts once finished |
 | `GET /api/tournaments/:id` (Bearer entry) | Same, plus `you`: your number, whether you are out, and your live match `{room, seat, token}` to use with the normal room API |
 
+Your match `token` stays the same for the whole match. After a draw is
+replayed the seats swap, so `seat` can change while `token` does not; always
+read `seat` from the latest view.
+
 The public view never shows profile ids, entry tokens or seat tokens.
+
+Tournaments live in server memory, like rooms: a server restart ends any
+bracket in progress. Saving them is a later step.
 Creating and joining use the same rate-limit bucket as creating rooms.
