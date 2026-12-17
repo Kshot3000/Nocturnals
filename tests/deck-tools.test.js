@@ -57,4 +57,15 @@ for(const domain of domains){
   validateDeck(cards,'Umbral',completeDeck(cards,'Umbral',[],{random:()=>1}));
   assert.throws(()=>deckStats(cards,'FN-001'),/list of card ids/);
 }
+// The Deck Forge ships deck-tools.js to players: the page must load it, the
+// offline cache must hold it, and the match server and client stager must serve it.
+{
+ const read=f=>readFile(new URL('../'+f,import.meta.url),'utf8');
+ const [app,index,sw,server,stage]=await Promise.all(['app.js','index.html','sw.js','server/multiplayer.mjs','tools/stage-client.mjs'].map(read));
+ assert.match(app,/from '\.\/deck-tools\.js'/);
+ for(const id of ['deckComplete','deckClear','deckCurve'])assert.match(index,new RegExp('id="'+id+'"'),id);
+ assert.match(sw,/'\.\/deck-tools\.js'/);
+ assert.match(server,/'deck-tools\.js'/);
+ assert.match(stage,/'deck-tools\.js'/);
+}
 console.log('Deck tools: curve stats, complete-my-deck for all '+domains.length+' gods (legal, seeded, keeps drafts, worst bucket off target by '+worst+'), illegal drafts refused');
