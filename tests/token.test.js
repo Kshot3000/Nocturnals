@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync, existsSync, readdirSync} from 'node:fs';
 import {loadConfig,supply,yearlyEmission,rewardsSchedule,teamSchedule,midnightSteps,unlockedAt,isValidSchedule,dailyPool,toTokens,YEAR_MS,MONTH_MS,DAY_MS} from '../token/tokenomics.mjs';
 import {RewardsBook,claimTree,verifyClaim,fromLadderRows} from '../token/rewards.mjs';
 import {MockTokenChain} from '../token/mock-chain.mjs';
@@ -37,7 +37,8 @@ const firstYearPct = Number(years[0] * 10000n / s.rewards) / 100;
 assert.ok(firstYearPct > 22 && firstYearPct < 23, 'year 1 is ~22.3% of rewards, got ' + firstYearPct);
 assert.equal(yearlyEmission(loadConfig({...raw, emission: {...raw.emission, yearlyDecayBps: 10000}})).reduce((a, b) => a + b, 0n), s.rewards);
 
-// Same unlock curve as the Aiken fixtures in contracts/cardano/token.
+// Unlock-curve semantics: piecewise-linear between schedule steps (the retired
+// Aiken fixtures pinned the same curve; issue #62 slice 3).
 const year = 31_536_000_000; assert.equal(YEAR_MS, year);
 const sample = [{at: 0, unlocked: 0n}, {at: year, unlocked: 600n}, {at: 2 * year, unlocked: 1000n}];
 assert.deepEqual([-5, year / 2, year, year + year / 4, 50 * year].map(t => unlockedAt(sample, t)), [0n, 300n, 600n, 700n, 1000n]);
@@ -148,8 +149,20 @@ assert.throws(() => vested.release('team', 1n, 'team', launch + 11 * MONTH_MS), 
 assert.equal(vested.unlocked('team', launch + 48 * MONTH_MS), s.team);
 console.log('Mock chain: one-shot genesis, vault limits, claims, burn/recycle sink and supply conservation passed');
 
-// The Aiken parity tests are generated from this config and must be current.
-const {parityModule} = await import('../tools/generate-token-parity.mjs');
-const squash = x => x.replace(/\s+/g, '').replace(/,(?=[\])}])/g, '');
-assert.equal(squash(readFileSync(new URL('../contracts/cardano/token/lib/nocturnals/parity.ak', import.meta.url), 'utf8')), squash(parityModule()), 'Run node tools/generate-token-parity.mjs && aiken fmt');
-console.log('Aiken parity tests match token/config.json');
+// Midnight-only direction guard (issue #62 slice 3, 2026-12-17): the Cardano
+// Aiken contracts, their CI workflow and the parity generator are retired;
+// git history preserves them. Fail loudly if any of them silently returns,
+// and keep the Midnight Compact set — the replacement on-chain path — present.
+// Literal-level parity between the Compact contracts and token/config.json
+// lives with the Midnight contract's own tests, not here.
+assert.ok(!existsSync(new URL('../contracts/cardano', import.meta.url)), 'contracts/cardano is retired (issue #62 slice 3); git history preserves it');
+assert.ok(!existsSync(new URL('../tools/generate-token-parity.mjs', import.meta.url)), 'the Aiken parity generator is retired with the Cardano contracts');
+for (const wf of readdirSync(new URL('../.github/workflows', import.meta.url))) {
+ if (wf.endsWith('.yml') || wf.endsWith('.yaml')) {
+  assert.ok(!readFileSync(new URL('../.github/workflows/' + wf, import.meta.url), 'utf8').includes('aiken'), 'workflow ' + wf + ' must not run Aiken again (issue #62)');
+ }
+}
+for (const f of ['card-issuer.compact', 'dusk-rewards.compact', 'match-ledger.compact']) {
+ assert.ok(existsSync(new URL('../contracts/midnight/' + f, import.meta.url)), 'Midnight contract ' + f + ' must exist — it is the replacement on-chain path');
+}
+console.log('Midnight-only direction guard: Cardano/Aiken runtime retired, Midnight Compact set intact');
