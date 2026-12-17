@@ -3,7 +3,7 @@ const originals=Object.freeze({'FN-033':'design/gravepup.webp','FN-035':'design/
 const firstNightSheets = ['umbral', 'bloodmoon', 'gravebloom', 'abyssal', 'stormhowl', 'ironcrypt'];
 // Later-wave sheets (3x4, twelve cards each in ID order) that have been painted
 // and ingested. tools/ingest_art.py adds names here; see art-source/briefs/.
-const ILLUSTRATED_SHEETS=new Set(['witching-hour-01','witching-hour-02']);
+const ILLUSTRATED_SHEETS=new Set(['witching-hour-01','witching-hour-02','witching-hour-03']);
 const waveSlugs=Object.freeze({WH:'witching-hour',LP:'long-procession',LF:'lantern-fair',BD:'before-dawn'});
 export function waveSheet(id){
  const match=typeof id==='string'&&/^(WH|LP|LF|BD)-(\d{3})$/.exec(id);if(!match||match[2]==='000')return null;

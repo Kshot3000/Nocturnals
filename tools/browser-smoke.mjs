@@ -233,6 +233,49 @@ try {
     console.log('Witching Hour: Thistlefang evolved offline into Briartooth Stalker, preserving its slot and revealing the new tile.');
   }
 
+  // The Bloodmoon sheet maps its final row correctly in the Archive and
+  // still supplies played-card art after an offline reload.
+  {
+    const {page,context}=await freshPage();
+    await page.setViewportSize({width:1280,height:900});
+    await page.addInitScript(()=>{Math.random=()=>0;});
+    await page.goto(base+'/#collection');
+    await page.locator('#filter').selectOption('Bloodmoon');
+    await page.locator('#search').fill('WH-03');
+    const cards=page.locator('#catalog .catalog-card');
+    assert.equal(await cards.count(),7);
+    const bishop=cards.filter({hasText:'The Hungering Bishop'}).locator('.card-atlas-tile');
+    assert.deepEqual(await bishop.evaluate(el=>[el.style.backgroundImage.includes('witching-hour-03.webp'),el.style.backgroundPosition]),[true,'100% 100%']);
+    assert.deepEqual(await page.evaluate(async ()=>{
+      await navigator.serviceWorker.ready;
+      const response=await caches.match('./design/witching-hour-03.webp');
+      if(!response) return null;
+      const img=await createImageBitmap(await response.blob());
+      const size=[img.width,img.height];
+      img.close();
+      return size;
+    }),[1086,1448]);
+    if(process.env.NOCTURNALS_CAPTURE_DIR)
+      await page.locator('#catalog').screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/witching-hour-bloodmoon.png'});
+    await page.setViewportSize({width:390,height:844});
+    await context.setOffline(true);
+    await page.reload();
+    const ids=starter(rooms.cards,'Bloodmoon').map(c=>c.id);
+    ids[0]='WH-025';
+    await page.locator('#deckCode').fill(encodeDeck(rooms.cards,'Bloodmoon',ids));
+    await page.locator('#deckImport').click();
+    await page.locator('#deckApply').click();
+    await page.locator('#startBtn').click();
+    await page.locator('#hand').getByRole('button',{name:/^Bloodmoth · Bloodmoon/}).click();
+    await page.getByRole('button',{name:/^Place Bloodmoth in slot 1/}).click();
+    const slot=page.locator('#playerLine .slot.filled');
+    await assertPlayedCard(slot,'Bloodmoth',1,1);
+    assert.deepEqual(await slot.locator('.card-atlas-tile').evaluate(el=>
+      [el.style.backgroundImage.includes('witching-hour-03.webp'),el.style.backgroundPosition]),[true,'0% 0%']);
+    await context.close();
+    console.log('Witching Hour: Bloodmoon final-row art in Codex and Bloodmoth in its played card frame offline.');
+  }
+
   async function assertGodRail(page, side, health, available, capacity) {
     const rail=page.locator('#'+side+'Rail');
     assert.equal(await rail.locator('[data-hud=health]').textContent(),String(health));
