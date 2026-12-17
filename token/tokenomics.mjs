@@ -20,6 +20,7 @@ export function loadConfig(raw){
  if (bps(c.allocationBps.team) + bps(c.allocationBps.rewards) !== BPS) throw Error('Allocation must sum to 100%');
  if (bps(c.rewardsChainSplitBps.cardano) + bps(c.rewardsChainSplitBps.midnight) !== BPS) throw Error('Chain split must sum to 100%');
  if (c.tokenSale !== false) throw Error('tokenSale must stay false: DUSK is play-to-earn only');
+ if (c.packs?.duskPrice != null && !(typeof c.packs.duskPrice === 'string' && /^[1-9][0-9]*$/.test(c.packs.duskPrice))) throw Error('packs.duskPrice must be a whole-token decimal string');
  if (!['unlocked', 'lock', 'vest'].includes(c.team.mode)) throw Error('team.mode must be unlocked, lock or vest');
  if (!isInt(c.emission.years, 1) || c.emission.years > 50) throw Error('emission.years must be 1..50');
  bps(c.emission.yearlyDecayBps);

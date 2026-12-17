@@ -175,8 +175,12 @@ These are proposed, and none are built in the game yet:
 - **Card packs (Kyle, 16 Dec 2026):** players can buy packs with DUSK, as
   well as with ADA or NIGHT ($1.99 worth). Spent DUSK follows the same
   burn/recycle split. Because DUSK is earn-and-spend and never trades, it has
-  no market price, so the pack price in DUSK must be a fixed number Kyle
-  sets (`packs.duskPrice`, unset for now). Checkout stays disabled.
+  no market price, so the pack price in DUSK is a fixed number: Kyle set
+  **5,000 DUSK per pack** on 17 Dec 2026 (`packs.duskPrice`). At year-1
+  rates that is about 8–9 days of average play (≈590 DUSK/day with 10,000
+  daily winners) or a third of a day at the per-account cap; as emission
+  decays, packs get slower to earn unless the price is revisited.
+  Checkout stays disabled.
 - **Cosmetics:** card backs, arenas and god skins.
 - **Marketplace fee discount** when fees are paid in DUSK.
 - **Tournament entry:** only after the legal review (prize events with paid
