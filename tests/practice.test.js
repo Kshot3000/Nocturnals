@@ -107,6 +107,29 @@ const record=profiles.stats(guest.token);
 assert.equal(record.played,0,'practice stays out of the online match history');
 assert.equal(record.skill.rated,0,'and never rates skill');
 
+// Farming: surrendering a practice duel, before or after start, and the
+// instant rematch earn nothing (no XP, no daily win, no quest progress).
+{
+  const xp=ladder.view(guest.id).level.xp,quests=JSON.stringify(ladder.view(guest.id).quests),wins=ladder.view(guest.id).daily.wins;
+  const x=rooms.practice({domain:'Umbral',level:'normal',profileToken:guest.token});
+  for(let i=0;i<10;i++){
+    if(i%2)rooms.act(x.room,x.token,{revision:rooms.state(x.room,x.token).revision,type:'start',mulligan:[]});
+    const v=rooms.act(x.room,x.token,{revision:rooms.state(x.room,x.token).revision,type:'surrender'});
+    assert.equal(v.ladder,null,'a surrendered practice duel reports no rewards');
+    rooms.act(x.room,x.token,{revision:rooms.state(x.room,x.token).revision,type:'requestRematch'});
+  }
+  assert.equal(ladder.view(guest.id).level.xp,xp,'no XP from surrender loops');
+  assert.equal(JSON.stringify(ladder.view(guest.id).quests),quests,'no quest progress');
+  assert.equal(ladder.view(guest.id).daily.wins,wins);
+  // A timeout forfeit pays nothing either.
+  const y=rooms.practice({domain:'Umbral',level:'normal',profileToken:guest.token});
+  rooms.act(y.room,y.token,{revision:rooms.state(y.room,y.token).revision,type:'start',mulligan:[]});
+  clock+=rooms.turnMs+1;rooms.sweep();clock+=rooms.turnMs+1;rooms.sweep();
+  const fy=rooms.state(y.room,y.token);
+  assert.equal(fy.phase,'finished');assert.equal(fy.ladder,null,'forfeit pays nothing');
+  assert.equal(ladder.view(guest.id).level.xp,xp);
+}
+
 // Bad input.
 assert.throws(()=>rooms.practice({domain:'Umbral',level:'nightmare'}),/difficulty/);
 assert.throws(()=>rooms.practice({domain:'Nobody'}),/faction/);

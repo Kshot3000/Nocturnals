@@ -23,7 +23,7 @@ export class MatchRooms{
  // Per-seat quest statistics, folded in from the public event stream.
  tally(r){if(!r.duel)return;const fresh=r.duel.s.events.filter(e=>e.seq>r.seenSeq);if(!fresh.length)return;r.seenSeq=fresh.at(-1).seq;r.stats.forEach((st,seat)=>tally(st,fresh,seat));}
  record(r,reason='combat'){this.tally(r);if(r.duel?.s.phase==='finished'&&!r.recorded){r.resultReason??=reason;r.completedAt??=this.now();try{if(!r.practice)this.profiles?.record({id:r.matchId,seats:r.seats,winner:r.duel.s.winner,reason:r.resultReason,completed:r.completedAt});
- if(this.ladder&&(!r.practice||r.practice.rewards))r.ladder=this.ladder.record({matchId:r.matchId,ranked:r.ranked,winner:r.duel.s.winner,seats:r.seats.map((x,i)=>({profile:x.profile,domain:x.domain,stats:r.stats[i]}))});if(r.duel.s.winner==='draw')r.draws++;
+ if(this.ladder&&(!r.practice||(r.practice.rewards&&r.resultReason==='combat')))r.ladder=this.ladder.record({matchId:r.matchId,ranked:r.ranked,winner:r.duel.s.winner,seats:r.seats.map((x,i)=>({profile:x.profile,domain:x.domain,stats:r.stats[i]}))});if(r.duel.s.winner==='draw')r.draws++;
  else r.seats[r.duel.s.winner].wins++;
  r.recorded=true;}catch(e){console.error('Match result persistence failed:',e.message);}
  }
@@ -101,8 +101,10 @@ export class MatchRooms{
  // Practice against the server's AI (seat 1, levels from ai.js). The human
  // always holds seat 0 and moves first. Results are decided here, so Normal
  // and Hard wins count toward daily wins, quests and XP like a casual duel;
- // Easy counts for nothing. Practice never moves rank or skill rating and is
- // kept out of the online match history.
+ // Easy counts for nothing, and so does a practice duel that ends any way
+ // but combat (surrender, timeout forfeit), so surrender-and-rematch loops
+ // earn no XP or quest progress. Practice never moves rank or skill rating
+ // and is kept out of the online match history.
  practice({domain,deck,profileToken,level='normal',opponent}={}){
   if(!levels.includes(level))fail('Unknown difficulty');
   const foe=domains.includes(opponent)?opponent:domains[(domains.indexOf(domain)+1)%domains.length];
