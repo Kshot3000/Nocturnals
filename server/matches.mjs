@@ -123,13 +123,17 @@ export class MatchRooms{
   else if(turn||r.turnLeft===null){r.deadline=this.now()+this.turnMs;r.turnLeft=null;}
   else{r.deadline=this.now()+r.turnLeft;r.turnLeft=null;}
  }
+ // Subclasses (fair play) override where shuffles get their randomness.
+ // Returns the duel and, when it can be rebuilt exactly, its replay seed.
+ newDuel(r,seats){const seed=randomBytes(16).toString('hex');return {duel:newDuel(this.cards,seed,seats),seed};}
  beginMatch(r,seats){
   const [first,second]=seats;
   // Keep the last finished duel's replay available while a rematch is played.
   if(r.duel?.s.phase==='finished'&&r.replay)r.previousReplay=this.replayRecord(r);
-  const seed=randomBytes(16).toString('hex'),duel=newDuel(this.cards,seed,seats);
+  const matchId=randomBytes(16).toString('hex'),{duel,seed}=this.newDuel(r,seats,matchId);
   // Only the first duel in a ranked room is ranked; rematches are casual.
-  Object.assign(r,{seats,duel,matchId:randomBytes(16).toString('hex'),replay:{seed,seats:seats.map(x=>({domain:x.domain,deck:x.deck?clone(x.deck):null})),log:[]},recorded:false,replaySaved:false,ranked:!!r.ranked&&!r.duel,stats:[emptyStats(),emptyStats()],seenSeq:0,ladder:null,
+  // A duel without a replay seed (fair-play rooms keep their own transcript) logs no replay.
+  Object.assign(r,{seats,duel,matchId,replay:seed?{seed,seats:seats.map(x=>({domain:x.domain,deck:x.deck?clone(x.deck):null})),log:[]}:null,recorded:false,replaySaved:false,ranked:!!r.ranked&&!r.duel,stats:[emptyStats(),emptyStats()],seenSeq:0,ladder:null,
    resultReason:null,completedAt:null,notice:null,missed:[0,0],offer:null,
    deadline:this.now()+this.mulliganMs,turnLeft:null,revision:r.revision+1,touched:this.now()});
  }

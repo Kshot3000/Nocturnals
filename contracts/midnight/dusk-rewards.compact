@@ -1,0 +1,86 @@
+// REVIEW CANDIDATE ONLY. Compiles with Compact toolchain 0.36.1 (language
+// 0.28, ledger 9; checked 16 Dec 2026). Not audited; add simulator tests and
+// test on Preview/Preprod before anything else.
+//
+// Midnight share of the DUSK player-rewards pool (docs/TOKEN.md).
+// The contract mints its whole capped share into itself exactly once, then
+// pays out no faster than a step schedule that is fixed before minting:
+// step i unlocks a cumulative amount once block time reaches its timestamp.
+// The operator (the game's rewards service) must prove knowledge of its
+// secret to release; it cannot move more than the schedule allows, ever.
+pragma language_version >= 0.28;
+import CompactStandardLibrary;
+
+export struct Step {
+  at: Uint<64>,        // block time (seconds) when this step unlocks
+  unlocked: Uint<64>   // cumulative atomic units unlocked at this step
+}
+
+export sealed ledger operatorHash: Bytes<32>;
+export sealed ledger domain: Bytes<32>;     // token domain separator, e.g. pad(32, "nocturnals:DUSK")
+export sealed ledger cap: Uint<64>;         // this chain's rewards share, atomic units
+export ledger steps: Map<Uint<32>, Step>;
+export ledger stepCount: Uint<32>;
+export ledger scheduleSealed: Boolean;
+export ledger minted: Boolean;
+export ledger released: Uint<64>;
+
+witness operatorSecret(): Bytes<32>;
+
+constructor(operatorCommitment: Bytes<32>, tokenDomain: Bytes<32>, rewardsCap: Uint<64>) {
+  operatorHash = disclose(operatorCommitment);
+  domain = disclose(tokenDomain);
+  cap = disclose(rewardsCap);
+}
+
+circuit authorize(): [] {
+  assert(persistentHash<Bytes<32>>(operatorSecret()) == operatorHash, "Unauthorized operator");
+}
+
+// Append the next step. Times strictly increase and amounts never decrease.
+export circuit addStep(at: Uint<64>, unlocked: Uint<64>): [] {
+  authorize();
+  assert(!scheduleSealed, "Schedule is sealed");
+  const t = disclose(at);
+  const u = disclose(unlocked);
+  assert(u <= cap, "Step exceeds cap");
+  if (stepCount > 0) {
+    const prev = steps.lookup((stepCount - 1) as Uint<32>);
+    assert(t > prev.at, "Step times must increase");
+    assert(u >= prev.unlocked, "Unlocked amounts must not decrease");
+  }
+  steps.insert(stepCount, Step { at: t, unlocked: u });
+  stepCount = (stepCount + 1) as Uint<32>;
+}
+
+// Freeze the schedule; the final step must unlock exactly the cap.
+export circuit sealSchedule(): [] {
+  authorize();
+  assert(!scheduleSealed, "Schedule is sealed");
+  assert(stepCount > 0, "Empty schedule");
+  assert(steps.lookup((stepCount - 1) as Uint<32>).unlocked == cap, "Schedule must end at the cap");
+  scheduleSealed = true;
+}
+
+// One-time mint of the capped share into the contract itself.
+export circuit genesis(): [] {
+  authorize();
+  assert(scheduleSealed, "Seal the schedule first");
+  assert(!minted, "Already minted");
+  mintUnshieldedToken(domain, cap, left<ContractAddress, UserAddress>(kernel.self()));
+  minted = true;
+}
+
+// Pay `amount` to `recipient`, citing a step whose time has passed.
+export circuit release(step: Uint<32>, amount: Uint<64>, recipient: UserAddress): [] {
+  authorize();
+  assert(minted, "Not minted");
+  const i = disclose(step);
+  assert(steps.member(i), "Unknown step");
+  const s = steps.lookup(i);
+  assert(blockTimeGte(s.at), "Step not unlocked yet");
+  const a = disclose(amount);
+  assert(released + a <= s.unlocked, "Exceeds unlocked amount");
+  released = (released + a) as Uint<64>;
+  sendUnshielded(tokenType(domain, kernel.self()), a as Uint<128>, right<ContractAddress, UserAddress>(disclose(recipient)));
+}
