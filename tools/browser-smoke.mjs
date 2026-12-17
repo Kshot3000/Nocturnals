@@ -4,6 +4,8 @@ import {createMatchServer,defaultRooms} from '../server/multiplayer.mjs';
 import {GuestProfiles} from '../server/profiles.mjs';
 import {NightLadder} from '../server/ladder.mjs';
 import {newDuel} from '../server/replay.mjs';
+import {starter} from '../engine.js';
+import {encodeDeck} from '../deck-code.js';
 import {healthReadout,moonlightReadout} from '../duel-hud.js';
 
 assert.deepEqual(healthReadout(15),{value:15,percent:50});
@@ -114,6 +116,121 @@ try {
       await gallery.screenshot({animations:'disabled',path:process.env.NOCTURNALS_CAPTURE_DIR+'/arena-gallery.png'});
     await context.close();
     console.log('Website: painted gallery images decode and open the Battle Table at 390px.');
+  }
+
+  // The later-wave sheet is real, shared card art, not just a catalog image.
+  // Compare the Hush line, then import a legal deck and play Hushling offline.
+  {
+    const {page,context}=await freshPage();
+    await page.setViewportSize({width:390,height:844});
+    await page.addInitScript(()=>{Math.random=()=>0;});
+    await page.goto(base+'/#collection');
+    await page.locator('#search').fill('WH-001');
+    await page.locator('#compare-WH-001').click();
+    assert.equal(await page.locator('#lineTitle').textContent(),'Hush Line');
+    const tiles=page.locator('#catalog .card-atlas-tile');
+    assert.equal(await tiles.count(),3);
+    assert.deepEqual(await tiles.evaluateAll(nodes=>nodes.map(el=>el.style.backgroundPosition)),['0% 0%','50% 0%','100% 0%']);
+    assert.ok(await tiles.evaluateAll(nodes=>nodes.every(el=>el.style.backgroundImage.includes('witching-hour-01.webp'))));
+    if(process.env.NOCTURNALS_CAPTURE_DIR)
+      await page.locator('#catalog').screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/witching-hour-codex.png'});
+    assert.deepEqual(await page.evaluate(async ()=>{
+      await navigator.serviceWorker.ready;
+      const response=await caches.match('./design/witching-hour-01.webp');
+      if(!response) return null;
+      const img=await createImageBitmap(await response.blob());
+      const dimensions=[img.width,img.height];
+      img.close();
+      return dimensions;
+    }),[1086,1448],'the exact sheet decodes from the offline cache');
+    await context.setOffline(true);
+    await page.reload();
+    const ids=starter(rooms.cards,'Umbral').map(c=>c.id);
+    ids[0]='WH-001';
+    await page.locator('#deckCode').fill(encodeDeck(rooms.cards,'Umbral',ids));
+    await page.locator('#deckImport').click();
+    await page.locator('#deckApply').click();
+    await page.locator('#startBtn').click();
+    const hush=page.locator('#hand').getByRole('button',{name:/^Hushling · Umbral/});
+    assert.match(await hush.locator('.card-atlas-tile').evaluate(el=>el.style.backgroundImage),/witching-hour-01\.webp/);
+    await hush.click();
+    await page.locator('#inspectBattle').click();
+    await page.getByRole('dialog',{name:'Hushling'}).waitFor();
+    assert.match(await page.locator('.inspect-rules').textContent(),/After this attacks, deal 1 damage to the enemy Nightcaller/);
+    await page.getByRole('button',{name:'Close card'}).click();
+    await page.getByRole('button',{name:/^Place Hushling in slot 1/}).click();
+    const slot=page.locator('#playerLine .slot.filled');
+    await assertPlayedCard(slot,'Hushling',1,1);
+    assert.match(await slot.locator('.card-atlas-tile').evaluate(el=>el.style.backgroundImage),/witching-hour-01\.webp/);
+    if(process.env.NOCTURNALS_CAPTURE_DIR)
+      await page.locator('#table .painted-playfield').screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/witching-hour-board.png'});
+    await context.close();
+    console.log('Witching Hour: real atlas in Codex, hand, inspector and played frame; offline at 390px.');
+  }
+
+  // Both forms of an actual Bloodmoon ascension must paint distinct tiles
+  // from the second sheet. Run with no connection and through the real UI.
+  {
+    const {page,context}=await freshPage();
+    await page.setViewportSize({width:390,height:844});
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.addInitScript(()=>{
+      Math.random=()=>0;
+      const animate=Element.prototype.animate;
+      window.brambleWipes=[];
+      Element.prototype.animate=function(frames,options){
+        if(this.matches('.feel-ascend-old')) {
+          const art=this.querySelector('.card-atlas-tile');
+          window.brambleWipes.push(art?.style.backgroundPosition);
+        }
+        return animate.call(this,frames,options);
+      };
+    });
+    await page.goto(base+'/#collection');
+    await page.locator('#search').fill('WH-019');
+    await page.locator('#compare-WH-019').click();
+    assert.equal(await page.locator('#lineTitle').textContent(),'Thorn Line');
+    const tiles=page.locator('#catalog .card-atlas-tile');
+    assert.deepEqual(await tiles.evaluateAll(nodes=>nodes.map(el=>el.style.backgroundPosition)),['0% 66.6667%','50% 66.6667%','100% 66.6667%']);
+    if(process.env.NOCTURNALS_CAPTURE_DIR)
+      await page.locator('#catalog').screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/witching-hour-thorn.png'});
+    assert.deepEqual(await page.evaluate(async ()=>{
+      await navigator.serviceWorker.ready;
+      const response=await caches.match('./design/witching-hour-02.webp');
+      if(!response) return null;
+      const sheet=await createImageBitmap(await response.blob());
+      const dimensions=[sheet.width,sheet.height];
+      sheet.close();
+      return dimensions;
+    }),[1086,1448]);
+    await context.setOffline(true);
+    await page.reload();
+    await page.locator('#mode').selectOption('hotseat');
+    const ids=starter(rooms.cards,'Bloodmoon').map(c=>c.id);
+    ids[0]='WH-019';
+    ids[ids.length-1]='WH-020';
+    await page.locator('#deckCode').fill(encodeDeck(rooms.cards,'Bloodmoon',ids));
+    await page.locator('#deckImport').click();
+    await page.locator('#deckApply').click();
+    await page.locator('#startBtn').click();
+    await page.locator('#hand').getByRole('button',{name:/^Thistlefang · Bloodmoon/}).click();
+    await page.getByRole('button',{name:/^Place Thistlefang in slot 1/}).click();
+    const slot=page.locator('#playerLine .slot.filled');
+    await assertPlayedCard(slot,'Thistlefang',2,1);
+    const before=await slot.getAttribute('data-unit');
+    await page.locator('#endTurnBtn').click();
+    await page.locator('#endTurnBtn').click();
+    await page.locator('#hand').getByRole('button',{name:/^Briartooth Stalker · Bloodmoon/}).click();
+    await page.getByRole('button',{name:/^Ascend slot 1/}).click();
+    await assertPlayedCard(slot,'Briartooth Stalker',2,2);
+    assert.equal(await slot.getAttribute('data-unit'),before);
+    await page.waitForFunction(()=>window.brambleWipes.length>0);
+    assert.deepEqual(await page.evaluate(()=>window.brambleWipes),['0% 66.6667%']);
+    assert.deepEqual(await slot.locator('.nc-art:not(.feel-ascend-old) .card-atlas-tile').evaluate(el=>
+      [el.style.backgroundImage.includes('witching-hour-02.webp'),el.style.backgroundPosition]),[true,'50% 66.6667%']);
+    await slot.locator('.feel-ascend-old').waitFor({state:'detached'});
+    await context.close();
+    console.log('Witching Hour: Thistlefang evolved offline into Briartooth Stalker, preserving its slot and revealing the new tile.');
   }
 
   async function assertGodRail(page, side, health, available, capacity) {
@@ -245,6 +362,56 @@ try {
     }
     await context.close();
     console.log('Gravepup · '+width+'px: inspect, cancel, one legal placement, one payment; motion preference respected.');
+  }
+
+  // Actual hotseat Ascend, not a synthetic animation event. Seed the ordinary
+  // shuffle to open Rotling and Corpsebloom; keep both turns and costs real.
+  for (const reduced of [false,true]) {
+    const {page,context}=await freshPage();
+    await page.setViewportSize({width:reduced?390:1280,height:900});
+    await page.emulateMedia({reducedMotion:reduced?'reduce':'no-preference'});
+    await page.addInitScript(()=>{
+      const animate=Element.prototype.animate;
+      window.ascensionEffects=[];
+      Element.prototype.animate=function(frames,options){
+        const anim=animate.call(this,frames,options);
+        if(this.matches('.feel-ascend-old,.feel-ascend-seal')) {
+          const seal=this.matches('.feel-ascend-seal');
+          window.ascensionEffects.push({seal,wipe:frames.some(f=>f.clipPath),moves:frames.some(f=>f.transform)});
+        }
+        return anim;
+      };
+    });
+    await page.goto(base+'/#battle');
+    await page.locator('#mode').selectOption('hotseat');
+    await page.evaluate(()=>{
+      let r=2;
+      Math.random=()=>((r=(r*1664525+1013904223)>>>0)/2**32);
+    });
+    await page.locator('#newBtn').click();
+    await page.locator('#startBtn').click();
+    await page.locator('#hand').getByRole('button',{name:/^Rotling · Gravebloom/}).first().click();
+    await page.getByRole('button',{name:/^Place Rotling in slot 1/}).click();
+    const slot=page.locator('#playerLine .slot.filled');
+    const serial=await slot.getAttribute('data-unit');
+    await page.locator('#endTurnBtn').click();
+    await page.locator('#endTurnBtn').click();
+    await page.locator('#hand').getByRole('button',{name:/^Corpsebloom · Gravebloom/}).first().click();
+    await page.getByRole('button',{name:/^Ascend slot 1 · 1 ☾/}).click();
+    await assertPlayedCard(slot,'Corpsebloom',2,4);
+    assert.equal(await slot.getAttribute('data-unit'),serial);
+    assert.equal(await slot.locator('.nc-form').textContent(),'II');
+    assert.equal(await page.locator('#moonLabel').textContent(),'1/2');
+    await page.waitForFunction(()=>window.ascensionEffects.some(x=>x.seal));
+    assert.deepEqual(await page.evaluate(()=>window.ascensionEffects),[
+      ...(reduced?[]:[{seal:false,wipe:true,moves:false}]),{seal:true,wipe:false,moves:false}
+    ]);
+    if(process.env.NOCTURNALS_CAPTURE_DIR)
+      await page.locator('#table .painted-playfield').screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/ascension-'+(reduced?'reduce':'normal')+'.png'});
+    await slot.locator('.feel-ascend-seal').waitFor({state:'detached'});
+    assert.equal(await slot.locator('.feel-ascend-old').count(),0);
+    await context.close();
+    console.log('Rotling ascended in place; live card stats, costs, motion and cleanup verified ('+(reduced?'390px reduced':'1280px full')+').');
   }
 
   // Verify each faction surface and its distinct motion while playing a real

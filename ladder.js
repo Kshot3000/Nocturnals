@@ -119,7 +119,9 @@ export const emptyStats = () => ({played: 0, wins: 0, summons: 0, kills: 0, hero
 export function tally(stats, events, seat) {
   for (const e of events) {
     if (e.type === 'summon' && e.seat === seat) stats.summons++;
-    else if (e.type === 'evolve' && e.seat === seat) stats.ascends++;
+    // Copies (Mirror Twin, The Understudy) change form too, but only an
+    // ascension counts toward "Ascend 2 monsters".
+    else if (e.type === 'evolve' && e.seat === seat && !e.copy) stats.ascends++;
     else if (e.type === 'death' && e.seat !== seat) stats.kills++;
     else if (e.type === 'damage' && e.unit === null && e.seat !== seat) stats.heroDamage += e.amount;
     else if (e.type === 'play' && e.seat === seat && (e.kind === 'rite' || e.kind === 'nightmare')) stats.rites++;

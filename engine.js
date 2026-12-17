@@ -622,9 +622,11 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
   // (intent, damage, healing, deaths, summons, evolutions, turn, result) so
   // clients can animate it. Events hold only public facts: no hand or deck
   // contents. Nested actions (AI, settle) record once, at the outermost call.
+  // An evolve event with copy:true is a Mirror Twin or Understudy taking or
+  // shedding a copied form, not an ascension.
   s.events=[];s.eventSeq=0;
   const emit=e=>{s.events.push({seq:++s.eventSeq,...e});if(s.events.length>200)s.events.shift();};
-  const snapshot=()=>({phase:s.phase,active:s.active,players:s.players.map(p=>({hp:p.hp,turn:p.turn,units:new Map(p.board.flatMap((m,slot)=>m?[[m.id,{slot,hp:m.hp,card:m.card.id,name:m.card.name,ref:m}]]:[]))}))});
+  const snapshot=()=>({phase:s.phase,active:s.active,players:s.players.map(p=>({hp:p.hp,turn:p.turn,units:new Map(p.board.flatMap((m,slot)=>m?[[m.id,{slot,hp:m.hp,card:m.card.id,name:m.card.name,copy:!!m.mirror,ref:m}]]:[]))}))});
   function changes(before){
     const after=snapshot(),later=[];
     after.players.forEach((now,seat)=>{
@@ -633,7 +635,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
       for(const [unit,old] of was.units){
         const cur=now.units.get(unit);
         if(!cur){const fell=old.ref.hp<=0;if(fell&&old.ref.hp<old.hp)emit({type:'damage',seat,unit,amount:old.hp-old.ref.hp});later.push({type:fell?'death':'leave',seat,unit,slot:old.slot,name:old.name});continue;}
-        if(cur.card!==old.card)later.push({type:'evolve',seat,unit,slot:cur.slot,name:cur.name,card:cur.card});
+        if(cur.card!==old.card)later.push({type:'evolve',seat,unit,slot:cur.slot,name:cur.name,card:cur.card,...(old.copy||cur.copy?{copy:true}:{})});
         if(cur.hp!==old.hp)emit({type:cur.hp<old.hp?'damage':'heal',seat,unit,amount:Math.abs(cur.hp-old.hp)});
       }
       for(const [unit,cur] of now.units)if(!was.units.has(unit))later.push({type:'summon',seat,unit,slot:cur.slot,name:cur.name,card:cur.card});
