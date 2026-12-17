@@ -14,6 +14,10 @@ The PNGs in [masters](masters/) are the source images for the matching WebP file
 
 - **Drowned Cathedral (Abyssal):** [original master](masters/abyssal-drowned-cathedral.png) and [optimized client texture](../design/arenas/abyssal-drowned-cathedral.webp). An oxidized tide gate, weathered stone and refracted water light frame a calm navy slate floor. Motion stays outside the card lanes.
 
+- **Veiled Observatory (Umbral):** [original master](masters/umbral-veiled-observatory.png) and [optimized client texture](../design/arenas/umbral-veiled-observatory.webp). Brass astronomy instruments, violet prisms, and a dark slate center. Subtle edge glints never obscure the card lanes.
+
+- **Howling Spires (Stormhowl):** [original master](masters/stormhowl-howling-spires.png) and [optimized client texture](../design/arenas/stormhowl-howling-spires.webp). Frosted ruins and silver wind vanes ring a slate plateau, with slow storm-cloud drift kept outside the card lanes.
+
 ## Conversation references
 
 Kyle supplied these three phone screenshots when describing the game. They preserve the original conversation references, including visible third-party imagery and branding. Use the [visual handoff](../docs/VISUAL-HANDOFF.md) for direction when creating original Nocturnals assets. The screenshots are outside the game asset directory and carry no claim of ownership over the artwork they depict.
