@@ -3,7 +3,8 @@ import {randomBytes} from 'node:crypto';
 import {domains,validateDeck} from '../engine.js';
 import {emptyStats,tally} from '../ladder.js';
 import {isProvisional} from './rating.mjs';
-import {newDuel,replayVersion} from './replay.mjs';
+import {newDuel,replayVersion,practiceTurn} from './replay.mjs';
+import {levels} from '../ai.js';
 const token=()=>randomBytes(32).toString('hex');
 const code=()=>randomBytes(6).toString('hex').toUpperCase();
 const fail=(message,status=400)=>{throw Object.assign(new Error(message),{status});};
@@ -15,8 +16,8 @@ export class MatchRooms{
  constructor(cards,{ttlMs=3600000,limit=500,now=Date.now,turnMs=90000,mulliganMs=60000,profiles=null,ladder=null,patienceMs=30000}={}){this.ladder=ladder;this.patienceMs=patienceMs;this.cards=cards;this.rooms=new Map();this.queue=new Map();this.ttlMs=ttlMs;this.limit=limit;this.now=now;this.turnMs=turnMs;this.mulliganMs=mulliganMs;this.profiles=profiles;}
  // Per-seat quest statistics, folded in from the public event stream.
  tally(r){if(!r.duel)return;const fresh=r.duel.s.events.filter(e=>e.seq>r.seenSeq);if(!fresh.length)return;r.seenSeq=fresh.at(-1).seq;r.stats.forEach((st,seat)=>tally(st,fresh,seat));}
- record(r,reason='combat'){this.tally(r);if(r.duel?.s.phase==='finished'&&!r.recorded){r.resultReason??=reason;r.completedAt??=this.now();try{this.profiles?.record({id:r.matchId,seats:r.seats,winner:r.duel.s.winner,reason:r.resultReason,completed:r.completedAt});
- if(this.ladder)r.ladder=this.ladder.record({matchId:r.matchId,ranked:r.ranked,winner:r.duel.s.winner,seats:r.seats.map((x,i)=>({profile:x.profile,domain:x.domain,stats:r.stats[i]}))});if(r.duel.s.winner==='draw')r.draws++;
+ record(r,reason='combat'){this.tally(r);if(r.duel?.s.phase==='finished'&&!r.recorded){r.resultReason??=reason;r.completedAt??=this.now();try{if(!r.practice)this.profiles?.record({id:r.matchId,seats:r.seats,winner:r.duel.s.winner,reason:r.resultReason,completed:r.completedAt});
+ if(this.ladder&&(!r.practice||r.practice.rewards))r.ladder=this.ladder.record({matchId:r.matchId,ranked:r.ranked,winner:r.duel.s.winner,seats:r.seats.map((x,i)=>({profile:x.profile,domain:x.domain,stats:r.stats[i]}))});if(r.duel.s.winner==='draw')r.draws++;
  else r.seats[r.duel.s.winner].wins++;
  r.recorded=true;}catch(e){console.error('Match result persistence failed:',e.message);}
  }
@@ -24,7 +25,7 @@ export class MatchRooms{
  // blocks the result, but it is retried on later sweeps (every request sweeps
  // first, so the save is attempted again before a rematch can replace the
  // duel) instead of being lost to one transient database error.
- if(r.duel?.s.phase==='finished'&&r.recorded&&r.replay&&!r.replaySaved){try{this.profiles?.saveReplay?.(this.replayRecord(r),r.completedAt);r.replaySaved=true;}catch(e){console.error('Replay persistence failed:',e.message);}}}
+ if(r.duel?.s.phase==='finished'&&r.recorded&&r.replay&&!r.replaySaved&&!r.practice){try{this.profiles?.saveReplay?.(this.replayRecord(r),r.completedAt);r.replaySaved=true;}catch(e){console.error('Replay persistence failed:',e.message);}}}
  sweep(){for(const [id,r] of this.rooms)if(this.now()-r.touched>this.ttlMs)this.rooms.delete(id);else{if(r.offer&&this.now()>=r.offer.expires){r.offer=null;r.revision++;}this.expireTurn(r);this.record(r);}for(const [id,q] of this.queue)if(this.now()-q.touched>120000)this.queue.delete(id);}
  expireTurn(r){
   if(!r.duel||r.deadline===null||this.now()<r.deadline)return;
@@ -40,7 +41,7 @@ export class MatchRooms{
    if(r.missed[seat]>=2){r.replay?.log.push({type:'timeout',op:'forfeit',seat});s.phase='finished';s.winner=1-seat;r.notice='Two consecutive turn timeouts; '+s.players[seat].domain+' forfeits.';}
    else{r.replay?.log.push({type:'timeout',op:'pass',seat});d.settle();d.end();r.notice=s.players[seat].domain+' ran out of time; turn passed.';}
   }
-  r.revision++;r.turnLeft=null;r.deadline=s.phase==='finished'?null:this.now()+this.turnMs;this.record(r,r.missed[seat]>=2?'timeout':'combat');
+  r.revision++;r.turnLeft=null;r.deadline=s.phase==='finished'?null:this.now()+this.turnMs;this.driveAI(r);this.record(r,r.missed[seat]>=2?'timeout':'combat');
  }
  seat(domain,deck,profileToken){if(!domains.includes(domain))fail('Unknown faction');if(deck!==undefined){try{validateDeck(this.cards,domain,deck);}catch{fail('Illegal deck');}}const profile=profileToken===undefined?null:this.profiles?.authenticate(profileToken);if(profileToken!==undefined&&!profile)fail('Profiles unavailable',503);return {domain,wins:0,deck:deck?clone(deck):undefined,token:token(),profile};}
  // Rooms opened by players are never ranked; only the ranked queue sets it.
@@ -91,6 +92,37 @@ export class MatchRooms{
  queueStatus(ticket){this.sweep();const q=this.queue.get(ticket);if(!q)fail('Queue ticket expired',404);q.touched=this.now();try{this.tryMatch(q);}catch(e){if(e.status!==503)throw e;}return {status:q.match?'matched':'waiting',...(q.match?{match:q.match}:{})};}
  cancelQueue(ticket){this.sweep();const q=this.queue.get(ticket);if(!q)fail('Queue ticket expired',404);if(q.match)fail('Already matched; recover room instead',409);this.queue.delete(ticket);return {status:'cancelled'};}
  room(id){this.sweep();const r=this.rooms.get(id);if(!r)fail('Room unavailable',404);return r;}
+ // Practice against the server's AI (seat 1, levels from ai.js). The human
+ // always holds seat 0 and moves first. Results are decided here, so Normal
+ // and Hard wins count toward daily wins, quests and XP like a casual duel;
+ // Easy counts for nothing. Practice never moves rank or skill rating and is
+ // kept out of the online match history.
+ practice({domain,deck,profileToken,level='normal',opponent}={}){
+  if(!levels.includes(level))fail('Unknown difficulty');
+  const foe=domains.includes(opponent)?opponent:domains[(domains.indexOf(domain)+1)%domains.length];
+  const created=this.create({domain,deck,profileToken}),r=this.rooms.get(created.room);
+  r.practice={level,rewards:level!=='easy'};
+  this.beginMatch(r,[r.seats[0],this.seat(foe)]);
+  return created;
+ }
+ // Let the AI answer an open choice or play its whole turn, logging each
+ // step with its seed for the replay. The human's clock restarts after an AI
+ // turn, or resumes where it paused after an off-turn AI answer.
+ driveAI(r){
+  if(!r.practice||!r.duel)return;
+  const s=r.duel.s;let turn=false,moved=false;
+  for(let n=0;n<40&&s.phase==='duel'&&(s.pending?s.pending.seat===1:s.active===1);n++){
+   const step={type:'ai',seat:1,level:r.practice.level,seed:randomBytes(4).readUInt32BE(0)>>>1};
+   if(!s.pending)turn=true;
+   if(!practiceTurn(r.duel,step.level,step.seed))break;
+   r.replay?.log.push(step);moved=true;
+  }
+  if(!moved)return;
+  r.missed[1]=0;
+  if(s.phase==='finished'){r.deadline=null;r.turnLeft=null;}
+  else if(turn||r.turnLeft===null){r.deadline=this.now()+this.turnMs;r.turnLeft=null;}
+  else{r.deadline=this.now()+r.turnLeft;r.turnLeft=null;}
+ }
  beginMatch(r,seats){
   const [first,second]=seats;
   // Keep the last finished duel's replay available while a rematch is played.
@@ -103,6 +135,7 @@ export class MatchRooms{
  }
  rematch(r,seat,type){
   if(r.duel.s.phase!=='finished')fail('Finish the duel first',409);
+  if(r.practice&&type==='requestRematch'){if(!r.recorded)fail('Still saving the previous result',409);this.beginMatch(r,r.seats);return;}
   if(type==='requestRematch'){
    if(r.offer)fail('An offer is already open',409);
    r.offer={from:seat,expires:this.now()+60000};
@@ -126,7 +159,7 @@ export class MatchRooms{
  // because some card effects reveal private information there.
  const publicPlayer=p=>({domain:p.domain,god:p.god,hp:p.hp,moon:p.moon,max:p.max,turn:p.turn,board:p.board.map((m,i)=>m?{...clone(m),atk:d.attackValue(s.players.indexOf(p),i)}:null),relics:clone(p.relics),keyUsed:p.keyUsed,nightmareUsed:p.nightmareUsed,attackLocked:p.attackLocked,handCount:p.hand.length,deckCount:p.deck.length,discardCount:p.discard.length});
  const actions=active&&s.phase!=='finished'?{plays:own.hand.map((_,i)=>d.options(i)),attacks:own.board.map((_,i)=>d.targets(i)),rites:d.riteOptions(),riteCost:d.riteCost(),relicUses:d.relicActions(),offerings:d.offeringOptions(),shard:s.phase==='duel'&&!s.pending&&own.shard,end:s.phase==='duel'&&!s.pending}:null;
- return {series:{you:r.seats[seat].wins,opponent:r.seats[1-seat].wins,draws:r.draws},offer:r.offer&&{...r.offer},room:id,seat,revision:r.revision,phase:s.phase,active:s.active,winner:s.winner,round:s.round,moonPhase:s.moonPhase,players:s.players.map(publicPlayer),hand:clone(own.hand),canMulligan:seat===1&&s.phase==='duel'&&!s.mulled[1]&&own.turn===0,peek:clone(own.peek??null),seen:clone(own.seen??null),pending:s.pending?{seat:s.pending.seat,kind:s.pending.kind,card:s.pending.card,left:s.pending.left??null}:null,choices:s.pending?.seat===seat?d.pendingOptions():[],actions,deadline:r.deadline,serverNow:this.now(),missed:clone(r.missed),notice:r.notice,events:clone(s.events.slice(-60)),ranked:!!r.ranked,ladder:(r.seats[seat].profile&&r.ladder?.[r.seats[seat].profile])||null};
+ return {series:{you:r.seats[seat].wins,opponent:r.seats[1-seat].wins,draws:r.draws},offer:r.offer&&{...r.offer},room:id,seat,revision:r.revision,phase:s.phase,active:s.active,winner:s.winner,round:s.round,moonPhase:s.moonPhase,players:s.players.map(publicPlayer),hand:clone(own.hand),canMulligan:seat===1&&s.phase==='duel'&&!s.mulled[1]&&own.turn===0,peek:clone(own.peek??null),seen:clone(own.seen??null),pending:s.pending?{seat:s.pending.seat,kind:s.pending.kind,card:s.pending.card,left:s.pending.left??null}:null,choices:s.pending?.seat===seat?d.pendingOptions():[],actions,deadline:r.deadline,serverNow:this.now(),missed:clone(r.missed),notice:r.notice,events:clone(s.events.slice(-60)),ranked:!!r.ranked,practice:r.practice?{...r.practice}:null,ladder:(r.seats[seat].profile&&r.ladder?.[r.seats[seat].profile])||null};
  }
  replayRecord(r){this.replayVersion??=replayVersion(this.cards);return clone({version:this.replayVersion,matchId:r.matchId,seed:r.replay.seed,seats:r.replay.seats,log:r.replay.log,winner:r.duel.s.winner,reason:r.resultReason??null,ranked:!!r.ranked});}
  // Both seats can fetch the exact replay once the duel is over (the seed is
@@ -162,6 +195,6 @@ export class MatchRooms{
  else if(type==='start'||type==='end'){r.deadline=this.now()+this.turnMs;r.turnLeft=null;}
  else if(!wasOffTurn&&offTurn(d.s)){r.turnLeft=r.deadline===null?this.turnMs:Math.max(0,r.deadline-this.now());r.deadline=this.now()+this.turnMs;}
  else if(wasOffTurn&&!offTurn(d.s)){r.deadline=this.now()+(r.turnLeft??this.turnMs);r.turnLeft=null;}
- r.notice=null;this.record(r);r.revision++;return this.state(id,t);
+ r.notice=null;this.driveAI(r);this.record(r);r.revision++;return this.state(id,t);
  }
 }
