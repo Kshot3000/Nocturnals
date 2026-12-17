@@ -74,4 +74,29 @@ assert.equal(record.log.filter(x=>x.type==='timeout').map(x=>x.seat).join(),'1,1
   t=r2.state(c.room,c.token).deadline;r2.sweep();
   assert.deepEqual(r2.rooms.get(c.room).missed,[1,0]);
 }
-console.log('Turn clock blame: off-turn stalls charge and forfeit the stalling seat, replay agrees, on-turn timeouts unchanged');
+// The clock follows the blame: a caster who burns its turn to the last
+// millisecond before casting cannot hand the opponent an unavoidable strike,
+// and the opponent's answer does not refill the caster's clock.
+{
+  let t=0;
+  const r3=new MatchRooms(cards,{now:()=>t,turnMs:90000,mulliganMs:60000});
+  const c=r3.create({domain:'Bloodmoon'}),g=r3.join(c.room,{domain:'Umbral'});
+  const st=x=>r3.state(x.room,x.token),doAct=(x,type,args={})=>r3.act(x.room,x.token,{revision:st(x).revision,type,...args});
+  const room3=r3.rooms.get(c.room),[q,f]=room3.duel.s.players;
+  doAct(c,'start',{mulligan:[]});
+  t=89999;
+  q.board[0]=unit(card('017'),901);f.board[0]=unit(card('019'),951);q.hand=[rent];q.moon=9;q.hp=30;f.hp=30;q.nightmareUsed=false;
+  doAct(c,'play',{hand:0,choice:st(c).actions.plays[0].findIndex(o=>o.kind==='nightmare')});
+  doAct(c,'choose',{choice:1});
+  assert.equal(st(g).pending.seat,1);
+  assert.equal(st(g).deadline,t+90000,'the off-turn answer gets its own full clock, not the caster\'s last millisecond');
+  t=90000;r3.sweep();
+  assert.deepEqual(room3.missed,[0,0],'no strike when the caster\'s old deadline passes');
+  t+=50000;
+  doAct(g,'choose',{choice:0});
+  assert.equal(room3.duel.s.pending,null);
+  assert.equal(st(c).deadline,t+1,'the caster resumes with exactly the millisecond it had left');
+  t+=1;r3.sweep();
+  assert.deepEqual(room3.missed,[1,0],'and that millisecond running out is the caster\'s own timeout');
+}
+console.log('Turn clock blame: off-turn stalls charge and forfeit the stalling seat, the answer gets its own clock, replay agrees, on-turn timeouts unchanged');
