@@ -46,7 +46,7 @@ export function eventLines(events,names=['Seat 1','Seat 2'],boards=[[],[]]){
    case 'endTurn':text=who(e.seat)+' ends the turn';break;
    case 'play':text=who(e.seat)+' plays '+(str(e.card?.name)||'a card')+(e.card?.type?' ('+e.card.type+')':'');break;
    case 'summon':text=who(e.seat)+' summons '+(str(e.name)||'a monster')+(Number.isInteger(e.slot)?' to slot '+(e.slot+1):'');break;
-   case 'evolve':text=who(e.seat)+"'s monster ascends into "+(str(e.name)||'a new form');break;
+   case 'evolve':text=e.copy?who(e.seat)+"'s monster takes the form of "+(str(e.name)||'another monster'):who(e.seat)+"'s monster ascends into "+(str(e.name)||'a new form');break;
    case 'attack':{const t=e.target===null||e.target===undefined?who(e.targetSeat):unit(e.targetSeat,e.target);text=who(e.seat)+': '+unit(e.seat,e.unit)+' attacks '+t;break;}
    case 'damage':text=(e.unit===null||e.unit===undefined?who(e.seat):who(e.seat)+"'s "+unit(e.seat,e.unit))+' takes '+num(e.amount)+' damage';break;
    case 'heal':text=(e.unit===null||e.unit===undefined?who(e.seat):who(e.seat)+"'s "+unit(e.seat,e.unit))+' heals '+num(e.amount);break;
