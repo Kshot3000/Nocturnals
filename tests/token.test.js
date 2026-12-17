@@ -129,6 +129,8 @@ assert.throws(() => chain.claim(day, settled.payouts[0], tree.proof(0)), /Alread
 assert.throws(() => chain.claim(day, {...settled.payouts[5], amount: settled.payouts[5].amount * 2n}, tree.proof(5)), /proof/);
 const alice = settled.payouts.findIndex(p => p.account === 'alice');
 if (alice >= 5) chain.claim(day, settled.payouts[alice], tree.proof(alice));
+assert.equal(c.packs.acceptsDusk, true);
+assert.equal(c.packs.duskPrice, null, 'DUSK pack price is Kyle\'s to set');
 const before = chain.balance('alice'), spent = chain.spend('alice', 1_000_000n);
 assert.equal(spent.burned + spent.recycled, 1_000_000n);
 assert.equal(chain.balance('alice'), before - 1_000_000n);

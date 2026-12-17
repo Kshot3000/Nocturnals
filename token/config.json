@@ -23,5 +23,6 @@
     "accountDailyCapBps": 50,
     "acceptedFairPlay": ["mutual", "partial", "server"]
   },
-  "sinks": { "burnBps": 5000, "recycleBps": 5000 }
+  "sinks": { "burnBps": 5000, "recycleBps": 5000 },
+  "packs": { "acceptsDusk": true, "duskPrice": null }
 }

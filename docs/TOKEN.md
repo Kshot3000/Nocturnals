@@ -172,6 +172,11 @@ These are proposed, and none are built in the game yet:
   like GODS + Flux. It is cosmetic only, with no stat changes (SPEC-1 §8).
 - **Forging:** turn earned off-chain cards into tradable Cardano NFTs, with a
   DUSK fee.
+- **Card packs (Kyle, 16 Dec 2026):** players can buy packs with DUSK, as
+  well as with ADA or NIGHT ($1.99 worth). Spent DUSK follows the same
+  burn/recycle split. Because DUSK is earn-and-spend and never trades, it has
+  no market price, so the pack price in DUSK must be a fixed number Kyle
+  sets (`packs.duskPrice`, unset for now). Checkout stays disabled.
 - **Cosmetics:** card backs, arenas and god skins.
 - **Marketplace fee discount** when fees are paid in DUSK.
 - **Tournament entry:** only after the legal review (prize events with paid
