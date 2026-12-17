@@ -9,7 +9,7 @@
 <meta property="og:description" content="The dark TCG on Midnight. Collect. Evolve. Corrupt. Duel.">
 <meta property="og:image" content="design/key-art.webp">
 <meta name="theme-color" content="#100b19"><link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=23">
 </head>
 <body>
 <div class="moon-glow" aria-hidden="true"></div>
@@ -37,7 +37,7 @@
     Evolve them under a blood moon. Then duel for what remains of the dark.</p>
     <div class="hero-ctas">
       <a class="btn btn-blood" href="#starters">▶ Play free</a>
-      <a class="btn btn-ghost" href="#monsters">Meet the monsters</a>
+      <a class="btn btn-ghost" href="#arenas">Explore the arenas</a>
     </div>
     <p class="hero-note">Free starter decks. No purchase, wallet or blockchain fees required to begin playing.</p>
   </div>
@@ -45,6 +45,18 @@
 
 <dialog id="cardViewer" aria-labelledby="featuredName"><form method="dialog"><button aria-label="Close card">×</button></form><div id="featuredDetail"></div><div id="browseCards" hidden><button class="btn btn-ghost" id="prevCard">← Previous</button> <button class="btn btn-ghost" id="nextCard">Next →</button></div></dialog>
 <section id="starters" class="section"><p class="kicker">FREE FOREVER / NO WALLET NEEDED</p><h2>Choose your god</h2><p class="demo-note">All six starter decks are unlocked for everyone. Choose a Nightcaller deity and its faction deck to start a duel immediately, or customize your free cards in the Deck Forge. Collectible NFTs are optional.</p><div id="starterDecks" class="starter-grid" aria-label="Free starter decks"></div></section>
+
+<section id="arenas" class="section arena-gallery" aria-labelledby="arenaGalleryTitle">
+  <p class="kicker">THE DUEL ARENAS</p>
+  <h2 id="arenaGalleryTitle">Choose where you fight</h2>
+  <p class="demo-note">Explore three painted arenas now in the game. Your faction sets the scene; the cards and rules stay the same.</p>
+  <div class="arena-gallery-grid">
+    <figure><img loading="lazy" decoding="async" width="1536" height="1024" src="design/arenas/gravebloom-cathedral.webp" alt="A rooted stone garden with glowing fungi and carved slate lanes"><figcaption><small>Gravebloom</small><strong>Garden That Keeps</strong></figcaption></figure>
+    <figure><img loading="lazy" decoding="async" width="1536" height="1024" src="design/arenas/bloodmoon-hunting-grounds.webp" alt="Crimson lanterns and a carved eclipse above a dark basalt court"><figcaption><small>Bloodmoon</small><strong>Crimson Hunting Grounds</strong></figcaption></figure>
+    <figure><img loading="lazy" decoding="async" width="1536" height="1024" src="design/arenas/abyssal-drowned-cathedral.webp" alt="A blue slate arena among submerged stone arches and a bronze tide gate"><figcaption><small>Abyssal</small><strong>Drowned Cathedral</strong></figcaption></figure>
+  </div>
+  <a class="btn btn-blood" href="#battle">Open the Battle Table</a>
+</section>
 
 <section id="campaign" class="section" aria-labelledby="campaignHeading">
   <p class="kicker">Story campaign</p>
@@ -80,17 +92,36 @@
       <button id="storyLeave" class="btn btn-ghost">Return to chapters</button>
     </div>
   </aside>
-  <div class="table" id="table">
+  <div class="table duel-hud-table" id="table">
     <div class="lunar-banner"><span id="moonPhase">Waxing Moon</span><span id="moonRule">First summon costs 1 less.</span><span>Round <strong id="roundLabel">1</strong></span></div>
-    <div class="table-top"><button class="caller enemy" id="enemyHero"><span id="enemyName"></span><strong class="hp"><span id="enemyHpLabel">30</span> HP</strong></button></div>
+    <div class="duel-rail duel-rail-enemy" id="enemyRail">
+   <button id="enemyHero" class="caller enemy hud-god" data-hud="god">
+     <span class="hud-god-copy"><small data-hud="identity"></small><strong data-hud="name" id="enemyName"></strong>
+     <span class="hud-health"><strong data-hud="health" id="enemyHpLabel">30</strong> Health <i data-hud="healthBar" aria-hidden="true"></i></span></span>
+   </button>
+   <div class="hud-resources"><div class="hud-moon" data-hud="moonMeter" role="group"><small>Moonlight</small>
+     <strong data-hud="moonLabel">0/0</strong><span data-hud="bonus" hidden></span><span class="hud-moon-pips" data-hud="pips" aria-hidden="true"></span></div>
+     <small class="hud-zones" data-hud="zones"></small></div>
+   <small class="hud-note" data-hud="note" hidden></small>
+ </div>
     <div class="relic-row enemy-relics" id="enemyRelics" hidden></div>
-    <div class="battlefield painted-playfield"><div class="arena-title" data-for="gravebloom">Garden That Keeps</div><div class="arena-title" data-for="bloodmoon">Crimson Hunting Grounds</div><div class="frontline enemy-line" id="enemyLine"></div>
+    <div class="battlefield painted-playfield"><div class="arena-title" data-for="gravebloom">Garden That Keeps</div><div class="arena-title" data-for="bloodmoon">Crimson Hunting Grounds</div><div class="arena-title" data-for="abyssal">Drowned Cathedral</div><div class="frontline enemy-line" id="enemyLine"></div>
     <div class="table-mid" role="status" id="logLine"></div>
     <div class="frontline player-line" id="playerLine"></div></div>
     <div class="relic-row player-relics" id="playerRelics" hidden></div>
-    <div class="table-bottom"><div class="caller player"><span id="playerName"></span><strong class="hp"><span id="playerHpLabel">30</span> HP</strong></div><div class="moon-meter" title="Moonlight available / maximum">☾ <strong id="moonLabel">0</strong> <span class="moon-turn">· Turn <strong id="turnLabel">0</strong></span></div><div class="actions"><button class="btn btn-ghost" id="riteBtn">Moonrite · 2☾</button><button class="btn btn-ghost" id="offerBtn" hidden>Blood offering · +2☾</button><button class="btn btn-ghost" id="shardBtn">Eclipse shard</button><button class="btn btn-ghost" id="relicBtn" hidden>Use Relic</button><button class="btn btn-blood" id="startBtn">Start duel</button><button class="btn btn-blood" id="endTurnBtn">End turn</button></div></div>
+    <div class="duel-rail duel-rail-player" id="playerRail">
+   <div id="playerHero" class="caller player hud-god" data-hud="god">
+     <span class="hud-god-copy"><small data-hud="identity"></small><strong data-hud="name" id="playerName"></strong>
+     <span class="hud-health"><strong data-hud="health" id="playerHpLabel">30</strong> Health <i data-hud="healthBar" aria-hidden="true"></i></span></span>
+   </div>
+   <div class="hud-resources"><div class="hud-moon" data-hud="moonMeter" role="group"><small>Moonlight</small>
+     <strong data-hud="moonLabel" id="moonLabel">0/0</strong><span data-hud="bonus" hidden></span><span class="hud-moon-pips" data-hud="pips" aria-hidden="true"></span></div>
+     <small class="hud-zones" data-hud="zones"></small></div>
+   <small class="hud-note" data-hud="note" hidden></small>
+ </div>
+    <div class="actions"><button class="btn btn-ghost" id="riteBtn">Moonrite · 2☾</button><button class="btn btn-ghost" id="offerBtn" hidden>Blood offering · +2☾</button><button class="btn btn-ghost" id="shardBtn">Eclipse shard</button><button class="btn btn-ghost" id="relicBtn" hidden>Use Relic</button><button class="btn btn-blood" id="startBtn">Start duel</button><button class="btn btn-blood" id="endTurnBtn">End turn</button></div>
     <div class="actions"><button class="btn btn-ghost" id="inspectBattle">Inspect cards</button><span id="cancelWrap" hidden><button class="btn btn-ghost" id="cancelMove">Cancel selection</button></span></div>
-    <div id="hand" class="hand"></div><div id="choices" class="actions"></div>
+    <div class="hud-hand-label" id="handLabel">Your hand</div><div id="hand" class="hand hud-hand" role="group" aria-labelledby="handLabel"></div><div id="choices" class="actions"></div>
     <details><summary>Battle chronicle</summary><pre id="history"></pre></details>
   </div>
   <p class="demo-note">Both gods share a four-phase Moonwheel. Time your summons, ascensions, offerings and divine powers around the changing moon. Select a card to play it or a ready monster to attack. For a private match with another player, open <a href="online.html">Private duels</a>.</p>
@@ -176,6 +207,6 @@
 </section>
 
 <footer>NOCTURNALS · Nocturnal Monsters — an original dark TCG on Midnight · Offline prototype, test networks first · © Kshot3000</footer>
-<script type="module" src="app.js?v=31"></script><script type="module" src="ownership/ui.mjs"></script>
+<script type="module" src="app.js?v=32"></script><script type="module" src="ownership/ui.mjs"></script>
 </body>
 </html>

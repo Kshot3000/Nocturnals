@@ -181,7 +181,7 @@ for(const type of ['start','play','attack','end','ai','timeout'])assert.ok(stepT
     for(const id of ['firstStep','prevStep','playPause','nextStep','lastStep','stepCounter','replayStatus'])assert.ok(page.includes('id="'+id+'"'),id);
     assert.ok(page.includes('src="replay.js'));
     const online=await (await fetch(base+'/online.html')).text(),onlineJs=await (await fetch(base+'/online.js')).text();
-    assert.match(online,/online\.js\?v=19/);assert.ok(onlineJs.includes("from './replay-view.js'")&&onlineJs.includes('Watch replay')&&onlineJs.includes('Share replay'));
+    assert.match(online,/online\.js\?v=\d+/);assert.ok(onlineJs.includes("from './replay-view.js'")&&onlineJs.includes('Watch replay')&&onlineJs.includes('Share replay'));
     const post=(p,body,tok)=>fetch(base+p,{method:'POST',headers:{'content-type':'application/json',...(tok?{authorization:'Bearer '+tok}:{})},body:JSON.stringify(body)});
     const pj=async(...x)=>(await post(...x)).json();
     const a=await pj('/api/profile',{}),b=await pj('/api/profile',{}),c=await pj('/api/profile',{});
@@ -208,4 +208,5 @@ for(const type of ['start','play','attack','end','ai','timeout'])assert.ok(stepT
   }finally{server.close();}
 }
 
+{const css=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8').match(/style\.css\?v=(\d+)/)?.[1];assert.ok(css('replay.html')&&css('replay.html')===css('online.html'),'replay.html uses the current style.css cache key');}
 console.log('Replay view: '+models+' frame models from '+duels+' server duels ('+[...stepTypes].map(([k,v])=>k+' '+v).join(', ')+') match their frames with no seed, token or hidden card ('+hiddenChecked+' hidden-card checks); hash parsing, notices and HTTP pages plus saved/shared flow checked');
