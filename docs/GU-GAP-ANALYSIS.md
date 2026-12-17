@@ -71,9 +71,12 @@ and Kyle:
    the next spell (Ward), healing each turn (Regen), a "can't be attacked
    while others stand" keyword (Backline), and damage over time (Burn).
    These would be Sol's to name and theme.
-6. **SPEC-1 keywords not yet in the engine.** Venom and Moonbound are in
+6. **SPEC-1 keywords not yet on cards.** Venom and Moonbound are in
    SPEC-1 §6 but no card uses them as a keyword yet. They are Sol's own
    plan rather than a GU gap, and are noted here so they are not lost.
+   Venom is now in the engine (combat damage after armour destroys a
+   monster, both ways; tests/venom.test.js), ready for when a card prints
+   it. Moonbound still needs a bonus format on cards before it can be built.
 
 ## What this PR builds (gap 1: game feel)
 
