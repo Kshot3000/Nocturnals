@@ -13,7 +13,7 @@ name collision to resolve before launch. Companion to [MIDNIGHT-CARDANO](MIDNIGH
 | Developer | 20% to Kyle as the developer, straight to his wallet | 2.4B DUSK paid to Kyle's wallet in the genesis transaction. The mint policy requires it (the share can't go anywhere else). |
 | Players | 80% as play-to-earn rewards that last for years | 9.6B DUSK in a contract-enforced time-locked vault, released over 10 years on a decaying curve (§3 has longer options) |
 | Chains | Cardano and Midnight | Cardano holds the developer 20% + half of rewards (4.8B). Midnight holds the other half (4.8B) as a capped, schedule-locked pool with public payouts. No bridge. |
-| Model | Like GODS in Gods Unchained | Earn from ranked wins (daily pool), spend on fusing, forging and cosmetics, with non-binding governance. Staking yield is **not** in the launch scope (T6). |
+| Model | Like GODS in Gods Unchained | Earn from ranked wins (daily pool), spend on fusing, forging and cosmetics, with non-binding governance. No staking (T6, decided). |
 
 **What's built:** Aiken contracts (one-shot mint and schedule vault) with 27
 on-chain unit tests, including tests generated from the real 12B config. There
@@ -213,8 +213,7 @@ scope until the legal review.
 - **T4 Chains: decided.** Player rewards split 50/50: 4.8B on Cardano, 4.8B on
   Midnight.
 - **T5 Midnight payouts: decided.** Public (unshielded).
-- **T6 Staking:** none at launch (recommended), lock-for-voting with no yield,
-  or yield staking (needs counsel first).
+- **T6 Staking: decided.** None.
 - **T7 Tradability: decided.** Earn-and-spend in game (`tradable: false`). No
   DEX liquidity or listings.
 - **T8 Emission: decided.** 80% to players over 10 years (20% yearly decay
@@ -224,7 +223,7 @@ scope until the legal review.
 - **T10 Token sale: decided.** None. DUSK is play-to-earn only, and the config
   loader refuses `tokenSale: true`.
 
-Still open: T1 ticker collision, T6 staking, and the legal review (§9). Kyle
+Still open: T1 ticker collision and the legal review (§9). Kyle
 recorded these decisions on 16 Dec 2026 (PR #10 comment).
 
 ## 9. Legal and regulatory review (required before any mainnet step)

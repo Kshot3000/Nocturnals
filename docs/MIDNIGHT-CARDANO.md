@@ -238,7 +238,11 @@ the legal review below.
   free pool; NFTs are cosmetic/collectible. Yes would be pay-to-win adjacent.
 - **D4 — Anchor chain for match receipts.** Recommend Midnight (privacy story,
   DUST fees, sets up Phase 4). Cardano metadata anchoring is the fallback.
-- **D5 — Pack rarity table and price** (ROADMAP "for Kyle to set").
+- **D5 — Pack rarity table and price.** Price decided by Kyle (16 Dec 2026):
+  **$1.99 worth of ADA or NIGHT per pack**. The atomic amount must be quoted
+  per order from a price source at checkout time (`packPriceAtomic` stays
+  unset until that quote service exists). Checkout stays disabled. The
+  rarity table is still open.
 - **D6 — Paid random packs and prizes: legal review.** Paid randomized packs
   can fall under loot-box or gambling rules in some jurisdictions; prize
   tournaments with entry fees likewise. Get advice before enabling checkout.
