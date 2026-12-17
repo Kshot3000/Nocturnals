@@ -62,6 +62,11 @@ A player can share a saved replay with anyone, no profile needed.
 - DELETE /api/replays/:matchId/share revokes your link ({revoked: true}, or
   false if you had none).
 - Links stop working when the replay store drops the record (replayLimit).
+- GET /api/shared-replays/:token/timeline returns the same viewer timeline
+  the players get (409 if it can't be built), so a shared link can be
+  watched without running the engine in the browser.
+- Each match in GET /api/profile's recent list carries saved (its replay is
+  still stored, so Watch can work) and shared (you have a live link for it).
 - A shared record shows both deck lists and the hidden hands, like the saved
   one. It carries no profile ids.
 
