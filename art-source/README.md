@@ -49,3 +49,5 @@ Portraits can be given a vertical focus in `card-art.js` when the rectangular ga
 - **Witching Hour 05 (WH-049–WH-060):** [original master](masters/witching-hour-05.png) and [runtime WebP](../design/witching-hour-05.webp). Completes Gravebloom’s art for this set and introduces Abyssal’s Brine and Frost evolution lines. Generated with the built-in image tool from the [Witching Hour brief](briefs/witching-hour.md#witching-hour-05-wh-049wh-060).
 
 The [alternate Lily and Marrow sheet](alternates/witching-hour-04-lily-and-marrow.png) is a separate illustration study from the same brief. Sheet 04’s shipped master and runtime art remain unchanged. The alternate is archival only and is not distributed with the game.
+
+- **Witching Hour 06 (WH-061–WH-072):** [original master](masters/witching-hour-06.png) and [runtime WebP](../design/witching-hour-06.webp). Completes Abyssal’s art for the set, from Bilge Wisp to The Tide That Forgets. Generated with the built-in image tool from the [Witching Hour brief](briefs/witching-hour.md#witching-hour-06-wh-061wh-072).
