@@ -52,6 +52,9 @@ assert.throws(()=>act(b,'mulligan',{mulligan:[]}),'only once');
 }
 // Duplicate and out-of-range indexes never replace a card twice.
 {const d=game(cards,'Umbral',()=>.5);d.start([]);const p=d.s.players[1],deck=p.deck.length;assert.ok(d.mulligan([1,1,1,9,-1]));assert.equal(p.hand.length,4);assert.equal(p.deck.length,deck);assert.match(d.s.log.at(-1),/replaces 1 opening card\./);}
+// The online client must not re-impose the old three-card cap: the second
+// player opens with four and SPEC-1 section 2 allows replacing all of them.
+{const client=readFileSync(new URL('../online.js',import.meta.url),'utf8');assert.match(client,/Select any number of cards to replace/);assert.doesNotMatch(client,/swaps\.size\s*(?:<|>=)\s*3/);}
 // Local duels keep the old flow.
 {const d=game(cards,'Umbral',()=>.5);assert.ok(d.start([0]));assert.equal(d.s.phase,'duel');assert.equal(d.mulligan([0]),true);assert.equal(d.mulligan([0]),false);}
 console.log('Second-player off-turn mulligan: availability window, limits, once only, privacy and local flow passed');
