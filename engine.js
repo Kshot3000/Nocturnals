@@ -359,8 +359,11 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
   function targets(slot){const p=s.players[s.active],e=s.players[1-s.active],m=p.board[slot];if(s.phase!=='duel'||s.pending||p.attackLocked||!m?.ready||attackValue(m,p,e)<=0)return [];const visible=e.board.flatMap((v,i)=>v&&!v.stalk?[i]:[]);const guards=visible.filter(i=>has(e.board[i],'Guard'));const key=activeRelic(p,'FN-094');return guards.length&&(!key||p.keyUsed)?guards:[...visible,-1];}
   const wheel=['Shadow','Spirit','Bone','Iron','Frost','Moon','Ember','Venom','Grave','Abyss','Storm','Blood'];
   const damage=(a,b,p,e,active)=>attackValue(a,p,e,active)+(a.card.elements.some(el=>b.card.elements.includes(wheel[(wheel.indexOf(el)+1)%wheel.length]))?1:0);
+  // Venom (SPEC-1 §6): combat damage a Venom monster deals to a monster, after
+  // armour, destroys it. Fully prevented damage does not; Nightcallers are
+  // unaffected. Counterattacks count, so two Venom monsters trade.
   function attack(slot,target){if(!targets(slot).includes(target))return false;const p=s.players[s.active],e=s.players[1-s.active],a=p.board[slot],guards=visible(e).filter(m=>has(m,'Guard'));if(guards.length&&!has(e.board[target],'Guard')){const key=activeRelic(p,'FN-094');if(!key)return false;p.keyUsed=true;spendDurability(p,key);}a.ready=false;a.attacked=true;a.stalk=false;let dealt=attackValue(a,p,e);
-    if(target===-1){dealt=heroHurt(e,dealt);if(a.card.id==='FN-002'&&e.hand.length)e.discard.push(e.hand.splice(Math.floor(random()*e.hand.length),1)[0]);}else{const b=e.board[target];dealt=damage(a,b,p,e);let back=damage(b,a,e,p);dealt=hurt(b,dealt);back=hurt(a,back);if(b.card.id==='FN-037')a.atk=Math.max(0,a.atk-1);if(b.card.id==='FN-024'&&dealt>0)b.atk++;if(a.card.id==='FN-024'&&back>0)a.atk++;if(has(b,'Drain')||(b.card.elements.includes('Blood')&&e.board.some(m=>m?.card.id==='FN-022')))drain(e,back);}
+    if(target===-1){dealt=heroHurt(e,dealt);if(a.card.id==='FN-002'&&e.hand.length)e.discard.push(e.hand.splice(Math.floor(random()*e.hand.length),1)[0]);}else{const b=e.board[target];dealt=damage(a,b,p,e);let back=damage(b,a,e,p);dealt=hurt(b,dealt);back=hurt(a,back);if(dealt>0&&has(a,'Venom'))b.hp=Math.min(b.hp,0);if(back>0&&has(b,'Venom'))a.hp=Math.min(a.hp,0);if(b.card.id==='FN-037')a.atk=Math.max(0,a.atk-1);if(b.card.id==='FN-024'&&dealt>0)b.atk++;if(a.card.id==='FN-024'&&back>0)a.atk++;if(has(b,'Drain')||(b.card.elements.includes('Blood')&&e.board.some(m=>m?.card.id==='FN-022')))drain(e,back);}
     if(has(a,'Drain')||(a.card.elements.includes('Blood')&&p.board.some(m=>m?.card.id==='FN-022')))drain(p,dealt);fx.struck(a,p,e);say(a.card.name+' strikes '+(target===-1?'the Nightcaller':e.board[target].card.name)+' for '+dealt);cleanup();return true;}
   function riteCost(){return Math.max(0,(s.moonPhase.name==='New Moon'?1:2)-s.players[s.active].board.filter(m=>m?.card.id==='FN-102').length);}
   function riteOptions(){
@@ -517,7 +520,8 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     const reach=p.board.reduce((sum,m,i)=>sum+(m&&targets(i).includes(-1)?attackValue(m,p,e):0),0);
     if(t.includes(-1)&&reach>=e.hp)return -1;
     const trades=t.filter(i=>i>=0).map(i=>{const b=e.board[i];const dealt=damage(a,b,p,e)-(b.armour??0),back=damage(b,a,e,p)-(a.armour??0);
-      return {i,kills:dealt>=b.hp,survives:back<a.hp,gain:b.card.cost-(back>=a.hp?a.card.cost:0),threat:attackValue(b,e,p)};})
+      const kills=dealt>=b.hp||(dealt>0&&has(a,'Venom')),dies=back>=a.hp||(back>0&&has(b,'Venom'));
+      return {i,kills,survives:!dies,gain:b.card.cost-(dies?a.card.cost:0),threat:attackValue(b,e,p)};})
       .filter(x=>x.kills&&(x.survives||x.gain>0)).sort((x,y)=>y.gain-x.gain||y.threat-x.threat);
     if(trades.length)return trades[0].i;
     return t.includes(-1)?-1:t[0];
@@ -614,7 +618,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
       const m=me.board[slot];
       if(m.token||m.stalk||m.hp>=maxHealth(m)||(sheltered&&!has(m,'Guard')))return false;
       const armourNext=Math.max(armour(m),m.extraArmour||0,me.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);
-      return attackers.some(x=>damage(x,m,e,me,e)-(x.tempAtk||0)>=m.hp+armourNext);
+      return attackers.some(x=>{const n=damage(x,m,e,me,e)-(x.tempAtk||0);return n>=m.hp+armourNext||(has(x,'Venom')&&n>armourNext);});
     });
   }
   function ai(){for(const _ of aiSteps());}
