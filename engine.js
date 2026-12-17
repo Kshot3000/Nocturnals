@@ -533,6 +533,29 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
   }
   // The practice AI plays one visible action per step, so a client can pace
   // and animate the opponent's turn. ai() runs every step at once.
+  // Spell choice for the practice AI and the balance bots: for a Rite or
+  // Nightmare, try each legal option on a private copy and keep the one that
+  // leaves the best material swing (both Nightcallers, both boards, own hand).
+  // Returns the option index, or -1 when every option leaves the caster worse
+  // off than not casting at all. Monsters and Relics keep option 0. This stops
+  // a damage Rite from landing on the caster's own monster just because
+  // friendly targets are listed first.
+  function aiOption(i){
+    const p=s.players[s.active],c=p.hand[i],opts=options(i);
+    if(!c||!opts.length)return -1;
+    if((c.type!=='Rite'&&c.type!=='Nightmare'))return 0;
+    const seat=s.active,worth=x=>{const me=x.players[seat],foe=x.players[1-seat],side=q=>q.board.reduce((n,m)=>n+(m&&m.hp>0?m.atk+m.hp:0),0);
+      if(x.phase==='finished')return x.winner===seat?1e6:x.winner==='draw'?0:-1e6;
+      return me.hp-foe.hp+side(me)-side(foe)+2*me.hand.length;};
+    let n=(s.serial*2654435761+i*40503)>>>0;const rand=()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);
+    const base=worth(s)-2;   // casting spends the card itself
+    let best=-1,bestValue=-Infinity;
+    opts.forEach((_,j)=>{
+      const f=fork(rand);if(!f.play(i,j))return;f.settle();
+      const v=worth(f.s);if(v>bestValue+1e-9){bestValue=v;best=j;}
+    });
+    return bestValue<base?-1:best;
+  }
   function* aiSteps(){
     if(s.active!==1||s.phase!=='duel')return;
     const me=s.players[1];
@@ -544,9 +567,11 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     const gifts=offeringOptions();
     if(gifts.length&&me.moon<=2&&me.hand.some(c=>c.cost>me.moon&&c.cost<=me.moon+2)){gifts.sort((a,b)=>me.board[a.slot].atk-me.board[b.slot].atk);offer(gifts[0].slot);yield;}
     for(let n=0;n<30&&s.phase==='duel';n++){
+      const spells=new Map();
       const plays=me.hand.flatMap((c,i)=>options(i).map((o,j)=>({i,j,o,c})))
         .filter(({c,o})=>c.id!=='FN-060'||o.side===1)
         .filter(({c,o})=>c.id!=='FN-050'||o.side!==0)
+        .filter(({c,i,j})=>{if(c.type!=='Rite'&&c.type!=='Nightmare')return true;if(!spells.has(i))spells.set(i,aiOption(i));return spells.get(i)===j;})
         .sort((a,b)=>(b.o.kind==='ascend'?5:0)+b.c.cost-(a.o.kind==='ascend'?5:0)-a.c.cost);
       if(!plays.length)break;
       play(plays[0].i,plays[0].j);settle(1);yield;
@@ -629,7 +654,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     return g;
   }
   function adopt(state,serial){for(const k of Object.keys(s))delete s[k];Object.assign(s,state);turnStartSerial=serial;}
-  return {s,fork,adopt,mulligan,winningStrikes,attackValue:(seat,slot)=>{const p=s.players[seat],m=p.board[slot];return m?attackValue(m,p,s.players[1-seat]):0;},start,options,play,targets,attack,riteOptions,riteCost,rite,relicActions,useRelic,pendingOptions,choose,settle,offeringOptions,offer,shard,end,ai,aiSteps};
+  return {s,fork,adopt,mulligan,winningStrikes,attackValue:(seat,slot)=>{const p=s.players[seat],m=p.board[slot];return m?attackValue(m,p,s.players[1-seat]):0;},start,options,aiOption,play,targets,attack,riteOptions,riteCost,rite,relicActions,useRelic,pendingOptions,choose,settle,offeringOptions,offer,shard,end,ai,aiSteps};
 }
 
 // Coach observes the same legal actions as the duel UI; it never changes the rules.
