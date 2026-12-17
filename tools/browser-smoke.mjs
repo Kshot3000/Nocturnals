@@ -27,6 +27,25 @@ try {
     assert.equal(await page.evaluate(() => Boolean(window.cardano || window.midnight)), false,
       'wallet globals present on ' + page.url());
   }
+  async function assertGravebloomArena(page, table, reduced) {
+    const surface = page.locator(table+' .gravebloom-playfield');
+    await surface.getByText('Garden That Keeps',{exact:true}).waitFor();
+    const visual = await surface.evaluate(async el => {
+      const {backgroundImage} = getComputedStyle(el);
+      const url = backgroundImage.match(/url\("[^"]*gravebloom-cathedral\.webp"\)/)?.[0].slice(5,-2);
+      if (!url) return {};
+      const img = new Image(); img.src = url; await img.decode();
+      const rows = [...el.querySelectorAll('.frontline')].map(row=>row.children.length);
+      return {width:img.naturalWidth, height:img.naturalHeight, rows,
+        animation:getComputedStyle(el,'::before').animationName,
+        scroll:el.scrollWidth, available:el.clientWidth};
+    });
+    assert.equal(visual.width,1536);
+    assert.equal(visual.height,1024);
+    assert.deepEqual(visual.rows,[5,5]);
+    assert.equal(visual.animation,reduced?'none':'noct-spores');
+    assert.ok(visual.scroll <= visual.available + 1, 'arena spills horizontally');
+  }
   const campaign = await freshPage();
   await campaign.page.goto(base + '/#campaign');
   await assertWalletFree(campaign.page);
@@ -36,6 +55,7 @@ try {
   await campaign.page.waitForFunction(() => /Stormhowl/.test(document.querySelector('#enemyName')?.textContent ?? ''));
   await campaign.page.locator('#startBtn').click();
   await campaign.page.locator('#endTurnBtn:enabled').waitFor({state: 'visible'});
+  assert.equal(await campaign.page.locator('#table .arena-title').isHidden(),true);
   await campaign.context.close();
   console.log('Wallet-free campaign: six starters, Abyssal chapter launch and opening hand accepted.');
 
@@ -62,6 +82,18 @@ try {
     await page.goto(base + '/#battle');
     await assertWalletFree(page);
     await page.locator('#startBtn').click();
+    await assertGravebloomArena(page,'#table',width===390);
+    if (width === 390) {
+      const cached = await page.evaluate(async () => {
+        await navigator.serviceWorker.ready;
+        return !!(await caches.match('./design/arenas/gravebloom-cathedral.webp'));
+      });
+      assert.equal(cached,true,'arena must be available in the offline cache');
+      await context.setOffline(true);
+      await page.reload();
+      await page.locator('#startBtn').click();
+      await assertGravebloomArena(page,'#table',true);
+    }
     const pup = page.getByRole('button', {name:/^Gravepup · Gravebloom/}).first();
     const place = page.getByRole('button', {name:'Place Gravepup in slot 1 for 1 Moonlight'});
     const hand = page.locator('#hand > button');
@@ -99,11 +131,14 @@ try {
     assert.equal(Number((await moon.textContent()).split('/')[0]), Number(before[0].split('/')[0]) - 1);
     assert.equal(await place.count(), 0);
     assert.equal(await page.evaluate(() => window.summonRises), width === 390 ? 0 : 1);
+    if (process.env.NOCTURNALS_CAPTURE_DIR) {
+      await page.locator('#table').screenshot({animations:'disabled',path:process.env.NOCTURNALS_CAPTURE_DIR+'/arena-'+width+'.png'});
+    }
     await context.close();
     console.log('Gravepup · '+width+'px: inspect, cancel, one legal placement, one payment; motion preference respected.');
   }
 
-  for (const [hostDomain, guestDomain] of [['Bloodmoon', 'Umbral'], ['Umbral', 'Bloodmoon']]) {
+  for (const [hostDomain, guestDomain] of [['Bloodmoon', 'Umbral'], ['Umbral', 'Bloodmoon'], ['Gravebloom', 'Stormhowl']]) {
     const host = await freshPage();
     const guest = await freshPage();
     const hostPage = host.page, guestPage = guest.page;
@@ -118,6 +153,10 @@ try {
     await guestPage.locator('#room').fill(room);
     await guestPage.locator('#join').click();
     await hostPage.getByRole('button', {name:'Keep all and begin'}).click();
+    if (hostDomain === 'Gravebloom') {
+      await assertGravebloomArena(hostPage,'#arena',true);
+      assert.equal(await guestPage.locator('#arena .arena-title').isHidden(),true);
+    }
     await hostPage.getByRole('button', {name:'End turn', exact:true}).click();
     await guestPage.getByRole('button', {name:'End turn', exact:true}).waitFor();
     const moonBefore = await guestPage.locator('#moon').textContent();
