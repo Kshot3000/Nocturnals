@@ -103,7 +103,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
   const summon=(p,c,token=false)=>{const i=p.board.indexOf(null);if(i<0)return false;p.board[i]={card:c,id:++s.serial,hp:c.health,atk:c.attack,ready:!!p.frenzy||c.keywords.includes('Frenzy'),attacked:false,born:p.turn,stalk:c.keywords.includes('Stalk'),token,armour:Math.max(Number(c.keywords.find(k=>k.startsWith('Armoured '))?.split(' ')[1]||0),p.board.some(m=>m?.card.id==='FN-083')?1:0)};syncBells(p);checkChain(p,p.board[i]);signGuestBook(p,c);return true;};
   const rot={...cards.find(c=>c.id==='FN-036'),attack:1,health:1};
   const owns=(p,id)=>p.board.some(m=>m?.card.id===id);
-  const attackValue=(m,p,e)=>Math.max(0,m.atk+(m.card.domain==='Umbral'?p.board.filter(x=>x&&x!==m&&x.card.id==='FN-003').length:0)-(s.players[s.active]===e?e.board.filter(x=>x?.card.id==='FN-071').length:0));
+  const attackValue=(m,p,e,active=s.players[s.active])=>Math.max(0,m.atk+(m.card.domain==='Umbral'?p.board.filter(x=>x&&x!==m&&x.card.id==='FN-003').length:0)-(active===e?e.board.filter(x=>x?.card.id==='FN-071').length:0));
   const armour=m=>Number(m.card.keywords.find(k=>k.startsWith('Armoured '))?.split(' ')[1]||0);
   const hurt=(m,n)=>{const shield=m.armour??0;const blocked=Math.min(shield,n);m.armour=shield-blocked;m.hp-=n-blocked;return n-blocked;};
   function heroHurt(p,n){
@@ -343,7 +343,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
   function stormTrigger(p,c){if(c.elements.includes('Storm'))for(const m of p.board.filter(m=>m?.card.id==='FN-067'))ping(s.players[1-s.active],stormDamage(p,1));}
   function targets(slot){const p=s.players[s.active],e=s.players[1-s.active],m=p.board[slot];if(s.phase!=='duel'||s.pending||p.attackLocked||!m?.ready||attackValue(m,p,e)<=0)return [];const visible=e.board.flatMap((v,i)=>v&&!v.stalk?[i]:[]);const guards=visible.filter(i=>has(e.board[i],'Guard'));const key=activeRelic(p,'FN-094');return guards.length&&(!key||p.keyUsed)?guards:[...visible,-1];}
   const wheel=['Shadow','Spirit','Bone','Iron','Frost','Moon','Ember','Venom','Grave','Abyss','Storm','Blood'];
-  const damage=(a,b,p,e)=>attackValue(a,p,e)+(a.card.elements.some(el=>b.card.elements.includes(wheel[(wheel.indexOf(el)+1)%wheel.length]))?1:0);
+  const damage=(a,b,p,e,active)=>attackValue(a,p,e,active)+(a.card.elements.some(el=>b.card.elements.includes(wheel[(wheel.indexOf(el)+1)%wheel.length]))?1:0);
   function attack(slot,target){if(!targets(slot).includes(target))return false;const p=s.players[s.active],e=s.players[1-s.active],a=p.board[slot],guards=visible(e).filter(m=>has(m,'Guard'));if(guards.length&&!has(e.board[target],'Guard')){const key=activeRelic(p,'FN-094');if(!key)return false;p.keyUsed=true;spendDurability(p,key);}a.ready=false;a.attacked=true;a.stalk=false;let dealt=attackValue(a,p,e);
     if(target===-1){dealt=heroHurt(e,dealt);if(a.card.id==='FN-002'&&e.hand.length)e.discard.push(e.hand.splice(Math.floor(random()*e.hand.length),1)[0]);}else{const b=e.board[target];dealt=damage(a,b,p,e);let back=damage(b,a,e,p);dealt=hurt(b,dealt);back=hurt(a,back);if(b.card.id==='FN-037')a.atk=Math.max(0,a.atk-1);if(b.card.id==='FN-024'&&dealt>0)b.atk++;if(a.card.id==='FN-024'&&back>0)a.atk++;if(has(b,'Drain')||(b.card.elements.includes('Blood')&&e.board.some(m=>m?.card.id==='FN-022')))drain(e,back);}
     if(has(a,'Drain')||(a.card.elements.includes('Blood')&&p.board.some(m=>m?.card.id==='FN-022')))drain(p,dealt);fx.struck(a,p,e);say(a.card.name+' strikes '+(target===-1?'the Nightcaller':e.board[target].card.name)+' for '+dealt);cleanup();return true;}
@@ -531,7 +531,27 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
       if(s.phase==='finished')return;
     }
     for(let i=0;i<5&&s.phase==='duel';i++){const t=targets(i);if(t.length){attack(i,aiTarget(i,t));yield;}}
+    for(let k=keyRescue();k>=0&&s.phase==='duel';k=keyRescue()){useRelic(k);yield;}
     if(s.phase==='duel'){if(rite(0))yield;end();yield;}
+  }
+  // House Key: after attacking, the practice AI saves a wounded Spawn that the
+  // enemy board could kill next turn by returning it to hand. Tokens would
+  // dissolve, so they are never chosen.
+  function keyRescue(){
+    const me=s.players[s.active],e=s.players[1-s.active];
+    if(e.attackLocked)return -1;
+    // Judge next turn, not this one: temporary Attack and Gale Hag's
+    // on-your-turn reduction have expired, armour has refreshed, and the
+    // element bonus applies. Stalk cannot be attacked, and a visible Guard
+    // shelters the rest unless the enemy holds an unlocked Master Key.
+    const attackers=e.board.filter(Boolean).filter(x=>attackValue(x,e,me,e)-(x.tempAtk||0)>0);
+    const sheltered=visible(me).some(m=>has(m,'Guard'))&&!activeRelic(e,'FN-094');
+    return relicActions().findIndex(({slot})=>{
+      const m=me.board[slot];
+      if(m.token||m.stalk||m.hp>=maxHealth(m)||(sheltered&&!has(m,'Guard')))return false;
+      const armourNext=Math.max(armour(m),m.extraArmour||0,me.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);
+      return attackers.some(x=>damage(x,m,e,me,e)-(x.tempAtk||0)>=m.hp+armourNext);
+    });
   }
   function ai(){for(const _ of aiSteps());}
   // Game feel: every public action appends what visibly changed to s.events

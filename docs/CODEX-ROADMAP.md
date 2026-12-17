@@ -20,7 +20,7 @@ When summoned with a visible enemy monster on the board, Mirror Twin becomes a c
 
 ## House Key to Nowhere
 
-On your turn, each unlocked House Key may return one friendly Spawn to its owner's hand. Using it costs no Moonlight and spends 1 durability, so a Key lasts three uses. Hidden allies count. A returned token dissolves. A copy is judged by its current form, and Mirror Twin returns as itself. The **Use Relic** button appears in local and online duels when a Key has a legal target. The practice AI does not use Keys yet.
+On your turn, each unlocked House Key may return one friendly Spawn to its owner's hand. Using it costs no Moonlight and spends 1 durability, so a Key lasts three uses. Hidden allies count. A returned token dissolves. A copy is judged by its current form, and Mirror Twin returns as itself. The **Use Relic** button appears in local and online duels when a Key has a legal target. The practice AI uses a Key after its attacks to return a wounded Spawn that the enemy board could kill next turn. It never returns a token, since a token would dissolve.
 
 ## The Understudy
 

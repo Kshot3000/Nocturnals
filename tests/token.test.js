@@ -15,13 +15,16 @@ assert.throws(() => loadConfig({...raw, allocationBps: {team: 2000, rewards: 700
 assert.throws(() => loadConfig({...raw, maxSupply: '99999999999999999'}), /maxSupply|int64/);
 assert.throws(() => loadConfig({...raw, decimals: 9, maxSupply: '12000000000'}), /decimals/);
 
-// 12B supply, 20% team, 80% rewards (75/25 Cardano/Midnight), 6 decimals.
+// Kyle's decisions (16 Dec 2026): 12B supply, 20% developer, 80% rewards split 50/50 Cardano/Midnight, 6 decimals.
 const s = supply(c);
 assert.equal(s.total, 12_000_000_000n * 10n ** 6n);
 assert.equal(s.team, 2_400_000_000n * 10n ** 6n);
 assert.equal(s.rewards, 9_600_000_000n * 10n ** 6n);
 assert.equal(s.cardanoRewards + s.midnightRewards, s.rewards);
-assert.equal(s.midnightRewards, 2_400_000_000n * 10n ** 6n);
+assert.equal(s.midnightRewards, 4_800_000_000n * 10n ** 6n);
+assert.equal(s.cardanoRewards, 4_800_000_000n * 10n ** 6n);
+assert.equal(c.emission.years, 10);
+assert.deepEqual([c.tradable, c.tokenSale, c.midnightPayouts, c.releaseSigner], [false, false, 'public', 'Kyle']);
 assert.ok(s.total < 2n ** 63n);
 console.log('Supply: ' + toTokens(s.total, c) + ' DUSK; team ' + toTokens(s.team, c) + '; rewards ' + toTokens(s.rewards, c));
 
