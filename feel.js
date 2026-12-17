@@ -65,7 +65,7 @@ const STYLE = `
 .feel-banner.result{font-size:clamp(2.5rem,10vw,6rem)}
 .feel-lifted{position:relative;z-index:30}
 .nc-unit>.feel-ascend-old{z-index:1;pointer-events:none}
-.feel-ascend-seal{position:absolute;z-index:2;pointer-events:none;left:50%;top:26%;transform:translateX(-50%);padding:.25em .45em;border:1px solid #d6ad67;border-radius:4px;background:#170f21;color:#ffedc7;font:700 clamp(8px,10cqw,12px)/1.15 Georgia,serif;white-space:nowrap;letter-spacing:.06em}
+.feel-ascend-seal{position:absolute;z-index:2;pointer-events:none;left:50%;top:calc(100% + 2px);transform:translateX(-50%);padding:.25em .45em;border:1px solid #d6ad67;border-radius:4px;background:#170f21;color:#ffedc7;font:700 clamp(8px,10cqw,12px)/1.15 Georgia,serif;white-space:nowrap;letter-spacing:.06em}
 `;
 
 const SOUNDS = {
