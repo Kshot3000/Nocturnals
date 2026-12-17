@@ -29,3 +29,13 @@ export function paintDuelRail(rail, player, {seat,active,label,handCount,deckCou
 export function paintHandLabel(label,count,opening=false) {
  label.textContent=(opening?'Opening hand':'Your hand')+' · '+count+(count===1?' card':' cards');
 }
+
+// Arena manifestations are decorative; targeting, labels and health stay in the rails.
+export function paintStageGods(table, {player,enemy,seat,active}) {
+ for(const [side,view,playerSeat] of [['player',player,seat],['enemy',enemy,1-seat]]) {
+  const god=table.querySelector('[data-stage-side="'+side+'"]');
+  god.dataset.stageGod=String(playerSeat);
+  god.dataset.portrait=view.domain.toLowerCase();
+  god.dataset.active=String(active===playerSeat);
+ }
+}

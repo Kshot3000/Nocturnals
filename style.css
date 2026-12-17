@@ -149,7 +149,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 [data-portrait=abyssal]{--portrait-x:0%;--portrait-y:100%;--portrait-accent:#7bd8dc}
 [data-portrait=stormhowl]{--portrait-x:50%;--portrait-y:100%;--portrait-accent:#b0bdfc}
 [data-portrait=ironcrypt]{--portrait-x:100%;--portrait-y:100%;--portrait-accent:#d7b894}
-.god-portrait,.hud-portrait,.caller[data-portrait]::before{background-image:url('design/nightcallers.webp');background-size:300% 200%;background-position:var(--portrait-x) var(--portrait-y);background-color:#18121f;border:1px solid var(--portrait-accent);box-shadow:0 0 22px color-mix(in srgb,var(--portrait-accent) 25%,transparent)}
+.god-portrait,.hud-portrait,.stage-god-art,.caller[data-portrait]::before{background-image:url('design/nightcallers.webp');background-size:300% 200%;background-position:var(--portrait-x) var(--portrait-y);background-color:#18121f;border:1px solid var(--portrait-accent);box-shadow:0 0 22px color-mix(in srgb,var(--portrait-accent) 25%,transparent)}
 .god-portrait{aspect-ratio:1;width:100%;max-width:240px;margin:12px auto 18px;border-radius:12px;display:block}
 .caller[data-portrait]{position:relative;min-height:76px;padding:10px 10px 10px 80px;align-content:center;text-align:left;display:grid}
 .caller[data-portrait]::before{content:'';width:60px;height:60px;border-radius:50%;position:absolute;top:50%;left:8px;transform:translateY(-50%)}
@@ -439,7 +439,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(min-width:641px){.table .hand{padding-top:46px}}
 
 /* Painted faction arenas share one layout in local and private duels. */
-#arena:not(:is([data-player=gravebloom],[data-player=bloodmoon],[data-player=abyssal],[data-player=umbral])) .painted-playfield{display:contents}
+.duel-hud-table .painted-playfield{position:relative;isolation:isolate}
 .painted-playfield .arena-title{display:none}
 .table[data-player=gravebloom] .painted-playfield{
   --arena-image:url("design/arenas/gravebloom-cathedral.webp");
@@ -641,3 +641,54 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  .duel-hud-table .hud-hand .hand-card:hover:not(:disabled),
  .duel-hud-table .hud-hand .hand-card:focus-visible,.duel-hud-table .hud-hand .hand-card.chosen{transform:none}
 }
+
+/* Liminal projections belong to the board, not the attackable HUD portrait. */
+.stage-god{
+  pointer-events:none;position:absolute;z-index:0;display:grid;place-items:center;
+  width:min(12%,142px);aspect-ratio:1;isolation:isolate;
+  --god-aura:color-mix(in srgb,var(--portrait-accent) 70%,#d5c4fa);
+}
+.stage-god-enemy{top:8%;left:0}
+.stage-god-player{right:0;bottom:8%}
+.stage-god-art,.stage-god-sigil,.stage-god-cast{
+  position:absolute;inset:0;border-radius:50%;
+}
+.stage-god-art{
+  inset:9%;border:0;box-shadow:none;
+  mask-image:radial-gradient(ellipse at 50% 43%,#000 24%,#000d 46%,transparent 68%);
+  opacity:.66;
+}
+.stage-god-sigil{
+  background:radial-gradient(circle,transparent 44%,var(--god-aura) 46%,transparent 48% 53%,var(--god-aura) 54%,transparent 56%);
+  opacity:.29;transform:scaleY(.88);
+}
+.stage-god[data-active=true] .stage-god-art{opacity:.91}
+.stage-god[data-active=true] .stage-god-sigil{opacity:.54}
+.stage-god-cast{
+  background:radial-gradient(circle,transparent 42%,var(--god-aura) 56%,transparent 73%);
+  opacity:0;
+}
+.duel-hud-table .painted-playfield .frontline{position:relative;z-index:1}
+:where(#arena):not(:is([data-player=gravebloom],[data-player=bloodmoon],[data-player=abyssal],[data-player=umbral])) .painted-playfield{
+  padding:27px 0 23px;
+}
+@media(prefers-reduced-motion:no-preference){
+  .stage-god[data-active=true] .stage-god-art{animation:noct-manifest 5.4s ease-in-out infinite alternate}
+}
+@keyframes noct-manifest{
+  from{opacity:.70;transform:translateY(1px) scale(.99)}
+  to{opacity:.96;transform:translateY(-5px) scale(1.03)}
+}
+@media(max-width:640px){
+  .duel-hud-table.table .painted-playfield{padding-top:50px;padding-bottom:47px}
+  .stage-god{width:53px}
+  .stage-god-enemy{top:0;left:6%}
+  .stage-god-player{bottom:0;right:6%}
+}
+
+/* Keep the full rule paragraph readable even when card-face type is small. */
+.inspect-copy{margin:12px 0 0;text-align:left;padding:12px 14px;border:1px solid #a1885c66;border-radius:10px;background:#0e0a14}
+.inspect-copy h3,.inspect-lore strong{display:block;margin:0 0 6px;color:#e8cb92;font-size:.72rem;letter-spacing:.13em;text-transform:uppercase}
+.inspect-rules,.inspect-lore{margin:0;font:1rem/1.45 system-ui,sans-serif;color:#f7e9d2;overflow-wrap:anywhere}
+.inspect-rules b{color:#f3d492}
+.inspect-lore{margin-top:11px;padding-top:10px;border-top:1px solid #b7976845;color:#cfc1d7;font-family:Georgia,serif}

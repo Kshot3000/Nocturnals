@@ -201,6 +201,10 @@ try {
     await page.locator('#inspectBattle').click();
     await page.getByRole('dialog', {name:'Gravepup'}).waitFor();
     await page.locator('#cardViewer img[src="design/gravepup.webp"]').waitFor();
+    assert.equal(await page.locator('.inspect-rules').textContent(),'Last Scream: put a Common from your Mulch on top of your deck.');
+    assert.equal(await page.locator('.inspect-rules b').textContent(),'Last Scream:');
+    assert.equal(await page.locator('.inspect-lore em').textContent(),'It buried itself. It was practising.');
+
     await page.getByRole('button', {name:'Close card'}).click();
     if (width === 390) {
       await page.setViewportSize({width: 744, height: 844});
@@ -278,6 +282,60 @@ try {
     console.log(domain+': '+creature+' placed on the painted board; desktop, responsive phone, cached art and reduced motion checked.');
   }
 
+  async function assertOpenLanes(board) {
+    const clear=await board.evaluate(el=>[...el.querySelectorAll('.stage-god')].every(god=>{
+      const a=god.getBoundingClientRect();
+      return [...el.querySelectorAll('.slot')].every(slot=>{
+        const b=slot.getBoundingClientRect();
+        return a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top;
+      });
+    }));
+    assert.ok(clear,'god manifestations overlap card slots');
+  }
+
+  // Use a real divine power in the rule engine. The stage manifestation reacts,
+  // but still stays decorative and cannot intercept any play or target.
+  for (const reduced of [false,true]){
+    const {page,context}=await freshPage();
+    await page.setViewportSize({width:reduced?390:1280,height:900});
+    await page.emulateMedia({reducedMotion:reduced?'reduce':'no-preference'});
+    await page.addInitScript(()=>{
+      const animate=Element.prototype.animate;
+      window.invocations=[];
+      Element.prototype.animate=function(frames, options){
+        if(this.matches('.stage-god-cast'))window.invocations.push({seat:this.parentNode.dataset.stageGod,moves:frames.some(f=>f.transform)});
+        return animate.call(this,frames,options);
+      };
+    });
+    await page.goto(base+'/#battle');
+    await page.locator('#domain').selectOption('Stormhowl');
+    await page.locator('#opponent').selectOption('Abyssal');
+    await page.locator('#mode').selectOption('hotseat');
+    await page.locator('#newBtn').click();
+    await page.locator('#startBtn').click();
+    const board=page.locator('#table .painted-playfield');
+    const player=board.locator('.stage-god-player');
+    assert.equal(await player.getAttribute('data-portrait'),'stormhowl');
+    assert.equal(await player.getAttribute('data-active'),'true');
+    assert.equal(await board.locator('.stage-god-enemy').getAttribute('data-portrait'),'abyssal');
+    assert.equal(await player.locator('.stage-god-art').evaluate(el=>getComputedStyle(el).animationName),reduced?'none':'noct-manifest');
+    assert.equal(await player.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+    await assertOpenLanes(board);
+    const end=page.locator('#endTurnBtn');
+    await end.click();
+    assert.equal(await player.getAttribute('data-portrait'),'abyssal');
+    await end.click();
+    await page.locator('#riteBtn').click();
+    await page.getByRole('button',{name:'Enemy Nightcaller',exact:true}).click();
+    await page.waitForFunction(()=>window.invocations.length===1);
+    assert.deepEqual(await page.evaluate(()=>window.invocations),[{seat:'0',moves:!reduced}]);
+    assert.equal(await page.locator('#enemyRail [data-hud=health]').textContent(),'29');
+    if(process.env.NOCTURNALS_CAPTURE_DIR)
+      await board.screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/manifestation-'+(reduced?'phone':'desktop')+'.png'});
+    await context.close();
+    console.log('Divine power: Ilsa manifests and Thunder’s Judgment hits for 1; '+(reduced?'reduced motion':'full motion')+'.');
+  }
+
   for (const [hostDomain, guestDomain] of [['Bloodmoon', 'Umbral'], ['Umbral', 'Bloodmoon'], ['Gravebloom', 'Stormhowl'], ['Abyssal', 'Ironcrypt']]) {
     const host = await freshPage();
     const guest = await freshPage();
@@ -294,6 +352,11 @@ try {
     await guestPage.locator('#join').click();
     await hostPage.getByRole('button', {name:'Keep all and begin'}).click();
     for (const [page,domain] of [[hostPage,hostDomain],[guestPage,guestDomain]]) {
+      assert.equal(await page.locator('#arena .stage-god-player').getAttribute('data-portrait'),domain.toLowerCase());
+      await page.setViewportSize({width:390,height:844});
+      await assertOpenLanes(page.locator('#arena .painted-playfield'));
+      await page.setViewportSize({width:1280,height:900});
+
       if (Object.hasOwn(paintedArenas,domain)) await assertPaintedArena(page,'#arena',true,domain);
       else assert.equal(await page.locator('#arena .arena-title:visible').count(),0);
     }

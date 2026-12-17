@@ -27,7 +27,7 @@ export function planFeel(events, {you = null, names = [], reduced = false} = {})
         if (verb) add('toast', {seat: e.seat, text: who(e.seat) + ' ' + verb + ' ' + e.card.name, tone: e.kind});
         break;
       }
-      case 'power': add('toast', {seat: e.seat, text: who(e.seat) + ' invokes ' + e.name, tone: 'power'}); break;
+      case 'power': add('toast', {seat: e.seat, text: who(e.seat) + ' invokes ' + e.name, tone: 'power', invocation: true}); break;
       case 'offer': add('toast', {seat: e.seat, text: who(e.seat) + ' makes an Eclipse offering', tone: 'power'}); break;
       case 'summon': add('rise', {seat: e.seat, unit: e.unit}); break;
       case 'evolve': add('evolve', {seat: e.seat, unit: e.unit, text: 'Ascends: ' + e.name}); break;
@@ -189,6 +189,13 @@ export function createFeel({root = globalThis.document, storage = null} = {}) {
         }
         case 'toast':
           sound('toast');
+          if (step.invocation) {
+            const flare = root.querySelector('[data-stage-god="' + step.seat + '"] .stage-god-cast');
+            flare?.animate?.(motion
+              ? [{opacity: .05, transform: 'scale(.7)'}, {opacity: .87, transform: 'scale(1.04)', offset: .35}, {opacity: 0, transform: 'scale(1.32)'}]
+              : [{opacity: .58, offset: 0}, {opacity: .58, offset: .63}, {opacity: 0}],
+              {duration: motion ? 800 : 450, easing: 'ease-out'});
+          }
           overlay('feel-toast ' + (step.tone || ''), step.text, 1300,
             [{opacity: 0, transform: 'translate(-50%,-30%) scale(.92)'}, {opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: .15},
              {opacity: 1, offset: .8}, {opacity: 0, transform: 'translate(-50%,-62%)'}]);
