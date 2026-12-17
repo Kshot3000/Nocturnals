@@ -36,10 +36,15 @@ GET /api/profile's recent list.
 - The server keeps the newest 20,000 saved replays (GuestProfiles option
   replayLimit) and drops the oldest.
 - Public share links and a "Watch" button in the client are still to do.
-- A saved record carries no card-data or engine version yet, so it rebuilds
-  against the current cards and engine: a later balance or rules change can
-  make an old replay diverge. Version the record before promising long-lived
-  share links.
+- Every record (live and saved) carries a version: {format, rules}. rules is
+  a 16-hex SHA-256 fingerprint of the rules code (engine.js, effects.js) and
+  the card data the server loaded. replayCompatibility(cards, record) in
+  server/replay.mjs says whether a rebuild here is exact ('current'), from
+  before versions ('unversioned'), against changed cards or rules
+  ('rules-changed', it may diverge), or from a newer server ('newer-format').
+  A viewer or share link should check it before trusting a rebuild. Keeping
+  old replays watchable after a balance change would need the old card data
+  and engine kept by fingerprint; that is not built.
 - A finished replay shows both deck lists and the hidden hands. That's
   normal for TCG replays, but it's worth knowing before sharing links.
 
