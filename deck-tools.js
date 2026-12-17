@@ -11,6 +11,7 @@ export const DEFAULT_CURVE=Object.freeze([0,4,6,6,5,4,3,2]);
 const MONSTER_TARGET=22;
 
 export function deckStats(cards,ids){
+ if(!Array.isArray(ids))throw Error('Deck must be a list of card ids');
  const byId=new Map(cards.map(c=>[c.id,c]));
  const deck=ids.map(id=>{const c=byId.get(id);if(!c)throw Error('Unknown card: '+id);return c;});
  const curve=Array(CURVE_BUCKETS).fill(0),byType={};
@@ -35,7 +36,8 @@ function checkDraft(cards,domain,ids){
 // the patron's own cards over Moonless ones, and keeps roughly 22 Monsters.
 // random is injectable so results are reproducible in tests.
 export function completeDeck(cards,domain,ids=[],{random=Math.random,curve=DEFAULT_CURVE}={}){
- if(!Array.isArray(curve)||curve.length!==CURVE_BUCKETS)throw Error('Curve needs '+CURVE_BUCKETS+' buckets');
+ if(!Array.isArray(curve)||curve.length!==CURVE_BUCKETS||curve.some(n=>!Number.isInteger(n)||n<0))throw Error('Curve needs '+CURVE_BUCKETS+' buckets of whole, non-negative counts');
+ if(typeof random!=='function')throw Error('random must be a function');
  const {deck,counts}=checkDraft(cards,domain,ids);
  const out=[...ids],have=Array(CURVE_BUCKETS).fill(0);let monsters=0,slots=deckWeight(deck);
  for(const c of deck){have[bucket(c)]++;if(c.type==='Monster')monsters++;}
@@ -48,7 +50,8 @@ export function completeDeck(cards,domain,ids=[],{random=Math.random,curve=DEFAU
   const score=c=>(curve[bucket(c)]-have[bucket(c)])*4+(c.domain===domain?2:0)+((c.type==='Monster')===wantMonster?3:0)-(c.type==='Nightmare'&&left<4?5:0);
   let best=-Infinity,ties=[];
   for(const c of open){const s=score(c);if(s>best){best=s;ties=[c];}else if(s===best)ties.push(c);}
-  const pick=ties[Math.floor(random()*ties.length)%ties.length];
+  const r=random();if(!Number.isFinite(r)||r<0||r>1)throw Error('random must return a number from 0 to 1');
+  const pick=ties[Math.min(ties.length-1,Math.floor(r*ties.length))];
   out.push(pick.id);counts.set(pick.id,(counts.get(pick.id)||0)+1);have[bucket(pick)]++;if(pick.type==='Monster')monsters++;slots+=pick.type==='Nightmare'?2:1;
  }
  validateDeck(cards,domain,out);

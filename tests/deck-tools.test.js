@@ -48,5 +48,13 @@ for(const domain of domains){
   assert.throws(()=>completeDeck(cards,'Umbral',[...starter(cards,'Umbral').map(c=>c.id),umbral.id]),/over 30|Too many/);
   assert.throws(()=>completeDeck(cards,'Nowhere',[]),/Unknown patron/);
   assert.throws(()=>completeDeck(cards,'Umbral',[],{curve:[1,2]}),/buckets/);
+  // A bucket count that is not a whole, non-negative number must be refused:
+  // NaN scores never win a comparison (an all-NaN curve used to crash on an
+  // undefined pick) and Infinity silently skewed every pick to one bucket.
+  for(const bad of [NaN,Infinity,-1,1.5,'3'])assert.throws(()=>completeDeck(cards,'Umbral',[],{curve:[0,4,6,6,5,4,3,bad]}),/buckets/,String(bad));
+  assert.throws(()=>completeDeck(cards,'Umbral',[],{random:7}),/random must be a function/);
+  for(const bad of [NaN,Infinity,-0.5,2.5])assert.throws(()=>completeDeck(cards,'Umbral',[],{random:()=>bad}),/random must return/,String(bad));
+  validateDeck(cards,'Umbral',completeDeck(cards,'Umbral',[],{random:()=>1}));
+  assert.throws(()=>deckStats(cards,'FN-001'),/list of card ids/);
 }
 console.log('Deck tools: curve stats, complete-my-deck for all '+domains.length+' gods (legal, seeded, keeps drafts, worst bucket off target by '+worst+'), illegal drafts refused');
