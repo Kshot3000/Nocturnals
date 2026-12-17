@@ -37,7 +37,8 @@ GET /api/profile's recent list.
   replayLimit) and drops the oldest.
 - Public share links and a "Watch" button in the client are still to do.
 - Every record (live and saved) carries a version: {format, rules}. rules is
-  a 16-hex SHA-256 fingerprint of the rules code (engine.js, effects.js) and
+  a 16-hex SHA-256 fingerprint of the rules code (engine.js, effects.js, and
+  server/replay.mjs itself) and
   the card data the server loaded. replayCompatibility(cards, record) in
   server/replay.mjs says whether a rebuild here is exact ('current'), from
   before versions ('unversioned'), against changed cards or rules

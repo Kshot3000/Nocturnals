@@ -58,10 +58,11 @@ export function replayDuel(cards,{seed,seats,log},onStep){
 // Replay versions. A replay rebuilds against whatever cards and engine the
 // server runs now, so a later balance or rules change can make an old replay
 // diverge. Each record carries a format number and a rules fingerprint: a
-// SHA-256 over the rules code (engine.js and effects.js) and the card data the
+// SHA-256 over the rules code (engine.js, effects.js, and this replay
+// module's seeded random and step application) and the card data the
 // server loaded. Viewers and share links can check it before trusting a rebuild.
 export const REPLAY_FORMAT=1;
-const RULES_FILES=['../engine.js','../effects.js'];
+const RULES_FILES=['../engine.js','../effects.js','./replay.mjs'];
 let rulesSource=null;
 const rulesCode=()=>rulesSource??=RULES_FILES.map(f=>readFileSync(new URL(f,import.meta.url),'utf8').replace(/\r\n/g,'\n')).join('\n\u0000\n');
 export function rulesVersion(cards){
@@ -78,7 +79,7 @@ export const replayVersion=cards=>({format:REPLAY_FORMAT,rules:rulesVersion(card
 export function replayCompatibility(cards,record){
  const v=record?.version;
  if(v==null)return {ok:false,status:'unversioned'};
- if(typeof v!=='object'||!Number.isInteger(v.format)||typeof v.rules!=='string')throw Error('Invalid replay version');
+ if(typeof v!=='object'||!Number.isInteger(v.format)||v.format<1||typeof v.rules!=='string'||!/^[a-f0-9]{16}$/.test(v.rules))throw Error('Invalid replay version');
  if(v.format>REPLAY_FORMAT)return {ok:false,status:'newer-format'};
  if(v.rules!==rulesVersion(cards))return {ok:false,status:'rules-changed'};
  return {ok:true,status:'current'};

@@ -41,7 +41,7 @@ try{
   const changed=structuredClone(cards);changed.pop();
   assert.deepEqual(replayCompatibility(changed,saved),{ok:false,status:'rules-changed'});
   assert.deepEqual(replayCompatibility(cards,{...saved,version:{format:REPLAY_FORMAT+1,rules:version.rules}}),{ok:false,status:'newer-format'});
-  for(const bad of ['x',{format:'1',rules:version.rules},{format:1}])assert.throws(()=>replayCompatibility(cards,{...saved,version:bad}),/Invalid replay version/);
+  for(const bad of ['x',{format:'1',rules:version.rules},{format:1},{format:0,rules:version.rules},{format:-1,rules:version.rules},{format:1,rules:'not-hex'}])assert.throws(()=>replayCompatibility(cards,{...saved,version:bad}),/Invalid replay version/);
 }finally{profiles.close?.();}
 
 console.log('Replay versions: format + rules fingerprint on live and saved records, card changes detected, unversioned/changed/newer records flagged');
