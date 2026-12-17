@@ -159,7 +159,8 @@ capped genesis mints the whole 12B supply (`mintUnshieldedToken`, colour =
 developer address sealed at construction in that same transaction (T2: the
 share cannot be redirected), and keeps the 9.6B rewards pool under a sealed
 step schedule (monthly steps — 122 for 10 years — the last step must equal
-the pool). The operator then releases only up to the step whose time has
+the pool; each step opens at the start of its month, so rewards are
+claimable from launch day). The operator then releases only up to the step whose time has
 passed (`blockTimeGte`), bounded by cumulative unlocked amounts, and a sink
 circuit receives spent DUSK with the decided 50/50 burn/recycle split
 (config `sinks` 5000/5000): the recycle half stays in the contract for

@@ -117,14 +117,16 @@ console.log('Rewards: game caps, win bonus, tiers, fair-play filter, account cap
 const chain = new MockTokenChain(raw);
 chain.genesis({launchMs: launch});
 assert.throws(() => chain.genesis({launchMs: launch}), /one-shot/);
-assert.throws(() => chain.release('midnight-rewards', 1n, 'distributor', launch), /unlocked/);
+assert.throws(() => chain.release('midnight-rewards', 1n, 'distributor', launch - 1), /unlocked/);
 assert.deepEqual([...chain.vaults.keys()], ['midnight-rewards'], 'one rewards vault, on Midnight');
 assert.equal(chain.balance('team'), s.team, 'developer share paid at genesis');
 assert.equal(chain.vaults.has('team'), false);
-// Monthly steps: the first month's payouts are funded when step 1 unlocks.
-const monthOne = launch + 30 * DAY_MS;
-assert.ok(chain.unlocked('midnight-rewards', monthOne) >= settled.paid, 'the first monthly step covers a day of payouts');
-chain.release('midnight-rewards', settled.paid, 'distributor', monthOne);
+// Each month unlocks at its start, so launch-day rewards can be paid on launch day.
+assert.ok(chain.unlocked('midnight-rewards', launch) >= settled.paid, 'the first monthly step covers launch-day payouts');
+let monthSum = 0n; for (let d = 0; d < 30; d++) monthSum += dailyPool(c, launch, d);
+assert.equal(chain.unlocked('midnight-rewards', launch), monthSum, 'step 1 = exactly the first 30 daily pools');
+assert.equal(chain.unlocked('midnight-rewards', launch - 1), 0n, 'nothing before launch');
+chain.release('midnight-rewards', settled.paid, 'distributor', launch);
 const tree = chain.postRoot(day, settled);
 settled.payouts.slice(0, 5).forEach((p, i) => chain.claim(day, p, tree.proof(i)));
 assert.throws(() => chain.claim(day, settled.payouts[0], tree.proof(0)), /Already/);
@@ -140,8 +142,8 @@ assert.throws(() => loadConfig({...c, packs: {...c.packs, duskPrice: 5000}}), /d
 const before = chain.balance('alice'), spent = chain.spend('alice', 1_000_000n);
 assert.equal(spent.burned + spent.recycled, 1_000_000n);
 assert.equal(chain.balance('alice'), before - 1_000_000n);
-assert.equal(chain.unlocked('midnight-rewards', launch + 29 * DAY_MS), 0n);
-assert.ok(chain.unlocked('midnight-rewards', launch + 31 * DAY_MS) > 0n);
+assert.equal(chain.unlocked('midnight-rewards', launch + 29 * DAY_MS), chain.unlocked('midnight-rewards', launch), 'one step per month');
+assert.ok(chain.unlocked('midnight-rewards', launch + 31 * DAY_MS) > chain.unlocked('midnight-rewards', launch));
 chain.release('midnight-rewards', 1n, 'bob', launch + 31 * DAY_MS);
 const audit = chain.audit();
 assert.equal(audit.vaulted + audit.held + audit.burned, s.total);

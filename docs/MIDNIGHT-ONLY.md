@@ -40,10 +40,9 @@ This is a direction change, not a finished migration. On current main:
 - `token/config.json`, `token/tokenomics.mjs` and `token/mock-chain.mjs`
   are Midnight-only: no chain split (the loader refuses one or any
   non-Midnight network) and one Midnight vault for all 9.6B rewards. The
-  per-account daily cap is now 0.5% of the whole daily pool. Monthly steps
-  mean each month's payouts are funded when its step unlocks, so the first
-  claims come about 30 days after launch (design note for the rewards
-  service). The Aiken contracts under
+  per-account daily cap is now 0.5% of the whole daily pool. Each monthly
+  step unlocks its month at the start of the month (still bounded by the
+  decay curve), so daily rewards can be claimed from launch day. The Aiken contracts under
   `contracts/cardano/` and their CI were retired on 17 Dec 2026 (issue #62
   slice 3; git history preserves them). The Compact contract
   (`contracts/midnight/dusk-rewards.compact`) is now the full one-asset

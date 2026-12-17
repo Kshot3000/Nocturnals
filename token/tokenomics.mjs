@@ -90,14 +90,17 @@ export function isValidSchedule(schedule, total){
  return schedule.at(-1).unlocked === total;
 }
 
-// Midnight uses monthly steps (each step is one addStep transaction), in seconds.
-export function midnightSteps(c, launchMs){
- const curve = rewardsSchedule(c, launchMs);
+// Midnight uses monthly steps (each step is one addStep transaction), in
+// seconds. Each step unlocks its whole month at the START of the month, so
+// daily rewards can be claimed from launch day (players return daily). The
+// curve still bounds every step: step k unlocks what the curve reaches at the
+// end of month k, never more, and the last step ends exactly at the pool.
+export function midnightSteps(c, launchMs, amount = supply(c).rewards){
+ const curve = rewardsSchedule(c, launchMs, amount);
  const stepMs = c.emission.midnightStepDays * DAY_MS, end = curve.at(-1).at, steps = [];
- for (let t = launchMs + stepMs; ; t += stepMs) {
-  const at = Math.min(t, end);
-  steps.push({at: Math.floor(at / 1000), unlocked: unlockedAt(curve, at)});
-  if (at === end) break;
+ for (let start = launchMs; start < end; start += stepMs) {
+  const monthEnd = Math.min(start + stepMs, end);
+  steps.push({at: Math.floor(start / 1000), unlocked: unlockedAt(curve, monthEnd)});
  }
  return steps;
 }

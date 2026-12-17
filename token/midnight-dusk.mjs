@@ -13,7 +13,7 @@
 // burn half in its balance (stdlib 0.36.1 has no unshielded burn), while this
 // simulator destroys it, matching the decided design and the mock chain's
 // spend() semantics.
-import {loadConfig,supply,rewardsSchedule,unlockedAt,isValidSchedule,DAY_MS} from './tokenomics.mjs';
+import {loadConfig,supply,rewardsSchedule,unlockedAt,isValidSchedule,midnightSteps,DAY_MS} from './tokenomics.mjs';
 
 export class MidnightDusk{
  constructor(rawConfig){
@@ -55,18 +55,12 @@ export class MidnightDusk{
   this.scheduleSealed = true;
  }
  // Monthly steps (config emission.midnightStepDays) over the full 9.6B decay
- // curve, in seconds — the same shape tokenomics.midnightSteps builds, scaled
- // to the whole Midnight pool instead of the superseded 50/50 share.
+ // curve, in seconds, built by tokenomics.midnightSteps: each month unlocks
+ // at its start, so rewards can be claimed from launch day.
  buildSteps(launchMs){
   const curve = rewardsSchedule(this.c, launchMs);
   if (!isValidSchedule(curve, this.pool)) throw Error('Invalid rewards schedule');
-  const stepMs = this.c.emission.midnightStepDays * DAY_MS, end = curve.at(-1).at, steps = [];
-  for (let t = launchMs + stepMs; ; t += stepMs){
-   const at = Math.min(t, end);
-   steps.push({at: Math.floor(at / 1000), unlocked: unlockedAt(curve, at)});
-   if (at === end) break;
-  }
-  return steps;
+  return midnightSteps(this.c, launchMs, this.pool);   // each month unlocks at its start
  }
  // One-shot genesis: the whole capped supply exists at once — the developer
  // share is paid to the developer address in this same step (T2, it cannot be
