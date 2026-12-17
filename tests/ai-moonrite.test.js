@@ -80,6 +80,13 @@ const run=d=>{const before=d.s.players[1].moon;d.ai();return before;};
  run(d);
  assert.deepEqual(ai.board.slice(0,3).map(m=>m.stalk),[false,false,true],'Stalk went to the strongest non-Guard monster');
 }
+// Leech Monk (FN-026) is a Guard by text, not keyword — has() knows, Veil must too.
+{
+ const monk=unit(by('FN-026'),{atk:9}),star=unit(vanilla,{atk:5});
+ const {d,ai}=setup('Umbral',[monk,star]);
+ run(d);
+ assert.deepEqual(ai.board.slice(0,2).map(m=>m.stalk),[false,true],'Stalk skipped the text-Guard Leech Monk');
+}
 // Ironcrypt: bless the strongest friendly monster.
 {
  const weak=unit(vanilla,{atk:1}),star=unit(vanilla,{atk:5});

@@ -526,7 +526,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
         return best(enemies.filter(o=>lands(unit(o))>0));
       }
       case 'Abyssal':return best(enemies);
-      case 'Umbral':return best(friends.filter(o=>!unit(o).card.keywords.includes('Guard')));
+      case 'Umbral':return best(friends.filter(o=>!has(unit(o),'Guard')));
       case 'Ironcrypt':return best(friends);
       default:return 0;
     }
