@@ -507,6 +507,30 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     if(trades.length)return trades[0].i;
     return t.includes(-1)?-1:t[0];
   }
+  // Moonrite target for the practice AI (index into riteOptions(), or -1 to
+  // skip). Damage powers take a kill they can make, then chip the enemy's
+  // strongest monster (Storm: the enemy Nightcaller); Undertow sends back the
+  // strongest enemy, never its own monster; Veil covers the strongest friendly
+  // monster that has no Guard, and Benediction the strongest friendly monster. It never aims a power at its own side for harm.
+  function aiRite(){
+    const opts=riteOptions(),p=s.players[s.active],e=s.players[1-s.active];if(!opts.length)return -1;
+    const unit=o=>o.slot>=0&&o.side!==null?[p,e][o.side].board[o.slot]:null;
+    const power=o=>{const m=unit(o);return m?attackValue(m,o.side===0?p:e,o.side===0?e:p)*2+m.hp+m.card.cost:0;};
+    const best=list=>list.length?opts.indexOf(list.reduce((a,b)=>power(b)>power(a)?b:a)):-1;
+    const enemies=opts.filter(o=>o.side===1&&o.slot>=0),friends=opts.filter(o=>o.side===0&&o.slot>=0);
+    switch(p.domain){
+      case 'Bloodmoon':case 'Stormhowl':{
+        const dmg=p.domain==='Stormhowl'?stormDamage(p,1):1,lands=m=>dmg-(m.armour??0);
+        const kill=best(enemies.filter(o=>lands(unit(o))>=unit(o).hp));if(kill>=0)return kill;
+        if(p.domain==='Stormhowl'){const face=opts.findIndex(o=>o.side===1&&o.slot===-1);if(face>=0)return face;}
+        return best(enemies.filter(o=>lands(unit(o))>0));
+      }
+      case 'Abyssal':return best(enemies);
+      case 'Umbral':return best(friends.filter(o=>!unit(o).card.keywords.includes('Guard')));
+      case 'Ironcrypt':return best(friends);
+      default:return 0;
+    }
+  }
   // The practice AI plays one visible action per step, so a client can pace
   // and animate the opponent's turn. ai() runs every step at once.
   function* aiSteps(){
@@ -532,7 +556,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     }
     for(let i=0;i<5&&s.phase==='duel';i++){const t=targets(i);if(t.length){attack(i,aiTarget(i,t));yield;}}
     for(let k=keyRescue();k>=0&&s.phase==='duel';k=keyRescue()){useRelic(k);yield;}
-    if(s.phase==='duel'){if(rite(0))yield;end();yield;}
+    if(s.phase==='duel'){const r=aiRite();if(r>=0&&rite(r))yield;end();yield;}
   }
   // House Key: after attacking, the practice AI saves a wounded Spawn that the
   // enemy board could kill next turn by returning it to hand. Tokens would
