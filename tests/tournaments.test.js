@@ -7,6 +7,9 @@ import {GuestProfiles} from '../server/profiles.mjs';
 import {NightLadder} from '../server/ladder.mjs';
 import {starter} from '../engine.js';
 import {createMatchServer} from '../server/multiplayer.mjs';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 
 const cards=['first-night','awakening','witching-hour','long-procession','lantern-fair','before-dawn'].flatMap(set=>JSON.parse(readFileSync(new URL('../data/'+set+'.json',import.meta.url))).cards);
 const deckOf=d=>starter(cards,d).map(c=>c.id);
@@ -152,4 +155,85 @@ const record=profiles.stats(secrets[0]);assert.ok(record.played>=1,'matches are 
   assert.equal((await call('GET','/api/tournaments/ffffffffffffffff')).status,404);
   server.close();
 }
-console.log('Tournaments: sign-up rules, locked decks with commitments revealed at the end, 8-player bracket to a champion, draws replayed, abandoned finals time out, busy server retried, HTTP routes');
+// Brackets survive a server restart (saved in the profiles database).
+{
+  const dir=mkdtempSync(join(tmpdir(),'nocturnals-cups-')),file=join(dir,'profiles.sqlite');
+  const boot=()=>{const p=new GuestProfiles(file),l=new NightLadder(p.db,{now:()=>clock}),r=new MatchRooms(cards,{profiles:p,ladder:l,now:()=>clock});return {p,r,c:new Tournaments(r)};};
+  let srv=boot();
+  // An open tournament keeps its sign-ups, and leaving still works after a restart.
+  const open=srv.c.create({name:'Restart Open',size:4});
+  const guests=[0,1,2,3].map(()=>srv.p.create().token);
+  const early=srv.c.join(open.tournament,{domain:'Umbral',deck:deckOf('Umbral'),profileToken:guests[0]});
+  const leaver=srv.c.join(open.tournament,{domain:'Abyssal',deck:deckOf('Abyssal'),profileToken:guests[1]});
+  // A running tournament with one match decided and one still being played.
+  const run=srv.c.create({name:'Restart Cup',size:4});
+  const players=gods.slice(0,4).map(domain=>({domain,guest:srv.p.create().token}));
+  for(const x of players)Object.assign(x,srv.c.join(run.tournament,{domain:x.domain,deck:deckOf(x.domain),profileToken:x.guest}));
+  const me=(c,x)=>c.view(run.tournament,x.entry).you;
+  const decided=players.find(x=>me(srv.c,x).match.seat===0);
+  const m0=me(srv.c,decided).match;
+  srv.r.act(m0.room,m0.token,{revision:srv.r.state(m0.room,m0.token).revision,type:'surrender'});
+  const live=players.find(x=>{const y=me(srv.c,x);return y.match&&y.match.room!==m0.room;});
+  const oldLive=me(srv.c,live).match;
+  const before=srv.c.view(run.tournament);
+  assert.equal(before.rounds[0].filter(m=>m.winner!==null).length,1);
+  // Nothing secret is stored: no entry tokens, guest credentials or seat tokens.
+  const rows=srv.p.db.prepare('SELECT record FROM tournaments').all().map(r=>r.record).join('\n');
+  for(const x of players){assert.equal(rows.includes(x.entry),false);assert.equal(rows.includes(x.guest),false);}
+  for(const g of guests)assert.equal(rows.includes(g),false);
+  assert.equal(rows.includes(early.entry),false);
+  srv.p.close();
+
+  srv=boot();   // restart: rooms are gone, brackets are not
+  const after=srv.c.view(run.tournament);
+  assert.equal(after.phase,'running');assert.equal(after.round,1);
+  assert.deepEqual(after.players.map(p=>p.commitment),before.players.map(p=>p.commitment),'commitments are unchanged');
+  assert.deepEqual(after.rounds[0].map(m=>m.winner),before.rounds[0].map(m=>m.winner),'the decided match stays decided');
+  assert.equal(after.rounds[0].every(m=>m.winner!==null||m.started),true,'the unfinished match is replayed in a new room');
+  const fresh=me(srv.c,live).match;
+  assert.ok(fresh&&fresh.room!==oldLive.room,'entry tokens still find the replayed match');
+  status(()=>srv.r.state(oldLive.room,oldLive.token),404);
+  const st=srv.r.state(fresh.room,fresh.token);
+  assert.equal(st.tournament,run.tournament);assert.equal(st.phase,'mulligan');assert.equal(st.players[st.seat].domain,live.domain);
+  // The replayed duel still uses the locked deck and counts for the right profile.
+  const room=srv.r.rooms.get(fresh.room);
+  assert.deepEqual(room.seats[fresh.seat].deck,deckOf(live.domain));
+  assert.equal(room.seats[fresh.seat].profile,srv.p.authenticate(live.guest));
+  assert.equal(me(srv.c,decided).out,true,'the player who surrendered before the restart stays out');
+  srv.r.act(fresh.room,fresh.token,{revision:st.revision,type:'surrender'});
+  // The final opens, is played out, and the result is saved.
+  const finalists=players.filter(x=>me(srv.c,x).match);
+  assert.equal(finalists.length,2);assert.equal(srv.c.view(run.tournament).round,2);
+  const f=me(srv.c,finalists[0]).match;
+  srv.r.act(f.room,f.token,{revision:srv.r.state(f.room,f.token).revision,type:'surrender'});
+  const done=srv.c.view(run.tournament);
+  assert.equal(done.phase,'finished');assert.equal(done.champion,me(srv.c,finalists[1]).number);
+  // The open tournament came back with its entrants.
+  assert.equal(srv.c.view(open.tournament).entrants,2);
+  assert.deepEqual(srv.c.leave(open.tournament,leaver.entry),{left:true});
+  status(()=>srv.c.leave(open.tournament,leaver.entry),401);
+  const p1=srv.p.stats(players[0].guest);assert.ok(p1.played>=1,'tournament results are recorded across the restart');
+  srv.p.close();
+
+  srv=boot();   // a finished tournament is kept, with every deck revealed
+  const shown=srv.c.view(run.tournament);
+  assert.equal(shown.phase,'finished');assert.equal(shown.champion,done.champion);
+  for(const p of shown.players)assert.equal(deckCommitment(p.domain,p.deck,p.salt),p.commitment);
+  assert.equal(srv.c.view(open.tournament).entrants,1);
+  assert.equal(srv.c.view(open.tournament,early.entry).you.number,1);
+  // Expired tournaments are removed from the database too.
+  clock+=srv.c.ttlMs+1;srv.c.sweep();
+  assert.equal(srv.p.db.prepare('SELECT count(*) AS n FROM tournaments').get().n,0);
+  srv.p.close();
+  rmSync(dir,{recursive:true,force:true});
+}
+
+// Only server code can seat a profile by id: a string "profile" field in a
+// request body is ignored, and a guest credential is still required.
+{
+  const r=rooms.create({domain:'Umbral',deck:deckOf('Umbral'),profile:'0'.repeat(32)});
+  assert.equal(rooms.rooms.get(r.room).seats[0].profile,null);
+  rooms.rooms.delete(r.room);
+}
+
+console.log('Tournaments: sign-up rules, locked decks with commitments revealed at the end, 8-player bracket to a champion, draws replayed, abandoned finals time out, busy server retried, brackets survive restarts, HTTP routes');
