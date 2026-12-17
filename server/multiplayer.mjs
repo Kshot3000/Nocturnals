@@ -39,6 +39,7 @@ export function createMatchServer({profiles=new GuestProfiles(),ladder=new Night
     if(path==='/api/queue'&&req.method==='POST')return json(201,rooms.enqueue(await body()));
     if(path==='/api/queue/status'&&req.method==='GET')return json(200,rooms.queueStatus(auth));
     if(path==='/api/queue/cancel'&&req.method==='POST')return json(200,rooms.cancelQueue(auth));
+    if(req.method==='POST'&&path==='/api/practice')return json(201,rooms.practice(await body()));
     if(path==='/api/fair/ticket'&&req.method==='POST'&&rooms.issueTicket)return json(201,rooms.issueTicket());
     if(req.method==='POST'&&path==='/api/rooms')return json(201,rooms.create(await body()));
     const watch=path.match(/^\/api\/rooms\/([A-F0-9]{12})\/watch$/);if(watch&&req.method==='POST')return json(201,rooms.openWatch(watch[1],auth));if(watch&&req.method==='DELETE')return json(200,rooms.closeWatch(watch[1],auth));

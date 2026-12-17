@@ -66,7 +66,7 @@ export class RateLimiter{
 export function limitsFor(method,path){
  if(method!=='POST')return ['api'];
  if(path==='/api/profile')return ['api','profile'];
- if(path==='/api/rooms'||path==='/api/queue'||/^\/api\/rooms\/[A-F0-9]{12}\/join$/.test(path))return ['api','create'];
+ if(path==='/api/rooms'||path==='/api/queue'||path==='/api/practice'||/^\/api\/rooms\/[A-F0-9]{12}\/join$/.test(path))return ['api','create'];
  return ['api'];
 }
 
