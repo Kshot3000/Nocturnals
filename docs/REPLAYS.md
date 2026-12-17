@@ -49,6 +49,24 @@ GET /api/profile's recent list.
 - A finished replay shows both deck lists and the hidden hands. That's
   normal for TCG replays, but it's worth knowing before sharing links.
 
+## Replay timeline (for a viewer)
+GET /api/replays/:matchId/timeline, with the same guest-profile Bearer token
+and the same players-only rule as the saved replay, returns the duel as
+frames a viewer can step through without running the engine in the browser
+(server/replay-timeline.mjs, replayTimeline(cards, record)).
+- frames[0] is the duel before any action; frames[i] follows log step i-1
+  and holds that step, the public events it caused (damage, heals, deaths,
+  turns, the result; each event appears in exactly one frame), and a board
+  snapshot: phase, active seat, round, and per player god HP, Moonlight,
+  hand and deck sizes, and the units on the board.
+- Hands and decks are counts only in frames. The full record with both deck
+  lists stays at GET /api/replays/:matchId.
+- compatibility is the replayCompatibility verdict. A record from a newer
+  server is refused (409). An unversioned or rules-changed record is rebuilt
+  anyway; if a step no longer applies, or the rebuilt winner differs, the
+  timeline stops there and diverged says at which step and why.
+- Logs over 5,000 steps are refused. The viewer UI itself is still to do.
+
 ## Tests
 tests/replay.test.js drives random duels through the server's public
 actions, including timeouts, mulligans, pending choices, surrenders and
