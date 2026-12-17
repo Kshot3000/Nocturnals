@@ -96,7 +96,7 @@ Sources are listed in §11.
 | 3 | Cardano Preprod card ownership — CIP-68 one-shot mint per serial, testnet registry, read-only collection in Deck Forge | Cardano Preprod | Design ready; generator exists for CIP-25 |
 | 4 | Private deck legality on Midnight — prove "this committed deck is legal **and** every card is one I own" without revealing either | Midnight Preprod | Research spike |
 | 5 | Ranked seasons — receipts feed a rating; players prove rank/titles by selective disclosure; tournament brackets optionally in a Hydra head | both | Design sketch |
-| 6 | Verifiable packs — commit–reveal + beacon pack generation for paid packs | either | Design sketch; blocked on D5/D6 |
+| 6 | Verifiable packs — commit–reveal + beacon pack generation for DUSK packs | either | Design sketch; blocked on D5/D6 |
 
 ### Phase 1 — Provably fair duels (built)
 
@@ -238,24 +238,20 @@ the legal review below.
   free pool; NFTs are cosmetic/collectible. Yes would be pay-to-win adjacent.
 - **D4 — Anchor chain for match receipts.** Recommend Midnight (privacy story,
   DUST fees, sets up Phase 4). Cardano metadata anchoring is the fallback.
-- **D5 — Pack rarity table and price.** Price decided by Kyle (16 Dec 2026):
-  **$1.99 worth of ADA or NIGHT per pack**. The atomic amount must be quoted
-  per order from a price source at checkout time (`packPriceAtomic` stays
-  unset until that quote service exists). Checkout stays disabled. The
-  rarity table is still open.
-  **USDCx (Kyle, 17 Dec 2026):** packs can also be bought with Circle's
-  USDCx. On Cardano it is live and configured by full unit (policy
+- **D5 — Pack rarity table and price.** Decided by Kyle (17 Dec 2026):
+  packs and NFTs are bought **only with earned DUSK** (5,000 DUSK per pack;
+  see docs/TOKEN.md). This replaces the earlier "$1.99 worth of ADA or
+  NIGHT" and USDCx pack options; `revenueConfig` now rejects any ADA, NIGHT
+  or USDCx pack price. Revenue comes from an ADA fee on player NFT trades
+  (size unset, marketplace disabled). ADA, NIGHT and Cardano USDCx (policy
   `1f3aec8bfe7ea4fe14c5f121e2a92e301afe414147860d557cac7e34`, asset name
-  `USDCx`), which hashes to Circle's published fingerprint
-  `asset1e7eewpjw8ua3f2gpfx7y34ww9vjl63hayn80kl`
-  ([Circle](https://www.circle.com/blog/usdcx-is-live-on-cardano)).
-  Since USDCx tracks $1, the pack price is a fixed 1.99 USDCx with no quote,
-  but its decimals must be read from the token registry before
-  `packPriceAtomic` is set. USDCx is **not live on Midnight** yet (IOG and
-  Midnight describe it only as planned); Midnight USDCx stays out of the
-  config until an official asset exists.
-- **D6 — Paid random packs and prizes: legal review.** Paid randomized packs
-  can fall under loot-box or gambling rules in some jurisdictions; prize
+  `USDCx`, matching Circle's fingerprint
+  `asset1e7eewpjw8ua3f2gpfx7y34ww9vjl63hayn80kl`) stay verified for
+  marketplace settlement. USDCx is not live on Midnight. The rarity table is
+  still open.
+- **D6 — Prizes and play-to-earn: legal review.** Packs are no longer sold
+  for money, which lowers loot-box risk, but earned-token rewards and paid
+  randomized packs (if ever reintroduced) can fall under loot-box or gambling rules in some jurisdictions; prize
   tournaments with entry fees likewise. Get advice before enabling checkout.
 - **D7 — Operator key custody** for anchoring (cloud KMS/HSM vs a hardware
   wallet).

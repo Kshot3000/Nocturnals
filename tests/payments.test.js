@@ -10,7 +10,13 @@ assert.throws(()=>revenueConfig({...c,checkoutEnabled:true}));
 assert.throws(()=>revenueConfig({...c,currencies:{...c.currencies,NIGHT:{assetId:'fake'}}}));
 assert.throws(()=>revenueConfig({...c,currencies:{...c.currencies,USDCx:{assetId:'fake'}}}));
 assert.throws(()=>revenueConfig({...c,currencies:{...c.currencies,USDC:{assetId:'lovelace'}}}));
-assert.equal(c.currencies.USDCx.packPriceAtomic,null);
+// DUSK-only packs and NFTs; ADA trade fee on the marketplace.
+assert.equal(c.packs.currency,'DUSK');assert.equal(c.nfts.currency,'DUSK');
+assert.throws(()=>revenueConfig({...c,currencies:{...c.currencies,ADA:{assetId:'lovelace',packPriceAtomic:'1990000'}}}),/only with DUSK/);
+assert.throws(()=>revenueConfig({...c,packs:{currency:'ADA'}}),/only with DUSK/);
+assert.throws(()=>revenueConfig({...c,marketplace:{...c.marketplace,enabled:true}}),/Marketplace/);
+assert.throws(()=>revenueConfig({...c,marketplace:{...c.marketplace,tradeFeeBps:5000}}),/Marketplace/);
+assert.equal(revenueConfig({...c,marketplace:{...c.marketplace,tradeFeeBps:250}}).marketplace.tradeFeeBps,250);
 console.log('ADA/NIGHT revenue address, authentic asset ID and disabled checkout checks passed');
 
 assert.ok(isMidnightMainnetPaymentAddress(c.midnight.revenueAddress));

@@ -170,17 +170,23 @@ These are proposed, and none are built in the game yet:
 - **Fusing:** combine duplicate cards into a foil or "Bloodmoon" quality
   version. The cost is DUSK plus an off-chain, earn-only "Moonshard" resource,
   like GODS + Flux. It is cosmetic only, with no stat changes (SPEC-1 §8).
-- **Forging:** turn earned off-chain cards into tradable Cardano NFTs, with a
-  DUSK fee.
-- **Card packs (Kyle, 16 Dec 2026):** players can buy packs with DUSK, as
-  well as with ADA or NIGHT ($1.99 worth). Spent DUSK follows the same
-  burn/recycle split. Because DUSK is earn-and-spend and never trades, it has
-  no market price, so the pack price in DUSK is a fixed number: Kyle set
-  **5,000 DUSK per pack** on 17 Dec 2026 (`packs.duskPrice`). At year-1
-  rates that is about 8–9 days of average play (≈590 DUSK/day with 10,000
-  daily winners) or a third of a day at the per-account cap; as emission
-  decays, packs get slower to earn unless the price is revisited.
-  Checkout stays disabled.
+- **Forging:** turn earned off-chain cards into tradable Cardano NFTs, paid in
+  DUSK.
+- **Card packs and NFTs: DUSK only (Kyle, 17 Dec 2026).** The game is fully
+  play-to-earn: packs and NFT mints/forging are bought only with earned DUSK,
+  never with ADA, NIGHT, USDCx or fiat. Spent DUSK follows the burn/recycle
+  split. Because DUSK never trades, prices are fixed numbers Kyle sets:
+  **5,000 DUSK per pack** (`packs.duskPrice`); NFT prices are still unset
+  (`nfts.duskPrice`). At year-1 rates a pack is about 8–9 days of average
+  play (≈590 DUSK/day with 10,000 daily winners) or a third of a day at the
+  per-account cap; as emission decays, packs get slower to earn unless the
+  price is revisited. With no paid random packs, loot-box and gambling rules
+  are much less likely to apply (still part of the legal review).
+- **Revenue: marketplace trade fee.** The game earns from an ADA fee on
+  player-to-player NFT trades (`payments/config.json` → `marketplace`,
+  `feeCurrency: "ADA"`, `tradeFeeBps` unset, capped at 10% by the
+  validator, marketplace disabled). Kyle's 20% of DUSK has no cash value
+  while DUSK is non-tradable; this fee is the game's income.
 - **Cosmetics:** card backs, arenas and god skins.
 - **Marketplace fee discount** when fees are paid in DUSK.
 - **Tournament entry:** only after the legal review (prize events with paid
