@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {runInNewContext} from 'node:vm';
 import {existsSync, readFileSync} from 'node:fs';
 import {cardArt, waveSheet} from '../card-art.js';
 
@@ -40,3 +41,32 @@ for (const sheet of listed) {
 for (const id of ['WH-000', 'WH-1', 'XX-001', null]) assert.equal(cardArt(id), null);
 assert.equal(total, 444);
 console.log(`444 later-wave cards briefed across 37 sheets; ${painted} illustrated from ${listed.size} ingested sheets`);
+
+// Exercise the service worker's install and offline fetch paths for every atlas.
+const origin = 'https://example.org';
+const base = origin + '/Nocturnals/';
+const events = {}, stored = new Map();
+runInNewContext(cache, {
+  URL,
+  self: {location: {origin}, addEventListener(type, handler) { events[type] = handler; }},
+  caches: {
+    async open() {
+      return {async addAll(paths) {
+        for (const path of paths) {
+          if (path.endsWith('.webp')) stored.set(new URL(path, base).href, readFileSync(file(path)));
+        }
+      }};
+    },
+    async match(request) { return stored.get(request.url); }
+  },
+  async fetch() { throw new Error('offline'); }
+});
+await new Promise(resolve => events.install({waitUntil: resolve}));
+assert.ok(listed.has('witching-hour-04'));
+for (const sheet of listed) {
+  const path = 'design/' + sheet + '.webp';
+  const request = {method: 'GET', url: base + path};
+  let response;
+  events.fetch({request, respondWith(value) { response = value; }});
+  assert.deepEqual(await response, readFileSync(file(path)), sheet + ' unavailable offline');
+}

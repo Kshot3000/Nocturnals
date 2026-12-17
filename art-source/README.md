@@ -43,3 +43,5 @@ To add a painted sheet, save it as `masters/<sheet>.png` (for example `masters/w
 - **Witching Hour 03 (WH-025–WH-036):** [original master](masters/witching-hour-03.png) and [runtime WebP](../design/witching-hour-03.webp). Twelve portraits complete the set’s Bloodmoon art, from Bloodmoth to The Hungering Bishop. Generated with the built-in image tool using the [Witching Hour brief](briefs/witching-hour.md#witching-hour-03-wh-025wh-036).
 
 Portraits can be given a vertical focus in `card-art.js` when the rectangular gameplay crop would hide the subject. The full atlas art is unchanged; unlisted cards keep the default crop.
+
+- **Witching Hour 04 (WH-037–WH-048)** includes the first twelve Gravebloom portraits, from Funeral Lily to Sexton Crow. Rows one and two show each evolution in order. The [original master](masters/witching-hour-04.png) was generated with the built-in image tool using the [Gravebloom brief](briefs/witching-hour.md#witching-hour-04-wh-037wh-048). The [runtime WebP](../design/witching-hour-04.webp) is cached for offline play.
