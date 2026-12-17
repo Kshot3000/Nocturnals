@@ -61,15 +61,29 @@ export function showCard(card,context='',live=''){
  detail.textContent=[card.domain,card.form||card.type,card.rarity,card.cost==null?null:card.cost+' ☾ base'].filter(Boolean).join(' · ');
  const stats=document.createElement('p');
  stats.textContent=live||(card.attack!=null?card.attack+' attack · '+card.health+' health':'');
+ const copy=document.createElement('section');
+ copy.className='inspect-copy';
+ const heading=document.createElement('h3');
+ heading.textContent='Card rules';
  const rules=document.createElement('p');
- rules.textContent=card.text||'No special ability';
- const flavour=document.createElement('em');
- flavour.textContent=card.flavour||'';
+ rules.className='inspect-rules';
+ rules.append(...(card.text?rulesNodes(card):['No special ability.']));
+ copy.append(heading,rules);
+ if(card.flavour){
+  const lore=document.createElement('p');
+  lore.className='inspect-lore';
+  const loreLabel=document.createElement('strong');
+  loreLabel.textContent='Lore';
+  const flavour=document.createElement('em');
+  flavour.textContent=card.flavour;
+  lore.append(loreLabel,flavour);
+  copy.append(lore);
+ }
  const label=document.createElement('p');
  label.textContent=context;
  label.setAttribute('aria-live','polite');
  $('browseCards').hidden=!context;
- $('featuredDetail').replaceChildren(label,cardFace(card),name,detail,stats,rules,flavour);
+ $('featuredDetail').replaceChildren(label,cardFace(card),name,detail,stats,copy);
  const viewer=$('cardViewer');
  if(!viewer.open)viewer.showModal();
  viewer.scrollTop=0;
@@ -104,13 +118,14 @@ export function cardFace(card,{attack=card.attack,health=card.health,cost=card.c
  else face.append(el('span','nc-kind',card.type==='Relic'?'⚱':card.type==='Nightmare'?'☠':'✧'));
  return face;
 }
-// Board unit: art-forward token with attack/health gems, like a card in play.
+// Played cards keep the recognizable card frame, with a compact live stat rail.
 export function unitFace(unit,{attack,health}={}){
  const card=unit.card||unit,face=el('span','nc-unit');face.setAttribute('aria-hidden','true');
  face.dataset.domain=slug(card.domain);face.dataset.rarity=slug(card.rarity);if(card.form)face.dataset.form=slug(card.form);
  if(unit.armour)face.classList.add('armoured');if(unit.stalk)face.classList.add('stalking');
  const art=el('span','nc-art');art.append(cardArtNode(card));if(!cardArt(card.id))art.classList.add('unpainted');
- face.append(el('span','nc-rim'),art,el('span','nc-uname',card.name));
+ const plate=el('span','nc-uname');plate.append(el('span','',card.name));
+ face.append(el('span','nc-rim'),art,plate,el('span','nc-board-seal',symbols[card.domain]||'✦'),el('i','nc-rarity'));
  if(card.form)face.append(el('span','nc-form',card.form==='Spawn'?'I':card.form==='Stalker'?'II':'III'));
  face.append(gem('nc-atk',attack??card.attack,card.attack),gem('nc-hp',health??card.health,card.health));
  if(unit.armour)face.append(gem('nc-armour',unit.armour));

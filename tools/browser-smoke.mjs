@@ -1,10 +1,31 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {createMatchServer} from '../server/multiplayer.mjs';
+import {createMatchServer,defaultRooms} from '../server/multiplayer.mjs';
+import {GuestProfiles} from '../server/profiles.mjs';
+import {NightLadder} from '../server/ladder.mjs';
+import {newDuel} from '../server/replay.mjs';
+import {healthReadout,moonlightReadout} from '../duel-hud.js';
+
+assert.deepEqual(healthReadout(15),{value:15,percent:50});
+assert.equal(healthReadout(-3).value,0);
+assert.deepEqual(moonlightReadout(3,1),{
+  text:'3/1',bonus:2,pips:['available',...Array(8).fill('locked')]
+});
 
 const require = createRequire(import.meta.url);
 const {chromium} = require('playwright');
-const server = createMatchServer();
+// Fixture only: keep ordinary private match transport and rendering, but
+// guarantee one playable Rustpup in the host hand for the board-card check.
+const profiles = new GuestProfiles();
+const ladder = new NightLadder(profiles.db);
+const rooms = defaultRooms(profiles,ladder,{});
+const randomDuel = rooms.newDuel.bind(rooms);
+rooms.newDuel = (room,seats,id) => {
+  if (seats[0].domain !== 'Bloodmoon' || seats[1].domain !== 'Umbral') return randomDuel(room,seats,id);
+  const seed = '00000000000000000000000000000002';
+  return {duel:newDuel(rooms.cards,seed,seats),seed};
+};
+const server = createMatchServer({profiles,ladder,rooms});
 let browser;
 try {
   await new Promise((resolve, reject) => {
@@ -27,24 +48,93 @@ try {
     assert.equal(await page.evaluate(() => Boolean(window.cardano || window.midnight)), false,
       'wallet globals present on ' + page.url());
   }
-  async function assertGravebloomArena(page, table, reduced) {
-    const surface = page.locator(table+' .gravebloom-playfield');
-    await surface.getByText('Garden That Keeps',{exact:true}).waitFor();
-    const visual = await surface.evaluate(async el => {
+  const paintedArenas = {
+    Abyssal: ['Drowned Cathedral','abyssal-drowned-cathedral.webp','noct-caustics'],
+    Bloodmoon: ['Crimson Hunting Grounds','bloodmoon-hunting-grounds.webp','noct-embers'],
+    Gravebloom: ['Garden That Keeps','gravebloom-cathedral.webp','noct-spores'],
+    Umbral: ['Veiled Observatory','umbral-veiled-observatory.webp','noct-starlight']
+  };
+  async function assertPaintedArena(page, table, reduced, domain='Gravebloom') {
+    const [title,file,motion] = paintedArenas[domain];
+    const surface = page.locator(table+' .painted-playfield');
+    await surface.getByText(title,{exact:true}).waitFor();
+    const visual = await surface.evaluate(async (el, file) => {
       const {backgroundImage} = getComputedStyle(el);
-      const url = backgroundImage.match(/url\("[^"]*gravebloom-cathedral\.webp"\)/)?.[0].slice(5,-2);
+      const url = [...backgroundImage.matchAll(/url\("([^"]+)"\)/g)]
+        .map(([,url])=>url).find(url=>new URL(url).pathname.endsWith('/'+file));
       if (!url) return {};
       const img = new Image(); img.src = url; await img.decode();
       const rows = [...el.querySelectorAll('.frontline')].map(row=>row.children.length);
       return {width:img.naturalWidth, height:img.naturalHeight, rows,
         animation:getComputedStyle(el,'::before').animationName,
         scroll:el.scrollWidth, available:el.clientWidth};
-    });
+    }, file);
     assert.equal(visual.width,1536);
     assert.equal(visual.height,1024);
     assert.deepEqual(visual.rows,[5,5]);
-    assert.equal(visual.animation,reduced?'none':'noct-spores');
+    assert.equal(visual.animation,reduced?'none':motion);
     assert.ok(visual.scroll <= visual.available + 1, 'arena spills horizontally');
+  }
+  async function assertPlayedCard(boardSlot, name, attack, health) {
+    const card = boardSlot.locator('.nc-unit');
+    await card.waitFor();
+    const label = card.locator('.nc-uname');
+    assert.equal(await label.textContent(),name);
+    assert.equal(await label.isVisible(),true,'played name stays visible');
+    assert.equal(await card.locator('.nc-atk .nc-val').textContent(),String(attack));
+    assert.equal(await card.locator('.nc-hp .nc-val').textContent(),String(health));
+    const frame = await card.evaluate(el => {
+      const style=getComputedStyle(el), bounds=el.getBoundingClientRect();
+      return {corner:style.borderTopLeftRadius, rim:getComputedStyle(el.querySelector('.nc-rim')).display,
+        ratio:bounds.width/bounds.height};
+    });
+    assert.equal(parseFloat(frame.corner),6,'played card uses the rectangular frame');
+    assert.notEqual(frame.rim,'none');
+    assert.ok(frame.ratio>0.70 && frame.ratio<0.82,'played card stays portrait');
+  }
+
+  // Test the public landing entry and its real game assets at phone size.
+  {
+    const {page,context} = await freshPage();
+    await page.setViewportSize({width:390,height:844});
+    await page.goto(base+'/');
+    await page.getByRole('link',{name:'Explore the arenas'}).click();
+    await page.waitForURL('**/#arenas');
+    const gallery=page.locator('#arenas');
+    assert.equal(await gallery.locator('figure').count(),4);
+    await gallery.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
+    const fits=await gallery.evaluate(el=>el.scrollWidth<=el.clientWidth+1);
+    assert.ok(fits,'arena gallery spills horizontally');
+    await gallery.getByRole('link',{name:'Open the Battle Table'}).click();
+    await page.waitForURL('**/#battle');
+    await page.locator('#startBtn').waitFor();
+    if (process.env.NOCTURNALS_CAPTURE_DIR)
+      await gallery.screenshot({animations:'disabled',path:process.env.NOCTURNALS_CAPTURE_DIR+'/arena-gallery.png'});
+    await context.close();
+    console.log('Website: painted gallery images decode and open the Battle Table at 390px.');
+  }
+
+  async function assertGodRail(page, side, health, available, capacity) {
+    const rail=page.locator('#'+side+'Rail');
+    assert.equal(await rail.locator('[data-hud=health]').textContent(),String(health));
+    assert.equal(await rail.locator('[data-hud=moonLabel]').textContent(),available+'/'+capacity);
+    assert.equal(await rail.locator('[data-state=available]').count(),Math.min(available,capacity));
+    assert.equal(await rail.locator('[data-state=spent]').count(),Math.max(0,capacity-available));
+    assert.equal(await rail.locator('[data-state=locked]').count(),9-capacity);
+    const portrait=await rail.locator('[data-feel-portrait]').evaluate(async el=>{
+      const css=getComputedStyle(el);
+      const url=css.backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
+      if(!url) return null;
+      const img=new Image(); img.src=url; await img.decode();
+      return {atlas:new URL(url).pathname, radius:css.borderRadius, width:el.offsetWidth};
+    });
+    assert.ok(portrait?.atlas.endsWith('/design/nightcallers.webp'),'portrait atlas must be visible, not masked by legacy styles');
+    assert.equal(portrait.radius,'9px');
+    assert.ok(portrait.width>=42);
+    const name=await rail.locator('[data-hud=name]').textContent();
+    assert.ok(name.length>0);
+    const box=await rail.evaluate(e=>[e.scrollWidth,e.clientWidth]);
+    assert.ok(box[0]<=box[1]+1,side+' god rail overflows: '+box.join('/'));
   }
   const campaign = await freshPage();
   await campaign.page.goto(base + '/#campaign');
@@ -55,7 +145,7 @@ try {
   await campaign.page.waitForFunction(() => /Stormhowl/.test(document.querySelector('#enemyName')?.textContent ?? ''));
   await campaign.page.locator('#startBtn').click();
   await campaign.page.locator('#endTurnBtn:enabled').waitFor({state: 'visible'});
-  assert.equal(await campaign.page.locator('#table .arena-title').isHidden(),true);
+  await assertPaintedArena(campaign.page,'#table',true,'Abyssal');
   await campaign.context.close();
   console.log('Wallet-free campaign: six starters, Abyssal chapter launch and opening hand accepted.');
 
@@ -82,7 +172,7 @@ try {
     await page.goto(base + '/#battle');
     await assertWalletFree(page);
     await page.locator('#startBtn').click();
-    await assertGravebloomArena(page,'#table',width===390);
+    await assertPaintedArena(page,'#table',width===390);
     if (width === 390) {
       const cached = await page.evaluate(async () => {
         await navigator.serviceWorker.ready;
@@ -92,7 +182,7 @@ try {
       await context.setOffline(true);
       await page.reload();
       await page.locator('#startBtn').click();
-      await assertGravebloomArena(page,'#table',true);
+      await assertPaintedArena(page,'#table',true);
     }
     const pup = page.getByRole('button', {name:/^Gravepup · Gravebloom/}).first();
     const place = page.getByRole('button', {name:'Place Gravepup in slot 1 for 1 Moonlight'});
@@ -100,6 +190,10 @@ try {
     const occupied = page.locator('#playerLine .filled');
     const moon = page.locator('#moonLabel');
     const before = [await moon.textContent(), await hand.count(), await occupied.count()];
+    await assertGodRail(page,'player',30,1,1);
+    await assertGodRail(page,'enemy',30,0,0);
+    assert.match(await page.locator('#handLabel').textContent(),/^Your hand · 4 cards$/);
+    assert.equal(await page.locator('#playerHero').getAttribute('data-active'),'true');
     await pup.click();
     await place.waitFor();
     assert.equal(await page.locator('#playerLine .summon-target').count(), 1);
@@ -107,6 +201,10 @@ try {
     await page.locator('#inspectBattle').click();
     await page.getByRole('dialog', {name:'Gravepup'}).waitFor();
     await page.locator('#cardViewer img[src="design/gravepup.webp"]').waitFor();
+    assert.equal(await page.locator('.inspect-rules').textContent(),'Last Scream: put a Common from your Mulch on top of your deck.');
+    assert.equal(await page.locator('.inspect-rules b').textContent(),'Last Scream:');
+    assert.equal(await page.locator('.inspect-lore em').textContent(),'It buried itself. It was practising.');
+
     await page.getByRole('button', {name:'Close card'}).click();
     if (width === 390) {
       await page.setViewportSize({width: 744, height: 844});
@@ -127,6 +225,15 @@ try {
     await page.keyboard.press('Enter');
     assert.equal(await occupied.count(), before[2] + 1);
     assert.match(await occupied.first().getAttribute('aria-label'), /^Gravepup/);
+    await assertPlayedCard(occupied.first(),'Gravepup',1,2);
+    await assertGodRail(page,'player',30,0,1);
+    assert.match(await page.locator('#handLabel').textContent(),/^Your hand · 3 cards$/);
+    if(width===390){
+      await page.setViewportSize({width:320,height:740});
+      await assertGodRail(page,'player',30,0,1);
+      await assertGodRail(page,'enemy',30,0,0);
+      await page.setViewportSize({width,height:844});
+    }
     assert.equal(await hand.count(), before[1] - 1);
     assert.equal(Number((await moon.textContent()).split('/')[0]), Number(before[0].split('/')[0]) - 1);
     assert.equal(await place.count(), 0);
@@ -138,7 +245,111 @@ try {
     console.log('Gravepup · '+width+'px: inspect, cancel, one legal placement, one payment; motion preference respected.');
   }
 
-  for (const [hostDomain, guestDomain] of [['Bloodmoon', 'Umbral'], ['Umbral', 'Bloodmoon'], ['Gravebloom', 'Stormhowl']]) {
+  // Verify each faction surface and its distinct motion while playing a real
+  // opening move, then shrink the in-progress table to a phone-sized view.
+  for (const [domain, creature] of [['Bloodmoon','Rustpup'],['Abyssal','Drownling'],['Umbral','Murkling']]) {
+    const [,file] = paintedArenas[domain];
+    const {page,context} = await freshPage();
+    await page.setViewportSize({width:1280,height:900});
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.addInitScript(() => { Math.random = () => 0; });
+    await page.goto(base+'/#battle');
+    await page.locator('#domain').selectOption(domain);
+    await page.locator('#newBtn').click();
+    await page.locator('#startBtn').click();
+    await assertPaintedArena(page,'#table',false,domain);
+    const cached = await page.evaluate(async file => {
+      await navigator.serviceWorker.ready;
+      return !!(await caches.match('./design/arenas/'+file));
+    }, file);
+    assert.equal(cached,true,domain+' art must be in the offline cache');
+    await page.locator('#hand').getByRole('button',{name:new RegExp('^'+creature+' · '+domain)}).first().click();
+    await page.getByRole('button',{name:new RegExp('^Place '+creature+' in slot 1')}).click();
+    assert.equal(await page.locator('#playerLine .filled').count(),1);
+    if (process.env.NOCTURNALS_CAPTURE_DIR)
+      await page.locator('#table').screenshot({animations:'disabled',path:process.env.NOCTURNALS_CAPTURE_DIR+'/'+domain.toLowerCase()+'-1280.png'});
+    if(domain==='Umbral'){
+      await page.setViewportSize({width:744,height:740});
+      await assertPaintedArena(page,'#table',false,domain);
+      await assertOpenLanes(page.locator('#table .painted-playfield'));
+    }
+    await page.setViewportSize({width:390,height:844});
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await assertPaintedArena(page,'#table',true,domain);
+    assert.match(await page.locator('#playerLine .filled').getAttribute('aria-label'),new RegExp('^'+creature));
+    if (process.env.NOCTURNALS_CAPTURE_DIR)
+      await page.locator('#table').screenshot({animations:'disabled',path:process.env.NOCTURNALS_CAPTURE_DIR+'/'+domain.toLowerCase()+'-390.png'});
+    await context.close();
+    console.log(domain+': '+creature+' placed on the painted board; desktop, responsive phone, cached art and reduced motion checked.');
+  }
+
+  async function assertOpenLanes(board) {
+    const clear=await board.evaluate(el=>[...el.querySelectorAll('.stage-god')].every(god=>{
+      const a=god.getBoundingClientRect();
+      return [...el.querySelectorAll('.slot')].every(slot=>{
+        const b=slot.getBoundingClientRect();
+        return a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top;
+      });
+    }));
+    assert.ok(clear,'god manifestations overlap card slots');
+    const portraits=await board.locator('.stage-god-art').evaluateAll(arts=>arts.map(a=>{
+      const css=getComputedStyle(a),box=a.getBoundingClientRect();
+      return [css.opacity,css.maskImage,box.width];
+    }));
+    assert.equal(portraits.length,2);
+    for(const [opacity,mask,width] of portraits){
+      assert.equal(opacity,'1','the inactive god remains fully legible');
+      assert.equal(mask,'none','a fade mask must not hide the portrait');
+      assert.ok(width>=56,'god portrait too small: '+width);
+    }
+
+  }
+
+  // Use a real divine power in the rule engine. The stage manifestation reacts,
+  // but still stays decorative and cannot intercept any play or target.
+  for (const reduced of [false,true]){
+    const {page,context}=await freshPage();
+    await page.setViewportSize({width:reduced?390:1280,height:900});
+    await page.emulateMedia({reducedMotion:reduced?'reduce':'no-preference'});
+    await page.addInitScript(()=>{
+      const animate=Element.prototype.animate;
+      window.invocations=[];
+      Element.prototype.animate=function(frames, options){
+        if(this.matches('.stage-god-cast'))window.invocations.push({seat:this.parentNode.dataset.stageGod,moves:frames.some(f=>f.transform)});
+        return animate.call(this,frames,options);
+      };
+    });
+    await page.goto(base+'/#battle');
+    await page.locator('#domain').selectOption('Stormhowl');
+    await page.locator('#opponent').selectOption('Abyssal');
+    await page.locator('#mode').selectOption('hotseat');
+    await page.locator('#newBtn').click();
+    await page.locator('#startBtn').click();
+    const board=page.locator('#table .painted-playfield');
+    const player=board.locator('.stage-god-player');
+    assert.equal(await player.getAttribute('data-portrait'),'stormhowl');
+    assert.equal(await player.getAttribute('data-active'),'true');
+    assert.equal(await player.locator('.stage-god-name').textContent(),'Ilsa Stormhowl');
+    assert.equal(await board.locator('.stage-god-enemy').getAttribute('data-portrait'),'abyssal');
+    assert.equal(await player.locator('.stage-god-art').evaluate(el=>getComputedStyle(el).animationName),reduced?'none':'noct-manifest');
+    assert.equal(await player.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+    await assertOpenLanes(board);
+    const end=page.locator('#endTurnBtn');
+    await end.click();
+    assert.equal(await player.getAttribute('data-portrait'),'abyssal');
+    await end.click();
+    await page.locator('#riteBtn').click();
+    await page.getByRole('button',{name:'Enemy Nightcaller',exact:true}).click();
+    await page.waitForFunction(()=>window.invocations.length===1);
+    assert.deepEqual(await page.evaluate(()=>window.invocations),[{seat:'0',moves:!reduced}]);
+    assert.equal(await page.locator('#enemyRail [data-hud=health]').textContent(),'29');
+    if(process.env.NOCTURNALS_CAPTURE_DIR)
+      await board.screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/manifestation-'+(reduced?'phone':'desktop')+'.png'});
+    await context.close();
+    console.log('Divine power: Ilsa manifests and Thunder’s Judgment hits for 1; '+(reduced?'reduced motion':'full motion')+'.');
+  }
+
+  for (const [hostDomain, guestDomain] of [['Bloodmoon', 'Umbral'], ['Umbral', 'Bloodmoon'], ['Gravebloom', 'Stormhowl'], ['Abyssal', 'Ironcrypt']]) {
     const host = await freshPage();
     const guest = await freshPage();
     const hostPage = host.page, guestPage = guest.page;
@@ -153,9 +364,22 @@ try {
     await guestPage.locator('#room').fill(room);
     await guestPage.locator('#join').click();
     await hostPage.getByRole('button', {name:'Keep all and begin'}).click();
-    if (hostDomain === 'Gravebloom') {
-      await assertGravebloomArena(hostPage,'#arena',true);
-      assert.equal(await guestPage.locator('#arena .arena-title').isHidden(),true);
+    for (const [page,domain] of [[hostPage,hostDomain],[guestPage,guestDomain]]) {
+      assert.equal(await page.locator('#arena .stage-god-player').getAttribute('data-portrait'),domain.toLowerCase());
+      await page.setViewportSize({width:390,height:844});
+      await assertOpenLanes(page.locator('#arena .painted-playfield'));
+      await page.setViewportSize({width:1280,height:900});
+
+      if (Object.hasOwn(paintedArenas,domain)) await assertPaintedArena(page,'#arena',true,domain);
+      else assert.equal(await page.locator('#arena .arena-title:visible').count(),0);
+    }
+    if (hostDomain === 'Bloodmoon' && guestDomain === 'Umbral') {
+      await hostPage.locator('#hand').getByRole('button',{name:/^Rustpup ·/}).first().click();
+      await hostPage.locator('#choices').getByRole('button',{name:/^summon/i}).first().click();
+      await assertPlayedCard(hostPage.locator('#ownBoard .filled').first(),'Rustpup',2,1);
+      await assertPlayedCard(guestPage.locator('#enemyBoard .filled').first(),'Rustpup',2,1);
+      await assertGodRail(hostPage,'player',30,0,1);
+      await assertGodRail(guestPage,'enemy',30,0,1);
     }
     await hostPage.getByRole('button', {name:'End turn', exact:true}).click();
     await guestPage.getByRole('button', {name:'End turn', exact:true}).waitFor();
@@ -169,6 +393,44 @@ try {
     assert.equal(await hostPage.locator('#arena').getAttribute('data-player'), hostDomain.toLowerCase());
     await guestPage.getByRole('button', {name:'End turn', exact:true}).click();
     await hostPage.getByRole('button', {name:'End turn', exact:true}).waitFor();
+    if (hostDomain === 'Bloodmoon' && guestDomain === 'Umbral') {
+      await hostPage.emulateMedia({reducedMotion:'no-preference'});
+      for (const [page, selector] of [[hostPage,'#enemyHero'],[guestPage,'#ownHero']]) {
+        await page.evaluate(selector => {
+          const animate=Element.prototype.animate;
+          window.hitEffects={};
+          Element.prototype.animate=function(frames,options){
+            const portrait=document.querySelector(selector+' [data-feel-portrait]');
+            const target=portrait.getBoundingClientRect();
+            const x=target.left+target.width/2,y=target.top+target.height/2;
+            if(this.classList.contains('feel-lifted')&&frames[1]?.transform?.startsWith('translate(')){
+              const from=this.getBoundingClientRect();
+              const [dx,dy]=frames[1].transform.match(/translate\(([-.\d]+)px,([-.\d]+)px\)/).slice(1).map(Number);
+              window.hitEffects.lungeError=Math.hypot(dx-.72*(x-from.left-from.width/2),dy-.72*(y-from.top-from.height/2));
+            }
+            if(this===portrait&&frames.some(frame=>frame.transform?.includes('translateX')))window.hitEffects.portraitShake=true;
+            if(this.classList.contains('feel-number')&&this.textContent==='−2'){
+              window.hitEffects.damageError=Math.hypot(parseFloat(this.style.left)-x,parseFloat(this.style.top)-y);
+              window.hitEffects.numberMoves=frames.some(frame=>frame.transform);
+            }
+            return animate.call(this,frames,options);
+          };
+        },selector);
+      }
+      await hostPage.locator('#ownBoard .filled').first().click();
+      await hostPage.getByRole('button',{name:'Attack enemy god'}).click();
+      for (const [page,side,animated] of [[hostPage,'enemy',true],[guestPage,'player',false]]) {
+        await page.waitForFunction(()=>Number.isFinite(window.hitEffects.damageError));
+        assert.equal(await page.locator('#'+side+'Rail [data-hud=health]').textContent(),'28');
+        const hit=await page.evaluate(()=>window.hitEffects);
+        assert.ok(hit.damageError<10,'damage number misses the portrait: '+hit.damageError);
+        assert.equal(hit.numberMoves,animated);
+        assert.equal(Boolean(hit.portraitShake),animated);
+        if(animated) assert.ok(hit.lungeError<1,'attack lunge misses the portrait: '+hit.lungeError);
+        else assert.equal(hit.lungeError,undefined);
+      }
+      console.log('Rustpup attack: both seats show 28 Health and portrait-anchored impact, with still feedback in reduced motion.');
+    }
     await host.context.close();
     await guest.context.close();
     console.log(hostDomain + ' vs ' + guestDomain + ': separate guest sessions, turn handoff and reload recovery.');
