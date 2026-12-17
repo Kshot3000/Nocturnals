@@ -15,6 +15,12 @@ assert.deepEqual(tokenize('kw:"last scream" -guard cost<=3 FN-001 set:"first nig
  {neg:false,key:'cost',op:'<=',value:'3'},{neg:false,key:'',op:'',value:'FN-001'},
  {neg:false,key:'set',op:':',value:'first night'}],'an unclosed quote runs to the end');
 assert.deepEqual(tokenize('   '),[]);assert.deepEqual(parseQuery(String.raw`"" god:""`),[],'empty values say nothing');
+// A known key with nothing after it yet is mid-typing, not a plain word: it must
+// not empty the codex (kw: / cost<=) or match card text by accident (r:).
+for(const partial of ['kw:','cost<=','cost:','r:','-kw:','atk>='])assert.equal(q(partial).length,cards.length,partial);
+assert.deepEqual(ids(q('kw: guard')),ids(q('guard')),'partial token beside a real one');
+assert.deepEqual(q('zz:'),[],'unknown key stays a plain word even with no value');
+assert.ok(q('dawn:').length>0,'card-text colon word still searches as text');
 
 // Numbers: every operator matches a brute-force filter, and cards without the stat never match.
 const ops={':':(a,b)=>a===b,'=':(a,b)=>a===b,'<':(a,b)=>a<b,'<=':(a,b)=>a<=b,'>':(a,b)=>a>b,'>=':(a,b)=>a>=b};
@@ -65,4 +71,5 @@ for(let i=1;i<byR.length;i++)assert.ok(rank[byR[i-1].rarity]<=rank[byR[i].rarity
 assert.deepEqual(findCards(cards,{query:'t:monster',sort:'name'}),sortCards(q('t:monster'),'name'));
 assert.equal(sortCards(cards,'cost').length,cards.length);assert.notEqual(sortCards(cards,'cost'),cards,'returns a new array');
 assert.throws(()=>sortCards(cards,'colour'),/Unknown sort/);
+for(const inherited of ['constructor','toString','hasOwnProperty','__proto__','-constructor'])assert.throws(()=>sortCards(cards,inherited),/Unknown sort/,inherited);
 console.log('Codex search: numeric and text filters, negation, quotes, plain-word fallback, combined filters and stable sorts over '+cards.length+' cards passed');

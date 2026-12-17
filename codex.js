@@ -17,18 +17,21 @@ const textKeys={r:'rarity',rarity:'rarity',kw:'keywords',keyword:'keywords',el:'
 const compare={':':(a,b)=>a===b,'=':(a,b)=>a===b,'<':(a,b)=>a<b,'<=':(a,b)=>a<=b,'>':(a,b)=>a>b,'>=':(a,b)=>a>=b};
 
 // Split a query into tokens, keeping "quoted values" (with or without a key) together.
+// A key with nothing after it yet (kw: or cost<=, mid-typing) is its own token with
+// an empty value, not a plain word.
 export function tokenize(query=''){
- const out=[];const re=/(-?)(?:([a-z]+)(<=|>=|:|=|<|>))?(?:"([^"]*)"?|(\S+))/gi;let m;
+ const out=[];const re=/(-?)([a-z]+)(<=|>=|:|=|<|>)(?=\s|$)|(-?)(?:([a-z]+)(<=|>=|:|=|<|>))?(?:"([^"]*)"?|(\S+))/gi;let m;
  const text=String(query);
- while((m=re.exec(text))){const [,neg,key,op,quoted,bare]=m;const value=(quoted??bare??'').trim();if(!value&&!key)continue;out.push({neg:neg==='-',key:key?.toLowerCase()??'',op:op??'',value});}
+ while((m=re.exec(text))){const neg=m[1]??m[4],key=m[2]??m[5],op=m[3]??m[6];const value=(m[7]??m[8]??'').trim();if(!value&&!key)continue;out.push({neg:neg==='-',key:key?.toLowerCase()??'',op:op??'',value});}
  return out;
 }
 // Each token becomes a test on a card, or null if it says nothing (an empty value).
 export function parseQuery(query=''){
  return tokenize(query).map(({neg,key,op,value})=>{
-  let test=null;const v=value.toLowerCase();
-  if(key&&numberKeys[key]&&/^\d+$/.test(value)){const field=numberKeys[key],n=Number(value),cmp=compare[op];test=c=>typeof c[field]==='number'&&cmp(c[field],n);}
-  else if(key&&textKeys[key]&&op!=='<'&&op!=='>'&&op!=='<='&&op!=='>='){if(!v)return null;const field=textKeys[key];test=c=>{const f=field==='domain'?[c.domain,cardPatron(c)?.name]:c[field];return [].concat(f??[]).some(x=>String(x).toLowerCase().includes(v));};}
+  let test=null;const v=value.toLowerCase(),num=Object.hasOwn(numberKeys,key),txt=Object.hasOwn(textKeys,key);
+  if((num||txt)&&!v)return null;
+  if(num&&/^\d+$/.test(value)){const field=numberKeys[key],n=Number(value),cmp=compare[op];test=c=>typeof c[field]==='number'&&cmp(c[field],n);}
+  else if(txt&&op!=='<'&&op!=='>'&&op!=='<='&&op!=='>='){const field=textKeys[key];test=c=>{const f=field==='domain'?[c.domain,cardPatron(c)?.name]:c[field];return [].concat(f??[]).some(x=>String(x).toLowerCase().includes(v));};}
   else{const word=((key?key+op:'')+value).toLowerCase();if(!word)return null;test=c=>searchText(c).includes(word);}
   return neg?c=>!test(c):test;
  }).filter(Boolean);
@@ -56,7 +59,7 @@ const sortKeys={name:c=>c.name.toLowerCase(),cost:c=>c.cost,attack:c=>c.attack,h
  rarity:c=>rarityRank[c.rarity],id:c=>c.id};
 export const SORTS=Object.freeze(Object.keys(sortKeys));
 export function sortCards(cards,by='cost'){
- const desc=by.startsWith('-'),key=sortKeys[desc?by.slice(1):by];
+ const desc=by.startsWith('-'),name=desc?by.slice(1):by,key=Object.hasOwn(sortKeys,name)?sortKeys[name]:undefined;
  if(!key)throw Error('Unknown sort '+by);
  return cards.map((c,i)=>[c,i,key(c)]).sort((x,y)=>{
   const a=x[2],b=y[2],am=a===undefined||a===null,bm=b===undefined||b===null;
