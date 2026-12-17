@@ -28,7 +28,7 @@ Chain-agnostic fields (the marketplace reads these regardless of chain):
 | `cardId` | no | catalog card-type linkage (e.g. `FN-033`). The marketplace preview (app.js) matches registry assets against catalog cards via `a.cardId === card.id`. Card-type assets set it; NFTs of all kinds may omit it. Non-empty string when present; prefixes vary per set, so no format is hardcoded and there is no offline referential-integrity check. |
 | `chain` | yes | `cardano` \| `midnight` |
 | `network` | yes | Cardano: `preprod` \| `preview` \| `testnet` (generic CIP-30 class); Midnight: `preview` \| `preprod` only — the tags the read side can actually match. Test-network tags only while Kyle's gate (issue #13) is in force; `mainnet` is rejected |
-| `serial` | no | 6-digit string; `000000` reserved (tools/cardano-metadata.mjs convention); globally unique — **one serial belongs to one chain**, no mirrored duplicates, no bridge promise |
+| `serial` | no | 6-digit string; `000000` reserved; globally unique — **one serial belongs to one chain**, no mirrored duplicates, no bridge promise |
 | `name` | no | display name |
 | `art.uri` | no | non-empty string (e.g. `ipfs://CID` or a repo URL) |
 
