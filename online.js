@@ -2,6 +2,7 @@ import {gods,domains,starter,validateDeck,deckWeight} from './engine.js';
 import {cardArtNode,cardFace,unitFace,renderRelics,showCard} from './card-art.js';
 import {createFeel} from './feel.js';
 import {renderLadder,describeResult} from './ladder-ui.js';
+import {watchUrl} from './watch-view.js';
 const $=id=>document.getElementById(id);
 const btn=(text,fn,kind='btn btn-ghost')=>{const b=document.createElement('button');b.className=kind;b.textContent=text;b.onclick=fn;return b;};
 for(const d of domains){const o=document.createElement('option');o.value=d;o.textContent=gods[d].name;$('faction').append(o);}
@@ -88,8 +89,8 @@ function updateClock(){
 // fresh; a rematch restarts the stream at 1.
 const feel=createFeel();let lastSeq=null;
 function show(next){const before=feel.capture(),events=next.events||[],top=events.at(-1)?.seq??0;if(lastSeq!==null&&top<lastSeq)lastSeq=0;const fresh=lastSeq===null?[]:events.filter(e=>e.seq>lastSeq);lastSeq=top;resetView();state=next;render();if(fresh.length)feel.play(fresh,before,{you:next.seat,names:(next.players||[]).map(x=>x.god.name)});}
-function open(value){lastSeq=null;resetView();storeSession(value);$('lobby').hidden=true;$('match').hidden=false;$('roomLabel').textContent='Room '+session.room;refresh();clearInterval(timer);timer=setInterval(refresh,1500);clearInterval(clockTimer);clockTimer=setInterval(updateClock,250);}
-async function refresh(){if(!session||busy||Date.now()<backoffUntil)return;const current=session;try{const next=await request('/'+session.room+'/state');if(current!==session||busy)return;if(!state||next.revision>state.revision)show(next);syncClock(next);msg('');}catch(e){if(current===session)msg(e.message+' · reconnecting');}}
+function open(value){lastSeq=null;resetView();showWatched(false);storeSession(value);$('lobby').hidden=true;$('match').hidden=false;$('roomLabel').textContent='Room '+session.room;refresh();clearInterval(timer);timer=setInterval(refresh,1500);clearInterval(clockTimer);clockTimer=setInterval(updateClock,250);}
+async function refresh(){if(!session||busy||Date.now()<backoffUntil)return;const current=session;try{const next=await request('/'+session.room+'/state');if(current!==session||busy)return;if(!state||next.revision>state.revision)show(next);showWatched(!!next.watched);syncClock(next);msg('');}catch(e){if(current===session)msg(e.message+' · reconnecting');}}
 async function act(type,args={}){if(!session||!state||busy)return;busy=true;const current=session;try{const next=await request('/'+session.room+'/action',{revision:state.revision,type,...args});if(current===session){show(next);syncClock(next);msg('');}}catch(e){msg(e.message);}finally{busy=false;refresh();}}
 async function enter(join){if(busy)return;busy=true;try{const code=$('room').value.trim().toUpperCase();if(join&&!/^[A-F0-9]{12}$/.test(code))throw Error('Enter a valid room code');const result=await request(join?'/'+code+'/join':'',profileBody(),null);busy=false;open(result);}catch(e){msg(e.message);}finally{busy=false;}}
 function queueControls(waiting){for(const id of ['quickMatch','create','join','faction','deckChoice','room'])$(id).disabled=waiting;$('rankedMatch').disabled=waiting||!profile;$('cancelQueue').hidden=!waiting;}
@@ -110,6 +111,11 @@ $('create').onclick=()=>enter(false);$('join').onclick=()=>enter(true);
 $('leave').onclick=async()=>{if(busy)return;if(state?.offer){await act('dismissRematch');if(state?.offer||state?.phase!=='finished')return;}clearInterval(timer);clearInterval(clockTimer);resetView();session=state=null;try{sessionStorage.removeItem('nocturnals-room');}catch{}$('lobby').hidden=false;updateDeck();$('match').hidden=true;$('arena').hidden=true;msg('Local session ended. The room expires automatically.');};
 {const sound=btn('',()=>{feel.toggleSound();label();});const label=()=>{sound.textContent=feel.soundOn?'Sound on':'Sound off';sound.setAttribute('aria-pressed',String(feel.soundOn));};label();$('leave').after(sound);}
 $('copyRoom').onclick=async()=>{try{await navigator.clipboard.writeText(session.room);msg('Room code copied.');}catch{msg('Share room code '+session.room+' manually.');}};
+// Live spectating: one read-only watch link per room (docs/REPLAYS.md).
+{const label=document.createElement('span');label.id='watchedLabel';label.textContent='Spectators can watch';label.hidden=true;const stop=btn('Stop sharing',stopWatch);stop.id='stopWatch';stop.hidden=true;const share=btn('Share watch link',shareWatch);share.id='shareWatch';$('copyRoom').after(share,stop,label);}
+function showWatched(on){$('watchedLabel').hidden=$('stopWatch').hidden=!on;}
+async function shareWatch(){if(!session)return;const current=session;try{const w=await request('/'+current.room+'/watch',{});if(current!==session)return;showWatched(true);const url=watchUrl(location.href,w.watch);try{await navigator.clipboard.writeText(url);msg('Watch link copied. Anyone with it can follow this duel (read-only).');}catch{msg('Share this watch link manually: '+url);}}catch(e){msg(e.message);}}
+async function stopWatch(){if(!session)return;const current=session;try{const res=await fetch('./api/rooms/'+current.room+'/watch',{method:'DELETE',headers:{authorization:'Bearer '+current.token},cache:'no-store'});let data={};try{data=await res.json();}catch{}if(!res.ok)throw Error(data.error||'Request failed');if(current===session){showWatched(false);msg('Watch link revoked.');}}catch(e){msg(e.message);}}
 const swaps=new Set();
 function resetView(){
  pending=null;
