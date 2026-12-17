@@ -4,6 +4,7 @@
 // log rebuild the duel step by step. The seed stays secret until the duel ends,
 // because it would reveal both deck orders.
 import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 import {game} from '../engine.js';
 
 // SHA-256 in counter mode, 24 bits per draw (the same granularity the server
@@ -52,4 +53,34 @@ export function replayDuel(cards,{seed,seats,log},onStep){
  const d=newDuel(cards,seed,seats);
  log.forEach((step,i)=>{if(applyStep(d,step)===false)throw Error('Replay diverged at step '+i+' ('+step.type+')');onStep?.(d,step,i);});
  return d;
+}
+
+// Replay versions. A replay rebuilds against whatever cards and engine the
+// server runs now, so a later balance or rules change can make an old replay
+// diverge. Each record carries a format number and a rules fingerprint: a
+// SHA-256 over the rules code (engine.js, effects.js, and this replay
+// module's seeded random and step application) and the card data the
+// server loaded. Viewers and share links can check it before trusting a rebuild.
+export const REPLAY_FORMAT=1;
+const RULES_FILES=['../engine.js','../effects.js','./replay.mjs'];
+let rulesSource=null;
+const rulesCode=()=>rulesSource??=RULES_FILES.map(f=>readFileSync(new URL(f,import.meta.url),'utf8').replace(/\r\n/g,'\n')).join('\n\u0000\n');
+export function rulesVersion(cards){
+ if(!Array.isArray(cards))throw Error('Cards must be an array');
+ return createHash('sha256').update(rulesCode()).update('\u0000').update(JSON.stringify(cards)).digest('hex').slice(0,16);
+}
+export const replayVersion=cards=>({format:REPLAY_FORMAT,rules:rulesVersion(cards)});
+
+// Can this record be rebuilt faithfully with these cards and this engine?
+// 'current': same format and rules, the rebuild is exact.
+// 'unversioned': saved before versions existed; it may still rebuild.
+// 'rules-changed': cards or engine changed since; it may diverge.
+// 'newer-format': written by a newer server; don't rebuild it here.
+export function replayCompatibility(cards,record){
+ const v=record?.version;
+ if(v==null)return {ok:false,status:'unversioned'};
+ if(typeof v!=='object'||!Number.isInteger(v.format)||v.format<1||typeof v.rules!=='string'||!/^[a-f0-9]{16}$/.test(v.rules))throw Error('Invalid replay version');
+ if(v.format>REPLAY_FORMAT)return {ok:false,status:'newer-format'};
+ if(v.rules!==rulesVersion(cards))return {ok:false,status:'rules-changed'};
+ return {ok:true,status:'current'};
 }
