@@ -39,6 +39,70 @@ try {
   await campaign.context.close();
   console.log('Wallet-free campaign: six starters, Abyssal chapter launch and opening hand accepted.');
 
+
+  // A deterministic practice shuffle keeps a real illustrated Gravepup in the
+  // opening hand. This leaves the app and its ordinary practice route intact.
+  for (const width of [390, 1280]) {
+    const context = await browser.newContext({
+      viewport: {width, height: width === 390 ? 844 : 900},
+      reducedMotion: width === 390 ? 'reduce' : 'no-preference'
+    });
+    const page = await context.newPage();
+    page.setDefaultTimeout(8000);
+    page.on('pageerror', error => errors.push(error.message));
+    await page.addInitScript(() => {
+      Math.random = () => 0;
+      const animate = Element.prototype.animate;
+      window.summonRises = 0;
+      Element.prototype.animate = function (frames, options) {
+        if (this.matches('#playerLine .slot.filled') && frames?.[0]?.opacity === 0) window.summonRises++;
+        return animate.call(this, frames, options);
+      };
+    });
+    await page.goto(base + '/#battle');
+    await assertWalletFree(page);
+    await page.locator('#startBtn').click();
+    const pup = page.getByRole('button', {name:/^Gravepup · Gravebloom/}).first();
+    const place = page.getByRole('button', {name:'Place Gravepup in slot 1 for 1 Moonlight'});
+    const hand = page.locator('#hand > button');
+    const occupied = page.locator('#playerLine .filled');
+    const moon = page.locator('#moonLabel');
+    const before = [await moon.textContent(), await hand.count(), await occupied.count()];
+    await pup.click();
+    await place.waitFor();
+    assert.equal(await page.locator('#playerLine .summon-target').count(), 1);
+    assert.equal(await page.locator('#endTurnBtn').isDisabled(), true);
+    await page.locator('#inspectBattle').click();
+    await page.getByRole('dialog', {name:'Gravepup'}).waitFor();
+    await page.locator('#cardViewer img[src="design/gravepup.webp"]').waitFor();
+    await page.getByRole('button', {name:'Close card'}).click();
+    if (width === 390) {
+      await page.setViewportSize({width: 744, height: 844});
+      await place.waitFor();
+    }
+    assert.deepEqual([await moon.textContent(), await hand.count(), await occupied.count()], before);
+    await page.keyboard.press('Escape');
+    await place.waitFor({state:'detached'});
+    assert.equal(await pup.evaluate(el => document.activeElement === el), true);
+    assert.deepEqual([await moon.textContent(), await hand.count(), await occupied.count()], before);
+    await page.keyboard.press('Enter');
+    assert.equal(await place.evaluate(el => document.activeElement === el), true);
+    if (process.env.NOCTURNALS_CAPTURE_DIR) {
+      if (width === 390) await page.setViewportSize({width, height: 844});
+      await place.scrollIntoViewIfNeeded();
+      await page.locator('#table').screenshot({animations:'disabled',path:process.env.NOCTURNALS_CAPTURE_DIR+'/target-'+width+'.png'});
+    }
+    await page.keyboard.press('Enter');
+    assert.equal(await occupied.count(), before[2] + 1);
+    assert.match(await occupied.first().getAttribute('aria-label'), /^Gravepup/);
+    assert.equal(await hand.count(), before[1] - 1);
+    assert.equal(Number((await moon.textContent()).split('/')[0]), Number(before[0].split('/')[0]) - 1);
+    assert.equal(await place.count(), 0);
+    assert.equal(await page.evaluate(() => window.summonRises), width === 390 ? 0 : 1);
+    await context.close();
+    console.log('Gravepup · '+width+'px: inspect, cancel, one legal placement, one payment; motion preference respected.');
+  }
+
   for (const [hostDomain, guestDomain] of [['Bloodmoon', 'Umbral'], ['Umbral', 'Bloodmoon']]) {
     const host = await freshPage();
     const guest = await freshPage();

@@ -409,3 +409,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 #arena .caller:not([data-portrait])::before{display:none}
 #arena .enemy-line{background:linear-gradient(#0a071055,#0a071055),var(--enemy-arena) center/cover no-repeat!important;border-radius:16px 16px 0 0;max-width:900px}
 #arena .player-line{background:linear-gradient(#0a071055,#0a071055),var(--player-arena) center/cover no-repeat!important;border-radius:0 0 16px 16px;border-top:1px solid color-mix(in srgb,var(--gold) 55%,transparent);max-width:900px}
+
+/* The outlined destination is an action, not just a green status light. */
+.table .slot.summon-target{min-height:44px;cursor:pointer;color:#e9fff0;background:#16332a;
+  border:2px dashed #a1e6b0;font:700 clamp(.625rem,1.75vw,.875rem)/1.1 system-ui,sans-serif;
+  box-shadow:inset 0 0 15px #9affb427,0 0 14px #8cd7a547}
+.table .slot.summon-target:hover,.table .slot.summon-target:focus-visible{outline:2px solid #ffe1a0;outline-offset:3px;background:#24543e}
+
+@media(min-width:641px){.table .hand{padding-top:46px}}
