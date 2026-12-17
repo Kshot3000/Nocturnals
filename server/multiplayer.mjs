@@ -29,6 +29,7 @@ export function createMatchServer({profiles=new GuestProfiles(),ladder=new Night
     const timeline=path.match(/^\/api\/replays\/([a-f0-9]{32})\/timeline$/);if(timeline&&req.method==='GET'){const record=profiles.savedReplay(auth,timeline[1]);try{return json(200,replayTimeline(rooms.cards,record));}catch(e){return json(409,{error:'Replay timeline unavailable: '+e.message});}}
     const share=path.match(/^\/api\/replays\/([a-f0-9]{32})\/share$/);if(share&&req.method==='POST')return json(201,profiles.shareReplay(auth,share[1]));if(share&&req.method==='DELETE')return json(200,profiles.unshareReplay(auth,share[1]));
     const shared=path.match(/^\/api\/shared-replays\/([a-f0-9]{32})$/);if(shared&&req.method==='GET')return json(200,profiles.sharedReplay(shared[1]));
+    const sharedTimeline=path.match(/^\/api\/shared-replays\/([a-f0-9]{32})\/timeline$/);if(sharedTimeline&&req.method==='GET'){const record=profiles.sharedReplay(sharedTimeline[1]);try{return json(200,replayTimeline(rooms.cards,record));}catch(e){return json(409,{error:'Replay timeline unavailable: '+e.message});}}
     if(path==='/api/ladder/top'&&req.method==='GET')return json(200,ladder.leaderboard());
     if(path==='/api/queue'&&req.method==='POST')return json(201,rooms.enqueue(await body()));
     if(path==='/api/queue/status'&&req.method==='GET')return json(200,rooms.queueStatus(auth));
