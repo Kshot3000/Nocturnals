@@ -1,9 +1,9 @@
 // DUSK tokenomics: supply split, emission schedule and daily reward pools.
 // Pure JavaScript with BigInt atomic units so every number here matches what
-// the Aiken and Compact contracts enforce. No keys, wallets or network calls.
+// the Midnight Compact contracts enforce. No keys, wallets or network calls.
 
 export const DAY_MS = 86_400_000;
-export const YEAR_MS = 365 * DAY_MS;   // must equal `year` in the Aiken tests
+export const YEAR_MS = 365 * DAY_MS;   // must equal `year` in tests/token.test.js
 export const MONTH_MS = 30 * DAY_MS;
 const BPS = 10_000n;
 
@@ -50,8 +50,8 @@ export function yearlyEmission(c){
  return out;
 }
 
-// Breakpoints {at, unlocked} for a total curve, scaled to `amount`, exactly as
-// the Aiken `Step` list in the vault datum.
+// Breakpoints {at, unlocked} for a total curve, scaled to `amount` — the shape
+// the contract schedules (midnightSteps) are cut from.
 export function rewardsSchedule(c, launchMs, amount = supply(c).rewards){
  const {rewards} = supply(c), years = yearlyEmission(c);
  let cum = 0n; const steps = [{at: launchMs, unlocked: 0n}];
@@ -71,8 +71,9 @@ export function teamSchedule(c, launchMs){
  return [{at: launchMs, unlocked: 0n}, {at: cliff - 1, unlocked: 0n}, {at: cliff, unlocked: atCliff}, {at: launchMs + t.vestMonths * MONTH_MS, unlocked: team}];
 }
 
-// Mirror of nocturnals/schedule.unlocked_at in Aiken (floor division; all
-// operands are non-negative so BigInt truncation equals Aiken's floor).
+// Floor-division piecewise-linear unlock (the same maths as the retired Aiken
+// schedule.unlocked_at; all operands are non-negative so BigInt truncation
+// equals the floor).
 export function unlockedAt(schedule, now){
  if (!schedule.length) return 0n;
  if (now <= schedule[0].at) return schedule[0].unlocked;

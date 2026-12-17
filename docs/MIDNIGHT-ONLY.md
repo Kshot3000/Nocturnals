@@ -39,8 +39,9 @@ This is a direction change, not a finished migration. On current main:
 
 - `token/config.json` still encodes the old 50/50 rewards split and a
   Cardano network, `token/tokenomics.mjs` and `token/mock-chain.mjs` still
-  model a Cardano rewards vault, and the Aiken contracts under
-  `contracts/cardano/` still exist with their CI. The Compact contract
+  model a Cardano rewards vault. The Aiken contracts under
+  `contracts/cardano/` and their CI were retired on 17 Dec 2026 (issue #62
+  slice 3; git history preserves them). The Compact contract
   (`contracts/midnight/dusk-rewards.compact`) is now the full one-asset
   design (issue #62 slice 2): one-time capped genesis of the 12B supply,
   2.4B developer allocation paid at genesis, 9.6B schedule-locked rewards
@@ -76,6 +77,10 @@ This is a direction change, not a finished migration. On current main:
 3. Remove/retire Cardano runtime paths (Aiken, CI, wallet inventory,
    receipts, metadata tools, registry entries, Cardano-only tests) in
    reviewed slices with replacements/tests. Git history preserves the work.
+   (Done 17 Dec 2026: the Aiken contracts, their CI workflow and the parity
+   generator — issue #62 slice 3, with a direction-guard test in
+   `tests/token.test.js`. Remaining: wallet inventory, receipts, metadata
+   tools, registry entries.)
 4. Midnight wallet path: Lace/DApp Connector on Midnight test networks
    only, read-only first.
 5. Cards and marketplace: shielded card issuer, ownership reads/proofs,
