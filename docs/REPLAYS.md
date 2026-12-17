@@ -38,7 +38,7 @@ GET /api/profile's recent list.
 - Duels between two anonymous players aren't saved (no profile to own them).
 - The server keeps the newest 20,000 saved replays (GuestProfiles option
   replayLimit) and drops the oldest.
-- Public share links and a "Watch" button in the client are still to do.
+- A "Watch" button in the client is still to do.
 - Every record (live and saved) carries a version: {format, rules}. rules is
   a 16-hex SHA-256 fingerprint of the rules code (engine.js, effects.js, and
   server/replay.mjs itself) and
@@ -51,6 +51,19 @@ GET /api/profile's recent list.
   and engine kept by fingerprint; that is not built.
 - A finished replay shows both deck lists and the hidden hands. That's
   normal for TCG replays, but it's worth knowing before sharing links.
+
+## Share links
+A player can share a saved replay with anyone, no profile needed.
+- POST /api/replays/:matchId/share (guest Bearer token, players only, 404
+  for anyone else) returns 201 {token, path}. path is
+  /api/shared-replays/:token, which anyone can GET for the saved record.
+- The server stores only a hash of the token. Sharing again gives you a new
+  link and the old one stops working. Each player's link is separate.
+- DELETE /api/replays/:matchId/share revokes your link ({revoked: true}, or
+  false if you had none).
+- Links stop working when the replay store drops the record (replayLimit).
+- A shared record shows both deck lists and the hidden hands, like the saved
+  one. It carries no profile ids.
 
 ## Replay timeline (for a viewer)
 GET /api/replays/:matchId/timeline, with the same guest-profile Bearer token
@@ -77,3 +90,7 @@ tests/replay.test.js drives random duels through the server's public
 actions, including timeouts, mulligans, pending choices, surrenders and
 rematches, and checks that the rebuilt state equals the live state exactly.
 It also covers a tampered log and the HTTP route.
+
+tests/replay-shares.test.js covers share links: opening without a profile,
+hashed storage, re-minting, per-player links, revoking, strangers, links
+dying with dropped replays, and the HTTP routes.
