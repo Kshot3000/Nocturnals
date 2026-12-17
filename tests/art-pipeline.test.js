@@ -62,7 +62,11 @@ runInNewContext(cache, {
   async fetch() { throw new Error('offline'); }
 });
 await new Promise(resolve => events.install({waitUntil: resolve}));
-assert.ok(listed.has('witching-hour-04'));
+// A removed registration must fail even if the renderer and cache agree.
+for (let i = 1; i <= 6; i++) {
+  const sheet = 'witching-hour-' + String(i).padStart(2, '0');
+  assert.ok(listed.has(sheet), sheet + ' lost its artwork');
+}
 for (const sheet of listed) {
   const path = 'design/' + sheet + '.webp';
   const request = {method: 'GET', url: base + path};
