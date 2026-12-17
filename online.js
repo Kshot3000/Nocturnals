@@ -100,6 +100,9 @@ async function queuePoll(){if(!queueTicket||queueBusy||Date.now()<backoffUntil)r
 async function findMatch(ranked){if(queueBusy||session)return;queueBusy=true;queueControls(true);try{const q=await request('',{...profileBody(),...(ranked?{ranked:true}:{})},null,'./api/queue');rememberQueue(q.ticket);if(q.match)matched(q.match);else{msg((ranked?'Searching for a ranked opponent…':'Searching for a casual opponent…'));queueTimer=setInterval(queuePoll,1500);}}catch(e){stopQueue();msg(e.message);}finally{queueBusy=false;}}
 $('quickMatch').onclick=()=>findMatch(false);
 {const ranked=btn('Find ranked match',()=>findMatch(true),'btn btn-blood');ranked.id='rankedMatch';ranked.disabled=true;ranked.title='Create a free guest profile to play ranked';$('quickMatch').after(ranked);}
+// Practice against the server's AI. Normal and Hard wins count toward daily wins and quests (UI hook for Sol to style).
+async function practice(){if(busy||session||queueTicket)return;busy=true;try{const result=await request('',{...profileBody(),level:$('practiceLevel').value},null,'./api/practice');busy=false;open(result);}catch(e){msg(e.message);}finally{busy=false;}}
+{const level=document.createElement('select');level.id='practiceLevel';level.setAttribute('aria-label','Practice difficulty');for(const [v,t] of [['easy','Easy · no rewards'],['normal','Normal'],['hard','Hard']]){const o=document.createElement('option');o.value=v;o.textContent=t;level.append(o);}level.value='normal';const go=btn('Practice vs AI',practice);go.id='practiceMatch';go.title='Normal and Hard wins count toward daily wins and quests';$('rankedMatch').after(go,level);}
 
 $('cancelQueue').onclick=async()=>{if(!queueTicket||queueBusy)return;queueBusy=true;try{await request('/cancel',{},queueTicket,'./api/queue');stopQueue();msg('Matchmaking cancelled.');}catch(e){msg(e.message);}finally{queueBusy=false;queuePoll();}};
 $('surrender').onclick=()=>{if(confirm('Surrender this duel?'))act('surrender');};
@@ -170,7 +173,7 @@ function renderSeries(s){
 function render(){const s=state;if(!s)return;renderSeries(s);updateClock();if(s.phase==='finished')refreshProfile();$('surrender').hidden=s.phase==='waiting'||s.phase==='finished';$('arena').hidden=s.phase==='waiting';if(s.phase==='waiting'){$('matchStatus').textContent='Waiting for another player. Share your room code.';return;}
  renderRelics($('ownRelics'),s.players[s.seat]);renderRelics($('enemyRelics'),s.players[1-s.seat]);
  const p=s.players[s.seat],e=s.players[1-s.seat],a=s.actions;
- $('matchStatus').textContent=(s.ranked?'Ranked · ':'')+(s.phase==='finished'?(s.winner==='draw'?'Draw':s.winner===s.seat?'Victory':'Defeat')+(s.notice?' · '+s.notice:'')+(s.ladder?' · '+describeResult(s.ladder):''):s.active===s.seat?'Your turn':'Opponent’s turn');
+ $('matchStatus').textContent=(s.ranked?'Ranked · ':'')+(s.practice?'Practice ('+s.practice.level+') · ':'')+(s.phase==='finished'?(s.winner==='draw'?'Draw':s.winner===s.seat?'Victory':'Defeat')+(s.notice?' · '+s.notice:'')+(s.ladder?' · '+describeResult(s.ladder):''):s.active===s.seat?'Your turn':'Opponent’s turn');
  $('arena').dataset.player=p.domain.toLowerCase();$('arena').dataset.enemy=e.domain.toLowerCase();$('arena').dataset.phase=s.moonPhase.name.toLowerCase().replaceAll(' ','-');
  $('moon').textContent=s.moonPhase.icon+' '+s.moonPhase.name+' · Round '+s.round+' · '+s.moonPhase.rule;
  $('ownHero').textContent=p.god.name+' · '+p.hp+' HP · '+p.moon+'☾ · '+p.deckCount+' cards left'+(s.seen?' · Top of deck: '+s.seen.cards.join(', '):'');$('enemyHero').textContent=e.god.name+' · '+e.hp+' HP · '+e.handCount+' cards in hand'+(s.peek?' · Mirror saw: '+(s.peek.cards.join(', ')||'nothing'):'');
