@@ -1,4 +1,4 @@
-const CACHE='nocturnals-first-night-v66';
+const CACHE='nocturnals-first-night-v67';
 const FILES = [
   './codex.js',
   './deck-code.js',
