@@ -49,7 +49,9 @@ every status poll (the client polls every 1.5 s).
   +150, 5th +250.
 - **Three daily quests** per player, e.g. "Summon 12 monsters", "Destroy 8
   enemy monsters", "Win a duel as Umbral". One free swap a day. Progress
-  comes from the duel's public event stream.
+  comes from the duel's public event stream. "Ascend" quests count only real
+  ascensions: a Mirror Twin or Understudy taking or shedding a copied form
+  emits an evolve event marked `copy: true`, which does not count.
 - **Match XP:** win 30, otherwise 10.
 
 ## Practice against the AI
