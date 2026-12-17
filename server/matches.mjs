@@ -147,6 +147,7 @@ export class MatchRooms{
  }
  rematch(r,seat,type){
   if(r.duel.s.phase!=='finished')fail('Finish the duel first',409);
+  if(r.tournament)fail('Tournament duels have no rematch; the bracket moves on',409);
   if(r.practice&&type==='requestRematch'){if(!r.recorded)fail('Still saving the previous result',409);this.beginMatch(r,r.seats);return;}
   if(type==='requestRematch'){
    if(r.offer)fail('An offer is already open',409);
@@ -169,7 +170,7 @@ export class MatchRooms{
  const d=r.duel,s=d.s,own=s.players[seat],active=s.active===seat;
  const publicPlayer=publicPlayerOf(d);
  const actions=active&&s.phase!=='finished'?{plays:own.hand.map((_,i)=>d.options(i)),attacks:own.board.map((_,i)=>d.targets(i)),rites:d.riteOptions(),riteCost:d.riteCost(),relicUses:d.relicActions(),offerings:d.offeringOptions(),shard:s.phase==='duel'&&!s.pending&&own.shard,end:s.phase==='duel'&&!s.pending}:null;
- return {series:{you:r.seats[seat].wins,opponent:r.seats[1-seat].wins,draws:r.draws},offer:r.offer&&{...r.offer},room:id,seat,revision:r.revision,phase:s.phase,active:s.active,winner:s.winner,round:s.round,moonPhase:s.moonPhase,players:s.players.map(publicPlayer),hand:clone(own.hand),canMulligan:seat===1&&s.phase==='duel'&&!s.mulled[1]&&own.turn===0,peek:clone(own.peek??null),seen:clone(own.seen??null),pending:publicPending(s),choices:s.pending?.seat===seat?d.pendingOptions():[],actions,deadline:r.deadline,serverNow:this.now(),missed:clone(r.missed),notice:r.notice,events:clone(s.events.slice(-60)),ranked:!!r.ranked,practice:r.practice?{...r.practice}:null,watched:!!r.watch,ladder:(r.seats[seat].profile&&r.ladder?.[r.seats[seat].profile])||null};
+ return {series:{you:r.seats[seat].wins,opponent:r.seats[1-seat].wins,draws:r.draws},offer:r.offer&&{...r.offer},room:id,seat,revision:r.revision,phase:s.phase,active:s.active,winner:s.winner,round:s.round,moonPhase:s.moonPhase,players:s.players.map(publicPlayer),hand:clone(own.hand),canMulligan:seat===1&&s.phase==='duel'&&!s.mulled[1]&&own.turn===0,peek:clone(own.peek??null),seen:clone(own.seen??null),pending:publicPending(s),choices:s.pending?.seat===seat?d.pendingOptions():[],actions,deadline:r.deadline,serverNow:this.now(),missed:clone(r.missed),notice:r.notice,events:clone(s.events.slice(-60)),ranked:!!r.ranked,practice:r.practice?{...r.practice}:null,tournament:r.tournament??null,watched:!!r.watch,ladder:(r.seats[seat].profile&&r.ladder?.[r.seats[seat].profile])||null};
  }
  // Live spectating. A seated player opens a watch link for the room; anyone
  // holding it gets the spectator view, which is the public part of the seat
