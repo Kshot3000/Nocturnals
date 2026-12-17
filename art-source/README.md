@@ -45,3 +45,7 @@ To add a painted sheet, save it as `masters/<sheet>.png` (for example `masters/w
 Portraits can be given a vertical focus in `card-art.js` when the rectangular gameplay crop would hide the subject. The full atlas art is unchanged; unlisted cards keep the default crop.
 
 - **Witching Hour 04 (WH-037–WH-048)** includes the first twelve Gravebloom portraits, from Funeral Lily to Sexton Crow. Rows one and two show each evolution in order. The [original master](masters/witching-hour-04.png) was generated with the built-in image tool using the [Gravebloom brief](briefs/witching-hour.md#witching-hour-04-wh-037wh-048). The [runtime WebP](../design/witching-hour-04.webp) is cached for offline play.
+
+- **Witching Hour 05 (WH-049–WH-060):** [original master](masters/witching-hour-05.png) and [runtime WebP](../design/witching-hour-05.webp). Completes Gravebloom’s art for this set and introduces Abyssal’s Brine and Frost evolution lines. Generated with the built-in image tool from the [Witching Hour brief](briefs/witching-hour.md#witching-hour-05-wh-049wh-060).
+
+The [alternate Lily and Marrow sheet](alternates/witching-hour-04-lily-and-marrow.png) is a separate illustration study from the same brief. Sheet 04’s shipped master and runtime art remain unchanged. The alternate is archival only and is not distributed with the game.
