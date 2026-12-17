@@ -12,6 +12,8 @@ The PNGs in [masters](masters/) are the source images for the matching WebP file
 
 - **Crimson Hunting Grounds (Bloodmoon):** [original 1536 × 1024 master](masters/bloodmoon-hunting-grounds.png) and [optimized client texture](../design/arenas/bloodmoon-hunting-grounds.webp). Crimson glass and gilded basalt frame an uninterrupted play surface; only the perimeter embers move.
 
+- **Drowned Cathedral (Abyssal):** [original master](masters/abyssal-drowned-cathedral.png) and [optimized client texture](../design/arenas/abyssal-drowned-cathedral.webp). An oxidized tide gate, weathered stone and refracted water light frame a calm navy slate floor. Motion stays outside the card lanes.
+
 ## Conversation references
 
 Kyle supplied these three phone screenshots when describing the game. They preserve the original conversation references, including visible third-party imagery and branding. Use the [visual handoff](../docs/VISUAL-HANDOFF.md) for direction when creating original Nocturnals assets. The screenshots are outside the game asset directory and carry no claim of ownership over the artwork they depict.
