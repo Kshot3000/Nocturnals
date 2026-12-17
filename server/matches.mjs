@@ -8,6 +8,9 @@ const token=()=>randomBytes(32).toString('hex');
 const code=()=>randomBytes(6).toString('hex').toUpperCase();
 const fail=(message,status=400)=>{throw Object.assign(new Error(message),{status});};
 const clone=x=>structuredClone(x);
+// The duel is waiting on the opponent, not the active player, while an
+// off-turn choice (such as its answer to The Rent Is Due) is open.
+const offTurn=s=>s.phase==='duel'&&!!s.pending&&s.pending.seat!==s.active;
 export class MatchRooms{
  constructor(cards,{ttlMs=3600000,limit=500,now=Date.now,turnMs=90000,mulliganMs=60000,profiles=null,ladder=null,patienceMs=30000}={}){this.ladder=ladder;this.patienceMs=patienceMs;this.cards=cards;this.rooms=new Map();this.queue=new Map();this.ttlMs=ttlMs;this.limit=limit;this.now=now;this.turnMs=turnMs;this.mulliganMs=mulliganMs;this.profiles=profiles;}
  // Per-seat quest statistics, folded in from the public event stream.
@@ -26,14 +29,18 @@ export class MatchRooms{
  expireTurn(r){
   if(!r.duel||r.deadline===null||this.now()<r.deadline)return;
   const d=r.duel,s=d.s;if(s.phase==='finished'){r.deadline=null;return;}
-  const seat=s.active;
+  // The strike goes to whoever the duel was waiting on. That is the active
+  // player, unless an off-turn choice (such as the opponent's answer to The
+  // Rent Is Due) is still open: then the opponent stalled, and the active
+  // player must not be charged a missed turn or forfeit for it.
+  const seat=offTurn(s)?s.pending.seat:s.active;
   if(s.phase==='mulligan'){r.replay?.log.push({type:'timeout',op:'start',seat});d.start([]);r.notice='Opening hand timer expired; duel began.';}
   else if(s.phase==='duel'){
    r.missed[seat]++;
    if(r.missed[seat]>=2){r.replay?.log.push({type:'timeout',op:'forfeit',seat});s.phase='finished';s.winner=1-seat;r.notice='Two consecutive turn timeouts; '+s.players[seat].domain+' forfeits.';}
    else{r.replay?.log.push({type:'timeout',op:'pass',seat});d.settle();d.end();r.notice=s.players[seat].domain+' ran out of time; turn passed.';}
   }
-  r.revision++;r.deadline=s.phase==='finished'?null:this.now()+this.turnMs;this.record(r,r.missed[seat]>=2?'timeout':'combat');
+  r.revision++;r.turnLeft=null;r.deadline=s.phase==='finished'?null:this.now()+this.turnMs;this.record(r,r.missed[seat]>=2?'timeout':'combat');
  }
  seat(domain,deck,profileToken){if(!domains.includes(domain))fail('Unknown faction');if(deck!==undefined){try{validateDeck(this.cards,domain,deck);}catch{fail('Illegal deck');}}const profile=profileToken===undefined?null:this.profiles?.authenticate(profileToken);if(profileToken!==undefined&&!profile)fail('Profiles unavailable',503);return {domain,wins:0,deck:deck?clone(deck):undefined,token:token(),profile};}
  // Rooms opened by players are never ranked; only the ranked queue sets it.
@@ -92,7 +99,7 @@ export class MatchRooms{
   // Only the first duel in a ranked room is ranked; rematches are casual.
   Object.assign(r,{seats,duel,matchId:randomBytes(16).toString('hex'),replay:{seed,seats:seats.map(x=>({domain:x.domain,deck:x.deck?clone(x.deck):null})),log:[]},recorded:false,replaySaved:false,ranked:!!r.ranked&&!r.duel,stats:[emptyStats(),emptyStats()],seenSeq:0,ladder:null,
    resultReason:null,completedAt:null,notice:null,missed:[0,0],offer:null,
-   deadline:this.now()+this.mulliganMs,revision:r.revision+1,touched:this.now()});
+   deadline:this.now()+this.mulliganMs,turnLeft:null,revision:r.revision+1,touched:this.now()});
  }
  rematch(r,seat,type){
   if(r.duel.s.phase!=='finished')fail('Finish the duel first',409);
@@ -132,7 +139,7 @@ export class MatchRooms{
   return this.state(id,t);
  }
  const d=r.duel;if(d.s.phase==='finished')fail('Match finished',409);if(type==='surrender'){r.replay?.log.push({type:'surrender',seat});d.s.winner=1-seat;d.s.phase='finished';r.deadline=null;r.notice=d.s.players[seat].domain+' surrendered.';this.record(r,'surrender');r.revision++;return this.state(id,t);}if(d.s.active!==seat&&!(type==='choose'&&d.s.pending?.seat===seat)&&!(type==='mulligan'&&seat===1))fail('Not your turn',409);
- const integer=n=>Number.isSafeInteger(n);let ok=false;
+ const integer=n=>Number.isSafeInteger(n),wasOffTurn=offTurn(d.s);let ok=false;
  switch(type){
  case 'start':if(Array.isArray(mulligan)&&mulligan.length<=3&&mulligan.every(i=>integer(i)&&i>=0&&i<d.s.players[seat].hand.length))ok=d.start(mulligan);break;
  case 'play':if(integer(hand)&&integer(choice)&&hand>=0&&choice>=0)ok=d.play(hand,choice);break;
@@ -145,6 +152,16 @@ export class MatchRooms{
  case 'mulligan':if(seat===1&&Array.isArray(mulligan)&&mulligan.length<=3&&mulligan.every(i=>integer(i)&&i>=0&&i<d.s.players[seat].hand.length))ok=d.mulligan(mulligan);break;
  case 'end':ok=d.end();break;
  default:fail('Unknown action');
- }if(!ok)fail('Illegal action',409);r.replay?.log.push({seat,type,...{start:{mulligan:Array.isArray(mulligan)?[...mulligan]:[]},mulligan:{mulligan:Array.isArray(mulligan)?[...mulligan]:[]},play:{hand,choice},attack:{slot,target},rite:{choice},choose:{choice},relic:{choice},offer:{slot}}[type]});if(type==='end')r.missed[seat]=0;if(d.s.phase==='finished')r.deadline=null;else if(type==='start'||type==='end')r.deadline=this.now()+this.turnMs;r.notice=null;this.record(r);r.revision++;return this.state(id,t);
+ }if(!ok)fail('Illegal action',409);r.replay?.log.push({seat,type,...{start:{mulligan:Array.isArray(mulligan)?[...mulligan]:[]},mulligan:{mulligan:Array.isArray(mulligan)?[...mulligan]:[]},play:{hand,choice},attack:{slot,target},rite:{choice},choose:{choice},relic:{choice},offer:{slot}}[type]});if(type==='end')r.missed[seat]=0;
+ // Blame follows the seat being waited on, so the clock must too: an off-turn
+ // answer gets its own full clock while the active player's remaining time is
+ // paused, then restored exactly. Otherwise a caster could burn its clock to
+ // the last millisecond, cast The Rent Is Due, and hand the opponent a strike
+ // it had no time to avoid -- and the answer must not refill the caster either.
+ if(d.s.phase==='finished'){r.deadline=null;r.turnLeft=null;}
+ else if(type==='start'||type==='end'){r.deadline=this.now()+this.turnMs;r.turnLeft=null;}
+ else if(!wasOffTurn&&offTurn(d.s)){r.turnLeft=r.deadline===null?this.turnMs:Math.max(0,r.deadline-this.now());r.deadline=this.now()+this.turnMs;}
+ else if(wasOffTurn&&!offTurn(d.s)){r.deadline=this.now()+(r.turnLeft??this.turnMs);r.turnLeft=null;}
+ r.notice=null;this.record(r);r.revision++;return this.state(id,t);
  }
 }
