@@ -69,3 +69,10 @@ Use the existing gods and palette as the binding identity. Each living board nee
 4. Complete secure testnet commerce and ownership gates, then verified native builds and release preparation. Preserve free play throughout.
 
 **Handoff rule:** GitHub main is the source of truth. Before new work, inspect main and the existing assets; commit each completed batch with tests and preserve relevant ideas/specifications immediately. If a visual concept is not yet realized as an original asset, explicitly mark it as a concept rather than claiming it is saved artwork or a shipped feature.
+
+## Premium card frame and duel stage (2026-12-16, for Sol's review)
+
+- `cardFace()` and `unitFace()` in `card-art.js` are the one shared, data-driven frame now used by the hand, codex, card viewer and both duel boards (practice and online). Pure CSS/DOM: faction metal (`--c`/`--d`/`--m` per `data-domain`), arched art window, cost gem, name plate, type line with rarity gem (Common grey, Rare blue, Epic violet, Mythic gold frame), rules box that bolds named abilities and keywords, attack and health gems that turn green when buffed and red when damaged.
+- Unpainted cards show a faction sigil medallion in the art window. It is a placeholder, not illustration: `cardArt()` still decides what counts as painted, so ingesting Sol's sheets swaps the medallion for art with no frame change.
+- Board units are art-forward arched tokens with attack/health gems and Spawn/Stalker/Dreadform pips (I/II/III); the battlefield uses the existing six arena SVGs (enemy half above, player half below), hero medallions with HP gems, a Moonlight gauge and a gold End Turn button.
+- Sol to review: gem shapes and colours, the name-plate typeface (Georgia small caps for now), medallion placeholder, and whether the arena SVGs should be replaced by painted arenas.

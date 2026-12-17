@@ -1,5 +1,5 @@
 import {gods,domains,starter,validateDeck,deckWeight} from './engine.js';
-import {cardArtNode,renderRelics,showCard} from './card-art.js';
+import {cardArtNode,cardFace,unitFace,renderRelics,showCard} from './card-art.js';
 import {createFeel} from './feel.js';
 import {renderLadder,describeResult} from './ladder-ui.js';
 const $=id=>document.getElementById(id);
@@ -175,7 +175,7 @@ function render(){const s=state;if(!s)return;renderSeries(s);updateClock();if(s.
  $('moon').textContent=s.moonPhase.icon+' '+s.moonPhase.name+' · Round '+s.round+' · '+s.moonPhase.rule;
  $('ownHero').textContent=p.god.name+' · '+p.hp+' HP · '+p.moon+'☾ · '+p.deckCount+' cards left'+(s.seen?' · Top of deck: '+s.seen.cards.join(', '):'');$('enemyHero').textContent=e.god.name+' · '+e.hp+' HP · '+e.handCount+' cards in hand'+(s.peek?' · Mirror saw: '+(s.peek.cards.join(', ')||'nothing'):'');
  $('ownHero').dataset.portrait=p.domain.toLowerCase();$('enemyHero').dataset.portrait=e.domain.toLowerCase();$('ownHero').dataset.hero=s.seat;$('enemyHero').dataset.hero=1-s.seat;
- for(const [id,who] of [['ownBoard',p],['enemyBoard',e]]){const el=$(id);el.replaceChildren();who.board.forEach((m,i)=>{const b=btn(m?m.card.name+' · '+m.atk+'⚔ '+m.hp+'♥':'Empty',()=>{pending={kind:'attack',slot:i};render();},'slot '+(m?'filled':'empty'));if(m){b.prepend(cardArtNode(m.card));b.dataset.seat=who===p?s.seat:1-s.seat;b.dataset.unit=m.id;}b.disabled=id==='enemyBoard'||!a?.attacks[i]?.length;el.append(b);});}
+ for(const [id,who] of [['ownBoard',p],['enemyBoard',e]]){const el=$(id);el.replaceChildren();who.board.forEach((m,i)=>{const b=btn(m?m.card.name+' · '+m.atk+'⚔ '+m.hp+'♥':'Empty',()=>{pending={kind:'attack',slot:i};render();},'slot '+(m?'filled':'empty'));if(m){b.setAttribute('aria-label',b.textContent);b.replaceChildren(unitFace(m,{attack:m.atk,health:m.hp}));b.dataset.seat=who===p?s.seat:1-s.seat;b.dataset.unit=m.id;}b.disabled=id==='enemyBoard'||!a?.attacks[i]?.length;el.append(b);});}
  const opening=(s.phase==='mulligan'&&!!a)||!!s.canMulligan;
  $('inspectBattle').disabled=!s.hand.length&&!p.board.some(Boolean)&&!e.board.some(Boolean);
  $('openingHint').textContent=opening?'Select any number of cards to replace. '+swaps.size+' selected.'+(s.canMulligan?' You can do this until your first turn begins.':''):'';
@@ -192,7 +192,7 @@ function render(){const s=state;if(!s)return;renderSeries(s);updateClock();if(s.
    $('hand').children[i]?.focus({preventScroll:true});
   },'hand-card'+(marked||pending?.hand===i?' chosen':''));
   if(opening)b.setAttribute('aria-pressed',String(marked));
-  b.prepend(cardArtNode(c));
+  b.setAttribute('aria-label',b.textContent+(c.text?' · '+c.text:''));b.replaceChildren(cardFace(c));b.style.setProperty('--fan',String(i-(s.hand.length-1)/2));
   b.disabled=opening?false:!a?.plays[i]?.length;
   b.title=c.text||c.flavour;
   $('hand').append(b);
