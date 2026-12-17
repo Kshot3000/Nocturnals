@@ -53,7 +53,8 @@ try {
     Bloodmoon: ['Crimson Hunting Grounds','bloodmoon-hunting-grounds.webp','noct-embers'],
     Gravebloom: ['Garden That Keeps','gravebloom-cathedral.webp','noct-spores'],
     Umbral: ['Veiled Observatory','umbral-veiled-observatory.webp','noct-starlight'],
-    Stormhowl: ['Howling Spires','stormhowl-howling-spires.webp','noct-gale']
+    Stormhowl: ['Howling Spires','stormhowl-howling-spires.webp','noct-gale'],
+    Ironcrypt: ['Bound Foundry','ironcrypt-bound-foundry.webp','noct-forge']
   };
   async function assertPaintedArena(page, table, reduced, domain='Gravebloom') {
     const [title,file,motion] = paintedArenas[domain];
@@ -102,7 +103,7 @@ try {
     await page.getByRole('link',{name:'Explore the arenas'}).click();
     await page.waitForURL('**/#arenas');
     const gallery=page.locator('#arenas');
-    assert.equal(await gallery.locator('figure').count(),5);
+    assert.equal(await gallery.locator('figure').count(),6);
     await gallery.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
     const fits=await gallery.evaluate(el=>el.scrollWidth<=el.clientWidth+1);
     assert.ok(fits,'arena gallery spills horizontally');
@@ -248,7 +249,7 @@ try {
 
   // Verify each faction surface and its distinct motion while playing a real
   // opening move, then shrink the in-progress table to a phone-sized view.
-  for (const [domain, creature] of [['Bloodmoon','Rustpup'],['Abyssal','Drownling'],['Umbral','Murkling'],['Stormhowl','Staticub']]) {
+  for (const [domain, creature] of [['Bloodmoon','Rustpup'],['Abyssal','Drownling'],['Umbral','Murkling'],['Stormhowl','Staticub'],['Ironcrypt','Rivetling']]) {
     const [,file] = paintedArenas[domain];
     const {page,context} = await freshPage();
     await page.setViewportSize({width:1280,height:900});
@@ -269,7 +270,7 @@ try {
     assert.equal(await page.locator('#playerLine .filled').count(),1);
     if (process.env.NOCTURNALS_CAPTURE_DIR)
       await page.locator('#table').screenshot({animations:'disabled',path:process.env.NOCTURNALS_CAPTURE_DIR+'/'+domain.toLowerCase()+'-1280.png'});
-    if(domain==='Umbral'||domain==='Stormhowl'){
+    if(domain==='Umbral'||domain==='Stormhowl'||domain==='Ironcrypt'){
       await page.setViewportSize({width:744,height:740});
       await assertPaintedArena(page,'#table',false,domain);
       await assertOpenLanes(page.locator('#table .painted-playfield'));
@@ -372,8 +373,7 @@ try {
       await assertOpenLanes(page.locator('#arena .painted-playfield'));
       await page.setViewportSize({width:1280,height:900});
 
-      if (Object.hasOwn(paintedArenas,domain)) await assertPaintedArena(page,'#arena',true,domain);
-      else assert.equal(await page.locator('#arena .arena-title:visible').count(),0);
+      await assertPaintedArena(page,'#arena',true,domain);
     }
     if (hostDomain === 'Bloodmoon' && guestDomain === 'Umbral') {
       await hostPage.locator('#hand').getByRole('button',{name:/^Rustpup ·/}).first().click();

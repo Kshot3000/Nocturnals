@@ -18,6 +18,8 @@ The PNGs in [masters](masters/) are the source images for the matching WebP file
 
 - **Howling Spires (Stormhowl):** [original master](masters/stormhowl-howling-spires.png) and [optimized client texture](../design/arenas/stormhowl-howling-spires.webp). Frosted ruins and silver wind vanes ring a slate plateau, with slow storm-cloud drift kept outside the card lanes.
 
+- **Bound Foundry (Ironcrypt):** [original master](masters/ironcrypt-bound-foundry.png) and [optimized client texture](../design/arenas/ironcrypt-bound-foundry.webp). Amber furnaces, a brass flywheel and tomb chains frame a matte iron slate. The furnace glow moves only at the edges.
+
 ## Conversation references
 
 Kyle supplied these three phone screenshots when describing the game. They preserve the original conversation references, including visible third-party imagery and branding. Use the [visual handoff](../docs/VISUAL-HANDOFF.md) for direction when creating original Nocturnals assets. The screenshots are outside the game asset directory and carry no claim of ownership over the artwork they depict.
