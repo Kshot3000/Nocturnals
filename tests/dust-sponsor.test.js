@@ -26,7 +26,7 @@ const req=(o={})=>({profile:'p1',ip:'198.51.100.1',contract:A,entrypoint:'claimR
  for(const c of example.contracts)assert.match(c.address,/^(.)\1+$/,'example addresses are obvious placeholders');
  const p=new DustSponsorPolicy(example,{now:()=>0});
  assert.deepEqual(p.request(req({contract:example.contracts[0].address})),{approved:false,reason:R.KILLED});
- assert.doesNotMatch(JSON.stringify(example),/Kyle|seed|mnemonic|private/i);
+ assert.doesNotMatch(JSON.stringify(example),/seed|mnemonic|private|secret/i);
  assert.deepEqual([...KNOWN_CONTRACTS].sort(),['card-issuer','dusk-rewards','match-ledger']);
 }
 
