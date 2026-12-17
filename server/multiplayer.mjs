@@ -41,6 +41,8 @@ export function createMatchServer({profiles=new GuestProfiles(),ladder=new Night
     if(path==='/api/queue/cancel'&&req.method==='POST')return json(200,rooms.cancelQueue(auth));
     if(path==='/api/fair/ticket'&&req.method==='POST'&&rooms.issueTicket)return json(201,rooms.issueTicket());
     if(req.method==='POST'&&path==='/api/rooms')return json(201,rooms.create(await body()));
+    const watch=path.match(/^\/api\/rooms\/([A-F0-9]{12})\/watch$/);if(watch&&req.method==='POST')return json(201,rooms.openWatch(watch[1],auth));if(watch&&req.method==='DELETE')return json(200,rooms.closeWatch(watch[1],auth));
+    const watching=path.match(/^\/api\/watch\/([a-f0-9]{32})$/);if(watching&&req.method==='GET')return json(200,rooms.spectate(watching[1]));
     const m=path.match(/^\/api\/rooms\/([A-F0-9]{12})\/(join|state|action|replay|transcript)$/);
     if(m){const [,id,action]=m;if(action==='join'&&req.method==='POST')return json(200,rooms.join(id,await body()));if(action==='state'&&req.method==='GET')return json(200,rooms.state(id,auth));if(action==='replay'&&req.method==='GET')return json(200,rooms.replay(id,auth));if(action==='action'&&req.method==='POST')return json(200,rooms.act(id,auth,await body()));if(action==='transcript'&&req.method==='GET'&&rooms.transcript)return json(200,rooms.transcript(id,auth));}
     return json(404,{error:'Not found'});
