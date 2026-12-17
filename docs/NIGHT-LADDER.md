@@ -52,14 +52,28 @@ every status poll (the client polls every 1.5 s).
   comes from the duel's public event stream.
 - **Match XP:** win 30, otherwise 10.
 
+## Practice against the AI
+POST /api/practice {domain, deck?, profileToken?, level: easy|normal|hard,
+opponent?} opens a room where the server plays seat 1 with ai.js. The human
+holds seat 0, moves first and keeps the normal turn clock; the AI answers at
+once. Because the server decides the result, a **Normal or Hard** practice
+duel counts like a casual duel: daily wins, quest progress and match XP.
+**Easy** counts for nothing, and neither does a practice duel that ends by
+surrender or timeout forfeit, so surrender-and-rematch loops earn no XP or
+quest progress; only a duel decided in combat counts. Practice never moves rank
+or the hidden skill rating, stays out of the online match history and
+per-god splits, and its rematch starts at once. Every AI move is logged as an
+`ai` replay step with its level and seed (docs/REPLAYS.md), so practice duels
+replay exactly through GET /api/rooms/:id/replay.
+
 ## Levels
 XP builds a Nightcaller level (300 XP, then +50 per level). Levels 2, 3, 5,
 7, 10, 15 and 20 unlock cosmetic titles, card backs and a board sigil (names
 only for now; Sol can design the visuals).
 
 ## Not yet built
-- Practice duels against the AI don't count (they run in the browser, so
-  results can't be trusted). Online duels only.
+- Browser practice (index.html) still doesn't count, because its results
+  can't be trusted.
 - Packs, crafting or any spendable reward: Kyle's economy decision
   (ROADMAP "Draft economics"). The Midnight/Cardano thread reads finished
   ranked results through `NightLadder.rankedResults()` for its token
