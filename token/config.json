@@ -1,5 +1,5 @@
 {
-  "status": "draft: testnet and mock only; nothing here is approved for mainnet",
+  "status": "draft: testnet and mock only; nothing here is approved for mainnet. SUPERSEDED SPLIT (Kyle, 2026-12-17, issue #62): DUSK is Midnight-only, 12B max, 2.4B developer, 9.6B player rewards; rewardsChainSplitBps and the cardano network below still model the old 50/50 design until the Compact contract migration lands",
   "name": "DUSK",
   "ticker": "DUSK",
   "decimals": 6,
