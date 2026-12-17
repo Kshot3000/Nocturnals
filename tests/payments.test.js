@@ -8,6 +8,9 @@ assert.equal(isMainnetPaymentAddress('addr_test1'+c.revenueAddress.slice(5)),fal
 assert.equal(revenueConfig(c).checkoutEnabled,false);
 assert.throws(()=>revenueConfig({...c,checkoutEnabled:true}));
 assert.throws(()=>revenueConfig({...c,currencies:{...c.currencies,NIGHT:{assetId:'fake'}}}));
+assert.throws(()=>revenueConfig({...c,currencies:{...c.currencies,USDCx:{assetId:'fake'}}}));
+assert.throws(()=>revenueConfig({...c,currencies:{...c.currencies,USDC:{assetId:'lovelace'}}}));
+assert.equal(c.currencies.USDCx.packPriceAtomic,null);
 console.log('ADA/NIGHT revenue address, authentic asset ID and disabled checkout checks passed');
 
 assert.ok(isMidnightMainnetPaymentAddress(c.midnight.revenueAddress));
