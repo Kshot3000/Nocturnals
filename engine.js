@@ -224,17 +224,17 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     turnStartSerial=s.serial;
     s.active=i;const p=s.players[i],e=s.players[1-i];p.turn++;s.round=Math.max(...s.players.map(x=>x.turn));s.moonPhase=phaseForRound(s.round);p.summoned=false;p.offered=false;p.played=0;p.immune=false;p.debt=0;p.max=Math.min(9,p.max+1);p.moon=p.max;p.rite=false;p.keyUsed=false;for(const x of s.players)for(const m of x.board)if(m){m.armour=Math.max(armour(m),m.extraArmour||0,x.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);}for(const m of p.board)if(m){delete m.anchored;m.ready=true;m.attacked=false;if(m.stalkUntil===p.turn){m.stalk=false;delete m.stalkUntil;}if(m.armourUntil===p.turn){m.extraArmour=0;m.armour=armour(m);delete m.armourUntil;}}for(const deity of p.board.filter(m=>m?.card.id==='FN-006')){const target=p.board.find(m=>m&&m!==deity&&!m.stalk);if(target)target.stalk=true;}relicUpkeep(p,e);if(s.phase==='finished')return;if(p.skipDraw)p.skipDraw=false;else draw(p);say(p.domain+' · turn '+p.turn);cleanup();}
   for(let i=0;i<3;i++)draw(s.players[0]);for(let i=0;i<4;i++)draw(s.players[1]);s.players[1].shard=true;
-  // Seat 0 replaces up to three opening cards before the duel. Seat 1
-  // may do the same once, off-turn, until its own first turn begins;
-  // otherwise it keeps its hand.
+  // SPEC-1 §2: one mulligan, any number of opening cards. Seat 0 replaces
+  // before the duel. Seat 1 may do the same once, off-turn, until its own
+  // first turn begins; otherwise it keeps its hand.
   s.mulled=[false,false];
   function swapOpening(p,indices){
-    const chosen=[...new Set(indices)].filter(i=>Number.isInteger(i)&&i>=0&&i<p.hand.length).sort((a,b)=>b-a).slice(0,3);
-    const returned=chosen.map(i=>p.hand.splice(i,1)[0]);for(const c of returned)draw(p);p.deck=shuffle([...p.deck,...returned]);
+    const chosen=[...new Set(indices)].filter(i=>Number.isInteger(i)&&i>=0&&i<p.hand.length).sort((a,b)=>b-a);
+    const returned=chosen.map(i=>p.hand.splice(i,1)[0]);for(const c of returned)draw(p);p.deck=shuffle([...p.deck,...returned]);return returned.length;
   }
   function mulligan(indices=[]){
     const p=s.players[1];if(s.phase!=='duel'||s.mulled[1]||p.turn>0||!Array.isArray(indices))return false;
-    swapOpening(p,indices);s.mulled[1]=true;say(p.domain+' replaces '+Math.min(3,new Set(indices).size)+' opening cards.');return true;
+    const replaced=swapOpening(p,indices);s.mulled[1]=true;say(p.domain+' replaces '+replaced+' opening card'+(replaced===1?'':'s')+'.');return true;
   }
   function start(indices=[]){if(s.phase!=='mulligan')return false;swapOpening(s.players[0],indices);s.mulled[0]=true;s.phase='duel';begin(0);return true;}
   function spellOptions(c,p,e){
