@@ -4,6 +4,8 @@ import {createMatchServer,defaultRooms} from '../server/multiplayer.mjs';
 import {GuestProfiles} from '../server/profiles.mjs';
 import {NightLadder} from '../server/ladder.mjs';
 import {newDuel} from '../server/replay.mjs';
+import {starter} from '../engine.js';
+import {encodeDeck} from '../deck-code.js';
 import {healthReadout,moonlightReadout} from '../duel-hud.js';
 
 assert.deepEqual(healthReadout(15),{value:15,percent:50});
@@ -114,6 +116,56 @@ try {
       await gallery.screenshot({animations:'disabled',path:process.env.NOCTURNALS_CAPTURE_DIR+'/arena-gallery.png'});
     await context.close();
     console.log('Website: painted gallery images decode and open the Battle Table at 390px.');
+  }
+
+  // The later-wave sheet is real, shared card art, not just a catalog image.
+  // Compare the Hush line, then import a legal deck and play Hushling offline.
+  {
+    const {page,context}=await freshPage();
+    await page.setViewportSize({width:390,height:844});
+    await page.addInitScript(()=>{Math.random=()=>0;});
+    await page.goto(base+'/#collection');
+    await page.locator('#search').fill('WH-001');
+    await page.locator('#compare-WH-001').click();
+    assert.equal(await page.locator('#lineTitle').textContent(),'Hush Line');
+    const tiles=page.locator('#catalog .card-atlas-tile');
+    assert.equal(await tiles.count(),3);
+    assert.deepEqual(await tiles.evaluateAll(nodes=>nodes.map(el=>el.style.backgroundPosition)),['0% 0%','50% 0%','100% 0%']);
+    assert.ok(await tiles.evaluateAll(nodes=>nodes.every(el=>el.style.backgroundImage.includes('witching-hour-01.webp'))));
+    if(process.env.NOCTURNALS_CAPTURE_DIR)
+      await page.locator('#catalog').screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/witching-hour-codex.png'});
+    assert.deepEqual(await page.evaluate(async ()=>{
+      await navigator.serviceWorker.ready;
+      const response=await caches.match('./design/witching-hour-01.webp');
+      if(!response) return null;
+      const img=await createImageBitmap(await response.blob());
+      const dimensions=[img.width,img.height];
+      img.close();
+      return dimensions;
+    }),[1086,1448],'the exact sheet decodes from the offline cache');
+    await context.setOffline(true);
+    await page.reload();
+    const ids=starter(rooms.cards,'Umbral').map(c=>c.id);
+    ids[0]='WH-001';
+    await page.locator('#deckCode').fill(encodeDeck(rooms.cards,'Umbral',ids));
+    await page.locator('#deckImport').click();
+    await page.locator('#deckApply').click();
+    await page.locator('#startBtn').click();
+    const hush=page.locator('#hand').getByRole('button',{name:/^Hushling · Umbral/});
+    assert.match(await hush.locator('.card-atlas-tile').evaluate(el=>el.style.backgroundImage),/witching-hour-01\.webp/);
+    await hush.click();
+    await page.locator('#inspectBattle').click();
+    await page.getByRole('dialog',{name:'Hushling'}).waitFor();
+    assert.match(await page.locator('.inspect-rules').textContent(),/After this attacks, deal 1 damage to the enemy Nightcaller/);
+    await page.getByRole('button',{name:'Close card'}).click();
+    await page.getByRole('button',{name:/^Place Hushling in slot 1/}).click();
+    const slot=page.locator('#playerLine .slot.filled');
+    await assertPlayedCard(slot,'Hushling',1,1);
+    assert.match(await slot.locator('.card-atlas-tile').evaluate(el=>el.style.backgroundImage),/witching-hour-01\.webp/);
+    if(process.env.NOCTURNALS_CAPTURE_DIR)
+      await page.locator('#table .painted-playfield').screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/witching-hour-board.png'});
+    await context.close();
+    console.log('Witching Hour: real atlas in Codex, hand, inspector and played frame; offline at 390px.');
   }
 
   async function assertGodRail(page, side, health, available, capacity) {
