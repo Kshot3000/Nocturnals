@@ -25,6 +25,8 @@ export function createMatchServer({profiles=new GuestProfiles(),ladder=new Night
     if(path==='/api/ladder'&&req.method==='GET')return json(200,ladder.view(profiles.authenticate(auth)));
     if(path==='/api/ladder/swap'&&req.method==='POST'){const {index}=await body();if(!Number.isSafeInteger(index))return json(400,{error:'Choose a quest'});return json(200,ladder.swap(profiles.authenticate(auth),index));}
     const saved=path.match(/^\/api\/replays\/([a-f0-9]{32})$/);if(saved&&req.method==='GET')return json(200,profiles.savedReplay(auth,saved[1]));
+    const share=path.match(/^\/api\/replays\/([a-f0-9]{32})\/share$/);if(share&&req.method==='POST')return json(201,profiles.shareReplay(auth,share[1]));if(share&&req.method==='DELETE')return json(200,profiles.unshareReplay(auth,share[1]));
+    const shared=path.match(/^\/api\/shared-replays\/([a-f0-9]{32})$/);if(shared&&req.method==='GET')return json(200,profiles.sharedReplay(shared[1]));
     if(path==='/api/ladder/top'&&req.method==='GET')return json(200,ladder.leaderboard());
     if(path==='/api/queue'&&req.method==='POST')return json(201,rooms.enqueue(await body()));
     if(path==='/api/queue/status'&&req.method==='GET')return json(200,rooms.queueStatus(auth));
