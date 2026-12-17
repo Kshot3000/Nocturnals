@@ -15,6 +15,10 @@ sharing and tournament checks (gap 5 in GU-GAP-ANALYSIS.md).
   A timeout is logged against the seat the duel was waiting on: the
   opponent while its off-turn choice (such as the answer to The Rent Is
   Due) is open, otherwise the active player. Replays check that seat.
+- Practice rooms (server AI in seat 1) log each AI move as {type:'ai',
+  seat:1, level, seed}: the AI's answer to an open choice, or the rest of its
+  turn played by ai.js with that seed. ai.js is part of the rules
+  fingerprint, since a change to it changes what those steps do.
 - replayDuel(cards, {seed, seats, log}) rebuilds the duel and checks that
   every logged action is still legal. It takes an optional per-step
   callback so a viewer can show each intermediate state.
@@ -111,7 +115,18 @@ follow the duel without a profile (server/matches.mjs).
 - Watching never keeps a room alive: the link dies when the room expires.
 - tests/spectate.test.js checks the spectator view against both seat views
   on every step of 12 random duels (with clock timeouts and rematches).
-- The client Watch screen is still to do.
+- Client: in a room, online.html has "Share watch link" (POSTs the watch
+  route and copies watch.html#watch=<token> to the clipboard) and "Stop
+  sharing" (DELETE), and shows "Spectators can watch" while a link is open.
+  watch.html + watch.js is the read-only viewer: it polls
+  GET ./api/watch/:token about every 2 s (backing off on errors and 429s) and
+  says the link was revoked or the room ended on a 404. watch-view.js is the
+  pure, DOM-free part: it turns the spectator view into a render model and
+  parses the #watch= hash; it only copies what the view already has.
+- tests/watch-view.test.js feeds every spectator view of 12 random duels
+  through watch-view.js, checks the model against the view, checks it never
+  holds a hidden card, seat token, room code, watch token or seed, and checks
+  hash parsing, the served pages and share/revoke over HTTP.
 
 ## Tests
 tests/replay.test.js drives random duels through the server's public

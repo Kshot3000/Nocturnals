@@ -6,6 +6,7 @@
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {game} from '../engine.js';
+import {runAI,lcg,levels} from '../ai.js';
 
 // SHA-256 in counter mode, 24 bits per draw (the same granularity the server
 // used before). Deterministic for a seed, unpredictable without it.
@@ -13,6 +14,21 @@ export function seededRandom(seed){
  if(typeof seed!=='string'||!/^[a-f0-9]{32,64}$/.test(seed))throw Error('Invalid replay seed');
  let counter=0,block=null,offset=32;
  return()=>{if(offset+3>32){block=createHash('sha256').update(seed+':'+counter++).digest();offset=0;}const v=block.readUIntBE(offset,3);offset+=3;return v/2**24;};
+}
+
+// Server-hosted practice: seat 1 is the practice AI. One logged 'ai' step is
+// either its answer to an open choice (any turn) or the rest of its own turn,
+// played by ai.js at the room's level with a logged seed, so a replay redoes
+// exactly the same moves. A turn the AI leaves unfinished is ended for it.
+export function practiceTurn(d,level,seed){
+ const s=d.s;
+ if(!levels.includes(level)||!Number.isSafeInteger(seed)||seed<0)return false;
+ if(s.phase!=='duel')return false;
+ if(s.pending){if(s.pending.seat!==1)return false;d.settle(1);return true;}
+ if(s.active!==1)return false;
+ runAI(d,level,lcg(seed));
+ if(s.phase==='duel'&&s.active===1&&!s.pending)d.end();
+ return true;
 }
 
 export const newDuel=(cards,seed,seats)=>game(cards,seats[0].domain,seededRandom(seed),seats[0].deck??null,seats[1].domain,seats[1].deck??null);
@@ -28,7 +44,7 @@ export function applyStep(d,step){
  // A turn-clock timeout is charged to the seat the duel waited on: the
  // opponent while its off-turn choice is open, otherwise the active player.
  const waitingOn=s.phase==='duel'&&s.pending&&s.pending.seat!==s.active?s.pending.seat:s.active;
- const required=step.type==='surrender'?null:step.type==='mulligan'?1:step.type==='choose'?s.pending?.seat:step.type==='timeout'?waitingOn:s.active;
+ const required=step.type==='surrender'?null:step.type==='ai'?1:step.type==='mulligan'?1:step.type==='choose'?s.pending?.seat:step.type==='timeout'?waitingOn:s.active;
  if(required!==null&&step.seat!==required)throw Error('Replay step by the wrong seat ('+step.type+')');
  switch(step.type){
  case 'start':return d.start(step.mulligan);
@@ -41,6 +57,7 @@ export function applyStep(d,step){
  case 'offer':return d.offer(step.slot);
  case 'shard':return d.shard();
  case 'end':return d.end();
+ case 'ai':return practiceTurn(d,step.level,step.seed);
  case 'surrender':s.winner=1-step.seat;s.phase='finished';return true;
  case 'timeout':
   if(step.op==='start'){d.start([]);return true;}
@@ -65,7 +82,7 @@ export function replayDuel(cards,{seed,seats,log},onStep){
 // module's seeded random and step application) and the card data the
 // server loaded. Viewers and share links can check it before trusting a rebuild.
 export const REPLAY_FORMAT=1;
-const RULES_FILES=['../engine.js','../effects.js','./replay.mjs'];
+const RULES_FILES=['../engine.js','../effects.js','../ai.js','./replay.mjs'];
 let rulesSource=null;
 const rulesCode=()=>rulesSource??=RULES_FILES.map(f=>readFileSync(new URL(f,import.meta.url),'utf8').replace(/\r\n/g,'\n')).join('\n\u0000\n');
 export function rulesVersion(cards){

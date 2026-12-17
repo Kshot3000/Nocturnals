@@ -12,7 +12,7 @@ import {replayTimeline} from './replay-timeline.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const cards=(await Promise.all(['first-night','awakening','witching-hour','long-procession','lantern-fair','before-dawn'].map(async set=>JSON.parse(await readFile(new URL('../data/'+set+'.json',import.meta.url)))))).flatMap(set=>set.cards);
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.webmanifest':'application/manifest+json','.md':'text/plain; charset=utf-8'};
-const assets=new Set(['index.html','online.html','online.js','engine.js','ai.js','effects.js','feel.js','ladder.js','ladder-ui.js','app.js','academy-voice.js','card-art.js','codex.js','deck-code.js','campaign.js','style.css','sw.js','manifest.webmanifest']);
+const assets=new Set(['index.html','online.html','online.js','watch.html','watch.js','watch-view.js','engine.js','ai.js','effects.js','feel.js','ladder.js','ladder-ui.js','app.js','academy-voice.js','card-art.js','duel-hud.js','codex.js','deck-code.js','campaign.js','style.css','sw.js','manifest.webmanifest']);
 // Provably fair rooms are an opt-in preview: NOCTURNALS_FAIR_PLAY=1, with
 // NOCTURNALS_ANCHOR=off|mock (chain modes are not wired yet).
 export function defaultRooms(profiles,ladder,env=process.env){return env.NOCTURNALS_FAIR_PLAY==='1'?new FairMatchRooms(cards,{profiles,ladder,anchor:createAnchor(env.NOCTURNALS_ANCHOR||'off')}):new MatchRooms(cards,{profiles,ladder});}
@@ -39,6 +39,7 @@ export function createMatchServer({profiles=new GuestProfiles(),ladder=new Night
     if(path==='/api/queue'&&req.method==='POST')return json(201,rooms.enqueue(await body()));
     if(path==='/api/queue/status'&&req.method==='GET')return json(200,rooms.queueStatus(auth));
     if(path==='/api/queue/cancel'&&req.method==='POST')return json(200,rooms.cancelQueue(auth));
+    if(req.method==='POST'&&path==='/api/practice')return json(201,rooms.practice(await body()));
     if(path==='/api/fair/ticket'&&req.method==='POST'&&rooms.issueTicket)return json(201,rooms.issueTicket());
     if(req.method==='POST'&&path==='/api/rooms')return json(201,rooms.create(await body()));
     const watch=path.match(/^\/api\/rooms\/([A-F0-9]{12})\/watch$/);if(watch&&req.method==='POST')return json(201,rooms.openWatch(watch[1],auth));if(watch&&req.method==='DELETE')return json(200,rooms.closeWatch(watch[1],auth));

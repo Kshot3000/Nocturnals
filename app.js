@@ -1,8 +1,9 @@
+import {paintDuelRail,paintHandLabel} from './duel-hud.js';
 import {findCards} from './codex.js';
 import {encodeDeck,decodeDeck} from './deck-code.js';
 import {game,supported,starter,validateDeck,deckWeight,freeStarters,gods,cardPatron,trainingHint} from './engine.js';
 import {createAcademyVoice} from './academy-voice.js';
-import {cardArtNode,renderRelics,showCard} from './card-art.js';
+import {cardArtNode,cardFace,unitFace,renderRelics,showCard} from './card-art.js';
 import {chapters, createCampaign} from './campaign.js';
 import {aiSteps as levelSteps} from './ai.js';
 import {createFeel} from './feel.js';
@@ -30,7 +31,7 @@ let storyStorage;
 try { storyStorage = window.localStorage; } catch { /* Session-only play is available. */ }
 const campaign = createCampaign(cards, storyStorage);
 const button=(label,fn,cls='btn btn-ghost')=>{const b=document.createElement('button');b.className=cls;b.textContent=label;b.onclick=fn;return b;};
-function cardNode(c,stats,fn,cls){const b=button('',fn,cls);b.append(cardArtNode(c));for(const [cl,t] of [['m-name',c.name],['m-el',c.domain+' · '+(c.form||c.type)],['m-stats',stats]]){const x=document.createElement('span');x.className=cl;x.textContent=t;b.append(x);}b.title=c.text||c.flavour;return b;}
+function cardNode(c,stats,fn,cls,face){const b=button('',fn,cls);b.append(face||cardFace(c));b.setAttribute('aria-label',c.name+' · '+c.domain+' · '+(c.form||c.type)+' · '+stats+(c.text?' · '+c.text:''));b.title=c.text||c.flavour;return b;}
 function beginDuel(nextMode, nextDuel) {
   narrator.stop();
   mode = nextMode;
@@ -103,6 +104,13 @@ function renderStory() {
 }
 function act(fn,lesson){if(busy)return;const before=feel.capture(),seq=duel.s.eventSeq;if(fn()){if(lesson)milestones.add(lesson);selected=pending=null;render();feel.play(since(seq),before,feelOptions());}}
 function render(){const {s}=duel;const view=viewSeat();const p=s.players[view],e=s.players[1-view];const mull=s.phase==='mulligan',done=s.phase==='finished';
+// The engine fills the first vacant slot; show that destination without
+// inventing placement choices or bypassing additional summon targets.
+const handOptions=Number.isInteger(pending)?duel.options(pending):[];
+const summonChoice=handOptions.length===1&&handOptions[0].kind==='summon'&&!handOptions[0].label?handOptions[0]:null;
+const summonSlot=summonChoice&&s.active===view&&!busy?p.board.indexOf(null):-1;
+const focusSource=i=>$('hand').children[i]?.focus({preventScroll:true});
+$('inspectBattle').textContent=summonSlot>=0?'Inspect '+p.hand[pending].name:'Inspect cards';
 $('inspectBattle').disabled=!p.hand.length&&!p.board.some(Boolean)&&!e.board.some(Boolean);
 $('cancelWrap').hidden=selected===null&&pending===null&&!swaps.size;
 $('cancelMove').textContent=mull?'Keep all cards':'Cancel selection';
@@ -113,22 +121,28 @@ $('trainingCoach').hidden = mode !== 'training' && mode !== 'story';
 if (mode === 'story') renderStory();
 if(mode==='training'){$('coachSection').textContent='Nightcaller Academy';const h=pending==='offer'?{title:'Choose an offering',hint:'Select one of your friendly monsters. It is sacrificed for Moonlight.'}:pending==='relic'?{title:'Use a Relic',hint:'House Key to Nowhere returns a friendly Spawn to your hand once per turn.'}:pending==='rite'?{title:'Choose a divine target',hint:p.god.description}:Number.isInteger(pending)&&!mull?{title:'Choose how to play '+p.hand[pending].name,hint:'Review the available summon, ascension, Relic, Rite or once-per-game Nightmare choice.'}:busy?{title:'Opponent’s turn',hint:'Watch how '+e.god.name+' answers. Your turn begins when the banner appears.'}:selected!==null?{title:'Choose an attack target',hint:'Select a highlighted enemy monster, or the enemy god when Guard allows.'}:trainingHint(duel);currentLesson=h;narrator.speak(h);voiceControls();$('coachTitle').textContent=h.title;$('coachHint').textContent=h.hint;$('coachProgress').textContent='Practiced: '+(Array.from(milestones).join(' · ')||'none yet')+' | Round '+s.round+' · '+s.moonPhase.name;}
 $('table').dataset.player=p.domain.toLowerCase();$('table').dataset.enemy=e.domain.toLowerCase();$('table').dataset.phase=s.moonPhase.name.toLowerCase().replaceAll(' ','-');$('moonPhase').textContent=s.moonPhase.icon+' '+s.moonPhase.name;$('moonRule').textContent=s.moonPhase.rule;$('offerBtn').disabled=!duel.offeringOptions().length;$('offerBtn').hidden=s.moonPhase.name!=='Eclipse';$('roundLabel').textContent=s.round;
-$('enemyHpLabel').textContent=e.hp;$('playerHpLabel').textContent=p.hp;$('moonLabel').textContent=p.moon+'/'+p.max;$('turnLabel').textContent=p.turn;
-$('enemyName').textContent=e.god.name+' · '+e.deck.length+' cards left'+(p.peek?' · Mirror saw: '+(p.peek.cards.join(', ')||'nothing'):'');$('playerName').textContent=p.god.name+' · '+p.deck.length+' cards left';$('enemyHero').dataset.portrait=e.domain.toLowerCase();$('playerName').parentElement.dataset.portrait=p.domain.toLowerCase();$('enemyHero').dataset.hero=1-view;$('playerName').parentElement.dataset.hero=view;
-$('logLine').textContent=done?s.log.at(-1):mull?'Choose cards to replace, then enter the Long Night.':pending==='offer'?'Choose a friendly monster to offer.':pending==='relic'?'Choose a friendly Spawn to return to your hand.':pending==='rite'?'Choose a target for '+p.god.power+'.':selected!==null?'Choose a highlighted enemy or Nightcaller.':s.log.at(-1)||'Choose an action.';
-$('history').textContent=s.log.slice(-6).reverse().join('\n');$('endTurnBtn').disabled=mull||done;$('endTurnBtn').textContent='End turn ☾';
+const activeDuel=!mull&&!done;
+paintDuelRail($('enemyRail'),e,{seat:1-view,active:activeDuel&&s.active!==view,label:'Opponent',
+  handCount:e.hand.length,deckCount:e.deck.length,note:p.peek?'Mirror saw: '+(p.peek.cards.join(', ')||'nothing'):''});
+paintDuelRail($('playerRail'),p,{seat:view,active:activeDuel&&s.active===view,label:'You',
+  handCount:p.hand.length,deckCount:p.deck.length});
+paintHandLabel($('handLabel'),p.hand.length,mull);
+$('logLine').textContent=done?s.log.at(-1):mull?'Choose cards to replace, then enter the Long Night.':pending==='offer'?'Choose a friendly monster to offer.':pending==='relic'?'Choose a friendly Spawn to return to your hand.':pending==='rite'?'Choose a target for '+p.god.power+'.':selected!==null?'Choose a highlighted enemy or Nightcaller.':summonSlot>=0?'Summon '+p.hand[pending].name+' for '+summonChoice.cost+' Moonlight.':s.log.at(-1)||'Choose an action.';
+$('history').textContent=s.log.slice(-6).reverse().join('\n');$('endTurnBtn').disabled=mull||done||summonSlot>=0;$('endTurnBtn').textContent='End turn ☾';
 $('startBtn').hidden=!mull;$('riteBtn').textContent=p.god.power+' · '+duel.riteCost()+'☾';$('riteBtn').title=p.god.description;$('riteBtn').disabled=!duel.riteOptions().length;$('shardBtn').hidden=!p.shard||mull||done;$('relicBtn').hidden=!duel.relicActions().length||mull||done;
 $('enemyHero').disabled=selected===null||!duel.targets(selected).includes(-1);
-for(const [id,player,enemy] of [['playerLine',p,false],['enemyLine',e,true]]){$(id).replaceChildren();player.board.forEach((m,i)=>{if(!m){const x=document.createElement('span');x.className='slot empty';x.textContent='◇';$(id).append(x);return;}const legal=!busy&&(enemy?(selected!==null&&duel.targets(selected).includes(i)):duel.targets(i).length>0);const b=cardNode(m.card,duel.attackValue(enemy?1-view:view,i)+' ⚔ · '+m.hp+' ♥'+(m.armour?' · Armour '+m.armour:'')+(m.stalk?' · Hidden':''),()=>{if(enemy){act(()=>duel.attack(selected,i),'Attack');}else{selected=i;pending=null;render();}},'slot filled '+(legal?'ready ':'')+(!enemy&&selected===i?'chosen':''));b.dataset.seat=enemy?1-view:view;b.dataset.unit=m.id;b.disabled=!legal||done;$(id).append(b);});}
-$('hand').replaceChildren();p.hand.forEach((c,i)=>{const opts=duel.options(i);const b=cardNode(c,c.cost+' ☾ · '+(c.type==='Monster'?c.attack+' ⚔ · '+c.health+' ♥':c.type),()=>{if(mull){swaps.has(i)?swaps.delete(i):swaps.add(i);render();}else{pending=i;selected=null;render();}},'hand-card '+(swaps.has(i)||pending===i?'chosen':''));b.disabled=busy||done||(!mull&&!opts.length);$('hand').append(b);});
+if($('enemyHero').disabled)$('enemyHero').removeAttribute('aria-label');
+else $('enemyHero').setAttribute('aria-label','Attack '+e.god.name+' · '+Math.max(0,e.hp)+' Health');
+for(const [id,player,enemy] of [['playerLine',p,false],['enemyLine',e,true]]){$(id).replaceChildren();player.board.forEach((m,i)=>{if(!m){if(!enemy&&i===summonSlot){const target=button('＋ Place',()=>{act(()=>duel.play(pending,0),'Summon');$('endTurnBtn').focus({preventScroll:true});},'slot summon-target');target.setAttribute('aria-label','Place '+p.hand[pending].name+' in slot '+(i+1)+' for '+summonChoice.cost+' Moonlight');$(id).append(target);return;}const x=document.createElement('span');x.className='slot empty';x.textContent='◇';$(id).append(x);return;}const legal=!busy&&(enemy?(selected!==null&&duel.targets(selected).includes(i)):duel.targets(i).length>0);const b=cardNode(m.card,duel.attackValue(enemy?1-view:view,i)+' ⚔ · '+m.hp+' ♥'+(m.armour?' · Armour '+m.armour:'')+(m.stalk?' · Hidden':''),()=>{if(enemy){act(()=>duel.attack(selected,i),'Attack');}else{selected=i;pending=null;render();}},'slot filled '+(legal?'ready ':'')+(!enemy&&selected===i?'chosen':''),unitFace(m,{attack:duel.attackValue(enemy?1-view:view,i),health:m.hp}));b.dataset.seat=enemy?1-view:view;b.dataset.unit=m.id;b.disabled=!legal||done;$(id).append(b);});}
+$('hand').replaceChildren();p.hand.forEach((c,i)=>{const opts=duel.options(i);const b=cardNode(c,c.cost+' ☾ · '+(c.type==='Monster'?c.attack+' ⚔ · '+c.health+' ♥':c.type),()=>{if(mull){swaps.has(i)?swaps.delete(i):swaps.add(i);render();}else{pending=i;selected=null;render();const target=$('playerLine').querySelector('.summon-target');if(target)target.focus({preventScroll:true});else focusSource(i);}},'hand-card '+(swaps.has(i)||pending===i?'chosen':''),cardFace(c,{cost:opts.find(o=>o.kind==='summon')?.cost??c.cost}));b.style.setProperty('--fan',String(i-(p.hand.length-1)/2));b.disabled=busy||done||(!mull&&!opts.length);$('hand').append(b);});
 $('choices').replaceChildren();
 if(s.pending&&s.phase==='duel'){const q=s.pending,who=s.players[q.seat];$('choices').append(document.createTextNode(who.god.name+' · '+(q.kind==='split'?q.card+': assign '+q.left+' more damage. ':q.card+': pay 4 Health or sacrifice a monster. ')));duel.pendingOptions().forEach((o,j)=>$('choices').append(button(o.label,()=>act(()=>{const ok=duel.choose(j);if(ok&&mode!=='hotseat'){duel.settle(1);setTimeout(runAI);}return ok;},'Choice'))));}
 if(pending==='offer')duel.offeringOptions().forEach(o=>$('choices').append(button('Offer '+o.label+' · +2☾',()=>act(()=>duel.offer(o.slot),'Eclipse offering'))));
 if(pending==='relic')duel.relicActions().forEach((o,j)=>$('choices').append(button(o.label,()=>act(()=>duel.useRelic(j),'Relic'))));
 if(pending==='rite'){$('choices').append(document.createTextNode(p.god.description+' '));duel.riteOptions().forEach((o,j)=>$('choices').append(button(o.label,()=>act(()=>duel.rite(j),'Divine power'))));}
-if(Number.isInteger(pending)){
+if(Number.isInteger(pending)&&summonSlot<0){
  const c=p.hand[pending];$('choices').append(document.createTextNode(c.name+' — '+(c.text||c.flavour)+' '));
- duel.options(pending).forEach((o,j)=>{
+ handOptions.forEach((o,j)=>{
   const label=o.kind==='rite'||o.kind==='nightmare'?o.label+' · '+o.cost+' ☾':o.kind==='summon'?(o.label||'Summon')+' · '+o.cost+' ☾':o.kind==='relic'?(o.label||'Equip Relic')+' · '+o.cost+' ☾':'Ascend slot '+(o.slot+1)+' · '+o.cost+' ☾'+(o.offering===undefined?'':' · Offer slot '+(o.offering+1));
   const lesson=o.kind==='ascend'?'Evolution':o.kind==='nightmare'?'Nightmare':o.kind==='rite'?'Rite':o.kind==='relic'?'Relic':'Summon';
   $('choices').append(button(label,()=>act(()=>duel.play(pending,j),lesson)));
@@ -277,6 +291,10 @@ $('deckApply').onclick=()=>{
 for(const id of ['domain','opponent','deckDomain'])for(const o of $(id).options){const d=o.value;if(gods[d]){o.value=d;o.textContent=gods[d].name+' · '+d;}}
 switchDeck();
 $('inspectBattle').onclick=()=>{
+ if(Number.isInteger(pending)){
+  const card=duel.s.players[viewSeat()].hand[pending], costs=duel.options(pending).map(o=>o.cost);
+  if(card&&costs.length){showCard(card,'','Playable from '+Math.min(...costs)+' Moonlight');return;}
+ }
  const {active,players,phase}=duel.s;
  const entries=players[active].hand.map((card,i)=>{
   const costs=duel.options(i).map(o=>o.cost);
@@ -305,11 +323,18 @@ $('inspectBattle').onclick=()=>{
  browse(0);
 };
 $('cancelMove').onclick=()=>{
+ const source=Number.isInteger(pending)?pending:null;
  selected=pending=null;
  swaps.clear();
  render();
- $('inspectBattle').focus();
+ const restore=source===null?$('inspectBattle'):$('hand').children[source];
+ restore?.focus({preventScroll:true});
 };
+$('table').addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&!$('cancelWrap').hidden&&!$('cardViewer').open){
+  event.preventDefault();$('cancelMove').click();
+ }
+});
 function previewCard(card){
  const item=button('',()=>showCard(card),'preview-card');
  item.dataset.portrait=card.domain.toLowerCase();
@@ -359,18 +384,17 @@ function catalog(line=''){
  for(const c of matches){
    const n=document.createElement('article');
    n.className='catalog-card';
+   grid.append(n);
    function add(tag,text){
      const el=document.createElement(tag);
      el.textContent=text;
      n.append(el);
      return el;
    }
-   n.append(cardArtNode(c));
-   add('h3',c.name+' · '+c.cost+' ☾');
+   n.append(cardFace(c));
+   add('h3',c.name+' · '+c.cost+' ☾').className='visually-hidden';
    add('small',(cardPatron(c)?.name||'Moonless · All gods')+' / '+c.rarity+' / '+c.type);
-   if(c.attack!=null) add('div',[c.form,c.attack+' ATK',c.health+' HP'].filter(Boolean).join(' · ')).className='codex-stats';
-   add('p',c.text||'No special ability');
-   add('p',c.flavour||'');
+   if(c.text&&c.flavour) add('p',c.flavour).className='codex-flavour';
    add('small',c.id+' · '+(supported(c)?'Duel enabled':'Collection preview'));
    if(c.line && !line){
      const button=add('button','Compare '+c.line);

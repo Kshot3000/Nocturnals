@@ -69,8 +69,51 @@ export function showCard(card,context='',live=''){
  label.textContent=context;
  label.setAttribute('aria-live','polite');
  $('browseCards').hidden=!context;
- $('featuredDetail').replaceChildren(label,cardArtNode(card),name,detail,stats,rules,flavour);
+ $('featuredDetail').replaceChildren(label,cardFace(card),name,detail,stats,rules,flavour);
  const viewer=$('cardViewer');
  if(!viewer.open)viewer.showModal();
  viewer.scrollTop=0;
+}
+
+// Premium card frame shared by hand, codex, viewer and boards. Pure DOM, no
+// images beyond the card art, so every card reads as a real card even before
+// Sol paints it (unpainted cards show a faction sigil medallion in the window).
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;};
+const slug=s=>String(s||'').toLowerCase();
+// Bold named abilities ("Last Scream:", "Toll:") and listed keywords.
+export function rulesNodes(card){
+ const text=card.text||'',keys=new Set(card.keywords||[]),out=[];
+ const re=/(^|[.!]\s+)([A-Z][A-Za-z'’ -]{1,24}?)(:|\.(?=\s|$))/g;let last=0,m;
+ while((m=re.exec(text))){const start=m.index+m[1].length,word=m[2];if(m[3]==='.'&&!keys.has(word))continue;
+  if(start>last)out.push(text.slice(last,start));out.push(el('b','',word+m[3]));last=start+word.length+1;}
+ if(last<text.length)out.push(text.slice(last));
+ return out;
+}
+function gem(cls,value,base){const g=el('span','nc-gem '+cls);g.append(el('span','nc-val',String(value)));
+ if(base!=null&&value!==base)g.classList.add(value>base?'up':'down');return g;}
+export function cardFace(card,{attack=card.attack,health=card.health,cost=card.cost}={}){
+ const face=el('span','nc-card');face.setAttribute('aria-hidden','true');
+ face.dataset.domain=slug(card.domain);face.dataset.rarity=slug(card.rarity);face.dataset.type=slug(card.type);
+ const art=el('span','nc-art');art.append(cardArtNode(card));if(!cardArt(card.id))art.classList.add('unpainted');
+ const plate=el('span','nc-name');plate.append(el('span','',card.name));if(card.name.length>18)plate.classList.add('long');
+ const type=el('span','nc-type');type.append(el('span','',[card.type,card.form].filter(Boolean).join(' · ')),el('i','nc-rarity'));
+ const text=el('span','nc-text');const len=(card.text||'').length;text.classList.add(len>110?'xl':len>70?'lg':'sm');
+ const rules=el('span','nc-rules');rules.append(...(card.text?rulesNodes(card):[el('i','',card.flavour||'')]));text.append(rules,el('span','nc-watermark',symbols[card.domain]||'✦'));
+ face.append(el('span','nc-rim'),art,plate,type,text,gem('nc-cost',cost??'–',card.cost),el('span','nc-domain',symbols[card.domain]||'✦'));
+ if(card.type==='Monster'&&attack!=null){face.append(gem('nc-atk',attack,card.attack),gem('nc-hp',health,card.health));}
+ else face.append(el('span','nc-kind',card.type==='Relic'?'⚱':card.type==='Nightmare'?'☠':'✧'));
+ return face;
+}
+// Played cards keep the recognizable card frame, with a compact live stat rail.
+export function unitFace(unit,{attack,health}={}){
+ const card=unit.card||unit,face=el('span','nc-unit');face.setAttribute('aria-hidden','true');
+ face.dataset.domain=slug(card.domain);face.dataset.rarity=slug(card.rarity);if(card.form)face.dataset.form=slug(card.form);
+ if(unit.armour)face.classList.add('armoured');if(unit.stalk)face.classList.add('stalking');
+ const art=el('span','nc-art');art.append(cardArtNode(card));if(!cardArt(card.id))art.classList.add('unpainted');
+ const plate=el('span','nc-uname');plate.append(el('span','',card.name));
+ face.append(el('span','nc-rim'),art,plate,el('span','nc-board-seal',symbols[card.domain]||'✦'),el('i','nc-rarity'));
+ if(card.form)face.append(el('span','nc-form',card.form==='Spawn'?'I':card.form==='Stalker'?'II':'III'));
+ face.append(gem('nc-atk',attack??card.attack,card.attack),gem('nc-hp',health??card.health,card.health));
+ if(unit.armour)face.append(gem('nc-armour',unit.armour));
+ return face;
 }

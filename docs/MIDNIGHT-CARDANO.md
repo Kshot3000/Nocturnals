@@ -1,5 +1,11 @@
 # MIDNIGHT-CARDANO — How Nocturnals uses both chains
 
+> **Superseded 2026-12-17.** Kyle made Nocturnals and DUSK Midnight-only
+> (issue #62); see [MIDNIGHT-ONLY](MIDNIGHT-ONLY.md) for current direction.
+> This document is kept as dated history — its Cardano allocation, ADA fees
+> and dual-chain plans are not current direction. Do not build new Cardano
+> slices from it.
+
 Token design: [TOKEN](TOKEN.md).
 
 Status: design v0.1 (December 2026) plus a feature-flagged prototype of the

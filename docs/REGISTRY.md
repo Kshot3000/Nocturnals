@@ -5,6 +5,12 @@ cards and NFTs of all kinds on **Cardano** and **Midnight**, built on the
 read-only Lace slice (issue #13, PR #16). Offline only — no network calls, no
 signing, no minting, no pricing.
 
+> **Direction change 2026-12-17:** Nocturnals is Midnight-only (issue #62,
+> [MIDNIGHT-ONLY](MIDNIGHT-ONLY.md)). The schema below still accepts Cardano
+> entries and the registry still ships empty; add no new Cardano entries.
+> Narrowing the schema and validator to Midnight is a reviewed migration
+> slice with its tests, not a docs-only edit.
+
 ## File
 
 `ownership/registry.json` — shipped empty (`{"version":2,"assets":[]}`).
