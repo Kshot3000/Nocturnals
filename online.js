@@ -178,7 +178,7 @@ function render(){const s=state;if(!s)return;renderSeries(s);updateClock();if(s.
  for(const [id,who] of [['ownBoard',p],['enemyBoard',e]]){const el=$(id);el.replaceChildren();who.board.forEach((m,i)=>{const b=btn(m?m.card.name+' · '+m.atk+'⚔ '+m.hp+'♥':'Empty',()=>{pending={kind:'attack',slot:i};render();},'slot '+(m?'filled':'empty'));if(m){b.setAttribute('aria-label',b.textContent);b.replaceChildren(unitFace(m,{attack:m.atk,health:m.hp}));b.dataset.seat=who===p?s.seat:1-s.seat;b.dataset.unit=m.id;}b.disabled=id==='enemyBoard'||!a?.attacks[i]?.length;el.append(b);});}
  const opening=(s.phase==='mulligan'&&!!a)||!!s.canMulligan;
  $('inspectBattle').disabled=!s.hand.length&&!p.board.some(Boolean)&&!e.board.some(Boolean);
- $('openingHint').textContent=opening?'Select up to three cards to replace. '+swaps.size+' selected.'+(s.canMulligan?' You can do this until your first turn begins.':''):'';
+ $('openingHint').textContent=opening?'Select any number of cards to replace. '+swaps.size+' selected.'+(s.canMulligan?' You can do this until your first turn begins.':''):'';
  $('hand').replaceChildren();
  s.hand.forEach((c,i)=>{
   const marked=swaps.has(i);
@@ -186,14 +186,14 @@ function render(){const s=state;if(!s)return;renderSeries(s);updateClock();if(s.
    if(busy)return;
    if(opening){
     if(marked)swaps.delete(i);
-    else if(swaps.size<3)swaps.add(i);
+    else swaps.add(i);
    }else pending={kind:'play',hand:i};
    render();
    $('hand').children[i]?.focus({preventScroll:true});
   },'hand-card'+(marked||pending?.hand===i?' chosen':''));
   if(opening)b.setAttribute('aria-pressed',String(marked));
   b.setAttribute('aria-label',b.textContent+(c.text?' · '+c.text:''));b.replaceChildren(cardFace(c));b.style.setProperty('--fan',String(i-(s.hand.length-1)/2));
-  b.disabled=opening?!marked&&swaps.size>=3:!a?.plays[i]?.length;
+  b.disabled=opening?false:!a?.plays[i]?.length;
   b.title=c.text||c.flavour;
   $('hand').append(b);
  });
