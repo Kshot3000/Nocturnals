@@ -9,7 +9,7 @@
 <meta property="og:description" content="The dark TCG on Midnight. Collect. Evolve. Corrupt. Duel.">
 <meta property="og:image" content="design/key-art.webp">
 <meta name="theme-color" content="#100b19"><link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
 <div class="moon-glow" aria-hidden="true"></div>
@@ -37,7 +37,7 @@
     Evolve them under a blood moon. Then duel for what remains of the dark.</p>
     <div class="hero-ctas">
       <a class="btn btn-blood" href="#starters">▶ Play free</a>
-      <a class="btn btn-ghost" href="#monsters">Meet the monsters</a>
+      <a class="btn btn-ghost" href="#arenas">Explore the arenas</a>
     </div>
     <p class="hero-note">Free starter decks. No purchase, wallet or blockchain fees required to begin playing.</p>
   </div>
@@ -45,6 +45,18 @@
 
 <dialog id="cardViewer" aria-labelledby="featuredName"><form method="dialog"><button aria-label="Close card">×</button></form><div id="featuredDetail"></div><div id="browseCards" hidden><button class="btn btn-ghost" id="prevCard">← Previous</button> <button class="btn btn-ghost" id="nextCard">Next →</button></div></dialog>
 <section id="starters" class="section"><p class="kicker">FREE FOREVER / NO WALLET NEEDED</p><h2>Choose your god</h2><p class="demo-note">All six starter decks are unlocked for everyone. Choose a Nightcaller deity and its faction deck to start a duel immediately, or customize your free cards in the Deck Forge. Collectible NFTs are optional.</p><div id="starterDecks" class="starter-grid" aria-label="Free starter decks"></div></section>
+
+<section id="arenas" class="section arena-gallery" aria-labelledby="arenaGalleryTitle">
+  <p class="kicker">THE DUEL ARENAS</p>
+  <h2 id="arenaGalleryTitle">Choose where you fight</h2>
+  <p class="demo-note">Explore three painted arenas now in the game. Your faction sets the scene; the cards and rules stay the same.</p>
+  <div class="arena-gallery-grid">
+    <figure><img loading="lazy" decoding="async" width="1536" height="1024" src="design/arenas/gravebloom-cathedral.webp" alt="A rooted stone garden with glowing fungi and carved slate lanes"><figcaption><small>Gravebloom</small><strong>Garden That Keeps</strong></figcaption></figure>
+    <figure><img loading="lazy" decoding="async" width="1536" height="1024" src="design/arenas/bloodmoon-hunting-grounds.webp" alt="Crimson lanterns and a carved eclipse above a dark basalt court"><figcaption><small>Bloodmoon</small><strong>Crimson Hunting Grounds</strong></figcaption></figure>
+    <figure><img loading="lazy" decoding="async" width="1536" height="1024" src="design/arenas/abyssal-drowned-cathedral.webp" alt="A blue slate arena among submerged stone arches and a bronze tide gate"><figcaption><small>Abyssal</small><strong>Drowned Cathedral</strong></figcaption></figure>
+  </div>
+  <a class="btn btn-blood" href="#battle">Open the Battle Table</a>
+</section>
 
 <section id="campaign" class="section" aria-labelledby="campaignHeading">
   <p class="kicker">Story campaign</p>
