@@ -3,13 +3,24 @@ const originals=Object.freeze({'FN-033':'design/gravepup.webp','FN-035':'design/
 const firstNightSheets = ['umbral', 'bloodmoon', 'gravebloom', 'abyssal', 'stormhowl', 'ironcrypt'];
 // Later-wave sheets (3x4, twelve cards each in ID order) that have been painted
 // and ingested. tools/ingest_art.py adds names here; see art-source/briefs/.
-const ILLUSTRATED_SHEETS=new Set(['witching-hour-01','witching-hour-02']);
+const ILLUSTRATED_SHEETS=new Set(['witching-hour-01','witching-hour-02','witching-hour-03','witching-hour-04']);
 const waveSlugs=Object.freeze({WH:'witching-hour',LP:'long-procession',LF:'lantern-fair',BD:'before-dawn'});
 export function waveSheet(id){
  const match=typeof id==='string'&&/^(WH|LP|LF|BD)-(\d{3})$/.exec(id);if(!match||match[2]==='000')return null;
  const index=Number(match[2])-1,tile=index%12;
  return {sheet:waveSlugs[match[1]]+'-'+String(Math.floor(index/12)+1).padStart(2,'0'),column:tile%3,row:Math.floor(tile/3)};
 }
+// Vertical crop positions for portraits whose heads sit high in the atlas.
+// 0% keeps the top edge. Unlisted and original art retain the default frame.
+const portraitFocus=Object.freeze({
+ 'WH-014':'0%', 'WH-016':'12%', 'WH-017':'24%',
+ 'WH-021':'4%', 'WH-023':'6%', 'WH-024':'6%',
+ 'WH-026':'20%', 'WH-027':'15%', 'WH-028':'8%', 'WH-029':'10%',
+ 'WH-030':'5%', 'WH-031':'14%', 'WH-032':'0%', 'WH-033':'8%', 'WH-036':'8%',
+ 'WH-037':'15%', 'WH-038':'0%', 'WH-039':'0%', 'WH-041':'0%',
+ 'WH-042':'16%', 'WH-043':'10%', 'WH-044':'5%', 'WH-045':'0%',
+ 'WH-047':'0%', 'WH-048':'14%'
+});
 const symbols=Object.freeze({Gravebloom:'♰',Bloodmoon:'☽',Umbral:'◐',Abyssal:'≈',Stormhowl:'ϟ',Ironcrypt:'⬢',Moonless:'◇'});
 export function cardArt(id){
  if (typeof id === 'string' && /^AW-0(0[1-9]|[12][0-9]|3[0-6])$/.test(id)) {
@@ -36,7 +47,7 @@ export function cardArt(id){
 export function cardArtNode(card,{fallback=true}={}){
  const art=cardArt(card.id);if(!art&&!fallback)return null;
  const outer=document.createElement('span');outer.className='card-artlet';outer.setAttribute('aria-hidden','true');
- if(art?.columns){const tile=document.createElement('span');tile.className='card-atlas-tile';tile.style.backgroundImage=`url('${art.file}')`;tile.style.backgroundSize=`${art.columns*100}% ${art.rows*100}%`;tile.style.backgroundPosition=`${100*art.column/(art.columns-1)}% ${100*art.row/(art.rows-1)}%`;outer.append(tile);}
+ if(art?.columns){const tile=document.createElement('span');tile.className='card-atlas-tile';if(Object.hasOwn(portraitFocus,card.id))tile.style.setProperty('--nc-atlas-focus',portraitFocus[card.id]);tile.style.backgroundImage=`url('${art.file}')`;tile.style.backgroundSize=`${art.columns*100}% ${art.rows*100}%`;tile.style.backgroundPosition=`${100*art.column/(art.columns-1)}% ${100*art.row/(art.rows-1)}%`;outer.append(tile);}
  else if(art){const img=document.createElement('img');img.src=art.file;img.alt='';outer.append(img);}
  else outer.textContent=symbols[card.domain]||'✦';
  return outer;

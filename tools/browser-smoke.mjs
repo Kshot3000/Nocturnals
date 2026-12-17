@@ -233,6 +233,77 @@ try {
     console.log('Witching Hour: Thistlefang evolved offline into Briartooth Stalker, preserving its slot and revealing the new tile.');
   }
 
+  async function assertPortraitCrop(tile,focus,defaultTop=42){
+    const metrics=await tile.evaluate(el=>{
+      const parent=el.parentElement;
+      const crop=parent.getBoundingClientRect(),art=el.getBoundingClientRect(),css=getComputedStyle(el);
+      return {focus:el.style.getPropertyValue('--nc-atlas-focus'),top:parseFloat(css.top),height:parent.clientHeight,
+        fills:art.top<=crop.top+1&&art.bottom>=crop.bottom-1};
+    });
+    assert.equal(metrics.focus,focus);
+    assert.ok(Math.abs(metrics.top-metrics.height*(focus?parseFloat(focus):defaultTop)/100)<=1,
+      'portrait crop must honor its focus at this card size');
+    assert.ok(metrics.fills,'portrait crop leaves an empty strip');
+  }
+
+  // The Bloodmoon sheet maps its final row correctly in the Archive and
+  // still supplies played-card art after an offline reload.
+  {
+    const {page,context}=await freshPage();
+    await page.setViewportSize({width:1280,height:900});
+    await page.addInitScript(()=>{Math.random=()=>0;});
+    await page.goto(base+'/#collection');
+    await page.locator('#filter').selectOption('Bloodmoon');
+    await page.locator('#search').fill('WH-03');
+    const cards=page.locator('#catalog .catalog-card');
+    assert.equal(await cards.count(),7);
+    await assertPortraitCrop(cards.filter({hasText:'Feastday Ogre'}).locator('.card-atlas-tile'),'0%');
+    await assertPortraitCrop(cards.filter({hasText:'Saint of Small Cuts'}).locator('.card-atlas-tile'),'8%');
+    await assertPortraitCrop(cards.filter({hasText:'Moonglut Boar'}).locator('.card-atlas-tile'),'');
+    const bishop=cards.filter({hasText:'The Hungering Bishop'}).locator('.card-atlas-tile');
+    assert.deepEqual(await bishop.evaluate(el=>[el.style.backgroundImage.includes('witching-hour-03.webp'),el.style.backgroundPosition]),[true,'100% 100%']);
+    assert.deepEqual(await page.evaluate(async ()=>{
+      await navigator.serviceWorker.ready;
+      const response=await caches.match('./design/witching-hour-03.webp');
+      if(!response||!(await caches.match('./style.css?v=30'))) return null;
+      const img=await createImageBitmap(await response.blob());
+      const size=[img.width,img.height];
+      img.close();
+      return size;
+    }),[1086,1448]);
+    if(process.env.NOCTURNALS_CAPTURE_DIR)
+      await page.locator('#catalog').screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/witching-hour-bloodmoon.png'});
+    await page.setViewportSize({width:390,height:844});
+    await assertPortraitCrop(bishop,'8%');
+    await context.setOffline(true);
+    await page.reload();
+    await page.locator('#mode').selectOption('hotseat');
+    const ids=starter(rooms.cards,'Bloodmoon').map(c=>c.id);
+    ids[0]='WH-025';
+    ids[ids.length-1]='WH-026';
+    await page.locator('#deckCode').fill(encodeDeck(rooms.cards,'Bloodmoon',ids));
+    await page.locator('#deckImport').click();
+    await page.locator('#deckApply').click();
+    await page.locator('#startBtn').click();
+    await page.locator('#hand').getByRole('button',{name:/^Bloodmoth · Bloodmoon/}).click();
+    await page.getByRole('button',{name:/^Place Bloodmoth in slot 1/}).click();
+    const slot=page.locator('#playerLine .slot.filled');
+    await assertPlayedCard(slot,'Bloodmoth',1,1);
+    assert.deepEqual(await slot.locator('.card-atlas-tile').evaluate(el=>
+      [el.style.backgroundImage.includes('witching-hour-03.webp'),el.style.backgroundPosition]),[true,'0% 0%']);
+    const pilgrim=page.locator('#hand').getByRole('button',{name:/^Fang Pilgrim · Bloodmoon/});
+    await assertPortraitCrop(pilgrim.locator('.card-atlas-tile'),'20%');
+    await page.locator('#endTurnBtn').click();
+    await page.locator('#endTurnBtn').click();
+    await pilgrim.click();
+    await page.getByRole('button',{name:/^Place Fang Pilgrim in slot 2/}).click();
+    const played=page.locator('#playerLine .slot.filled').nth(1);
+    await assertPlayedCard(played,'Fang Pilgrim',3,2);
+    await assertPortraitCrop(played.locator('.card-atlas-tile'),'20%',50);
+    await context.close();
+    console.log('Witching Hour: portrait crops on the desktop and phone Codex, hand and played card; styles and art available offline.');
+  }
+
   async function assertGodRail(page, side, health, available, capacity) {
     const rail=page.locator('#'+side+'Rail');
     assert.equal(await rail.locator('[data-hud=health]').textContent(),String(health));
