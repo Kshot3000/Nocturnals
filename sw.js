@@ -1,14 +1,15 @@
-const CACHE='nocturnals-first-night-v81';
+const CACHE='nocturnals-first-night-v82';
 const FILES = [
   './codex.js',
   './deck-code.js',
+  './deck-tools.js',
   './design/moonless-1.webp', './design/moonless-2.webp',
   './design/awakening-01.webp',
   './design/awakening-02.webp',
   './design/twelve-beasts.webp',
   './design/witching-hour-02.webp',
   './design/witching-hour-01.webp',
-  './', './index.html', './style.css?v=29', './app.js?v=33', './engine.js', './ai.js', './effects.js', './feel.js', './ladder.js', './ladder-ui.js', './academy-voice.js', './card-art.js', './duel-hud.js', './campaign.js',
+  './', './index.html', './style.css?v=29', './app.js?v=34', './engine.js', './ai.js', './effects.js', './feel.js', './ladder.js', './ladder-ui.js', './academy-voice.js', './card-art.js', './duel-hud.js', './campaign.js',
   './design/umbral-cards.webp', './design/bloodmoon-cards.webp', './design/gravebloom-cards.webp',
   './design/abyssal-cards.webp', './design/stormhowl-cards.webp', './design/ironcrypt-cards.webp',
   './design/nightcallers.webp',

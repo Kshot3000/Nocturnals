@@ -1,6 +1,7 @@
 import {paintDuelRail,paintHandLabel,paintStageGods} from './duel-hud.js';
 import {findCards} from './codex.js';
 import {encodeDeck,decodeDeck} from './deck-code.js';
+import {deckStats,completeDeck,CURVE_BUCKETS} from './deck-tools.js';
 import {game,supported,starter,validateDeck,deckWeight,freeStarters,gods,cardPatron,trainingHint} from './engine.js';
 import {createAcademyVoice} from './academy-voice.js';
 import {cardArtNode,cardFace,unitFace,renderRelics,showCard} from './card-art.js';
@@ -233,6 +234,11 @@ function deckRender(){
   $('deckPool').append(row);
  }
  $('deckSave').disabled=$('deckApply').disabled=weight!==30;
+ $('deckComplete').disabled=weight>=30;
+ $('deckClear').disabled=!deckDraft.length;
+ const stats=deckStats(cards,deckDraft);
+ $('deckCurve').textContent='Curve: '+stats.curve.map((n,i)=>(i===CURVE_BUCKETS-1?i+'+':i)+'☾ '+n).join(' · ')
+  +' · average '+stats.avgCost+' ☾'+(stats.cards?' · '+Object.entries(stats.byType).map(([t,n])=>n+' '+t+(n===1?'':'s')).join(', '):'');
 }
 $('deckDomain').onchange=switchDeck;
 $('deckSearch').oninput=deckRender;
@@ -248,6 +254,19 @@ $('deckSave').onclick=()=>{
   localStorage.setItem(deckKey(),JSON.stringify(deckDraft));
   $('deckMessage').textContent=deckDomain+' deck saved on this device.';
  }catch{$('deckMessage').textContent='Save failed. Check device storage. Your draft is still available here.';}
+};
+$('deckComplete').onclick=()=>{
+ try{
+  const before=deckDraft.length;
+  deckDraft=completeDeck(cards,deckDomain,deckDraft);
+  deckRender();
+  $('deckMessage').textContent='Added '+(deckDraft.length-before)+' cards along a balanced mana curve. Unsaved changes for '+deckDomain+'.';
+ }catch(e){$('deckMessage').textContent='Could not complete this deck: '+e.message;}
+};
+$('deckClear').onclick=()=>{
+ deckDraft=[];
+ deckRender();
+ $('deckMessage').textContent='Deck emptied. Add cards or press Complete my deck. Your saved deck is unchanged.';
 };
 $('deckLoad').onclick=()=>{
  try{
