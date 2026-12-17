@@ -12,6 +12,9 @@ sharing and tournament checks (gap 5 in GU-GAP-ANALYSIS.md).
 - The server logs every accepted action with its seat: start, mulligan,
   play, attack, rite, choose, relic, offer, shard, end, plus surrender and
   turn-clock timeouts (opening hand auto-start, turn pass, forfeit).
+  A timeout is logged against the seat the duel was waiting on: the
+  opponent while its off-turn choice (such as the answer to The Rent Is
+  Due) is open, otherwise the active player. Replays check that seat.
 - replayDuel(cards, {seed, seats, log}) rebuilds the duel and checks that
   every logged action is still legal. It takes an optional per-step
   callback so a viewer can show each intermediate state.

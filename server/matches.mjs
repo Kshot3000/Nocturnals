@@ -26,7 +26,11 @@ export class MatchRooms{
  expireTurn(r){
   if(!r.duel||r.deadline===null||this.now()<r.deadline)return;
   const d=r.duel,s=d.s;if(s.phase==='finished'){r.deadline=null;return;}
-  const seat=s.active;
+  // The strike goes to whoever the duel was waiting on. That is the active
+  // player, unless an off-turn choice (such as the opponent's answer to The
+  // Rent Is Due) is still open: then the opponent stalled, and the active
+  // player must not be charged a missed turn or forfeit for it.
+  const seat=s.phase==='duel'&&s.pending&&s.pending.seat!==s.active?s.pending.seat:s.active;
   if(s.phase==='mulligan'){r.replay?.log.push({type:'timeout',op:'start',seat});d.start([]);r.notice='Opening hand timer expired; duel began.';}
   else if(s.phase==='duel'){
    r.missed[seat]++;

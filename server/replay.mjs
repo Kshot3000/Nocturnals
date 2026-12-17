@@ -25,7 +25,10 @@ export function applyStep(d,step){
  const s=d.s;
  if(s.phase==='finished')throw Error('Replay step after the duel ended ('+step.type+')');
  if(step.seat!==0&&step.seat!==1)throw Error('Replay step has no seat ('+step.type+')');
- const required=step.type==='surrender'?null:step.type==='mulligan'?1:step.type==='choose'?s.pending?.seat:s.active;
+ // A turn-clock timeout is charged to the seat the duel waited on: the
+ // opponent while its off-turn choice is open, otherwise the active player.
+ const waitingOn=s.phase==='duel'&&s.pending&&s.pending.seat!==s.active?s.pending.seat:s.active;
+ const required=step.type==='surrender'?null:step.type==='mulligan'?1:step.type==='choose'?s.pending?.seat:step.type==='timeout'?waitingOn:s.active;
  if(required!==null&&step.seat!==required)throw Error('Replay step by the wrong seat ('+step.type+')');
  switch(step.type){
  case 'start':return d.start(step.mulligan);
