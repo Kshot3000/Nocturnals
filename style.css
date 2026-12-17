@@ -407,8 +407,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(max-width:640px){.table .hand-card{margin:0 3px;flex-basis:100px;width:100px}}
 .table>.actions{justify-content:flex-start;margin-top:4px}.table>.actions .btn{font-size:.8rem;padding:.4rem .85rem}
 #arena .caller:not([data-portrait])::before{display:none}
-#arena:not([data-player=gravebloom]) .enemy-line{background:linear-gradient(#0a071055,#0a071055),var(--enemy-arena) center/cover no-repeat!important;border-radius:16px 16px 0 0;max-width:900px}
-#arena:not([data-player=gravebloom]) .player-line{background:linear-gradient(#0a071055,#0a071055),var(--player-arena) center/cover no-repeat!important;border-radius:0 0 16px 16px;border-top:1px solid color-mix(in srgb,var(--gold) 55%,transparent);max-width:900px}
+#arena:not(:is([data-player=gravebloom],[data-player=bloodmoon])) .enemy-line{background:linear-gradient(#0a071055,#0a071055),var(--enemy-arena) center/cover no-repeat!important;border-radius:16px 16px 0 0;max-width:900px}
+#arena:not(:is([data-player=gravebloom],[data-player=bloodmoon])) .player-line{background:linear-gradient(#0a071055,#0a071055),var(--player-arena) center/cover no-repeat!important;border-radius:0 0 16px 16px;border-top:1px solid color-mix(in srgb,var(--gold) 55%,transparent);max-width:900px}
 
 /* The outlined destination is an action, not just a green status light. */
 .table .slot.summon-target{min-height:44px;cursor:pointer;color:#e9fff0;background:#16332a;
@@ -418,24 +418,38 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
 @media(min-width:641px){.table .hand{padding-top:46px}}
 
-/* Garden That Keeps: an original painted arena, separate from the rules and
-   shared by the local client and the private match client. */
-#arena:not([data-player=gravebloom]) .gravebloom-playfield{display:contents}
-.gravebloom-playfield .arena-title{display:none}
-.table[data-player=gravebloom] .gravebloom-playfield{
+/* Painted faction arenas share one layout in local and private duels. */
+#arena:not(:is([data-player=gravebloom],[data-player=bloodmoon])) .painted-playfield{display:contents}
+.painted-playfield .arena-title{display:none}
+.table[data-player=gravebloom] .painted-playfield{
+  --arena-image:url("design/arenas/gravebloom-cathedral.webp");
+  --arena-slate:#172520;--arena-chip:#111c18f2;
+  --arena-mote:#b1ffc7;--arena-mote-halo:#a6fbc954;
+  --arena-spark:#d6bdfe;--arena-spark-halo:#ccb9fb50;
+  --arena-drift:noct-spores;
+}
+.table[data-player=bloodmoon] .painted-playfield{
+  --arena-image:url("design/arenas/bloodmoon-hunting-grounds.webp");
+  --arena-slate:#221217;--arena-chip:#241417f2;
+  --arena-mote:#ff946a;--arena-mote-halo:#ff694864;
+  --arena-spark:#ff859a;--arena-spark-halo:#ff4e7165;
+  --arena-drift:noct-embers;
+}
+.table:is([data-player=gravebloom],[data-player=bloodmoon]) .painted-playfield{
   position:relative;isolation:isolate;overflow:hidden;
   display:grid;grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);
   align-items:center;
   min-height:clamp(240px,39vw,402px);max-width:1060px;
   margin:7px auto 10px;padding:27px 0 16px;
   border:1px solid #827252;border-radius:18px;
-  background:#172520 url("design/arenas/gravebloom-cathedral.webp") center/100% 100% no-repeat;
+  background:var(--arena-slate) var(--arena-image) center/100% 100% no-repeat;
   box-shadow:0 10px 28px #000b,0 0 0 3px #231b18,inset 0 0 28px #0009;
 }
-#arena[data-player=gravebloom] .gravebloom-playfield{
+#arena:is([data-player=gravebloom],[data-player=bloodmoon]) .painted-playfield{
   grid-template-rows:1fr 1fr;
 }
-.table[data-player=gravebloom] .arena-title{
+.table[data-player=gravebloom] .arena-title[data-for=gravebloom],
+.table[data-player=bloodmoon] .arena-title[data-for=bloodmoon]{
   position:absolute;top:8px;left:50%;z-index:1;display:block;
   transform:translateX(-50%);white-space:nowrap;
   padding:3px 10px;border:1px solid #a18b62;border-radius:5px;
@@ -443,53 +457,57 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   font:700 clamp(.59rem,1.23vw,.76rem)/1.2 Georgia,serif;
   letter-spacing:.12em;text-transform:uppercase;
 }
-.table[data-player=gravebloom] .gravebloom-playfield::before{
+.table:is([data-player=gravebloom],[data-player=bloodmoon]) .painted-playfield::before{
   content:"";position:absolute;inset:6% 1% 5%;z-index:-1;pointer-events:none;
   background:
     radial-gradient(circle at 6% 20%,#f8d78d 0 1px,#ffe49b55 2px,transparent 7px),
-    radial-gradient(circle at 13% 58%,#b1ffc7 0 1px,#a6fbc954 2px,transparent 8px),
-    radial-gradient(circle at 8% 70%,#d6bdfe 0 1px,#ccb9fb50 2px,transparent 7px),
-    radial-gradient(circle at 89% 27%,#d6bdfe 0 1px,#ccb9fb50 2px,transparent 7px),
+    radial-gradient(circle at 13% 58%,var(--arena-mote) 0 1px,var(--arena-mote-halo) 2px,transparent 8px),
+    radial-gradient(circle at 8% 70%,var(--arena-spark) 0 1px,var(--arena-spark-halo) 2px,transparent 7px),
+    radial-gradient(circle at 89% 27%,var(--arena-spark) 0 1px,var(--arena-spark-halo) 2px,transparent 7px),
     radial-gradient(circle at 93% 64%,#f9ce7e 0 1px,#ffe49b55 2px,transparent 7px),
-    radial-gradient(circle at 88% 82%,#afffbe 0 1px,#a6fbc954 2px,transparent 8px);
-  animation:noct-spores 8s ease-in-out infinite alternate;
+    radial-gradient(circle at 88% 82%,var(--arena-mote) 0 1px,var(--arena-mote-halo) 2px,transparent 8px);
+  animation:var(--arena-drift) 8s ease-in-out infinite alternate;
+}
+@keyframes noct-embers{
+  from{opacity:.18;transform:translate(2px,7px)}
+  to{opacity:.90;transform:translate(-3px,-19px)}
 }
 @keyframes noct-spores{
   from{opacity:.25;transform:translateY(5px)}
   to{opacity:.78;transform:translateY(-12px)}
 }
-.table[data-player=gravebloom] .gravebloom-playfield .frontline{
+.table:is([data-player=gravebloom],[data-player=bloodmoon]) .painted-playfield .frontline{
   width:min(76%,612px);max-width:none;padding:4px 1px;
   border:0;border-radius:0;background:none!important;
 }
-.table[data-player=gravebloom] .gravebloom-playfield .slot{
+.table:is([data-player=gravebloom],[data-player=bloodmoon]) .painted-playfield .slot{
   max-height:135px;
 }
-.table[data-player=gravebloom] .gravebloom-playfield .slot.empty{
+.table:is([data-player=gravebloom],[data-player=bloodmoon]) .painted-playfield .slot.empty{
   box-shadow:inset 0 0 0 1px #d4bd8243,inset 0 0 16px #07110e70;
   background:radial-gradient(circle at center,transparent 0 21%,#cbbd8a28 22% 23%,transparent 24%),
              linear-gradient(#15272021,#0b16135e);
 }
-.table[data-player=gravebloom] .gravebloom-playfield .table-mid{
-  background:#111c18f2;color:#fff3d7;border:1px solid #b0996966;text-align:center;
+.table:is([data-player=gravebloom],[data-player=bloodmoon]) .painted-playfield .table-mid{
+  background:var(--arena-chip);color:#fff3d7;border:1px solid #b0996966;text-align:center;
 }
-.table[data-player=gravebloom] .caller[data-portrait]::before{width:58px;height:58px}
-.table[data-player=gravebloom] .caller[data-portrait] .hp{width:32px;height:32px;margin:0 0 -20px 43px}
-.table[data-player=gravebloom] .hand{min-height:100px}
+.table:is([data-player=gravebloom],[data-player=bloodmoon]) .caller[data-portrait]::before{width:58px;height:58px}
+.table:is([data-player=gravebloom],[data-player=bloodmoon]) .caller[data-portrait] .hp{width:32px;height:32px;margin:0 0 -20px 43px}
+.table:is([data-player=gravebloom],[data-player=bloodmoon]) .hand{min-height:100px}
 @media (min-width:641px){
-  .table[data-player=gravebloom] .hand-card{width:clamp(106px,10vw,124px)}
+  .table:is([data-player=gravebloom],[data-player=bloodmoon]) .hand-card{width:clamp(106px,10vw,124px)}
 }
 @media (max-width:640px){
-  .table[data-player=gravebloom] .gravebloom-playfield{min-height:232px;padding-top:22px;padding-bottom:13px}
-  .table[data-player=gravebloom] .gravebloom-playfield .frontline{width:85%;gap:4px}
-  .table[data-player=gravebloom] .gravebloom-playfield .table-mid{font-size:.74rem;padding:3px 8px}
+  .table:is([data-player=gravebloom],[data-player=bloodmoon]) .painted-playfield{min-height:232px;padding-top:22px;padding-bottom:13px}
+  .table:is([data-player=gravebloom],[data-player=bloodmoon]) .painted-playfield .frontline{width:85%;gap:4px}
+  .table:is([data-player=gravebloom],[data-player=bloodmoon]) .painted-playfield .table-mid{font-size:.74rem;padding:3px 8px}
 }
 @media (prefers-reduced-motion:reduce){
-  .table[data-player=gravebloom] .gravebloom-playfield::before{animation:none;opacity:.45}
+  .table:is([data-player=gravebloom],[data-player=bloodmoon]) .painted-playfield::before{animation:none;opacity:.45}
 }
 @media (min-width:900px){
-  #table[data-player=gravebloom] .table-bottom>.actions{
+  #table:is([data-player=gravebloom],[data-player=bloodmoon]) .table-bottom>.actions{
     grid-column:1;grid-row:1;justify-content:flex-start;align-self:center
   }
-  #table[data-player=gravebloom] .hand:not(:has(.chosen)){padding-top:24px}
+  #table:is([data-player=gravebloom],[data-player=bloodmoon]) .hand:not(:has(.chosen)){padding-top:24px}
 }
