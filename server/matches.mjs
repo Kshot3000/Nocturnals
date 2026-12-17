@@ -3,7 +3,7 @@ import {randomBytes} from 'node:crypto';
 import {domains,validateDeck} from '../engine.js';
 import {emptyStats,tally} from '../ladder.js';
 import {isProvisional} from './rating.mjs';
-import {newDuel} from './replay.mjs';
+import {newDuel,replayVersion} from './replay.mjs';
 const token=()=>randomBytes(32).toString('hex');
 const code=()=>randomBytes(6).toString('hex').toUpperCase();
 const fail=(message,status=400)=>{throw Object.assign(new Error(message),{status});};
@@ -125,7 +125,7 @@ export class MatchRooms{
  const actions=active&&s.phase!=='finished'?{plays:own.hand.map((_,i)=>d.options(i)),attacks:own.board.map((_,i)=>d.targets(i)),rites:d.riteOptions(),riteCost:d.riteCost(),relicUses:d.relicActions(),offerings:d.offeringOptions(),shard:s.phase==='duel'&&!s.pending&&own.shard,end:s.phase==='duel'&&!s.pending}:null;
  return {series:{you:r.seats[seat].wins,opponent:r.seats[1-seat].wins,draws:r.draws},offer:r.offer&&{...r.offer},room:id,seat,revision:r.revision,phase:s.phase,active:s.active,winner:s.winner,round:s.round,moonPhase:s.moonPhase,players:s.players.map(publicPlayer),hand:clone(own.hand),canMulligan:seat===1&&s.phase==='duel'&&!s.mulled[1]&&own.turn===0,peek:clone(own.peek??null),seen:clone(own.seen??null),pending:s.pending?{seat:s.pending.seat,kind:s.pending.kind,card:s.pending.card,left:s.pending.left??null}:null,choices:s.pending?.seat===seat?d.pendingOptions():[],actions,deadline:r.deadline,serverNow:this.now(),missed:clone(r.missed),notice:r.notice,events:clone(s.events.slice(-60)),ranked:!!r.ranked,ladder:(r.seats[seat].profile&&r.ladder?.[r.seats[seat].profile])||null};
  }
- replayRecord(r){return clone({matchId:r.matchId,seed:r.replay.seed,seats:r.replay.seats,log:r.replay.log,winner:r.duel.s.winner,reason:r.resultReason??null,ranked:!!r.ranked});}
+ replayRecord(r){this.replayVersion??=replayVersion(this.cards);return clone({version:this.replayVersion,matchId:r.matchId,seed:r.replay.seed,seats:r.replay.seats,log:r.replay.log,winner:r.duel.s.winner,reason:r.resultReason??null,ranked:!!r.ranked});}
  // Both seats can fetch the exact replay once the duel is over (the seed is
  // secret until then). During a rematch, the previous finished duel is served.
  replay(id,t){const {r}=this.auth(id,t);if(r.duel?.s.phase==='finished'&&r.replay)return this.replayRecord(r);if(r.previousReplay)return clone(r.previousReplay);fail('Replay is available once the duel ends',409);}
