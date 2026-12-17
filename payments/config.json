@@ -5,19 +5,33 @@
   "cardsPerPack": 8,
   "currencies": {
     "ADA": {
-      "assetId": "lovelace",
-      "packPriceAtomic": null
+      "assetId": "lovelace"
     },
     "NIGHT": {
-      "assetId": "0691b2fecca1ac4f53cb6dfb00b7013e561d1f34403b957cbb5af1fa4e49474854",
-      "packPriceAtomic": null
+      "assetId": "0691b2fecca1ac4f53cb6dfb00b7013e561d1f34403b957cbb5af1fa4e49474854"
+    },
+    "USDCx": {
+      "assetId": "1f3aec8bfe7ea4fe14c5f121e2a92e301afe414147860d557cac7e345553444378"
     }
   },
   "midnight": {
     "network": "mainnet",
     "currency": "NIGHT",
     "revenueAddress": "mn_addr1sg43p0aqt7w7h0qyyt0w43cranvv7fjp3jntj8lscqs4d6k45esq5dc9j2",
-    "checkoutEnabled": false,
-    "packPriceAtomic": null
+    "checkoutEnabled": false
+  },
+  "packs": {
+    "currency": "DUSK",
+    "note": "Packs are bought only with earned DUSK (Kyle, 17 Dec 2026). Price lives in token/config.json."
+  },
+  "nfts": {
+    "currency": "DUSK",
+    "note": "NFT mints and forging are paid only in DUSK."
+  },
+  "marketplace": {
+    "enabled": false,
+    "feeCurrency": "ADA",
+    "tradeFeeBps": null,
+    "note": "Revenue: an ADA fee on player-to-player NFT trades. Fee size is Kyle's to set."
   }
 }

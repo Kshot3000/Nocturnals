@@ -3,7 +3,7 @@
 import {DatabaseSync} from 'node:sqlite';
 import {randomBytes} from 'node:crypto';
 import {isMainnetPaymentAddress} from '../payments/validate.mjs';
-const units={ADA:'lovelace',NIGHT:'0691b2fecca1ac4f53cb6dfb00b7013e561d1f34403b957cbb5af1fa4e49474854'};
+const units={ADA:'lovelace',NIGHT:'0691b2fecca1ac4f53cb6dfb00b7013e561d1f34403b957cbb5af1fa4e49474854',USDCx:'1f3aec8bfe7ea4fe14c5f121e2a92e301afe414147860d557cac7e345553444378'};
 const amount=x=>{if(typeof x!=='string'||!/^([1-9][0-9]{0,19}|0)$/.test(x))throw Error('Invalid atomic quantity');return BigInt(x);};
 const hash=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
 export class ReceiptStore{
