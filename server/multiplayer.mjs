@@ -8,6 +8,7 @@ import {NightLadder} from './ladder.mjs';
 import {FairMatchRooms} from './fair-matches.mjs';
 import {createAnchor} from '../fairplay/anchor.mjs';
 import {RateLimiter,limitsFor,clientKey} from './rate-limit.mjs';
+import {replayTimeline} from './replay-timeline.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const cards=(await Promise.all(['first-night','awakening','witching-hour','long-procession','lantern-fair','before-dawn'].map(async set=>JSON.parse(await readFile(new URL('../data/'+set+'.json',import.meta.url)))))).flatMap(set=>set.cards);
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.webmanifest':'application/manifest+json','.md':'text/plain; charset=utf-8'};
@@ -30,6 +31,7 @@ export function createMatchServer({profiles=new GuestProfiles(),ladder=new Night
     if(path==='/api/ladder'&&req.method==='GET')return json(200,ladder.view(profiles.authenticate(auth)));
     if(path==='/api/ladder/swap'&&req.method==='POST'){const {index}=await body();if(!Number.isSafeInteger(index))return json(400,{error:'Choose a quest'});return json(200,ladder.swap(profiles.authenticate(auth),index));}
     const saved=path.match(/^\/api\/replays\/([a-f0-9]{32})$/);if(saved&&req.method==='GET')return json(200,profiles.savedReplay(auth,saved[1]));
+    const timeline=path.match(/^\/api\/replays\/([a-f0-9]{32})\/timeline$/);if(timeline&&req.method==='GET'){const record=profiles.savedReplay(auth,timeline[1]);try{return json(200,replayTimeline(rooms.cards,record));}catch(e){return json(409,{error:'Replay timeline unavailable: '+e.message});}}
     if(path==='/api/ladder/top'&&req.method==='GET')return json(200,ladder.leaderboard());
     if(path==='/api/queue'&&req.method==='POST')return json(201,rooms.enqueue(await body()));
     if(path==='/api/queue/status'&&req.method==='GET')return json(200,rooms.queueStatus(auth));
