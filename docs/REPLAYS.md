@@ -42,7 +42,9 @@ GET /api/profile's recent list.
 - Duels between two anonymous players aren't saved (no profile to own them).
 - The server keeps the newest 20,000 saved replays (GuestProfiles option
   replayLimit) and drops the oldest.
-- A "Watch" button in the client is still to do.
+- The client's match history (online.html) has a "Watch replay" link for
+  each saved match; it opens replay.html#match=<matchId>, which reads the
+  timeline below with the guest profile stored on that device.
 - Every record (live and saved) carries a version: {format, rules}. rules is
   a 16-hex SHA-256 fingerprint of the rules code (engine.js, effects.js, and
   server/replay.mjs itself) and
@@ -92,7 +94,30 @@ frames a viewer can step through without running the engine in the browser
   server is refused (409). An unversioned or rules-changed record is rebuilt
   anyway; if a step no longer applies, or the rebuilt winner differs, the
   timeline stops there and diverged says at which step and why.
-- Logs over 5,000 steps are refused. The viewer UI itself is still to do.
+- Logs over 5,000 steps are refused.
+
+## Replay viewer (client)
+replay.html is a read-only step-through viewer for these timelines.
+- replay.html#match=<matchId> loads a saved replay with the local guest
+  profile token; replay.html#shared=<token> loads a share link with no
+  profile. The match history's "Share replay" button mints a link and copies
+  that address (a new link replaces your previous one for the match).
+- The page fetches the timeline once, then steps through it: first,
+  previous, play/pause, next, last, a step counter, and the left/right
+  arrow keys. Each step shows the round and moon phase, the seat to act,
+  both public boards, Moonlight, hand/deck/discard counts, relics, the
+  step's action as a sentence, its public events, and the result.
+- 404 (not your match, or a revoked or replaced link), 409 (made by a newer
+  server) and a missing profile each get their own message. Rules-changed,
+  unversioned and diverged timelines show a notice.
+- replay-view.js holds all of that as a DOM-free model; replay.js only
+  draws it with existing style.css classes. Hash values must match the
+  server's formats (32 lowercase hex for match ids and share tokens) before
+  anything is fetched.
+- tests/replay-view.test.js feeds every frame of real server duels through
+  the model and checks it against the frames, that it never carries a hand
+  or deck card, the seed or a token, the hash parsing, and the pages and
+  saved/shared flow over HTTP.
 
 ## Live spectating
 A seated player opens a watch link for a live room; anyone holding it can
