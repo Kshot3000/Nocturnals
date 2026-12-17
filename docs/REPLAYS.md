@@ -94,6 +94,29 @@ frames a viewer can step through without running the engine in the browser
   timeline stops there and diverged says at which step and why.
 - Logs over 5,000 steps are refused. The viewer UI itself is still to do.
 
+## Live spectating
+A seated player opens a watch link for a live room; anyone holding it can
+follow the duel without a profile (server/matches.mjs).
+- POST /api/rooms/:id/watch with a seat's Bearer token returns
+  {watch, path}. There is one link per room: either player gets the same
+  one, and it carries over to rematches in the same room.
+  DELETE /api/rooms/:id/watch (either seat) revokes it; opening again mints
+  a new one. Others get 401.
+- GET /api/watch/:watch returns the spectator view: the public part of the
+  seat view (phase, active seat, round, moon phase, both players' public
+  boards, hand/deck/discard counts, the open choice's public summary, clock,
+  notice, the last 60 public events) plus series wins and whether a rematch
+  is offered. It never carries a hand, peek or seen cards, choices, actions,
+  ladder data, a seat token, the room code or the seed. Unknown or revoked
+  links return 404.
+- The seat view has watched:true while a link is open, so players know.
+  Opening or closing a link doesn't bump the room revision, so it never
+  makes a pending action stale.
+- Watching never keeps a room alive: the link dies when the room expires.
+- tests/spectate.test.js checks the spectator view against both seat views
+  on every step of 12 random duels (with clock timeouts and rematches).
+- The client Watch screen is still to do.
+
 ## Tests
 tests/replay.test.js drives random duels through the server's public
 actions, including timeouts, mulligans, pending choices, surrenders and
