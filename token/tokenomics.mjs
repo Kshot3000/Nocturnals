@@ -18,15 +18,16 @@ export function loadConfig(raw){
  if (!/^[1-9][0-9]{0,15}$/.test(c.maxSupply)) throw Error('maxSupply must be a whole-token integer string');
  if (!isInt(c.decimals) || c.decimals > 8) throw Error('decimals must be 0..8');
  if (bps(c.allocationBps.team) + bps(c.allocationBps.rewards) !== BPS) throw Error('Allocation must sum to 100%');
- if (bps(c.rewardsChainSplitBps.cardano) + bps(c.rewardsChainSplitBps.midnight) !== BPS) throw Error('Chain split must sum to 100%');
+ // Midnight-only (issue #62): one asset, one chain, no rewards split.
+ if ('rewardsChainSplitBps' in c || Object.keys(c.networks ?? {}).some(k => k !== 'midnight') || !c.networks?.midnight) throw Error('DUSK is Midnight-only: networks must be {midnight} and there is no chain split');
  if (c.tokenSale !== false) throw Error('tokenSale must stay false: DUSK is play-to-earn only');
  if (c.packs?.duskPrice != null && !(typeof c.packs.duskPrice === 'string' && /^[1-9][0-9]*$/.test(c.packs.duskPrice))) throw Error('packs.duskPrice must be a whole-token decimal string');
  if (!['unlocked', 'lock', 'vest'].includes(c.team.mode)) throw Error('team.mode must be unlocked, lock or vest');
  if (!isInt(c.emission.years, 1) || c.emission.years > 50) throw Error('emission.years must be 1..50');
  bps(c.emission.yearlyDecayBps);
  const atomic = BigInt(c.maxSupply) * 10n ** BigInt(c.decimals);
- // Midnight mintUnshieldedToken takes Uint<64>; Cardano quantities are int64.
- if (atomic >= 2n ** 63n) throw Error('Supply in atomic units exceeds the int64 limit of Cardano and Midnight');
+ // Midnight mintUnshieldedToken takes Uint<64>; stay under 2^63 for headroom.
+ if (atomic >= 2n ** 63n) throw Error('Supply in atomic units exceeds the 2^63 safety limit');
  return c;
 }
 
@@ -34,8 +35,7 @@ export function supply(c){
  const total = BigInt(c.maxSupply) * 10n ** BigInt(c.decimals);
  const team = total * BigInt(c.allocationBps.team) / BPS;
  const rewards = total - team;
- const cardanoRewards = rewards * BigInt(c.rewardsChainSplitBps.cardano) / BPS;
- return {total, team, rewards, cardanoRewards, midnightRewards: rewards - cardanoRewards};
+ return {total, team, rewards};   // all rewards are paid on Midnight
 }
 
 // Year k receives rewards * d^k * (1-d) / (1-d^years), d = decay. Computed in
@@ -92,7 +92,7 @@ export function isValidSchedule(schedule, total){
 
 // Midnight uses monthly steps (each step is one addStep transaction), in seconds.
 export function midnightSteps(c, launchMs){
- const {midnightRewards} = supply(c), curve = rewardsSchedule(c, launchMs, midnightRewards);
+ const curve = rewardsSchedule(c, launchMs);
  const stepMs = c.emission.midnightStepDays * DAY_MS, end = curve.at(-1).at, steps = [];
  for (let t = launchMs + stepMs; ; t += stepMs) {
   const at = Math.min(t, end);
@@ -104,7 +104,6 @@ export function midnightSteps(c, launchMs){
 
 // The player-rewards pool for UTC day `day` (0 = launch day): what the vault
 // curve unlocks during that day. Telescopes to exactly the rewards supply.
-// Pass `amount` (e.g. supply(c).cardanoRewards) for one chain's share.
 export function dailyPool(c, launchMs, day, amount = supply(c).rewards){
  const s = rewardsSchedule(c, launchMs, amount);
  return unlockedAt(s, launchMs + (day + 1) * DAY_MS) - unlockedAt(s, launchMs + day * DAY_MS);

@@ -3,7 +3,7 @@
 // the one-shot genesis / schedule-vault / burn-only design of the retired
 // Cardano contracts (git history; issue #62 slice 3).
 // Lets the game, tests and the rewards service run with no chain at all.
-import {loadConfig,supply,rewardsSchedule,teamSchedule,midnightSteps,unlockedAt,isValidSchedule} from './tokenomics.mjs';
+import {loadConfig,supply,teamSchedule,midnightSteps,unlockedAt} from './tokenomics.mjs';
 import {claimTree,verifyClaim} from './rewards.mjs';
 
 const BPS = 10_000n;
@@ -13,12 +13,10 @@ export class MockTokenChain{
  // One-shot genesis: the whole fixed supply, split exactly once.
  genesis({launchMs, team = 'team'}){  // `team` = the developer's wallet (Kyle)
   if (this.genesisDone) throw Error('Genesis already happened (one-shot)');
-  const s = supply(this.c), cardanoCurve = rewardsSchedule(this.c, launchMs, s.cardanoRewards), teamCurve = teamSchedule(this.c, launchMs);
-  if (!isValidSchedule(cardanoCurve, s.cardanoRewards)) throw Error('Invalid rewards schedule');
-  this.vaults.set('cardano-rewards', {chain: 'cardano', total: s.cardanoRewards, released: 0n, schedule: cardanoCurve, unit: 'ms'});
-  const steps = midnightSteps(this.c, launchMs);
-  this.vaults.set('midnight-rewards', {chain: 'midnight', total: s.midnightRewards, released: 0n, steps, unit: 's'});
-  if (teamCurve.length) this.vaults.set('team', {chain: 'cardano', total: s.team, released: 0n, schedule: teamCurve, unit: 'ms'});
+  const s = supply(this.c), teamCurve = teamSchedule(this.c, launchMs), steps = midnightSteps(this.c, launchMs);
+  if (steps.at(-1).unlocked !== s.rewards) throw Error('Invalid rewards schedule');
+  this.vaults.set('midnight-rewards', {chain: 'midnight', total: s.rewards, released: 0n, steps, unit: 's'});
+  if (teamCurve.length) this.vaults.set('team', {chain: 'midnight', total: s.team, released: 0n, schedule: teamCurve, unit: 'ms'});
   else this.credit(team, s.team);
   this.genesisDone = true; this.launchMs = launchMs;
   return this.audit();

@@ -7,9 +7,8 @@
 // contract's locked literals against token/config.json (the Compact analogue
 // of the Aiken parity tests).
 //
-// This is the Midnight-only reading of the config: the whole rewards
-// allocation lives on Midnight; the superseded rewardsChainSplitBps and
-// Cardano network fields are ignored here (removal is issue #62 slice 3).
+// The config is Midnight-only: the whole rewards allocation lives on
+// Midnight, with no chain split (issue #62).
 // One divergence from the contract, flagged: the contract parks the sink's
 // burn half in its balance (stdlib 0.36.1 has no unshielded burn), while this
 // simulator destroys it, matching the decided design and the mock chain's
