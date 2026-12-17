@@ -1,0 +1,31 @@
+// Presentation only. Both clients pass the same authoritative public values;
+// the HUD neither calculates legal plays nor inspects an opponent's hand.
+export function healthReadout(health) {
+ return {value:Math.max(0,health),percent:Math.min(100,Math.max(0,health)/30*100)};
+}
+export function moonlightReadout(moon,max) {
+ const bonus=Math.max(0,moon-max);
+ return {text:moon+'/'+max,bonus,pips:Array.from({length:9},(_,i)=>i<Math.min(max,moon)?'available':i<max?'spent':'locked')};
+}
+const find=(el,part)=>el.querySelector('[data-hud="'+part+'"]');
+export function paintDuelRail(rail, player, {seat,active,label,handCount,deckCount,note=''}) {
+ const hero=find(rail,'god'), health=healthReadout(player.hp), moon=moonlightReadout(player.moon,player.max);
+ hero.dataset.portrait=player.domain.toLowerCase();hero.dataset.hero=seat;
+ hero.dataset.active=String(active);
+ find(hero,'name').textContent=player.god.name;
+ find(hero,'identity').textContent=label+' · '+player.domain+(active?' · Active':'');
+ find(hero,'health').textContent=health.value;
+ find(hero,'healthBar').style.setProperty('--health',health.percent+'%');
+ find(rail,'zones').textContent=deckCount+' in deck · '+handCount+' in hand';
+ const extra=find(rail,'note');extra.textContent=note;extra.hidden=!note;
+ const meter=find(rail,'moonMeter');
+ meter.setAttribute('aria-label','Moonlight: '+player.moon+' available, '+player.max+' base capacity'+(moon.bonus?', '+moon.bonus+' above capacity':''));
+ find(meter,'moonLabel').textContent=moon.text;
+ const bonus=find(meter,'bonus');bonus.textContent='+'+moon.bonus+' bonus';bonus.hidden=!moon.bonus;
+ const pips=find(meter,'pips');
+ if(!pips.childElementCount)for(let i=0;i<9;i++)pips.append(document.createElement('i'));
+ moon.pips.forEach((state,i)=>{pips.children[i].dataset.state=state;});
+}
+export function paintHandLabel(label,count,opening=false) {
+ label.textContent=(opening?'Opening hand':'Your hand')+' · '+count+(count===1?' card':' cards');
+}
