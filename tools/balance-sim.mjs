@@ -13,7 +13,8 @@ export const lcg=seed=>{let n=seed>>>0;return()=>((n=(Math.imul(n,1664525)+10139
 
 // Greedy turn for whichever seat is active: finish the duel if possible, spend
 // Moonlight on the most expensive legal play (ascending first), then attack
-// (the Nightcaller whenever legal), invoke the god, and pass.
+// (the Nightcaller whenever legal), invoke the god, and pass. Spells pick
+// their target with the engine's aiOption().
 export function playTurn(d){
  const {s}=d;
  // A pending choice (Skysplit's split damage, The Rent Is Due) blocks every
@@ -25,7 +26,12 @@ export function playTurn(d){
   const p=s.players[s.active];
   if(d.winningStrikes().length){for(const {slot} of d.winningStrikes())d.attack(slot,-1);break;}
   d.shard();
+  // Rites and Nightmares take the option the engine's aiOption() rates best
+  // (or are held when every option hurts the caster), so damage never lands
+  // on the bot's own monsters just because friendly targets are listed first.
+  const spells=new Map();
   const plays=p.hand.flatMap((c,i)=>d.options(i).map((o,j)=>({i,j,o,c})))
+   .filter(({c,i,j})=>{if(c.type!=='Rite'&&c.type!=='Nightmare')return true;if(!spells.has(i))spells.set(i,d.aiOption(i));return spells.get(i)===j;})
    .sort((a,b)=>(b.o.kind==='ascend'?5:0)+b.c.cost-(a.o.kind==='ascend'?5:0)-a.c.cost);
   if(!plays.length)break;
   d.play(plays[0].i,plays[0].j);
