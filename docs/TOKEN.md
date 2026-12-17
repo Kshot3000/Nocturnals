@@ -9,10 +9,12 @@ name collision to resolve before launch.
 only — 12B max, 2.4B developer, 9.6B player rewards over 10 years — see
 [MIDNIGHT-ONLY](MIDNIGHT-ONLY.md). The 50/50 Cardano/Midnight split this
 document originally designed is superseded. The code has not caught up yet:
-`token/config.json`, the tokenomics/mock chain and the Aiken contracts still
-model the old split, and the Compact contract is still the old Midnight-share
-review candidate. Sections below that describe that code describe what
-exists, not current direction; the contract migration is issue #62 slice 2.
+`token/config.json`, the tokenomics and the mock chain still model the old
+split, and the Compact contract is still the old Midnight-share review
+candidate (the full one-asset design is under review as issue #62 slice 2).
+The Aiken contracts and their CI were retired on 17 Dec 2026 (issue #62
+slice 3; git history preserves them). Sections below that describe that code
+describe what existed, not current direction.
 
 ## 1. Summary
 
@@ -24,11 +26,12 @@ exists, not current direction; the contract migration is issue #62 slice 2.
 | Chains | Midnight only (17 Dec 2026) | One DUSK asset on Midnight: 2.4B developer allocation + 9.6B schedule-locked player rewards with public payouts. The old 50/50 Cardano/Midnight split is superseded; code migration pending (issue #62). |
 | Model | Like GODS in Gods Unchained | Earn from ranked wins (daily pool), spend on fusing, forging and cosmetics, with non-binding governance. No staking (T6, decided). |
 
-**What's built:** Aiken contracts (one-shot mint and schedule vault) with 27
-on-chain unit tests, including tests generated from the real 12B config. There
-is also a Midnight Compact contract draft and a JS tokenomics engine (supply,
-emission, daily pools, ranked-win rewards, Merkle claims). A mock chain
-enforces the same rules end to end, and `tests/token.test.js` covers it.
+**What's built:** a Midnight Compact contract draft and a JS tokenomics engine
+(supply, emission, daily pools, ranked-win rewards, Merkle claims). A mock
+chain enforces the same rules end to end, and `tests/token.test.js` covers it.
+The Aiken contracts (one-shot mint and schedule vault) with 27 on-chain unit
+tests, including tests generated from the real 12B config, were retired on
+17 Dec 2026 (issue #62 slice 3); git history preserves them.
 
 ## 2. What we take from GODS (and what we don't)
 
@@ -68,8 +71,9 @@ inside the int64 limits of both Cardano asset quantities and Midnight's
 human-friendly reward numbers (day 1 pays ~5.9M DUSK across all players).
 Exchanges and players may read big-supply tokens as "meme coins," though, and
 per-token price headlines look tiny. Supply is one config value: changing it
-before genesis rescales everything, including the Aiken parity tests (run
-`node tools/generate-token-parity.mjs`).
+before genesis rescales everything in `token/tokenomics.mjs`, the mock chain
+and the Midnight contract (the Aiken parity generator was retired with the
+Cardano tree, issue #62 slice 3).
 
 **Player rewards (80% = 9.6B) over 10 years, decaying 20% a year:**
 
@@ -117,6 +121,10 @@ hardest, so expect questions about it.
 ## 4. How the chains enforce it
 
 ### Cardano (Aiken, Plutus V3), `contracts/cardano/token/`
+
+> **Retired 17 Dec 2026 (issue #62 slice 3):** the Aiken tree, its
+> `Token contracts` CI workflow and the parity generator were removed from
+> main; git history preserves them. This section is historical.
 
 - `dusk_mint`: a **one-shot policy** parameterised by a seed UTxO, so the
   genesis can happen exactly once. In that transaction it requires the
