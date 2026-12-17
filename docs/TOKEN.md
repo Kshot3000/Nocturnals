@@ -8,13 +8,15 @@ name collision to resolve before launch.
 **Midnight-only (Kyle, 17 Dec 2026, issue #62):** one DUSK asset on Midnight
 only — 12B max, 2.4B developer, 9.6B player rewards over 10 years — see
 [MIDNIGHT-ONLY](MIDNIGHT-ONLY.md). The 50/50 Cardano/Midnight split this
-document originally designed is superseded. The code has not caught up yet:
-`token/config.json`, the tokenomics/mock chain and the Aiken contracts still
-model the old split. The Compact contract migration (issue #62 slice 2)
-lands the full one-asset design as a review candidate: one-time capped
-genesis, 2.4B developer allocation, 9.6B schedule-locked rewards, claims and
-the 50/50 burn/recycle sink (§4). Sections below that describe the old-split
-code describe what exists, not current direction.
+document originally designed is superseded. `token/config.json`, the
+tokenomics and the mock chain are Midnight-only: there is no chain split, the
+config loader refuses one, and one Midnight vault holds all 9.6B rewards.
+The Compact contract migration (issue #62 slice 2) lands the full
+one-asset design as a review candidate: one-time capped genesis, 2.4B
+developer allocation, 9.6B schedule-locked rewards, claims and the 50/50
+burn/recycle sink (§4). The Aiken contracts and their CI were retired on
+17 Dec 2026 (issue #62 slice 3; git history preserves them). Sections below
+that describe the old-split code describe what existed, not current direction.
 
 ## 1. Summary
 
@@ -23,17 +25,18 @@ code describe what exists, not current direction.
 | Max supply | "Maybe 12 billion" | `maxSupply` in `token/config.json` = 12,000,000,000, 6 decimals, fixed forever by one-time capped genesis on Midnight (contract migration pending) |
 | Developer | 20% to Kyle as the developer, straight to his wallet | 2.4B DUSK paid to Kyle's wallet in the genesis transaction. The mint policy requires it (the share can't go anywhere else). |
 | Players | 80% as play-to-earn rewards that last for years | 9.6B DUSK in a contract-enforced time-locked vault, released over 10 years on a decaying curve (§3 has longer options) |
-| Chains | Midnight only (17 Dec 2026) | One DUSK asset on Midnight: 2.4B developer allocation + 9.6B schedule-locked player rewards with public payouts. The old 50/50 Cardano/Midnight split is superseded; code migration pending (issue #62). |
+| Chains | Midnight only (17 Dec 2026) | One DUSK asset on Midnight: 2.4B developer allocation + 9.6B schedule-locked player rewards with public payouts. The old 50/50 Cardano/Midnight split is superseded (issue #62). |
 | Model | Like GODS in Gods Unchained | Earn from ranked wins (daily pool), spend on fusing, forging and cosmetics, with non-binding governance. No staking (T6, decided). |
 
-**What's built:** Aiken contracts (one-shot mint and schedule vault) with 27
-on-chain unit tests, including tests generated from the real 12B config. There
-is also the Midnight Compact one-asset contract (issue #62 slice 2, review
-candidate: one-time capped genesis, developer allocation, schedule-locked
-rewards, claims, sink — §4), a JS tokenomics engine (supply, emission, daily
-pools, ranked-win rewards, Merkle claims), a simulator of the Compact
-contract (`token/midnight-dusk.mjs`, `tests/dusk-one-asset.test.js`) and a
-mock chain that enforces the same rules end to end (`tests/token.test.js`).
+**What's built:** the Midnight Compact one-asset contract (issue #62 slice 2,
+review candidate: one-time capped genesis, developer allocation,
+schedule-locked rewards, claims, sink — §4), a JS tokenomics engine (supply,
+emission, daily pools, ranked-win rewards, Merkle claims), a simulator of the
+Compact contract (`token/midnight-dusk.mjs`, `tests/dusk-one-asset.test.js`)
+and a mock chain that enforces the same rules end to end
+(`tests/token.test.js`). The Aiken contracts (one-shot mint and schedule
+vault) with 27 on-chain unit tests were retired on 17 Dec 2026 (issue #62
+slice 3); git history preserves them.
 
 ## 2. What we take from GODS (and what we don't)
 
@@ -73,8 +76,9 @@ inside the int64 limits of both Cardano asset quantities and Midnight's
 human-friendly reward numbers (day 1 pays ~5.9M DUSK across all players).
 Exchanges and players may read big-supply tokens as "meme coins," though, and
 per-token price headlines look tiny. Supply is one config value: changing it
-before genesis rescales everything, including the Aiken parity tests (run
-`node tools/generate-token-parity.mjs`).
+before genesis rescales everything in `token/tokenomics.mjs`, the mock chain
+and the Midnight contract (the Aiken parity generator was retired with the
+Cardano tree, issue #62 slice 3).
 
 **Player rewards (80% = 9.6B) over 10 years, decaying 20% a year:**
 
@@ -123,6 +127,10 @@ hardest, so expect questions about it.
 
 ### Cardano (Aiken, Plutus V3), `contracts/cardano/token/`
 
+> **Retired 17 Dec 2026 (issue #62 slice 3):** the Aiken tree, its
+> `Token contracts` CI workflow and the parity generator were removed from
+> main; git history preserves them. This section is historical.
+
 - `dusk_mint`: a **one-shot policy** parameterised by a seed UTxO, so the
   genesis can happen exactly once. In that transaction it requires the
   minted quantity to equal `total`, rewards + team to equal total, and the
@@ -151,7 +159,8 @@ capped genesis mints the whole 12B supply (`mintUnshieldedToken`, colour =
 developer address sealed at construction in that same transaction (T2: the
 share cannot be redirected), and keeps the 9.6B rewards pool under a sealed
 step schedule (monthly steps — 122 for 10 years — the last step must equal
-the pool). The operator then releases only up to the step whose time has
+the pool; each step opens at the start of its month, so rewards are
+claimable from launch day). The operator then releases only up to the step whose time has
 passed (`blockTimeGte`), bounded by cumulative unlocked amounts, and a sink
 circuit receives spent DUSK with the decided 50/50 burn/recycle split
 (config `sinks` 5000/5000): the recycle half stays in the contract for
@@ -204,18 +213,19 @@ These are proposed, and none are built in the game yet:
   split. Because DUSK never trades, prices are fixed numbers Kyle sets:
   **5,000 DUSK per pack** (`packs.duskPrice`); NFT prices are still unset
   (`nfts.duskPrice`). At year-1 rates a pack is about 8–9 days of average
-  play (≈590 DUSK/day with 10,000 daily winners) or a third of a day at the
-  per-account cap; as emission decays, packs get slower to earn unless the
+  play (≈590 DUSK/day with 10,000 daily winners) or about four hours at the
+  per-account cap (0.5% of the ≈5.89M daily pool, ≈29,500 DUSK in year 1); as emission decays, packs get slower to earn unless the
   price is revisited. With no paid random packs, loot-box and gambling rules
   are much less likely to apply (still part of the legal review).
-- **Marketplace trade fee: unset.** The old ADA-fee design is superseded by
-  Midnight-only (17 Dec 2026). `payments/config.json` still carries the old
-  Cardano fields, annotated superseded, with `tradeFeeBps` unset and the
-  marketplace disabled; fee rate and currency are Kyle's to set in the
-  Midnight marketplace slice. Kyle's 20% of DUSK has no cash value while
-  DUSK is non-tradable, and no revenue path is live.
+- **Marketplace trade fee: NIGHT on Midnight (Kyle, 17 Dec 2026).** The
+  game's income is a fee in NIGHT on player-to-player NFT trades, paid to the
+  Midnight treasury, so trades bring in real money while DUSK stays
+  earn-and-spend (`payments/config.json` → `marketplace.feeCurrency: "NIGHT"`,
+  `feeChain: "midnight"`; the validator refuses ADA or DUSK fees). The rate
+  (`tradeFeeBps`) is unset and capped at 10%, and the marketplace is
+  disabled. Kyle's 20% of DUSK has no cash value while DUSK is non-tradable,
+  and no revenue path is live yet.
 - **Cosmetics:** card backs, arenas and god skins.
-- **Marketplace fee discount** when fees are paid in DUSK.
 - **Tournament entry:** only after the legal review (prize events with paid
   entry can count as gambling or contests in many places).
 
