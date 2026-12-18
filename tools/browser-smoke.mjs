@@ -773,6 +773,7 @@ try {
     await page.keyboard.press('Escape');
     await place.waitFor({state:'detached'});
     assert.equal(await pup.evaluate(el => document.activeElement === el), true);
+
     assert.deepEqual([await moon.textContent(), await hand.count(), await occupied.count()], before);
     await page.keyboard.press('Enter');
     assert.equal(await place.evaluate(el => document.activeElement === el), true);
@@ -797,6 +798,15 @@ try {
     assert.equal(Number((await moon.textContent()).split('/')[0]), Number(before[0].split('/')[0]) - 1);
     assert.equal(await place.count(), 0);
     assert.equal(await page.evaluate(() => window.summonRises), width === 390 ? 0 : 1);
+    const played=page.locator('#playerLine .slot.filled').first();
+    assert.equal(await played.getAttribute('aria-haspopup'),'dialog');
+    assert.equal(await played.evaluate(el=>getComputedStyle(el,'::after').content),'"i"');
+    await played.click();
+    const boardViewer=page.getByRole('dialog',{name:'Gravepup',exact:true});
+    assert.match(await boardViewer.locator('.inspect-context').textContent(),/Your slot 1 · Inspecting/);
+    assert.equal(await boardViewer.locator('.inspect-live').textContent(),'On board · 1 attack · 2 health');
+    await page.keyboard.press('Escape');
+    assert.equal(await played.evaluate(el=>document.activeElement===el),true);
     if (process.env.NOCTURNALS_CAPTURE_DIR) {
       await page.locator('#table').screenshot({animations:'disabled',path:process.env.NOCTURNALS_CAPTURE_DIR+'/arena-'+width+'.png'});
     }
@@ -1218,21 +1228,20 @@ try {
       await hostPage.keyboard.press('Escape');
       assert.equal(await waitingCard.evaluate(el=>document.activeElement===el),true);
       await assertGodRail(hostPage,'player',30,0,1);
-      const openInspector=guestPage.locator('#inspectBattle');
-      await openInspector.click();
+      const playedEnemy=guestPage.locator('#enemyBoard .slot.filled').first();
+      assert.equal(await playedEnemy.getAttribute('aria-haspopup'),'dialog');
+      assert.equal(await playedEnemy.evaluate(el=>getComputedStyle(el,'::after').content),'"i"');
+      await playedEnemy.click();
       const inspector=guestPage.locator('#cardViewer');
-      const previous=inspector.getByRole('button',{name:/Previous/});
-      await previous.click(); // wrap from the first hand card to the enemy's played card
       await guestPage.getByRole('dialog',{name:'Rustpup'}).waitFor();
-      assert.match(await inspector.locator('.inspect-context').textContent(),/Enemy slot 1/);
+      assert.match(await inspector.locator('.inspect-context').textContent(),/Enemy slot 1 · Inspecting/);
       assert.equal(await inspector.locator('.inspect-live').textContent(),'On board · 2 attack · 1 health');
-      const navBox=await previous.boundingBox(), rulesBox=await inspector.locator('.inspect-rules').boundingBox();
-      assert.ok(navBox.height>=44&&navBox.y<rulesBox.y&&rulesBox.y+rulesBox.height<844);
-      assert.equal(await previous.evaluate(el=>document.activeElement===el),true);
+      const rulesBox=await inspector.locator('.inspect-rules').boundingBox();
+      assert.ok(rulesBox.y+rulesBox.height<844);
       if(process.env.NOCTURNALS_CAPTURE_DIR)
         await inspector.screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/duel-card-details-390.png'});
       await guestPage.keyboard.press('Escape');
-      assert.equal(await openInspector.evaluate(el=>document.activeElement===el),true);
+      assert.equal(await playedEnemy.evaluate(el=>document.activeElement===el),true);
       await guestPage.setViewportSize({width:1280,height:900});
     }
     await hostPage.getByRole('button', {name:'End turn', exact:true}).click();

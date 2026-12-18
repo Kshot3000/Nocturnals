@@ -163,7 +163,31 @@ $('startBtn').hidden=!mull;$('riteBtn').textContent=p.god.power+' · '+duel.rite
 $('enemyHero').disabled=!previews.has(-1);
 if($('enemyHero').disabled)$('enemyHero').removeAttribute('aria-label');
 else $('enemyHero').setAttribute('aria-label','Attack '+e.god.name+' · '+Math.max(0,e.hp)+' Health · '+strikeImpact(previews.get(-1),-1));
-for(const [id,player,enemy] of [['playerLine',p,false],['enemyLine',e,true]]){$(id).replaceChildren();player.board.forEach((m,i)=>{if(!m){if(!enemy&&i===summonSlot){const target=button('＋ Place',()=>{act(()=>duel.play(pending,0),'Summon');$('endTurnBtn').focus({preventScroll:true});},'slot summon-target');target.setAttribute('aria-label','Place '+p.hand[pending].name+' in slot '+(i+1)+' for '+summonChoice.cost+' Moonlight');$(id).append(target);return;}const x=document.createElement('span');x.className='slot empty';x.textContent='◇';$(id).append(x);return;}const legal=!busy&&(enemy?previews.has(i):duel.targets(i).length>0);const b=cardNode(m.card,duel.attackValue(enemy?1-view:view,i)+' ⚔ · '+m.hp+' ♥'+(m.armour?' · Armour '+m.armour:'')+(m.stalk?' · Hidden':''),()=>{if(enemy){act(()=>duel.attack(selected,i),'Attack');}else{selected=i;pending=null;render();$('playerLine').children[i]?.focus({preventScroll:true});}},'slot filled '+(legal?'ready ':'')+(!enemy&&selected===i?'chosen':''),unitFace(m,{attack:duel.attackValue(enemy?1-view:view,i),health:m.hp}));b.dataset.seat=enemy?1-view:view;b.dataset.unit=m.id;b.disabled=!legal||done;if(enemy&&legal)b.setAttribute('aria-label','Attack '+b.getAttribute('aria-label')+' · '+strikeImpact(previews.get(i),i));$(id).append(b);});}
+for(const [id,player,enemy] of [['playerLine',p,false],['enemyLine',e,true]]){
+ $(id).replaceChildren();
+ player.board.forEach((m,i)=>{
+  if(!m){
+   if(!enemy&&i===summonSlot){const target=button('＋ Place',()=>{act(()=>duel.play(pending,0),'Summon');$('endTurnBtn').focus({preventScroll:true});},'slot summon-target');target.setAttribute('aria-label','Place '+p.hand[pending].name+' in slot '+(i+1)+' for '+summonChoice.cost+' Moonlight');$(id).append(target);return;}
+   const x=document.createElement('span');x.className='slot empty';x.textContent='◇';$(id).append(x);return;
+  }
+  const attack=duel.attackValue(enemy?1-view:view,i);
+  const legal=!busy&&(enemy?previews.has(i):duel.targets(i).length>0);
+  const inspect=()=>{
+   const where=(enemy?'Enemy':'Your')+' slot '+(i+1)+' · '+(done?'Duel over':'Inspecting');
+   const live=[attack+' attack',m.hp+' health',m.bellBonus&&'Bell +'+m.bellBonus+' max HP',m.mirror&&'Copy · reverts to '+m.mirror.name+' at end of turn',m.huntedOn&&'Hunted · must attack on turn '+m.huntedOn,m.armour&&m.armour+' armour',m.stalk&&'Hidden'].filter(Boolean).join(' · ');
+   showCard(m.card,where,live,{duel:true,browse:false});
+  };
+  const b=cardNode(m.card,attack+' ⚔ · '+m.hp+' ♥'+(m.armour?' · Armour '+m.armour:'')+(m.stalk?' · Hidden':''),()=>{
+   if(!legal){inspect();return;}
+   if(enemy)act(()=>duel.attack(selected,i),'Attack');
+   else{selected=i;pending=null;render();$('playerLine').children[i]?.focus({preventScroll:true});}
+  },'slot filled '+(legal?'ready ':'')+(!enemy&&selected===i?'chosen':''),unitFace(m,{attack,health:m.hp}));
+  b.dataset.seat=enemy?1-view:view;b.dataset.unit=m.id;b.disabled=false;
+  if(!legal){b.classList.add('inspect-only');b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label',b.getAttribute('aria-label')+' · Inspect card');}
+  if(enemy&&legal)b.setAttribute('aria-label','Attack '+b.getAttribute('aria-label')+' · '+strikeImpact(previews.get(i),i));
+  $(id).append(b);
+ });
+}
 $('hand').replaceChildren();
 p.hand.forEach((c,i)=>{
  const opts=duel.options(i);
