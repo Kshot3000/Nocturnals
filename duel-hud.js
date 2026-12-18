@@ -1,3 +1,4 @@
+import {lightArena} from './arena-light.js';
 // Presentation only. Both clients pass the same authoritative public values;
 // the HUD neither calculates legal plays nor inspects an opponent's hand.
 export function healthReadout(health) {
@@ -42,6 +43,15 @@ export function paintTurnRibbon(ribbon,{phase,active,seat,hotseatDomain=''}) {
 
 // The arena shows short titles; accessible identity, targeting and health stay in the rails.
 export function paintStageGods(table, {player,enemy,seat,active}) {
+ lightArena(table);
+ const zoom=table.querySelector('.hand-zoom');
+ if(zoom && !zoom.onclick)zoom.onclick=()=>{
+  const large=table.classList.toggle('large-hand');
+  zoom.setAttribute('aria-pressed',String(large));
+  const hand=table.querySelector('.hud-hand');
+  const choice=hand.querySelector('.chosen');
+  hand.scrollLeft=choice ? hand.scrollLeft+choice.getBoundingClientRect().left-hand.getBoundingClientRect().left-8 : 0;
+ };
  for(const [side,view,playerSeat] of [['player',player,seat],['enemy',enemy,1-seat]]) {
   const god=table.querySelector('[data-stage-side="'+side+'"]');
   god.dataset.stageGod=String(playerSeat);

@@ -62,6 +62,11 @@ try {
     const [title,file,motion] = paintedArenas[domain];
     const surface = page.locator(table+' .painted-playfield');
     await surface.getByText(title,{exact:true}).waitFor();
+    const light = surface.locator('canvas.arena-light');
+    assert.equal(await light.count(),1,'one light layer across rerenders');
+    assert.equal(await light.getAttribute('aria-hidden'),'true');
+    assert.equal(await light.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+    await light.waitFor({state:reduced?'hidden':'visible'});
     const visual = await surface.evaluate(async (el, file) => {
       const {backgroundImage} = getComputedStyle(el);
       const url = [...backgroundImage.matchAll(/url\("([^"]+)"\)/g)]
@@ -246,6 +251,13 @@ try {
     assert.equal(await page.locator('#startBtn').isVisible(),false,'offline duel started');
     assert.ok(await page.locator('#endTurnBtn').isEnabled(),'solo turn is playable');
     await assertPaintedArena(page,'#table',true,'Ironcrypt');
+    const hand=page.locator('#hand'), zoom=page.locator('.hand-zoom');
+    assert.ok(await hand.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'opening four fit on phone');
+    await zoom.click();
+    assert.equal(await zoom.getAttribute('aria-pressed'),'true');
+    assert.ok((await hand.locator('.nc-card').first().boundingBox()).width>=200);
+    await zoom.click();
+    assert.equal(await zoom.getAttribute('aria-pressed'),'false');
     await context.close();
     console.log('Website: all six arenas open their free starter at 390px offline; Ironcrypt starts a playable solo duel.');
   }
@@ -298,6 +310,38 @@ try {
       await page.locator('#table .painted-playfield').screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/witching-hour-board.png'});
     await context.close();
     console.log('Witching Hour: real atlas in Codex, hand, inspector and played frame; offline at 390px.');
+  }
+
+  // The first Before Dawn evolution is a real three-form preview, with each
+  // form mapped to its own source painting and available from the offline cache.
+  {
+    const {page,context}=await freshPage();
+    await page.setViewportSize({width:390,height:844});
+    await page.goto(base+'/#collection');
+    await page.locator('#search').fill('BD-001');
+    await page.locator('#compare-BD-001').click();
+    assert.equal(await page.locator('#lineTitle').textContent(),'Twilight Line');
+    const cards=page.locator('#catalog .nc-card');
+    assert.equal(await cards.count(),3);
+    assert.deepEqual(await cards.locator('.card-atlas-tile').evaluateAll(nodes=>nodes.map(el=>({
+      image:el.style.backgroundImage,
+      position:el.style.backgroundPosition
+    }))),[
+      {image:'url("design/before-dawn-01.webp")',position:'0% 0%'},
+      {image:'url("design/before-dawn-01.webp")',position:'50% 0%'},
+      {image:'url("design/before-dawn-01.webp")',position:'100% 0%'}
+    ]);
+    await page.getByRole('button',{name:'Inspect Dewshade',exact:true}).click();
+    await page.getByRole('dialog',{name:'Dewshade'}).waitFor();
+    assert.match(await page.locator('.inspect-rules').textContent(),/Stalk/);
+    assert.ok(await page.evaluate(async()=>!!(await caches.match('./design/before-dawn-01.webp'))));
+    await context.setOffline(true);
+    await page.reload();
+    await page.locator('#search').fill('BD-001');
+    await page.locator('#compare-BD-001').click();
+    assert.equal(await page.locator('#catalog .nc-card').count(),3);
+    await context.close();
+    console.log('Before Dawn: Twilight evolution preview, focused portraits and source sheet available offline at 390px.');
   }
 
   // Both forms of an actual Bloodmoon ascension must paint distinct tiles
@@ -641,7 +685,8 @@ try {
     await assertPaintedArena(page,'#table',false,domain);
     const cached = await page.evaluate(async file => {
       await navigator.serviceWorker.ready;
-      return !!(await caches.match('./design/arenas/'+file));
+      const urls=['./design/arenas/'+file,'./arena-light.js','./design/lunar-gates.svg','./design/astral-trim.svg'];
+      return (await Promise.all(urls.map(url=>caches.match(url)))).every(Boolean);
     }, file);
     assert.equal(cached,true,domain+' art must be in the offline cache');
     await page.locator('#hand').getByRole('button',{name:new RegExp('^'+creature+' · '+domain)}).first().click();
@@ -695,6 +740,24 @@ try {
 
   }
 
+  async function assertMoonRim(page,table,phase,reduced){
+    const rims={'waxing-moon':'rgb(169, 139, 98)','full-moon':'rgb(179, 210, 228)',
+      eclipse:'rgb(213, 104, 110)','new-moon':'rgb(146, 127, 184)'};
+    await page.waitForFunction(({table,phase,rim})=>{
+      const root=document.querySelector(table),board=root.querySelector('.painted-playfield');
+      return root.dataset.phase===phase&&getComputedStyle(board).borderTopColor===rim;
+    },{table,phase,rim:rims[phase]});
+    const board=page.locator(table+' .painted-playfield');
+    const style=await board.evaluate(el=>{
+      const rim=getComputedStyle(el,'::after');
+      return {animation:rim.animationName,pointer:rim.pointerEvents,layer:rim.zIndex,hasLight:rim.backgroundImage.includes('radial-gradient')};
+    });
+    assert.deepEqual(style,{animation:reduced?'none':'noct-moon-rim',pointer:'none',layer:'-1',hasLight:true});
+    await assertOpenLanes(board);
+    if(process.env.NOCTURNALS_CAPTURE_DIR&&table==='#table'&&reduced)
+      await board.screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/moon-rim-'+phase+'-390.png'});
+  }
+
   // Use a real divine power in the rule engine. The stage manifestation reacts,
   // but still stays decorative and cannot intercept any play or target.
   for (const reduced of [false,true]){
@@ -712,6 +775,11 @@ try {
       };
     });
     await page.goto(base+'/#battle');
+    if(reduced){
+      await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>undefined));
+      await context.setOffline(true);
+      await page.reload();
+    }
     await page.locator('#domain').selectOption('Stormhowl');
     await page.locator('#opponent').selectOption('Abyssal');
     await page.locator('#mode').selectOption('hotseat');
@@ -722,6 +790,7 @@ try {
     assert.equal(await ribbon.textContent(),'Stormhowl’s turn');
     const board=page.locator('#table .painted-playfield');
     await assertPaintedArena(page,'#table',reduced,'Stormhowl');
+    await assertMoonRim(page,'#table','waxing-moon',reduced);
     const player=board.locator('.stage-god-player');
     assert.equal(await player.getAttribute('data-portrait'),'stormhowl');
     assert.equal(await player.getAttribute('data-active'),'true');
@@ -742,6 +811,7 @@ try {
     await end.click();
     assert.equal(await ribbon.textContent(),'Stormhowl’s turn');
     assert.deepEqual(await page.evaluate(()=>window.turnRimCues),reduced?[]:['Stormhowl’s turn','Abyssal’s turn','Stormhowl’s turn']);
+    await assertMoonRim(page,'#table','full-moon',reduced);
     await page.locator('#riteBtn').click();
     await page.getByRole('button',{name:'Enemy Nightcaller',exact:true}).click();
     await page.waitForFunction(()=>window.invocations.length===1);
@@ -749,7 +819,13 @@ try {
     assert.equal(await page.locator('#enemyRail [data-hud=health]').textContent(),'29');
     if(process.env.NOCTURNALS_CAPTURE_DIR)
       await board.screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/manifestation-'+(reduced?'phone':'desktop')+'.png'});
+    for(const phase of ['eclipse','new-moon']){
+      await end.click();
+      await end.click();
+      await assertMoonRim(page,'#table',phase,reduced);
+    }
     await context.close();
+    console.log('All four Moonwheel phases update the arena edges; both Nightcallers remain readable.');
     console.log('Divine power: Ilsa manifests and Thunder’s Judgment hits for 1; '+(reduced?'reduced motion':'full motion')+'.');
   }
 
@@ -818,6 +894,8 @@ try {
     await guestPage.getByRole('button', {name:'End turn', exact:true}).click();
     await hostPage.getByRole('button', {name:'End turn', exact:true}).waitFor();
     if (hostDomain === 'Bloodmoon' && guestDomain === 'Umbral') {
+      await assertMoonRim(hostPage,'#arena','full-moon',true);
+      await assertMoonRim(guestPage,'#arena','full-moon',true);
       await hostPage.emulateMedia({reducedMotion:'no-preference'});
       for (const [page, selector] of [[hostPage,'#enemyHero'],[guestPage,'#ownHero']]) {
         await page.evaluate(selector => {
