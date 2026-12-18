@@ -61,6 +61,18 @@ function table(hand, moon) {
   assert.ok(ai.discard.some(c => c.id === bleeds), 'Everyone Bleeds still cast after the attacks');
   assert.equal(h.board.filter(Boolean).length, 0);
 }
+// Every held spell keeps its own Moonlight back (the sum, not the costliest).
+// Two copies of Everyone Bleeds stand in for two held sweepers: with 12
+// Moonlight (11 plus the Moon Shard), 10 is kept, so a 4-cost monster waits until after the attacks.
+{
+  const three = cards.find(c => c.type === 'Monster' && c.cost === 4 && !c.text);
+  assert.ok(three, 'a plain 4-cost monster exists');
+  const {d, ai} = table([bleeds, bleeds, three.id], 11);
+  ai.hand[1] = {...ai.hand[1]};   // two distinct cards, as two copies in a real deck are
+  const steps = d.aiSteps(); let firstCast = null;
+  for (const _ of steps) { if (firstCast === null && ai.discard.some(c => c.id === bleeds)) firstCast = ai.board.some(m => m?.card.id === three.id); }
+  assert.equal(firstCast, false, 'the monster was not played before the held sweepers');
+}
 // With nothing ready to attack there is nothing to wait for: cast at once.
 {
   const {d, h, ai} = table([bleeds], 5);

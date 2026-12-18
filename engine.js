@@ -607,13 +607,13 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
   function* aiCasts(holdFire,held){
     const me=s.players[1];
     for(let n=0;n<30&&s.phase==='duel';n++){
-      const spells=new Map();let reserve=0;
+      const spells=new Map(),keep=new Map();
       const plays=me.hand.flatMap((c,i)=>options(i).map((o,j)=>({i,j,o,c})))
         .filter(({c,o})=>c.id!=='FN-060'||o.side===1)
         .filter(({c,o})=>c.id!=='FN-050'||o.side!==0)
-        .filter(({c,i,j,o})=>{if(c.type!=='Rite'&&c.type!=='Nightmare')return true;if(!spells.has(i))spells.set(i,aiOption(i));if(spells.get(i)!==j)return false;if(holdFire&&aiHoldsFire(i,j)){held.add(c);reserve=Math.max(reserve,o.cost);return false;}return true;})
-        // Keep the Moonlight a held spell needs for after the attacks.
-        .filter(({o})=>o.cost<=me.moon-reserve)
+        .filter(({c,i,j,o})=>{if(c.type!=='Rite'&&c.type!=='Nightmare')return true;if(!spells.has(i))spells.set(i,aiOption(i));if(spells.get(i)!==j)return false;if(holdFire&&aiHoldsFire(i,j)){held.add(c);keep.set(c,Math.max(keep.get(c)||0,o.cost));return false;}return true;})
+        // Keep the Moonlight every held spell needs for after the attacks.
+        .filter(({o})=>o.cost<=me.moon-[...keep.values()].reduce((x,y)=>x+y,0))
         .sort((a,b)=>(held.has(b.c)?100:0)-(held.has(a.c)?100:0)+(b.o.kind==='ascend'?5:0)+b.c.cost-(a.o.kind==='ascend'?5:0)-a.c.cost);
       if(!plays.length)break;
       if(!holdFire)held.delete(plays[0].c);
