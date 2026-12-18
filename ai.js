@@ -8,6 +8,8 @@
 // cannot read its upcoming draws, and the score never reads the opponent's
 // hand or deck.
 
+import {hasKeyword} from './engine.js';
+
 export const levels = Object.freeze(['easy', 'normal', 'hard']);
 
 export const lcg = seed => { let n = seed >>> 0; return () => ((n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 4294967296); };
@@ -53,7 +55,7 @@ export function apply(d, a) {
 export function score(s, seat) {
   const me = s.players[seat], foe = s.players[1 - seat];
   if (s.phase === 'finished') return s.winner === seat ? 1e6 : s.winner === 'draw' ? 0 : -1e6;
-  const unit = m => m ? m.atk * 1.5 + m.hp + (m.card.keywords?.includes('Guard') ? 1.5 : 0) + (m.stalk ? 1 : 0) + (m.armour || 0) : 0;
+  const unit = m => m ? m.atk * 1.5 + m.hp + (hasKeyword(m, 'Guard') ? 1.5 : 0) + (m.stalk ? 1 : 0) + (m.armour || 0) : 0;
   const side = p => p.board.reduce((n, m) => n + unit(m), 0);
   const reach = p => p.board.reduce((n, m) => n + (m ? m.atk : 0), 0);
   let v = (me.hp - foe.hp) * 2 + side(me) - side(foe) * 1.2 + me.hand.length * 1.5 - (foe.handCount ?? foe.hand.length) * 0.5;

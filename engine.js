@@ -57,6 +57,10 @@ for(let i=1;i<=120;i++)allowed.add('WH-'+String(i).padStart(3,'0'));
 for(const [prefix,count] of [['LP',120],['LF',120],['BD',84]])for(let i=1;i<=count;i++)allowed.add(prefix+'-'+String(i).padStart(3,'0'));
 export const supported = c=>allowed.has(c.id);
 export const deckWeight = deck=>deck.reduce((total,c)=>total+(c.type==='Nightmare'?2:1),0);
+// A unit's keyword, including one its card grants only in rules text: Leech
+// Monk FN-026 prints "Drain. Guard." but lists only Drain. Code outside the
+// engine (ai.js) must use this rather than card.keywords.
+export const hasKeyword=(m,k)=>!!m && (m.card.keywords.includes(k)||(k==='Guard'&&m.card.id==='FN-026'));
 export function validateDeck(cards,domain,ids){
  const byId=new Map(cards.map(c=>[c.id,c])), counts=new Map();
  if(!domains.includes(domain)||!Array.isArray(ids)||ids.length>30)throw Error('Select exactly 30 deck slots in a supported domain');
@@ -162,7 +166,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     hurt(target,n);
   };
   const bounce=(x,m)=>{x.board[x.board.indexOf(m)]=null;if(!m.token)x.hand.push(m.mirror||m.card);};
-  const has=(m,k)=>m && (m.card.keywords.includes(k)||(k==='Guard'&&m.card.id==='FN-026'));
+  const has=hasKeyword;
   const destroyRelic=(owner,relic)=>{const i=owner.relics.indexOf(relic);if(i<0)return false;owner.relics.splice(i,1);syncBells(owner);owner.discard.push(relic.card);say(relic.card.name+' breaks.');for(const m of owner.board)if(m?.card.id==='FN-089')draw(owner);return true;};
   const spendDurability=(owner,relic)=>{relic.durability--;if(relic.durability<=0)destroyRelic(owner,relic);};
   const activeRelic=(p,id)=>p.relics.find(r=>r.card.id===id&&!r.locked);
