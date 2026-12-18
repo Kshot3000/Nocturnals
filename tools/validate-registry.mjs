@@ -53,7 +53,7 @@ export function validateRegistry(registry) {
       return at('network must be one of ' + CHAIN_NETWORKS[a.chain].join('|') + ' for ' + a.chain + ' (test-network only while the gate is in force), got ' + JSON.stringify(a.network));
     }
     if (a.serial !== undefined) {
-      if (typeof a.serial !== 'string' || !SERIAL.test(a.serial)) return at('serial must be a 6-digit string (tools/cardano-metadata.mjs convention)');
+      if (typeof a.serial !== 'string' || !SERIAL.test(a.serial)) return at('serial must be a 6-digit string (registry convention, see docs/REGISTRY.md)');
       if (a.serial === '000000') return at('serial 000000 is reserved');
       // One serial belongs to one chain: no mirrored duplicates, no bridge promise.
       if (serials.has(a.serial)) return at('duplicate serial "' + a.serial + '" — one serial belongs to one chain');
