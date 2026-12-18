@@ -638,14 +638,34 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   #table[data-player] .hand:not(:has(.chosen)){padding-top:24px}
 }
 
+/* Show the actual duel UI before the board-only venue previews. A portrait
+   capture keeps the cards and text as large as in-game on a narrow screen. */
+.duel-showcase{
+  display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);
+  align-items:center;gap:clamp(14px,3vw,38px);margin:20px 0 24px;
+  padding:clamp(14px,3vw,32px);border:1px solid #a48860;border-radius:15px;
+  background:radial-gradient(ellipse at 3% 10%,#39213b,#140e1e 79%);
+}
+.duel-showcase-copy h3{margin:6px 0 10px;color:#ffe6af;font-size:clamp(1.32rem,3.4vw,2.15rem)}
+.duel-showcase-copy>p:not(.kicker){max-width:41ch;margin:0 0 18px;color:#e1d4e8;line-height:1.55}
+.duel-showcase-copy .btn{display:inline-flex;align-items:center;min-height:44px}
+.duel-showcase-capture{min-width:0;margin:0}
+.duel-showcase-capture img{display:block;width:100%;height:auto;border:1px solid #806b52;border-radius:10px}
+.duel-showcase-capture figcaption{margin:8px 0 0;color:#d0bddf;font-size:.76rem;text-align:center}
+#arena-choices{scroll-margin-top:6rem}
+@media(max-width:720px){
+ .duel-showcase{grid-template-columns:minmax(0,1fr)}
+ .duel-showcase-capture{width:min(100%,370px);margin-inline:auto}
+}
+
 /* Landing gallery uses the actual arena textures, not concept captures. */
 .arena-gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,26px);margin:20px 0}
-.arena-gallery figure{margin:0;overflow:hidden;border:1px solid #998054;border-radius:14px;
+.arena-gallery-grid figure{margin:0;overflow:hidden;border:1px solid #998054;border-radius:14px;
   background:#130e19;box-shadow:0 9px 28px #0007}
-.arena-gallery img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
-.arena-gallery figcaption{display:grid;gap:4px;padding:12px 15px;color:#fff0d5}
-.arena-gallery figcaption small{color:#d0b479;letter-spacing:.12em;text-transform:uppercase}
-.arena-gallery figcaption strong{font:700 clamp(1.0rem,2vw,1.35rem)/1.2 Georgia,serif}
+.arena-gallery-grid img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.arena-gallery-grid figcaption{display:grid;gap:4px;padding:12px 15px;color:#fff0d5}
+.arena-gallery-grid figcaption small{color:#d0b479;letter-spacing:.12em;text-transform:uppercase}
+.arena-gallery-grid figcaption strong{font:700 clamp(1.0rem,2vw,1.35rem)/1.2 Georgia,serif}
 .arena-gallery .arena-practice{justify-self:start;margin-top:7px;min-height:44px;padding:.55rem .9rem;
   border-color:#a48859;color:#fae6bd;background:#271b31;font-size:.875rem}
 .arena-gallery .arena-practice:hover{background:#3e293f;border-color:#f2ce8a}
