@@ -211,8 +211,9 @@ These are proposed, and none are built in the game yet:
   play-to-earn: packs and NFT mints/forging are bought only with earned DUSK,
   never with ADA, NIGHT, USDCx or fiat. Spent DUSK follows the burn/recycle
   split. Because DUSK never trades, prices are fixed numbers Kyle sets:
-  **5,000 DUSK per pack** (`packs.duskPrice`); NFT prices are still unset
-  (`nfts.duskPrice`). At year-1 rates a pack is about 8–9 days of average
+  **5,000 DUSK per pack** (`packs.duskPrice`); forging an earned off-chain
+  card into its NFT is **625 DUSK** (`nfts.duskPrice`), the same per-card
+  cost as a pack card. At year-1 rates a pack is about 8–9 days of average
   play (≈590 DUSK/day with 10,000 daily winners) or about four hours at the
   per-account cap (0.5% of the ≈5.89M daily pool, ≈29,500 DUSK in year 1); as emission decays, packs get slower to earn unless the
   price is revisited. With no paid random packs, loot-box and gambling rules
