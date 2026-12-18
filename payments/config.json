@@ -27,7 +27,7 @@
   },
   "nfts": {
     "currency": "DUSK",
-    "note": "NFT mints and forging are paid only in DUSK."
+    "note": "NFT mints and forging are paid only in DUSK. Forging price lives in token/config.json."
   },
   "marketplace": {
     "enabled": false,

@@ -15,7 +15,7 @@ and Android clients. Preserve free play and fair competition; NFTs are optional.
 **Midnight-only (Kyle, 2026-12-17, issue #62):** Nocturnals and DUSK live
 only on Midnight, superseding the Cardano ADA/NIGHT purchase direction this
 paragraph used to state; see [MIDNIGHT-ONLY](MIDNIGHT-ONLY.md). Packs are
-5,000 earned DUSK only, NFT price and trade-fee rate are unset, and the
+5,000 earned DUSK only, forging is 625 DUSK, the trade-fee rate is unset, and the
 draft-economics table below is history where it disagrees.
 Keep all live sales disabled until secure testnet settlement, independent
 verification, automatic delivery and launch gates are complete. No credentials,

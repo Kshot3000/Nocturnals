@@ -17,9 +17,10 @@ material still informs the Midnight design, their chain allocation does not.
   9.6B player rewards over 10 years**, public/unshielded payouts,
   earn-and-spend, no token sale, no staking, Kyle signs releases.
   See [TOKEN](TOKEN.md).
-- Packs are **5,000 earned DUSK, DUSK-only**. NFT price, trade-fee rate and
-  currency, pack rarity, legal review, mainnet, sales and launch remain
-  Kyle's gates; nothing here sets them.
+- Packs are **5,000 earned DUSK, DUSK-only**. Forging an earned off-chain
+  card into its NFT is **625 DUSK**. Trade-fee rate, pack rarity, legal
+  review, mainnet, sales and launch remain Kshot's gates. Checkout and the
+  marketplace stay disabled.
 - Cards, collections and decks, fair-duel anchoring, ownership and the
   marketplace are Midnight designs. Preserve private collections/decks where
   shielded state helps; do not claim privacy the implementation has not
