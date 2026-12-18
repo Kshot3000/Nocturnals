@@ -118,3 +118,5 @@ The [card inlay](../design/astral-trim.svg) and [empty gate](../design/lunar-gat
 - **Before Dawn 02 (BD-013–BD-024)** opens Bloodmoon beneath a red sunrise. Dawn Tick, Red Sky Hound and The Bloodred Dawn carry the same ember eyes and black collar medallion through their evolution. [Original master](masters/before-dawn-02.png) · [runtime WebP](../design/before-dawn-02.webp) · [art brief](briefs/before-dawn.md#before-dawn-02-bd-013bd-024).
 
 Both sheets were generated with the built-in image tool. For sheet 01, crop 349-pixel squares at x offsets 1, 353 and 705 and y offsets 11, 384, 757 and 1130. Resize each tile to 362 pixels and assemble in reading order before ingestion.
+
+The landing-page [wide capture](../design/showcase/duel-wide.webp) and [compact capture](../design/showcase/duel-compact.webp) show real second turns from the browser playtest at source commit `0a1f7f4`. With the deterministic opening from the browser smoke test, play Rustpup as Bloodmoon (1440 × 950 with Large cards) or Drownling as Abyssal (390 × 844), then end the turn and wait for the solo opponent to act. The pictures frame the live table, not a native build.

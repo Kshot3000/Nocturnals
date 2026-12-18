@@ -1,4 +1,4 @@
-const CACHE='nocturnals-first-night-v124';
+const CACHE='nocturnals-first-night-v125';
 const FILES = [
   './codex.js',
   './deck-code.js',
@@ -7,6 +7,7 @@ const FILES = [
   './design/awakening-01.webp',
   './design/awakening-02.webp',
   './design/twelve-beasts.webp',
+  './design/showcase/duel-wide.webp', './design/showcase/duel-compact.webp',
   './design/before-dawn-02.webp',
   './design/before-dawn-01.webp',
   './design/long-procession-10.webp',
@@ -39,7 +40,7 @@ const FILES = [
   './design/witching-hour-03.webp',
   './design/witching-hour-02.webp',
   './design/witching-hour-01.webp',
-  './', './index.html', './style.css?v=38', './app.js?v=39', './engine.js', './ai.js', './effects.js', './feel.js', './ladder.js', './ladder-ui.js', './academy-voice.js', './card-art.js', './duel-hud.js', './arena-light.js', './design/lunar-gates.svg', './design/astral-trim.svg', './campaign.js',
+  './', './index.html', './style.css?v=39', './app.js?v=39', './engine.js', './ai.js', './effects.js', './feel.js', './ladder.js', './ladder-ui.js', './academy-voice.js', './card-art.js', './duel-hud.js', './arena-light.js', './design/lunar-gates.svg', './design/astral-trim.svg', './campaign.js',
   './design/umbral-cards.webp', './design/bloodmoon-cards.webp', './design/gravebloom-cards.webp',
   './design/abyssal-cards.webp', './design/stormhowl-cards.webp', './design/ironcrypt-cards.webp',
   './design/nightcallers.webp',

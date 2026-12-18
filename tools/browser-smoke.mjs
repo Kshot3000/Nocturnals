@@ -220,8 +220,22 @@ try {
     await page.getByRole('link',{name:'Explore the arenas'}).click();
     await page.waitForURL('**/#arenas');
     const gallery=page.locator('#arenas');
-    assert.equal(await gallery.locator('figure').count(),6);
-    await gallery.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
+    const preview=gallery.locator('.duel-showcase'), capture=preview.locator('img');
+    await capture.scrollIntoViewIfNeeded();
+    assert.match(await capture.evaluate(async el=>{await el.decode();return el.currentSrc;}),/duel-compact\.webp$/);
+    assert.ok(await preview.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'compact capture must not overflow');
+    await preview.getByRole('link',{name:'Pick a free arena'}).press('Enter');
+    await page.waitForURL('**/#arena-choices');
+    await page.setViewportSize({width:1280,height:900});
+    await capture.scrollIntoViewIfNeeded();
+    await page.waitForFunction(()=>document.querySelector('.duel-showcase img').currentSrc.endsWith('duel-wide.webp'));
+    assert.equal(await capture.evaluate(async el=>{await el.decode();return el.naturalWidth;}),1136);
+    assert.ok(await preview.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'wide capture must fit');
+    if(process.env.NOCTURNALS_CAPTURE_DIR)
+      await preview.screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/website-duel-preview-wide.png'});
+    await page.setViewportSize({width:390,height:844});
+    assert.equal(await gallery.locator('.arena-gallery-grid figure').count(),6);
+    await gallery.locator('.arena-gallery-grid img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
     const fits=await gallery.evaluate(el=>el.scrollWidth<=el.clientWidth+1);
     assert.ok(fits,'arena gallery spills horizontally');
     if (process.env.NOCTURNALS_CAPTURE_DIR)
@@ -233,6 +247,10 @@ try {
     await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>undefined));
     await context.setOffline(true);
     await page.reload();
+    await capture.scrollIntoViewIfNeeded();
+    assert.match(await capture.evaluate(async el=>{await el.decode();return el.currentSrc;}),/duel-compact\.webp$/);
+    if(process.env.NOCTURNALS_CAPTURE_DIR)
+      await preview.screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/website-duel-preview-compact.png'});
     // Do not only count buttons: activate each venue and verify the actual
     // starter hand and the matching arena. Keyboard activation works offline.
     const table=page.locator('#table');
