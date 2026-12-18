@@ -1,4 +1,4 @@
-const CACHE='nocturnals-first-night-v108';
+const CACHE='nocturnals-first-night-v110';
 const FILES = [
   './codex.js',
   './deck-code.js',
@@ -7,6 +7,8 @@ const FILES = [
   './design/awakening-01.webp',
   './design/awakening-02.webp',
   './design/twelve-beasts.webp',
+  './design/lantern-fair-08.webp',
+  './design/lantern-fair-07.webp',
   './design/lantern-fair-06.webp',
   './design/lantern-fair-05.webp',
   './design/long-procession-04.webp',

@@ -69,7 +69,7 @@ await new Promise(resolve => events.install({waitUntil: resolve}));
 // Protect shipped portraits even if a sheet disappears from both the
 // renderer and the offline cache in the same change.
 const portraits = new Set();
-for (const [prefix, count] of [['WH', 120], ['LP', 48], ['LF', 72]]) {
+for (const [prefix, count] of [['WH', 120], ['LP', 48], ['LF', 96]]) {
   for (let i = 1; i <= count; i++) {
     const id = prefix + '-' + String(i).padStart(3, '0');
     const art = cardArt(id);
@@ -88,9 +88,18 @@ for (const sheet of listed) {
   assert.deepEqual(await response, readFileSync(file(path)), sheet + ' unavailable offline');
 }
 
-// The first six Fair sheets include four complete, ordered evolution rows.
+// The first eight Fair sheets include six complete, ordered evolution rows.
 const fair = JSON.parse(readFileSync(file('data/lantern-fair.json'), 'utf8')).cards;
-for (const [line, sheet, row] of [['Mask Line', '01', 0], ['Strongman Line', '02', 2], ['Pumpkin Line', '04', 0], ['Carousel Line', '05', 2]]) {
+const fairLines = [
+  ['Mask Line', '01', 0],
+  ['Strongman Line', '02', 2],
+  ['Pumpkin Line', '04', 0],
+  ['Carousel Line', '05', 2],
+  ['Firework Line', '07', 0],
+  ['Automaton Line', '08', 2]
+];
+assert.deepEqual(new Set(fair.map(c => c.line).filter(Boolean)), new Set(fairLines.map(([line]) => line)));
+for (const [line, sheet, row] of fairLines) {
   const forms = fair.filter(c => c.line === line).sort((a,b) => a.id.localeCompare(b.id));
   assert.deepEqual(forms.map(c => c.form), ['Spawn', 'Stalker', 'Dreadform'], line);
   forms.forEach((card, column) => {

@@ -85,3 +85,8 @@ Both sheets were generated with the built-in image tool and framed individually 
 - **Lantern Fair 06 (LF-061–LF-072)** completes Abyssal. Warm pier lights recur in the bubbles, the fishbowl reflection and the collapsing boardwalk. [Original master](masters/lantern-fair-06.png) · [runtime WebP](../design/lantern-fair-06.webp) · [art brief](briefs/lantern-fair.md#lantern-fair-06-lf-061lf-072).
 
 Both sheets were generated with the built-in image tool and framed individually for the gameplay view.
+
+- **Lantern Fair 07 (LF-073–LF-084)** opens Stormhowl with the Firework line. Squib’s blue eyes and trail of sparks return in Rocket Hound and The Grand Finale. [Original master](masters/lantern-fair-07.png) · [runtime WebP](../design/lantern-fair-07.webp) · [art brief](briefs/lantern-fair.md#lantern-fair-07-lf-073lf-084).
+- **Lantern Fair 08 (LF-085–LF-096)** finishes Stormhowl and introduces Ironcrypt. A winding key and a glowing turquoise core link the beetle, duelist and grand automaton. Tin Soldier has one intact leg and a brass peg. [Original master](masters/lantern-fair-08.png) · [runtime WebP](../design/lantern-fair-08.webp) · [art brief](briefs/lantern-fair.md#lantern-fair-08-lf-085lf-096).
+
+Both sheets were generated with the built-in image tool. Each portrait has a vertical crop position for gameplay.
