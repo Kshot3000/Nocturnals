@@ -69,7 +69,7 @@ await new Promise(resolve => events.install({waitUntil: resolve}));
 // Protect shipped portraits even if a sheet disappears from both the
 // renderer and the offline cache in the same change.
 const portraits = new Set();
-for (const [prefix, count] of [['WH', 120], ['LP', 48], ['LF', 96]]) {
+for (const [prefix, count] of [['WH', 120], ['LP', 48], ['LF', 120]]) {
   for (let i = 1; i <= count; i++) {
     const id = prefix + '-' + String(i).padStart(3, '0');
     const art = cardArt(id);
