@@ -330,7 +330,8 @@ try {
     assert.deepEqual(await page.evaluate(async ()=>{
       await navigator.serviceWorker.ready;
       const response=await caches.match('./design/witching-hour-03.webp');
-      if(!response||!(await caches.match('./style.css?v=30'))) return null;
+      const stylesheet=document.querySelector('link[rel=stylesheet][href^="style.css?"]');
+      if(!response||!stylesheet||!(await caches.match(stylesheet.href))) return null;
       const img=await createImageBitmap(await response.blob());
       const size=[img.width,img.height];
       img.close();
