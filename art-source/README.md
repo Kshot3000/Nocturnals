@@ -55,3 +55,5 @@ The [alternate Lily and Marrow sheet](alternates/witching-hour-04-lily-and-marro
 The [Deep Water alternate](alternates/witching-hour-06-deep-water.png) is a parallel study of sheet 06 kept for the art archive. It is not used in the client; the canonical Abyssal sheet remains unchanged.
 
 - **Long Procession 01 (LP-001–LP-012):** [original master](masters/long-procession-01.png) and [runtime WebP](../design/long-procession-01.webp). The set’s first twelve Umbral illustrations, including the Train evolution line. Generated with the built-in image tool from the [Long Procession brief](briefs/long-procession.md#long-procession-01-lp-001lp-012).
+
+- **Witching Hour 07 (WH-073–WH-084)** introduces twelve Stormhowl portraits. Forked lightning connects the Gale line in row one and ember light connects the Cinder line in row two. The [original master](masters/witching-hour-07.png) was generated from the [Stormhowl brief](briefs/witching-hour.md#witching-hour-07-wh-073wh-084). The [runtime WebP](../design/witching-hour-07.webp) uses individual crop positions to keep horns, ears and faces in the card frame.

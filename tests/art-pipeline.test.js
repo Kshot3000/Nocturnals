@@ -26,6 +26,9 @@ for (const slug of ['witching-hour', 'long-procession', 'lantern-fair', 'before-
       assert.ok(row.every(c => c.domain === card.domain), `${slug} row at ${card.id} mixes domains`);
     }
     const art = cardArt(card.id);
+    if (index % 12 === 0 && existsSync(file(`design/${where.sheet}.webp`))) {
+      assert.ok(listed.has(where.sheet), where.sheet + ' packaged but missing from the renderer');
+    }
     if (listed.has(where.sheet)) {
       painted++;
       assert.deepEqual(art, {file: `design/${where.sheet}.webp`, columns: 3, rows: 4, column: where.column, row: where.row});
@@ -63,7 +66,7 @@ runInNewContext(cache, {
 });
 await new Promise(resolve => events.install({waitUntil: resolve}));
 // A removed registration must fail even if the renderer and cache agree.
-for (let i = 1; i <= 6; i++) {
+for (let i = 1; i <= 7; i++) {
   const sheet = 'witching-hour-' + String(i).padStart(2, '0');
   assert.ok(listed.has(sheet), sheet + ' lost its artwork');
 }
