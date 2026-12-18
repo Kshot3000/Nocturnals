@@ -68,7 +68,7 @@ function table(hand, moon) {
   const three = cards.find(c => c.type === 'Monster' && c.cost === 4 && !c.text);
   assert.ok(three, 'a plain 4-cost monster exists');
   const {d, ai} = table([bleeds, bleeds, three.id], 11);
-  ai.hand[1] = {...ai.hand[1]};   // two distinct cards, as two copies in a real deck are
+  // Both copies are the same catalog object, as in a real deck: each hand slot still reserves.
   const steps = d.aiSteps(); let firstCast = null;
   for (const _ of steps) { if (firstCast === null && ai.discard.some(c => c.id === bleeds)) firstCast = ai.board.some(m => m?.card.id === three.id); }
   assert.equal(firstCast, false, 'the monster was not played before the held sweepers');

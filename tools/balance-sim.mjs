@@ -35,7 +35,7 @@ export function playTurn(d){
    d.shard();
    const spells=new Map(),keep=new Map();
    const plays=p.hand.flatMap((c,i)=>d.options(i).map((o,j)=>({i,j,o,c})))
-    .filter(({c,i,j,o})=>{if(c.type!=='Rite'&&c.type!=='Nightmare')return true;if(!spells.has(i))spells.set(i,d.aiOption(i));if(spells.get(i)!==j)return false;if(holdFire&&d.aiHoldsFire(i,j)){held.add(c);keep.set(c,Math.max(keep.get(c)||0,o.cost));return false;}return true;})
+    .filter(({c,i,j,o})=>{if(c.type!=='Rite'&&c.type!=='Nightmare')return true;if(!spells.has(i))spells.set(i,d.aiOption(i));if(spells.get(i)!==j)return false;if(holdFire&&d.aiHoldsFire(i,j)){held.add(c);keep.set(i,Math.max(keep.get(i)||0,o.cost));return false;}return true;})
     .filter(({o})=>o.cost<=p.moon-[...keep.values()].reduce((x,y)=>x+y,0))
     .sort((a,b)=>(held.has(b.c)?100:0)-(held.has(a.c)?100:0)+(b.o.kind==='ascend'?5:0)+b.c.cost-(a.o.kind==='ascend'?5:0)-a.c.cost);
    if(!plays.length)break;

@@ -611,7 +611,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
       const plays=me.hand.flatMap((c,i)=>options(i).map((o,j)=>({i,j,o,c})))
         .filter(({c,o})=>c.id!=='FN-060'||o.side===1)
         .filter(({c,o})=>c.id!=='FN-050'||o.side!==0)
-        .filter(({c,i,j,o})=>{if(c.type!=='Rite'&&c.type!=='Nightmare')return true;if(!spells.has(i))spells.set(i,aiOption(i));if(spells.get(i)!==j)return false;if(holdFire&&aiHoldsFire(i,j)){held.add(c);keep.set(c,Math.max(keep.get(c)||0,o.cost));return false;}return true;})
+        .filter(({c,i,j,o})=>{if(c.type!=='Rite'&&c.type!=='Nightmare')return true;if(!spells.has(i))spells.set(i,aiOption(i));if(spells.get(i)!==j)return false;if(holdFire&&aiHoldsFire(i,j)){held.add(c);keep.set(i,Math.max(keep.get(i)||0,o.cost));return false;}return true;})
         // Keep the Moonlight every held spell needs for after the attacks.
         .filter(({o})=>o.cost<=me.moon-[...keep.values()].reduce((x,y)=>x+y,0))
         .sort((a,b)=>(held.has(b.c)?100:0)-(held.has(a.c)?100:0)+(b.o.kind==='ascend'?5:0)+b.c.cost-(a.o.kind==='ascend'?5:0)-a.c.cost);
