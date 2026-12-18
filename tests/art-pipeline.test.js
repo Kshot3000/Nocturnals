@@ -69,7 +69,7 @@ await new Promise(resolve => events.install({waitUntil: resolve}));
 // Protect shipped portraits even if a sheet disappears from both the
 // renderer and the offline cache in the same change.
 const portraits = new Set();
-for (const [prefix, count] of [['WH', 120], ['LP', 48], ['LF', 120]]) {
+for (const [prefix, count] of [['WH', 120], ['LP', 84], ['LF', 120]]) {
   for (let i = 1; i <= count; i++) {
     const id = prefix + '-' + String(i).padStart(3, '0');
     const art = cardArt(id);
@@ -88,7 +88,15 @@ for (const sheet of listed) {
   assert.deepEqual(await response, readFileSync(file(path)), sheet + ' unavailable offline');
 }
 
-// The first eight Fair sheets include six complete, ordered evolution rows.
+// Every illustrated evolution occupies a single row in form order.
+const procession = JSON.parse(readFileSync(file('data/long-procession.json'), 'utf8')).cards;
+const processionLines = [
+  ['Train Line', '01', 0],
+  ['Wake Line', '02', 2],
+  ['Wreath Line', '04', 0],
+  ['Lantern-Fish Line', '05', 2],
+  ['Herald Line', '07', 0]
+];
 const fair = JSON.parse(readFileSync(file('data/lantern-fair.json'), 'utf8')).cards;
 const fairLines = [
   ['Mask Line', '01', 0],
@@ -99,12 +107,17 @@ const fairLines = [
   ['Automaton Line', '08', 2]
 ];
 assert.deepEqual(new Set(fair.map(c => c.line).filter(Boolean)), new Set(fairLines.map(([line]) => line)));
-for (const [line, sheet, row] of fairLines) {
-  const forms = fair.filter(c => c.line === line).sort((a,b) => a.id.localeCompare(b.id));
-  assert.deepEqual(forms.map(c => c.form), ['Spawn', 'Stalker', 'Dreadform'], line);
-  forms.forEach((card, column) => {
-    assert.deepEqual(cardArt(card.id), {
-      file: 'design/lantern-fair-' + sheet + '.webp', columns: 3, rows: 4, column, row
-    }, card.name);
-  });
+for (const [slug, cards, lines] of [
+  ['lantern-fair', fair, fairLines],
+  ['long-procession', procession, processionLines]
+]) {
+  for (const [line, sheet, row] of lines) {
+    const forms = cards.filter(c => c.line === line).sort((a,b) => a.id.localeCompare(b.id));
+    assert.deepEqual(forms.map(c => c.form), ['Spawn', 'Stalker', 'Dreadform'], line);
+    forms.forEach((card, column) => {
+      assert.deepEqual(cardArt(card.id), {
+        file: 'design/' + slug + '-' + sheet + '.webp', columns: 3, rows: 4, column, row
+      }, card.name);
+    });
+  }
 }

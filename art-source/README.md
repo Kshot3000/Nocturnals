@@ -96,3 +96,8 @@ Both sheets were generated with the built-in image tool. Each portrait has a ver
 - **Lantern Fair 10 (LF-109–LF-120)** closes the fair with twelve Moonless scenes. An emerald horseshoe, an amber star and a spinning coin distinguish the three final cards at small sizes. [Original master](masters/lantern-fair-10.png) · [runtime WebP](../design/lantern-fair-10.webp) · [art brief](briefs/lantern-fair.md#lantern-fair-10-lf-109lf-120).
 
 Both masters were generated with the built-in image tool. The ten sheets cover all 120 cards and all six evolution lines.
+
+- **Long Procession 06 (LP-061–LP-072)** closes Abyssal. The eel coils around a submerged bell in teal light, while the Lighthouse Bell hangs in warm lantern light above the surf. [Original master](masters/long-procession-06.png) · [runtime WebP](../design/long-procession-06.webp)
+- **Long Procession 07 (LP-073–LP-084)** opens Stormhowl. Thunder Lamb's cry becomes Stormcrier's cloud bell and then The Thunder Herald's lightning trumpet. The horns grow with each form. [Original render](originals/long-procession-07.png) · [square master](masters/long-procession-07.png) · [runtime WebP](../design/long-procession-07.webp)
+
+Both sheets use the [Long Procession briefs](briefs/long-procession.md) and the built-in image generator. For sheet 07, crop 349 px squares at x offsets 1, 353, 705 and y offsets 9, 375, 748, 1122. Resize each to 362 px square and assemble in reading order before ingestion.
