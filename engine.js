@@ -283,7 +283,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
  case 'FN-016':for(const x of [p,e]){x.discard.push(...x.hand.splice(0));draw(x);draw(x);}break;
  case 'FN-032':for(const x of s.players)for(const unit of x.board)if(unit)hurt(unit,3);break;
  case 'FN-048':{let fallen=0;for(const x of s.players)for(const unit of x.board)if(unit&&unit.card.cost<=2){unit.hp=0;fallen++;}cleanup();for(let i=0;i<fallen;i++)summon(i%2?e:p,rot,true);break;}
- case 'FN-064':for(const x of s.players)for(const unit of [...x.board])if(unit?.stalk)bounce(x,unit);break;
+ case 'FN-064':for(const x of s.players)for(const unit of [...x.board])if(unit?.card.form==='Stalker')bounce(x,unit);break;
  case 'FN-080':for(const unit of e.board)if(unit)hurt(unit,3);heroHurt(e,3);break;
  case 'FN-096':e.attackLocked=true;break;
  case 'FN-119':if(e.hand.length)s.pending={seat:s.active,kind:'look',card:c.name};break;
