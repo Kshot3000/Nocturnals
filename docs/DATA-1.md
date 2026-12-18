@@ -44,8 +44,12 @@ Abyss → Storm → Blood → (back to Shadow)**
 
 A monster deals **+1 damage** to the next element on the ring and takes
 **+1 damage** from the previous one. Dual-element Dreadforms (from Set 2)
-gain both edges — and both vulnerabilities. (Playtest target, PROTO-1
-validates whether +1 is the right size.)
+gain both edges and both vulnerabilities. Test each direction separately.
+One or more matches add **+1 total** before armour. A monster at 0 Attack
+cannot initiate a strike but still deals 1 back on a favorable edge.
+For example, a Shadow defender at 0 Attack counters Spirit for 1 before
+armour. Only monster combat uses the wheel. Nightcallers, spells, powers
+and triggered damage are outside it.
 
 ## Balance rules enforced by the validator
 

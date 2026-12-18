@@ -1,6 +1,6 @@
-import {paintDuelRail,paintHandLabel,paintStageGods} from './duel-hud.js';
+import {paintDuelRail,paintHandLabel,paintStageGods,paintMoonForecast,paintTurnRibbon} from './duel-hud.js';
 import {gods,domains,starter,validateDeck,deckWeight} from './engine.js';
-import {cardArtNode,cardFace,unitFace,renderRelics,showCard} from './card-art.js';
+import {cardArtNode,cardFace,unitFace,renderRelics,paintAscend,showCard} from './card-art.js';
 import {createFeel} from './feel.js';
 import {renderLadder,describeResult} from './ladder-ui.js';
 import {MATCH_ID,replayLink,sharedLink} from './replay-view.js';
@@ -151,7 +151,7 @@ $('inspectBattle').onclick=()=>{
  function browse(step){
   index=(index+step+entries.length)%entries.length;
   const {card,where,live}=entries[index];
-  showCard(card,(index+1)+' / '+entries.length+' · '+where,live);
+  showCard(card,(index+1)+' / '+entries.length+' · '+where,live,{duel:true});
   $('inspectClock').textContent=$('turnClock').hidden?'':$('turnClockLabel').textContent;
  }
  $('prevCard').onclick=()=>browse(-1);
@@ -180,6 +180,39 @@ function renderSeries(s){
  if(!mine)panel.append(btn('Accept rematch',()=>act('acceptRematch'),'btn btn-blood'));
  panel.append(btn(mine?'Cancel offer':'Decline',()=>act('dismissRematch')));
 }
+function renderStrikeChoices(ch,a,p,e,slot){
+ const targets=a.attacks[slot]||[];
+ if(!targets.length)return;
+ const previews=new Map((a.strikePreviews?.[slot]||[]).map(impact=>[impact.target,impact]));
+ const forecast=previews.size>0;
+ let list=ch;
+ if(forecast){
+  ch.classList.add('strike-forecast');
+  const header=document.createElement('header'),title=document.createElement('strong'),note=document.createElement('small');
+  title.textContent='Strike forecast · '+p.board[slot].card.name;
+  note.textContent='Before triggered effects';
+  header.append(title,note);
+  list=document.createElement('ul');
+  ch.append(header,list);
+ }
+ for(const target of targets){
+  const label=target===-1?'Attack enemy god':'Attack '+e.board[target].card.name;
+  const action=btn(label,()=>act('attack',{slot,target}));
+  if(!forecast){list.append(action);continue;}
+  const item=document.createElement('li'),name=document.createElement('strong');
+  name.textContent=target===-1?e.god.name:e.board[target].card.name+' · Slot '+(target+1);
+  action.replaceChildren(name);
+  const impact=previews.get(target);
+  if(impact){
+   const result=document.createElement('span');
+   result.textContent=target===-1?impact.dealt+' to Health'+(impact.kills?' · Nightcaller falls':'')
+    :impact.dealt+' dealt · '+impact.back+' back'+(impact.kills&&impact.dies?' · Both fall':impact.kills?' · Target falls':impact.dies?' · Attacker falls':'');
+   action.append(result);
+  }
+  action.setAttribute('aria-label',label+' · '+(target===-1?e.god.name:'slot '+(target+1))+(impact?' · '+action.lastChild.textContent:''));
+  item.append(action);list.append(item);
+ }
+}
 function render(){const s=state;if(!s)return;renderSeries(s);updateClock();if(s.phase==='finished')refreshProfile();$('surrender').hidden=s.phase==='waiting'||s.phase==='finished';$('arena').hidden=s.phase==='waiting';if(s.phase==='waiting'){$('matchStatus').textContent='Waiting for another player. Share your room code.';return;}
  renderRelics($('ownRelics'),s.players[s.seat]);renderRelics($('enemyRelics'),s.players[1-s.seat]);
  const p=s.players[s.seat],e=s.players[1-s.seat],a=s.actions;
@@ -187,12 +220,35 @@ function render(){const s=state;if(!s)return;renderSeries(s);updateClock();if(s.
  $('arena').dataset.player=p.domain.toLowerCase();$('arena').dataset.enemy=e.domain.toLowerCase();$('arena').dataset.phase=s.moonPhase.name.toLowerCase().replaceAll(' ','-');
  $('moon').textContent=s.moonPhase.icon+' '+s.moonPhase.name+' · Round '+s.round+' · '+s.moonPhase.rule;
  const activeDuel=s.phase==='duel';
+ paintMoonForecast($('moonForecast'),s);
+ paintTurnRibbon($('turnRibbon'),{phase:s.phase,active:s.active,seat:s.seat});
  paintStageGods($('arena'),{player:p,enemy:e,seat:s.seat,active:activeDuel?s.active:null});
  paintDuelRail($('enemyRail'),e,{seat:1-s.seat,active:activeDuel&&s.active!==s.seat,label:'Opponent',
   handCount:e.handCount,deckCount:e.deckCount,note:s.peek?'Mirror saw: '+(s.peek.cards.join(', ')||'nothing'):''});
  paintDuelRail($('playerRail'),p,{seat:s.seat,active:activeDuel&&s.active===s.seat,label:'You',
   handCount:p.handCount,deckCount:p.deckCount,note:s.seen?'Top of deck: '+s.seen.cards.join(', '):''});
- for(const [id,who] of [['ownBoard',p],['enemyBoard',e]]){const el=$(id);el.replaceChildren();who.board.forEach((m,i)=>{const b=btn(m?m.card.name+' · '+m.atk+'⚔ '+m.hp+'♥':'Empty',()=>{pending={kind:'attack',slot:i};render();},'slot '+(m?'filled':'empty'));if(m){b.setAttribute('aria-label',b.textContent);b.replaceChildren(unitFace(m,{attack:m.atk,health:m.hp}));b.dataset.seat=who===p?s.seat:1-s.seat;b.dataset.unit=m.id;}b.disabled=id==='enemyBoard'||!a?.attacks[i]?.length;el.append(b);});}
+ for(const [id,who] of [['ownBoard',p],['enemyBoard',e]]){
+  const el=$(id);el.replaceChildren();
+  who.board.forEach((m,i)=>{
+   const actionable=id==='ownBoard'&&!!a?.attacks[i]?.length;
+   const inspect=()=>{
+    const where=(who===p?'Your':'Enemy')+' slot '+(i+1)+' · '+(s.phase==='finished'?'Duel over':'Inspecting');
+    const live=[m.atk+' attack',m.hp+' health',m.bellBonus&&'Bell +'+m.bellBonus+' max HP',m.mirror&&'Copy · reverts to '+m.mirror.name+' at end of turn',m.huntedOn&&'Hunted · must attack on turn '+m.huntedOn,m.armour&&m.armour+' armour',m.stalk&&'Hidden'].filter(Boolean).join(' · ');
+    $('inspectClock').textContent=$('turnClock').hidden?'':$('turnClockLabel').textContent;
+    showCard(m.card,where,live,{duel:true,browse:false});
+   };
+   const b=btn(m?m.card.name+' · '+m.atk+'⚔ '+m.hp+'♥':'Empty',()=>{
+    if(actionable){if(busy)return;pending={kind:'attack',slot:i};render();$('choices').querySelector('button')?.focus();return;}
+    if(m)inspect();
+   },'slot '+(m?'filled':'empty'));
+   if(m){
+    b.setAttribute('aria-label',b.textContent);b.replaceChildren(unitFace(m,{attack:m.atk,health:m.hp}));b.dataset.seat=who===p?s.seat:1-s.seat;b.dataset.unit=m.id;
+    if(actionable)b.setAttribute('aria-pressed',String(pending?.kind==='attack'&&pending.slot===i));
+    if(!actionable){b.classList.add('inspect-only');b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label',b.getAttribute('aria-label')+' · Inspect card');}
+   }
+   b.disabled=!m;el.append(b);
+  });
+ }
  const opening=(s.phase==='mulligan'&&!!a)||!!s.canMulligan;
  paintHandLabel($('handLabel'),s.hand.length,opening);
  $('inspectBattle').disabled=!s.hand.length&&!p.board.some(Boolean)&&!e.board.some(Boolean);
@@ -200,7 +256,14 @@ function render(){const s=state;if(!s)return;renderSeries(s);updateClock();if(s.
  $('hand').replaceChildren();
  s.hand.forEach((c,i)=>{
   const marked=swaps.has(i);
+  const inspectOnly=!opening&&!a?.plays[i]?.length;
   const b=btn((marked?'Replace · ':'')+c.name+' · '+c.cost+'☾',()=>{
+   if(inspectOnly){
+    const status=s.phase==='finished'?'Duel over':s.pending?'Waiting for a choice':s.active!==s.seat?'Opponent’s turn':'No legal play right now';
+    $('inspectClock').textContent=$('turnClock').hidden?'':$('turnClockLabel').textContent;
+    showCard(c,'Hand '+(i+1)+' · '+status,'',{duel:true,browse:false});
+    return;
+   }
    if(busy)return;
    if(opening){
     if(marked)swaps.delete(i);
@@ -211,15 +274,24 @@ function render(){const s=state;if(!s)return;renderSeries(s);updateClock();if(s.
   },'hand-card'+(marked||pending?.hand===i?' chosen':''));
   if(opening)b.setAttribute('aria-pressed',String(marked));
   b.setAttribute('aria-label',b.textContent+(c.text?' · '+c.text:''));b.replaceChildren(cardFace(c));b.style.setProperty('--fan',String(i-(s.hand.length-1)/2));
-  b.disabled=opening?false:!a?.plays[i]?.length;
+  if(inspectOnly){b.classList.add('inspect-only');b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label',b.getAttribute('aria-label')+' · Inspect card');}
   b.title=c.text||c.flavour;
   $('hand').append(b);
  });
  const controls=$('actions');controls.replaceChildren();if(s.canMulligan)controls.append(btn(swaps.size?'Replace '+swaps.size+' opening cards':'Keep opening hand',()=>{const chosen=[...swaps];swaps.clear();act('mulligan',{mulligan:chosen});},'btn btn-blood'));if(a){if(s.phase==='mulligan')controls.append(btn(swaps.size?'Replace '+swaps.size+' and begin':'Keep all and begin',()=>act('start',{mulligan:[...swaps]}), 'btn btn-blood'));if(a.rites.length)controls.append(btn(p.god.power+' · '+a.riteCost+'☾',()=>{pending={kind:'rite'};render();}));if(a.offerings.length)controls.append(btn('Eclipse offering',()=>{pending={kind:'offer'};render();}));if(a.relicUses?.length)controls.append(btn('Use Relic',()=>{pending={kind:'relic'};render();}));if(a.shard)controls.append(btn('Eclipse shard',()=>act('shard')));if(a.end)controls.append(btn('End turn',()=>act('end'),'btn btn-blood'));}
- if(pending||swaps.size)controls.append(btn('Cancel selection',()=>{pending=null;swaps.clear();render();}));
- const ch=$('choices');ch.replaceChildren();if(s.pending){ch.append(document.createTextNode(s.choices.length?(s.pending.kind==='split'?s.pending.card+': assign '+s.pending.left+' more damage.':s.pending.card+': pay 4 Health or sacrifice a monster.'):'Waiting for '+s.players[s.pending.seat].god.name+' to answer '+s.pending.card+'.'));s.choices.forEach((o,i)=>ch.append(btn(o.label,()=>act('choose',{choice:i}))));return;}if(!a||!pending)return;
- if(pending.kind==='play'){const {hand}=pending;const c=s.hand[hand];ch.append(document.createTextNode(c.text||c.flavour||''));a.plays[hand].forEach((o,i)=>ch.append(btn((o.label||o.kind)+(o.slot!==undefined?' slot '+(o.slot+1):'')+(o.offering!==undefined?' offer slot '+(o.offering+1):'')+' · '+o.cost+'☾',()=>act('play',{hand,choice:i}))));}
- if(pending.kind==='attack')for(const target of a.attacks[pending.slot])ch.append(btn(target===-1?'Attack enemy god':'Attack '+e.board[target].card.name,()=>act('attack',{slot:pending.slot,target})));
+ if(pending||swaps.size)controls.append(btn('Cancel selection',()=>{const slot=pending?.kind==='attack'?pending.slot:null;pending=null;swaps.clear();render();if(slot!==null)$('ownBoard').children[slot]?.focus();}));
+ const ch=$('choices');ch.classList.remove('strike-forecast');ch.replaceChildren();if(s.pending){ch.append(document.createTextNode(s.choices.length?(s.pending.kind==='split'?s.pending.card+': assign '+s.pending.left+' more damage.':s.pending.kind==='look'?s.pending.card+': choose a card for them to discard.':s.pending.card+': pay 4 Health or sacrifice a monster.'):'Waiting for '+s.players[s.pending.seat].god.name+' to answer '+s.pending.card+'.'));s.choices.forEach((o,i)=>ch.append(btn(o.label,()=>act('choose',{choice:i}))));return;}if(!a||!pending)return;
+ if(pending.kind==='play'){
+  const {hand}=pending,c=s.hand[hand];
+  ch.append(document.createTextNode(c.text||c.flavour||''));
+  a.plays[hand].forEach((o,i)=>{
+   const label=(o.label||o.kind)+(o.slot!==undefined?' slot '+(o.slot+1):'')+(o.offering!==undefined?' offer slot '+(o.offering+1):'')+' · '+o.cost+'☾';
+   const choice=btn(label,()=>act('play',{hand,choice:i}));
+   if(o.kind==='ascend')paintAscend(choice,p.board[o.slot],c);
+   ch.append(choice);
+  });
+ }
+ if(pending.kind==='attack')renderStrikeChoices(ch,a,p,e,pending.slot);
  if(pending.kind==='relic')a.relicUses.forEach((o,i)=>ch.append(btn(o.label,()=>act('relic',{choice:i}))));
  if(pending.kind==='rite')a.rites.forEach((o,i)=>ch.append(btn(o.label,()=>act('rite',{choice:i}))));
  if(pending.kind==='offer')a.offerings.forEach(o=>ch.append(btn('Offer '+o.label,()=>act('offer',{slot:o.slot}))));

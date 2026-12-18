@@ -48,7 +48,7 @@ The rules are already deep. The gaps are mostly in **feel** and in
 | 3 | **Daily win rewards and daily quests** (free and off-chain: XP, levels, cosmetic rewards) | The reason to come back each day | No | **Built**: [NIGHT-LADDER.md](NIGHT-LADDER.md) |
 | 4 | **Collection and crafting**: owned vs. unowned cards, dust-style crafting | Today every card is free in Deck Forge. ROADMAP Phase 2 to 3 ties ownership to Midnight | No, but the economy is Kyle's call (ROADMAP "Draft economics") | Needs Kyle. Wallet and payment code is out of scope here |
 | 5 | **Replays and spectating** | Learning, sharing and tournaments | No | **Server side built**: every online duel can be replayed exactly (seeded randomness + action log, GET /api/rooms/:id/replay after the duel; see [REPLAYS.md](REPLAYS.md)); replays are also saved with each guest-profile match and served to its players at GET /api/replays/:matchId. GET /api/replays/:matchId/timeline serves step-by-step frames (events plus a board snapshot per step) for a viewer. Live spectating is built server side too: a player opens a watch link (POST /api/rooms/:id/watch) and anyone with it follows the duel at GET /api/watch/:watch, public information only. The viewer and Watch UI still to do |
-| 6 | **Deck builder polish**: curve chart, filters, deck codes, a "complete my deck" helper | Faster to build legal decks | No | Grok's PR 12 adds deck codes. `deck-tools.js` adds curve stats (`deckStats`) and a `completeDeck` helper that fills a draft to a legal 30 slots along a target curve; the Deck Forge buttons and charts are still to wire up. Filters planned |
+| 6 | **Deck builder polish**: curve chart, filters, deck codes, a "complete my deck" helper | Faster to build legal decks | No | Grok's PR 12 adds deck codes. `deck-tools.js` adds curve stats (`deckStats`) and a `completeDeck` helper that fills a draft to a legal 30 slots along a target curve; the Deck Forge now has Complete my deck and Empty deck buttons and a plain curve line (cost buckets, average, card types) for Sol to style. Filters planned |
 | 7 | **Match history and profile**: per-god win rates, recent opponents | GU shows this everywhere | No | **Built**: per-god win rates, as each god and against each god (`byGod`, `vsGod`), and recent opponents with head-to-head records (`opponents`, plus an `opponent` tag on each recent match) in `GET /api/profile` and the Online record panel. Opponents show only as a per-viewer tag, never a guest id |
 | 8 | **Card hover, target arrows and play previews** | Clarity during a turn | No | Planned with Sol's board work (PR 6) |
 | 9 | **Sound and music** | Feel | No | Effects synthesised in this PR. Music needs an original score |
@@ -71,9 +71,12 @@ and Kyle:
    the next spell (Ward), healing each turn (Regen), a "can't be attacked
    while others stand" keyword (Backline), and damage over time (Burn).
    These would be Sol's to name and theme.
-6. **SPEC-1 keywords not yet in the engine.** Venom and Moonbound are in
+6. **SPEC-1 keywords not yet on cards.** Venom and Moonbound are in
    SPEC-1 §6 but no card uses them as a keyword yet. They are Sol's own
    plan rather than a GU gap, and are noted here so they are not lost.
+   Venom is now in the engine (combat damage after armour destroys a
+   monster, both ways; tests/venom.test.js), ready for when a card prints
+   it. Moonbound still needs a bonus format on cards before it can be built.
 
 ## What this PR builds (gap 1: game feel)
 
