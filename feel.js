@@ -55,14 +55,18 @@ export function planFeel(events, {you = null, names = [], reduced = false} = {})
   return steps;
 }
 
+// Keep feedback visible long enough to read without moving or resizing text.
+const stillCue = [{opacity: 1, offset: 0}, {opacity: 1, offset: .8}, {opacity: 0}];
+
 const STYLE = `
+.feel-shrine-health{position:absolute;inset:3% 3% 6%;border-radius:50%;pointer-events:none;border:2px dashed #ffc2ca;box-shadow:0 0 8px #ff4d6c,inset 0 0 5px #ff4d6c;opacity:0}
+.feel-shrine-health[data-tone=heal]{border:2px solid #d5ffe6;box-shadow:0 0 8px #55e9a2,inset 0 0 5px #55e9a2}
 .feel-ghost{position:fixed;margin:0;pointer-events:none;z-index:40;box-sizing:border-box}
 .feel-number{position:fixed;z-index:70;pointer-events:none;transform:translate(-50%,-50%);font:700 2rem/1 Cinzel,Georgia,serif;color:#ff4d5e;text-shadow:0 0 6px #000,0 2px 10px #000}
 .feel-number.heal{color:#7dffb0}
-.feel-toast{position:fixed;left:50%;top:34%;z-index:65;pointer-events:none;transform:translate(-50%,-50%);padding:.7rem 1.4rem;border:1px solid rgba(214,180,110,.6);border-radius:10px;background:rgba(14,10,22,.9);color:#f2e6cf;font:600 1.15rem/1.3 Cinzel,Georgia,serif;box-shadow:0 8px 30px rgba(0,0,0,.6);white-space:nowrap}
+.feel-toast{position:fixed;left:50%;top:34%;z-index:65;pointer-events:none;transform:translate(-50%,-50%);padding:.7rem 1.4rem;border:1px solid rgba(214,180,110,.6);border-radius:10px;background:rgba(14,10,22,.9);color:#f2e6cf;font:600 1.15rem/1.3 Cinzel,Georgia,serif;box-shadow:0 8px 30px rgba(0,0,0,.6);box-sizing:border-box;width:max-content;max-width:calc(100% - 2rem);text-align:center;overflow-wrap:anywhere}
 .feel-toast.nightmare{border-color:#c43a4c;color:#ffd5da}
-.feel-banner{position:fixed;inset:0;z-index:80;pointer-events:none;display:grid;place-items:center;font:700 clamp(2rem,7vw,4.5rem)/1 Cinzel,Georgia,serif;letter-spacing:.08em;color:#f6e7c8;text-shadow:0 0 18px rgba(150,110,255,.8),0 4px 16px #000;background:radial-gradient(ellipse at center,rgba(10,6,20,.55),transparent 65%)}
-.feel-banner.result{font-size:clamp(2.5rem,10vw,6rem)}
+.feel-banner.result{position:fixed;inset:0;z-index:80;pointer-events:none;display:grid;place-items:center;box-sizing:border-box;padding:1rem;text-align:center;overflow-wrap:anywhere;font:700 clamp(2rem,9vw,6rem)/1.15 Cinzel,Georgia,serif;letter-spacing:.08em;color:#f6e7c8;text-shadow:0 0 18px rgba(150,110,255,.8),0 4px 16px #000;background:radial-gradient(ellipse at center,rgba(10,6,20,.55),transparent 65%)}
 .feel-lifted{position:relative;z-index:30}
 .nc-unit>.feel-ascend-old{z-index:1;pointer-events:none}
 .feel-ascend-seal{position:absolute;z-index:2;pointer-events:none;left:50%;top:calc(100% + 2px);transform:translateX(-50%);padding:.25em .45em;border:1px solid #d6ad67;border-radius:4px;background:#170f21;color:#ffedc7;font:700 clamp(8px,10cqw,12px)/1.15 Georgia,serif;white-space:nowrap;letter-spacing:.06em}
@@ -98,6 +102,7 @@ export function createFeel({root = globalThis.document, storage = null} = {}) {
   const unitEl = (seat, unit) => root.querySelector('[data-seat="' + seat + '"][data-unit="' + unit + '"]');
   const portraitOf = el => el?.querySelector('[data-feel-portrait]') ?? el;
   const heroEl = seat => portraitOf(root.querySelector('[data-hero="' + seat + '"]'));
+  const stageGod = seat => root.querySelector('[data-stage-god="' + seat + '"]');
   const center = r => ({x: r.left + r.width / 2, y: r.top + r.height / 2});
 
   function sound(name) {
@@ -167,6 +172,25 @@ export function createFeel({root = globalThis.document, storage = null} = {}) {
       const gone = () => el.remove();
       if (anim) anim.onfinish = gone; else setTimeout(gone, life);
     };
+    // A hit or heal also reaches the shrine, without altering the portrait,
+    // card lanes, or the HUD anchor used for the numeric change.
+    const shrineHealth = (seat, tone) => {
+      const stage = stageGod(seat);
+      if (!stage) return;
+      stage.querySelector('.feel-shrine-health')?.remove();
+      const cue = doc.createElement('span');
+      cue.className = 'feel-shrine-health';
+      cue.dataset.tone = tone;
+      stage.insertBefore(cue, stage.querySelector('.stage-god-name'));
+      const frames = motion
+        ? [{opacity: .95, transform: tone === 'hurt' ? 'scale(1.04)' : 'scale(.92)'},
+           {opacity: .82, transform: 'scale(1)', offset: .34}, {opacity: 0, transform: 'scale(1.04)'}]
+        : stillCue;
+      const duration = motion ? 540 : 500;
+      const effect = cue.animate?.(frames, {duration, easing: 'ease-out'});
+      if (effect) effect.onfinish = effect.oncancel = () => cue.remove();
+      else { cue.style.opacity = '.8'; setTimeout(() => cue.remove(), duration); }
+    };
     const shake = el => motion && el?.animate?.([
       {transform: 'translateX(0)', filter: 'brightness(1)'}, {transform: 'translateX(-7px)', filter: 'brightness(1.9)'},
       {transform: 'translateX(6px)'}, {transform: 'translateX(-3px)'}, {transform: 'translateX(0)', filter: 'brightness(1)'}], {duration: 280});
@@ -195,22 +219,25 @@ export function createFeel({root = globalThis.document, storage = null} = {}) {
           overlay('feel-number ' + step.tone, step.text, 1100,
             motion ? [{opacity: 0, transform: 'translate(-50%,-30%) scale(.6)'}, {opacity: 1, transform: 'translate(-50%,-60%) scale(1.15)', offset: .18},
              {opacity: 1, transform: 'translate(-50%,-90%) scale(1)', offset: .7}, {opacity: 0, transform: 'translate(-50%,-140%) scale(1)'}] : [{opacity: 1, offset: 0}, {opacity: 1, offset: .72}, {opacity: 0}], c);
-          if (step.hero !== null && step.tone === 'hurt') shake(heroEl(step.hero));
+          if (step.hero !== null) {
+            shrineHealth(step.hero, step.tone);
+            if (step.tone === 'hurt') shake(heroEl(step.hero));
+          }
           if (step.tone === 'heal') sound('heal');
           break;
         }
         case 'toast':
           sound('toast');
           if (step.invocation) {
-            const flare = root.querySelector('[data-stage-god="' + step.seat + '"] .stage-god-cast');
+            const flare = stageGod(step.seat)?.querySelector('.stage-god-cast');
             flare?.animate?.(motion
               ? [{opacity: .05, transform: 'scale(.7)'}, {opacity: .87, transform: 'scale(1.04)', offset: .35}, {opacity: 0, transform: 'scale(1.32)'}]
               : [{opacity: .58, offset: 0}, {opacity: .58, offset: .63}, {opacity: 0}],
               {duration: motion ? 800 : 450, easing: 'ease-out'});
           }
           overlay('feel-toast ' + (step.tone || ''), step.text, 1300,
-            [{opacity: 0, transform: 'translate(-50%,-30%) scale(.92)'}, {opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: .15},
-             {opacity: 1, offset: .8}, {opacity: 0, transform: 'translate(-50%,-62%)'}]);
+            motion ? [{opacity: 0, transform: 'translate(-50%,-30%) scale(.92)'}, {opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: .15},
+             {opacity: 1, offset: .8}, {opacity: 0, transform: 'translate(-50%,-62%)'}] : stillCue);
           break;
         case 'rise': {
           const el = unitEl(step.seat, step.unit);
@@ -270,11 +297,21 @@ export function createFeel({root = globalThis.document, storage = null} = {}) {
           }
           break;
         }
-        case 'banner':
-          sound(step.tone === 'result' ? (step.text === 'Defeat' ? 'defeat' : 'victory') : 'turn');
-          overlay('feel-banner ' + step.tone, step.text, step.tone === 'result' ? 2600 : 1150,
-            [{opacity: 0, letterSpacing: '.3em'}, {opacity: 1, letterSpacing: '.08em', offset: .25}, {opacity: 1, offset: .75}, {opacity: 0}]);
+        case 'banner': {
+          if (step.tone === 'turn') {
+            sound('turn');
+            const ribbon = root.querySelector('.turn-ribbon');
+            if (motion && ribbon?.textContent === step.text) ribbon.animate?.([
+              {boxShadow:'0 0 0 1px #fff3c9, 0 0 15px #e8bc72b8'},
+              {boxShadow:'0 0 0 0 transparent, 0 0 0 transparent'}
+            ],{duration:650,easing:'ease-out'});
+          } else {
+            sound(step.text === 'Defeat' ? 'defeat' : 'victory');
+            overlay('feel-banner result', step.text, 2600,
+              motion ? [{opacity: 0, letterSpacing: '.3em'}, {opacity: 1, letterSpacing: '.08em', offset: .25}, {opacity: 1, offset: .75}, {opacity: 0}] : stillCue);
+          }
           break;
+        }
       }
       if (step.wait) await sleep(step.wait);
     }

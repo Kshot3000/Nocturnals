@@ -1,3 +1,5 @@
+import {lightArena} from './arena-light.js';
+import {phaseForRound} from './engine.js';
 // Presentation only. Both clients pass the same authoritative public values;
 // the HUD neither calculates legal plays nor inspects an opponent's hand.
 export function healthReadout(health) {
@@ -30,13 +32,56 @@ export function paintHandLabel(label,count,opening=false) {
  label.textContent=(opening?'Opening hand':'Your hand')+' · '+count+(count===1?' card':' cards');
 }
 
+// Read-only forecast from the engine's public cycle, never from either hand.
+export function paintMoonForecast(panel,{phase,round}) {
+ panel.hidden=phase!=='duel';
+ if(panel.hidden){panel.open=false;return;}
+ const next=phaseForRound(round+1),name=panel.querySelector('[data-next-phase]');
+ if(name.textContent===next.name)return;
+ name.textContent=next.name;
+ panel.querySelector('[data-next-rule]').textContent=next.rule;
+ panel.dataset.next=next.name.toLowerCase().replaceAll(' ','-');
+}
+
+// Turn ownership stays readable and comes from current duel state, even after
+// a reconnect with no animation events. The existing live status still announces turns.
+export function paintTurnRibbon(ribbon,{phase,active,seat,hotseatDomain=''}) {
+ const side=phase!=='duel'?'still':hotseatDomain?'handoff':active===seat?'local':'remote';
+ const text=phase==='finished'?'Duel complete':phase!=='duel'?'Opening hands':
+  hotseatDomain?hotseatDomain+'’s turn':active===seat?'Your turn':'Opponent’s turn';
+ ribbon.dataset.turn=side;
+ if(ribbon.textContent!==text)ribbon.textContent=text;
+}
+
 // The arena shows short titles; accessible identity, targeting and health stay in the rails.
 export function paintStageGods(table, {player,enemy,seat,active}) {
+ lightArena(table);
+ const zoom=table.querySelector('.hand-zoom');
+ if(zoom && !zoom.onclick)zoom.onclick=()=>{
+  const large=table.classList.toggle('large-hand');
+  zoom.setAttribute('aria-pressed',String(large));
+  const hand=table.querySelector('.hud-hand');
+  const choice=hand.querySelector('.chosen');
+  hand.scrollLeft=choice ? hand.scrollLeft+choice.getBoundingClientRect().left-hand.getBoundingClientRect().left-8 : 0;
+ };
  for(const [side,view,playerSeat] of [['player',player,seat],['enemy',enemy,1-seat]]) {
   const god=table.querySelector('[data-stage-side="'+side+'"]');
   god.dataset.stageGod=String(playerSeat);
   god.dataset.portrait=view.domain.toLowerCase();
   god.dataset.active=String(active===playerSeat);
+  god.dataset.sigil=view.god.sigil;
+  god.dataset.power=view.god.power;
+  // Leave the orbit intact across renders and hotseat changes.
+  const dial=god.querySelector('.stage-god-sigil');
+  if(!dial.childElementCount){
+   for(let i=0;i<6;i++){
+    const spark=document.createElement('span');
+    spark.className='shrine-spark';
+    spark.style.setProperty('--bearing',(i*60+30)+'deg');
+    spark.style.animationDelay=(-i*.71)+'s';
+    dial.append(spark);
+   }
+  }
   const name=god.querySelector('.stage-god-name');
   const title=view.god.name.split(',',1)[0];
   if(name&&name.textContent!==title)name.textContent=title;

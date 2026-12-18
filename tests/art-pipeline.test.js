@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {runInNewContext} from 'node:vm';
 import {existsSync, readFileSync} from 'node:fs';
 import {cardArt, waveSheet} from '../card-art.js';
 
@@ -25,6 +26,9 @@ for (const slug of ['witching-hour', 'long-procession', 'lantern-fair', 'before-
       assert.ok(row.every(c => c.domain === card.domain), `${slug} row at ${card.id} mixes domains`);
     }
     const art = cardArt(card.id);
+    if (index % 12 === 0 && existsSync(file(`design/${where.sheet}.webp`))) {
+      assert.ok(listed.has(where.sheet), where.sheet + ' packaged but missing from the renderer');
+    }
     if (listed.has(where.sheet)) {
       painted++;
       assert.deepEqual(art, {file: `design/${where.sheet}.webp`, columns: 3, rows: 4, column: where.column, row: where.row});
@@ -40,3 +44,94 @@ for (const sheet of listed) {
 for (const id of ['WH-000', 'WH-1', 'XX-001', null]) assert.equal(cardArt(id), null);
 assert.equal(total, 444);
 console.log(`444 later-wave cards briefed across 37 sheets; ${painted} illustrated from ${listed.size} ingested sheets`);
+
+// Exercise the service worker's install and offline fetch paths for every atlas.
+const origin = 'https://example.org';
+const base = origin + '/Nocturnals/';
+const events = {}, stored = new Map();
+runInNewContext(cache, {
+  URL,
+  self: {location: {origin}, addEventListener(type, handler) { events[type] = handler; }},
+  caches: {
+    async open() {
+      return {async addAll(paths) {
+        for (const path of paths) {
+          if (path.endsWith('.webp')) stored.set(new URL(path, base).href, readFileSync(file(path)));
+        }
+      }};
+    },
+    async match(request) { return stored.get(request.url); }
+  },
+  async fetch() { throw new Error('offline'); }
+});
+await new Promise(resolve => events.install({waitUntil: resolve}));
+
+// Protect shipped portraits even if a sheet disappears from both the
+// renderer and the offline cache in the same change.
+const portraits = new Set();
+for (const [prefix, count] of [['WH', 120], ['LP', 120], ['LF', 120], ['BD', 84]]) {
+  for (let i = 1; i <= count; i++) {
+    const id = prefix + '-' + String(i).padStart(3, '0');
+    const art = cardArt(id);
+    assert.ok(art, id + ' lost its artwork');
+    const tile = [art.file, art.column, art.row].join('/');
+    assert.ok(!portraits.has(tile), id + ' reuses ' + tile);
+    portraits.add(tile);
+  }
+}
+
+for (const sheet of listed) {
+  const path = 'design/' + sheet + '.webp';
+  const request = {method: 'GET', url: base + path};
+  let response;
+  events.fetch({request, respondWith(value) { response = value; }});
+  assert.deepEqual(await response, readFileSync(file(path)), sheet + ' unavailable offline');
+}
+
+// Every illustrated evolution occupies a single row in form order.
+const procession = JSON.parse(readFileSync(file('data/long-procession.json'), 'utf8')).cards;
+const processionLines = [
+  ['Train Line', '01', 0],
+  ['Wake Line', '02', 2],
+  ['Wreath Line', '04', 0],
+  ['Lantern-Fish Line', '05', 2],
+  ['Herald Line', '07', 0],
+  ['Hearse Line', '08', 2]
+];
+const fair = JSON.parse(readFileSync(file('data/lantern-fair.json'), 'utf8')).cards;
+const fairLines = [
+  ['Mask Line', '01', 0],
+  ['Strongman Line', '02', 2],
+  ['Pumpkin Line', '04', 0],
+  ['Carousel Line', '05', 2],
+  ['Firework Line', '07', 0],
+  ['Automaton Line', '08', 2]
+];
+const dawn = JSON.parse(readFileSync(file('data/before-dawn.json'), 'utf8')).cards;
+const dawnLines = [
+  ['Twilight Line', '01', 0],
+  ['Sunrise Line', '02', 0],
+  ['Morning Glory Line', '03', 0],
+  ['Ebb Line', '04', 0],
+  ['Daybreak Line', '05', 0],
+  ['Vault-Door Line', '06', 0]
+];
+for (const [slug, cards, lines, complete] of [
+  ['lantern-fair', fair, fairLines, true],
+  ['long-procession', procession, processionLines, true],
+  ['before-dawn', dawn, dawnLines, true]
+]) {
+  const planned = new Set(cards.map(c => c.line).filter(Boolean));
+  const illustrated = new Set(lines.map(([line]) => line));
+  if (complete) assert.deepEqual(planned, illustrated, slug);
+  else for (const line of illustrated) assert.ok(planned.has(line), slug + ' includes ' + line);
+  for (const [line, sheet, row] of lines) {
+    const forms = cards.filter(c => c.line === line).sort((a,b) => a.id.localeCompare(b.id));
+    assert.deepEqual(forms.map(c => c.form), ['Spawn', 'Stalker', 'Dreadform'], line);
+    forms.forEach((card, column) => {
+      assert.deepEqual(cardArt(card.id), {
+        file: 'design/' + slug + '-' + sheet + '.webp', columns: 3, rows: 4, column, row
+      }, card.name);
+    });
+  }
+}
