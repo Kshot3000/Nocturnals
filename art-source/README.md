@@ -68,3 +68,8 @@ The [Deep Water alternate](alternates/witching-hour-06-deep-water.png) is a para
 Both sheets were generated with the built-in image tool. All 120 Witching Hour portraits are available offline.
 
 - **Long Procession 03 (LP-025–LP-036):** the remaining twelve Bloodmoon paintings, from Bloodbell Ringer to The Long Red Night. Includes the Lancet Bat, Leaking Chalice and an eclipse over the funeral road. The exact [original render](originals/long-procession-03.png) was aligned into a [square-tile master](masters/long-procession-03.png) and converted to a [runtime WebP](../design/long-procession-03.webp) for offline play. Based on the [Bloodmoon brief](briefs/long-procession.md#long-procession-03-lp-025lp-036).
+
+- **Lantern Fair 01 (LF-001–LF-012)** opens with the Mask line. The paper mask’s smile returns in cracked porcelain and in the cloak of The Face Behind the Fair. [Original master](masters/lantern-fair-01.png) · [runtime WebP](../design/lantern-fair-01.webp) · [art brief](briefs/lantern-fair.md#lantern-fair-01-lf-001lf-012).
+- **Lantern Fair 02 (LF-013–LF-024)** finishes Umbral and introduces Bloodmoon. The Strongman line moves from a bent barbell to a hammer and finally a championship belt. [Original master](masters/lantern-fair-02.png) · [runtime WebP](../design/lantern-fair-02.webp) · [art brief](briefs/lantern-fair.md#lantern-fair-02-lf-013lf-024).
+
+Both masters were generated with the built-in image tool. Individual crop positions keep the acts and props visible in the shorter gameplay frames.
