@@ -51,3 +51,5 @@ Portraits can be given a vertical focus in `card-art.js` when the rectangular ga
 The [alternate Lily and Marrow sheet](alternates/witching-hour-04-lily-and-marrow.png) is a separate illustration study from the same brief. Sheet 04’s shipped master and runtime art remain unchanged. The alternate is archival only and is not distributed with the game.
 
 - **Witching Hour 06 (WH-061–WH-072)** completes the Abyssal portraits from Bilge Wisp to The Tide That Forgets. The [original master](masters/witching-hour-06.png) was generated from the [Abyssal brief](briefs/witching-hour.md#witching-hour-06-wh-061wh-072) with a suited diver for Undertow Serpent. The [runtime WebP](../design/witching-hour-06.webp) uses individual framing to keep the lighthouse, faces and lantern boat visible.
+
+The [Deep Water alternate](alternates/witching-hour-06-deep-water.png) is a parallel study of sheet 06 kept for the art archive. It is not used in the client; the canonical Abyssal sheet remains unchanged.
