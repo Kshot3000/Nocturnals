@@ -977,6 +977,24 @@ try {
       await board.screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/moon-rim-'+phase+'-390.png'});
   }
 
+  const forecasts={
+    'waxing-moon':['Full Moon','Ascension costs 1 less (minimum 1).'],
+    'full-moon':['Eclipse','Offer one friendly Monster to gain 2 Moonlight, once this turn.'],
+    'eclipse':['New Moon','Your god’s Moonrite costs 1 instead of 2.'],
+    'new-moon':['Waxing Moon','First Monster summon this turn costs 1 less (minimum 1).']
+  };
+  async function assertMoonForecast(page,phase,expanded){
+    const panel=page.locator('#moonForecast'),[name,rule]=forecasts[phase];
+    assert.equal(await panel.locator('summary').textContent(),'Next round '+name);
+    assert.equal(await panel.locator('[data-next-rule]').textContent(),rule);
+    assert.equal(await panel.locator('[data-next-rule]').isVisible(),expanded);
+    const m=await panel.evaluate(el=>{
+      const r=el.getBoundingClientRect(),board=el.closest('.duel-hud-table').querySelector('.painted-playfield').getBoundingClientRect();
+      return {fits:r.left>=0&&r.right<=innerWidth&&r.bottom<board.top,touch:el.querySelector('summary').offsetHeight};
+    });
+    assert.ok(m.fits&&m.touch>=44,'next-phase summary must fit without covering the board');
+  }
+
   // Use a real divine power in the rule engine. The stage manifestation reacts,
   // but still stays decorative and cannot intercept any play or target.
   for (const reduced of [false,true]){
@@ -1029,11 +1047,15 @@ try {
     await page.locator('#newBtn').click();
     const ribbon=page.locator('#turnRibbon');
     assert.equal(await ribbon.textContent(),'Opening hands');
+    assert.equal(await page.locator('#moonForecast').isHidden(),true);
     await page.locator('#startBtn').click();
     assert.equal(await ribbon.textContent(),'Stormhowl’s turn');
     const board=page.locator('#table .painted-playfield');
     await assertPaintedArena(page,'#table',reduced,'Stormhowl');
     await assertMoonRim(page,'#table','waxing-moon',reduced);
+    await assertMoonForecast(page,'waxing-moon',false);
+    await page.locator('#moonForecast summary').press('Enter');
+    await assertMoonForecast(page,'waxing-moon',true);
     const player=board.locator('.stage-god-player');
     assert.equal(await player.getAttribute('data-portrait'),'stormhowl');
     assert.equal(await player.getAttribute('data-active'),'true');
@@ -1046,6 +1068,7 @@ try {
     await end.click();
     assert.equal(await player.getAttribute('data-portrait'),'gravebloom');
     assert.equal(await ribbon.textContent(),'Gravebloom’s turn');
+    await assertMoonForecast(page,'waxing-moon',true);
     assert.equal(await page.locator('.feel-banner.turn').count(),0);
     const ribbonBox=await ribbon.boundingBox(), boardBox=await board.boundingBox();
     assert.ok(ribbonBox.y+ribbonBox.height<boardBox.y,'turn cue must sit outside the board');
@@ -1055,6 +1078,7 @@ try {
     assert.equal(await ribbon.textContent(),'Stormhowl’s turn');
     assert.deepEqual(await page.evaluate(()=>window.turnRimCues),reduced?[]:['Stormhowl’s turn','Gravebloom’s turn','Stormhowl’s turn']);
     await assertMoonRim(page,'#table','full-moon',reduced);
+    await assertMoonForecast(page,'full-moon',true);
     await page.locator('#riteBtn').click();
     await page.getByRole('button',{name:'Enemy Nightcaller',exact:true}).click();
     await page.waitForFunction(()=>window.invocations.length===1);
@@ -1084,6 +1108,7 @@ try {
       }
       await end.click();
       await assertMoonRim(page,'#table',phase,reduced);
+      await assertMoonForecast(page,phase,true);
     }
     // Exercise the shared result renderer without scripting a lethal duel.
     await page.evaluate(async ()=>{
@@ -1168,6 +1193,8 @@ try {
     assert.equal(await guestPage.locator('#turnRibbon').textContent(),'Your turn');
     assert.equal(await guestPage.locator('#moon').textContent(), moonBefore);
     assert.equal(await hostPage.locator('#moon').textContent(), moonBefore);
+    await assertMoonForecast(hostPage,'waxing-moon',false);
+    await assertMoonForecast(guestPage,'waxing-moon',false);
     assert.equal(await guestPage.locator('#arena').getAttribute('data-player'), guestDomain.toLowerCase());
     assert.equal(await hostPage.locator('#arena').getAttribute('data-player'), hostDomain.toLowerCase());
     await guestPage.getByRole('button', {name:'End turn', exact:true}).click();
@@ -1175,6 +1202,9 @@ try {
     if (hostDomain === 'Bloodmoon' && guestDomain === 'Umbral') {
       await assertMoonRim(hostPage,'#arena','full-moon',true);
       await assertMoonRim(guestPage,'#arena','full-moon',true);
+      await assertMoonForecast(hostPage,'full-moon',false);
+      await guestPage.locator('#moonForecast summary').click();
+      await assertMoonForecast(guestPage,'full-moon',true);
       await hostPage.emulateMedia({reducedMotion:'no-preference'});
       for (const [page, selector] of [[hostPage,'#enemyHero'],[guestPage,'#ownHero']]) {
         await page.evaluate(selector => {

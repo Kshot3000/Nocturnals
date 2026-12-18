@@ -763,6 +763,22 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  .duel-hud-table .hud-hand .hand-card:focus-visible,.duel-hud-table .hud-hand .hand-card.chosen{transform:none}
 }
 
+/* A compact forecast above the turn ribbon: open for the rule without
+   covering the battlefield, even on narrow phones. */
+.moon-forecast{
+  --forecast:#cfbcff;width:min(100%,440px);margin:0 auto 6px;text-align:center;
+  color:#e9deee;border-radius:9px;background:#110d18;border:1px solid #8b729489;
+}
+.moon-forecast[data-next=full-moon]{--forecast:#c4e3ff}
+.moon-forecast[data-next=eclipse]{--forecast:#ffb0b9}
+.moon-forecast[data-next=waxing-moon]{--forecast:#f8d8a1}
+.moon-forecast summary{min-height:44px;align-content:center;cursor:pointer;
+  padding:5px 12px;color:#eadbec;font:600 .8rem/1.25 system-ui,sans-serif}
+.moon-forecast summary strong{margin-left:.35rem;color:var(--forecast)}
+.moon-forecast summary::marker{color:var(--forecast)}
+.moon-forecast p{margin:0;padding:0 12px 10px;font:.8rem/1.4 system-ui,sans-serif}
+.moon-forecast summary:focus-visible{outline:2px solid var(--forecast);outline-offset:-3px;border-radius:7px}
+
 /* A fixed-height line outside the arena leaves both portraits and every slot
    visible through a handoff. Shape and wording carry state without color. */
 .turn-ribbon{
