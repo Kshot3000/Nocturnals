@@ -312,6 +312,38 @@ try {
     console.log('Witching Hour: real atlas in Codex, hand, inspector and played frame; offline at 390px.');
   }
 
+  // The first Before Dawn evolution is a real three-form preview, with each
+  // form mapped to its own source painting and available from the offline cache.
+  {
+    const {page,context}=await freshPage();
+    await page.setViewportSize({width:390,height:844});
+    await page.goto(base+'/#collection');
+    await page.locator('#search').fill('BD-001');
+    await page.locator('#compare-BD-001').click();
+    assert.equal(await page.locator('#lineTitle').textContent(),'Twilight Line');
+    const cards=page.locator('#catalog .nc-card');
+    assert.equal(await cards.count(),3);
+    assert.deepEqual(await cards.locator('.card-atlas-tile').evaluateAll(nodes=>nodes.map(el=>({
+      image:el.style.backgroundImage,
+      position:el.style.backgroundPosition
+    }))),[
+      {image:'url("design/before-dawn-01.webp")',position:'0% 0%'},
+      {image:'url("design/before-dawn-01.webp")',position:'50% 0%'},
+      {image:'url("design/before-dawn-01.webp")',position:'100% 0%'}
+    ]);
+    await page.getByRole('button',{name:'Inspect Dewshade',exact:true}).click();
+    await page.getByRole('dialog',{name:'Dewshade'}).waitFor();
+    assert.match(await page.locator('.inspect-rules').textContent(),/Stalk/);
+    assert.ok(await page.evaluate(async()=>!!(await caches.match('./design/before-dawn-01.webp'))));
+    await context.setOffline(true);
+    await page.reload();
+    await page.locator('#search').fill('BD-001');
+    await page.locator('#compare-BD-001').click();
+    assert.equal(await page.locator('#catalog .nc-card').count(),3);
+    await context.close();
+    console.log('Before Dawn: Twilight evolution preview, focused portraits and source sheet available offline at 390px.');
+  }
+
   // Both forms of an actual Bloodmoon ascension must paint distinct tiles
   // from the second sheet. Run with no connection and through the real UI.
   {

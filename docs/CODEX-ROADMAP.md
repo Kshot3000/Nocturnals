@@ -2,7 +2,7 @@
 
 All 600 cards are duel-enabled. The original 120 First Night and 36 Awakening cards have distinct illustrations. The [art archive](../art-source/README.md) tracks the expansion sheets and their source paintings.
 
-1. [The Witching Hour](WITCHING-HOUR.md), [The Long Procession](LONG-PROCESSION.md) and [The Lantern Fair](LANTERN-FAIR-AND-BEFORE-DAWN.md) each have 120 illustrated cards. Complete the remaining artwork for [Before Dawn](LANTERN-FAIR-AND-BEFORE-DAWN.md). Run `node tests/art-pipeline.test.js` for the current illustrated count among the 444 expansion cards.
+1. [The Witching Hour](WITCHING-HOUR.md), [The Long Procession](LONG-PROCESSION.md) and [The Lantern Fair](LANTERN-FAIR-AND-BEFORE-DAWN.md) each have 120 illustrated cards. Before Dawn has 24 of 84 cards illustrated, including its Umbral and Bloodmoon evolution lines. Complete the remaining 60 portraits. Run `node tests/art-pipeline.test.js` for the current illustrated count among the 444 expansion cards.
 2. Preserve each master and check each form in its gameplay crop. Verify tile assignments and offline loading before publishing.
 3. Keep new cards playable on release. Test against all six starters, check evolution paths and verify online resolution.
 
