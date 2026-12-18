@@ -107,3 +107,9 @@ Both sheets use the [Long Procession briefs](briefs/long-procession.md) and the 
 - **Long Procession 10 (LP-109–LP-120)** follows the Moonless on foot. Roadside Saint opens with the statue's glowing eyes. Shrine of Small Mercies pulls back to show the candles and coins left by travelers. [Original master](masters/long-procession-10.png) · [runtime WebP](../design/long-procession-10.webp)
 
 These three sheets complete the [Long Procession briefs](briefs/long-procession.md) using the built-in image generator. For sheet 09, crop 349 px squares at x offsets 1, 353, 705 and y offsets 10, 384, 757, 1130. Resize each to 362 px square and assemble in reading order before ingestion.
+
+### Living arena and card frame references
+
+[Bloodmoon desktop duel](references/duel-desktop.webp) and [Abyssal phone duel](references/duel-phone.webp) are Chromium captures of the table in a 1440 × 950 and a 390 × 844 viewport respectively. The first uses Large cards. The second shows the compact opening hand. For both captures, use a solo starter with the deterministic shuffle from the browser smoke test. For Bloodmoon, summon Rustpup and end the turn first.
+
+The [card inlay](../design/astral-trim.svg) and [empty gate](../design/lunar-gates.svg) share a four-point star. Keep decoration outside the text area. The [lighting layer](../arena-light.js) uses the public realm and moon phase. It sits behind the slots and pauses offscreen. Reduced motion keeps the painted arena without the animated layer.

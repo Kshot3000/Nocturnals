@@ -62,6 +62,11 @@ try {
     const [title,file,motion] = paintedArenas[domain];
     const surface = page.locator(table+' .painted-playfield');
     await surface.getByText(title,{exact:true}).waitFor();
+    const light = surface.locator('canvas.arena-light');
+    assert.equal(await light.count(),1,'one light layer across rerenders');
+    assert.equal(await light.getAttribute('aria-hidden'),'true');
+    assert.equal(await light.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+    await light.waitFor({state:reduced?'hidden':'visible'});
     const visual = await surface.evaluate(async (el, file) => {
       const {backgroundImage} = getComputedStyle(el);
       const url = [...backgroundImage.matchAll(/url\("([^"]+)"\)/g)]
@@ -246,6 +251,13 @@ try {
     assert.equal(await page.locator('#startBtn').isVisible(),false,'offline duel started');
     assert.ok(await page.locator('#endTurnBtn').isEnabled(),'solo turn is playable');
     await assertPaintedArena(page,'#table',true,'Ironcrypt');
+    const hand=page.locator('#hand'), zoom=page.locator('.hand-zoom');
+    assert.ok(await hand.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'opening four fit on phone');
+    await zoom.click();
+    assert.equal(await zoom.getAttribute('aria-pressed'),'true');
+    assert.ok((await hand.locator('.nc-card').first().boundingBox()).width>=200);
+    await zoom.click();
+    assert.equal(await zoom.getAttribute('aria-pressed'),'false');
     await context.close();
     console.log('Website: all six arenas open their free starter at 390px offline; Ironcrypt starts a playable solo duel.');
   }
@@ -641,7 +653,8 @@ try {
     await assertPaintedArena(page,'#table',false,domain);
     const cached = await page.evaluate(async file => {
       await navigator.serviceWorker.ready;
-      return !!(await caches.match('./design/arenas/'+file));
+      const urls=['./design/arenas/'+file,'./arena-light.js','./design/lunar-gates.svg','./design/astral-trim.svg'];
+      return (await Promise.all(urls.map(url=>caches.match(url)))).every(Boolean);
     }, file);
     assert.equal(cached,true,domain+' art must be in the offline cache');
     await page.locator('#hand').getByRole('button',{name:new RegExp('^'+creature+' · '+domain)}).first().click();

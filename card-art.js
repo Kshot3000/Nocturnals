@@ -213,7 +213,7 @@ export function cardFace(card,{attack=card.attack,health=card.health,cost=card.c
  const face=el('span','nc-card');face.setAttribute('aria-hidden','true');
  face.dataset.domain=slug(card.domain);face.dataset.rarity=slug(card.rarity);face.dataset.type=slug(card.type);
  const art=el('span','nc-art');art.append(cardArtNode(card));if(!cardArt(card.id))art.classList.add('unpainted');
- const plate=el('span','nc-name');plate.append(el('span','',card.name));if(card.name.length>18)plate.classList.add('long');
+ const plate=el('span','nc-name');plate.append(el('span','',card.name));if(card.name.length>16)plate.classList.add('long');
  const type=el('span','nc-type');type.append(el('span','',[card.type,card.form].filter(Boolean).join(' · ')),el('i','nc-rarity'));
  const text=el('span','nc-text');const len=(card.text||'').length;text.classList.add(len>110?'xl':len>70?'lg':'sm');
  const rules=el('span','nc-rules');rules.append(...(card.text?rulesNodes(card):[el('i','',card.flavour||'')]));text.append(rules,el('span','nc-watermark',symbols[card.domain]||'✦'));
