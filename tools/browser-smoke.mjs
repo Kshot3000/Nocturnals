@@ -415,6 +415,38 @@ try {
     console.log('Before Dawn: twelve Moonless tiles available offline; Rooster played as a 2/2 at 390px.');
   }
 
+  // Gravebloom's new evolution art follows the same comparison and offline
+  // paths as the launch lines instead of merely existing in the catalog.
+  {
+    const {page,context}=await freshPage();
+    await page.setViewportSize({width:390,height:844});
+    await page.goto(base+'/#collection');
+    await page.locator('#search').fill('BD-025');
+    await page.locator('#compare-BD-025').click();
+    assert.equal(await page.locator('#lineTitle').textContent(),'Morning Glory Line');
+    const cards=page.locator('#catalog .nc-card');
+    assert.equal(await cards.count(),3);
+    assert.deepEqual(await cards.locator('.card-atlas-tile').evaluateAll(nodes=>nodes.map(el=>({
+      image:el.style.backgroundImage,
+      position:el.style.backgroundPosition
+    }))),[
+      {image:'url("design/before-dawn-03.webp")',position:'0% 0%'},
+      {image:'url("design/before-dawn-03.webp")',position:'50% 0%'},
+      {image:'url("design/before-dawn-03.webp")',position:'100% 0%'}
+    ]);
+    await page.getByRole('button',{name:'Inspect Dew Sprout',exact:true}).click();
+    await page.getByRole('dialog',{name:'Dew Sprout'}).waitFor();
+    assert.ok((await page.locator('.inspect-rules').textContent()).trim().length>0);
+    assert.ok(await page.evaluate(async()=>!!(await caches.match('./design/before-dawn-03.webp'))));
+    await context.setOffline(true);
+    await page.reload();
+    await page.locator('#search').fill('BD-025');
+    await page.locator('#compare-BD-025').click();
+    assert.equal(await page.locator('#catalog .nc-card').count(),3);
+    await context.close();
+    console.log('Before Dawn: Morning Glory evolution preview and source sheet available offline at 390px.');
+  }
+
   // Both forms of an actual Bloodmoon ascension must paint distinct tiles
   // from the second sheet. Run with no connection and through the real UI.
   {
