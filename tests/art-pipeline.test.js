@@ -65,11 +65,17 @@ runInNewContext(cache, {
   async fetch() { throw new Error('offline'); }
 });
 await new Promise(resolve => events.install({waitUntil: resolve}));
-// A removed registration must fail even if the renderer and cache agree.
-for (let i = 1; i <= 8; i++) {
-  const sheet = 'witching-hour-' + String(i).padStart(2, '0');
-  assert.ok(listed.has(sheet), sheet + ' lost its artwork');
+// Every Witching Hour ID must retain its own portrait, even if a sheet
+// disappears from both the renderer and the cache in the same change.
+const portraits = new Set();
+for (let i = 1; i <= 120; i++) {
+  const id = 'WH-' + String(i).padStart(3, '0');
+  const art = cardArt(id);
+  assert.ok(art, id + ' lost its artwork');
+  portraits.add([art.file, art.column, art.row].join('/'));
 }
+assert.equal(portraits.size, 120, 'Witching Hour cards share a portrait');
+
 for (const sheet of listed) {
   const path = 'design/' + sheet + '.webp';
   const request = {method: 'GET', url: base + path};
