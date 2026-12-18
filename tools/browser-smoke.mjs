@@ -447,6 +447,32 @@ try {
     console.log('Before Dawn: Morning Glory evolution preview and source sheet available offline at 390px.');
   }
 
+  // The last two faction evolutions use real source paintings in comparison
+  // mode and remain available after the client loses its connection.
+  for(const sample of [
+    {id:'BD-049',line:'Daybreak Line',sheet:'before-dawn-05'},
+    {id:'BD-061',line:'Vault-Door Line',sheet:'before-dawn-06'}
+  ]){
+    const {page,context}=await freshPage();
+    await page.setViewportSize({width:390,height:844});
+    await page.goto(base+'/#collection');
+    await page.locator('#search').fill(sample.id);
+    await page.locator('#compare-'+sample.id).click();
+    assert.equal(await page.locator('#lineTitle').textContent(),sample.line);
+    const cards=page.locator('#catalog .nc-card');
+    assert.equal(await cards.count(),3);
+    assert.deepEqual(await cards.locator('.card-atlas-tile').evaluateAll(nodes=>nodes.map(el=>el.style.backgroundImage)),
+      Array(3).fill('url("design/'+sample.sheet+'.webp")'));
+    assert.ok(await page.evaluate(async sheet=>!!(await caches.match('./design/'+sheet+'.webp')),sample.sheet));
+    await context.setOffline(true);
+    await page.reload();
+    await page.locator('#search').fill(sample.id);
+    await page.locator('#compare-'+sample.id).click();
+    assert.equal(await page.locator('#catalog .nc-card').count(),3);
+    await context.close();
+  }
+  console.log('Before Dawn: Daybreak and Vault-Door evolution previews available offline at 390px.');
+
   // Both forms of an actual Bloodmoon ascension must paint distinct tiles
   // from the second sheet. Run with no connection and through the real UI.
   {
