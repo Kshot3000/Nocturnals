@@ -90,3 +90,8 @@ Both sheets were generated with the built-in image tool and framed individually 
 - **Lantern Fair 08 (LF-085–LF-096)** finishes Stormhowl and introduces Ironcrypt. A winding key and a glowing turquoise core link the beetle, duelist and grand automaton. Tin Soldier has one intact leg and a brass peg. [Original master](masters/lantern-fair-08.png) · [runtime WebP](../design/lantern-fair-08.webp) · [art brief](briefs/lantern-fair.md#lantern-fair-08-lf-085lf-096).
 
 Both sheets were generated with the built-in image tool. Each portrait has a vertical crop position for gameplay.
+
+- **Lantern Fair 09 (LF-097–LF-108)** completes Ironcrypt. Clockwork March shows disciplined ranks in profile, while The Clockwork Parade faces the viewer as the machines leave the fair. [Original master](masters/lantern-fair-09.png) · [runtime WebP](../design/lantern-fair-09.webp) · [art brief](briefs/lantern-fair.md#lantern-fair-09-lf-097lf-108).
+- **Lantern Fair 10 (LF-109–LF-120)** closes the fair with twelve Moonless scenes. An emerald horseshoe, an amber star and a spinning coin distinguish the three final cards at small sizes. [Original master](masters/lantern-fair-10.png) · [runtime WebP](../design/lantern-fair-10.webp) · [art brief](briefs/lantern-fair.md#lantern-fair-10-lf-109lf-120).
+
+Both masters were generated with the built-in image tool. The ten sheets cover all 120 cards and all six evolution lines.

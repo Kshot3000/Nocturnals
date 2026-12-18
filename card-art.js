@@ -3,7 +3,7 @@ const originals=Object.freeze({'FN-033':'design/gravepup.webp','FN-035':'design/
 const firstNightSheets = ['umbral', 'bloodmoon', 'gravebloom', 'abyssal', 'stormhowl', 'ironcrypt'];
 // Later-wave sheets (3x4, twelve cards each in ID order) that have been painted
 // and ingested. tools/ingest_art.py adds names here; see art-source/briefs/.
-const ILLUSTRATED_SHEETS=new Set(['lantern-fair-01','lantern-fair-02','lantern-fair-03','lantern-fair-04','lantern-fair-05','lantern-fair-06','lantern-fair-07','lantern-fair-08','long-procession-01','long-procession-02','long-procession-03','long-procession-04','witching-hour-01','witching-hour-02','witching-hour-03','witching-hour-04','witching-hour-05','witching-hour-06','witching-hour-07','witching-hour-08','witching-hour-09','witching-hour-10']);
+const ILLUSTRATED_SHEETS=new Set(['lantern-fair-01','lantern-fair-02','lantern-fair-03','lantern-fair-04','lantern-fair-05','lantern-fair-06','lantern-fair-07','lantern-fair-08','lantern-fair-09','lantern-fair-10','long-procession-01','long-procession-02','long-procession-03','long-procession-04','witching-hour-01','witching-hour-02','witching-hour-03','witching-hour-04','witching-hour-05','witching-hour-06','witching-hour-07','witching-hour-08','witching-hour-09','witching-hour-10']);
 const waveSlugs=Object.freeze({WH:'witching-hour',LP:'long-procession',LF:'lantern-fair',BD:'before-dawn'});
 export function waveSheet(id){
  const match=typeof id==='string'&&/^(WH|LP|LF|BD)-(\d{3})$/.exec(id);if(!match||match[2]==='000')return null;
@@ -58,6 +58,12 @@ const portraitFocus=Object.freeze({
  'LF-085':'44%', 'LF-086':'14%', 'LF-087':'23%', 'LF-088':'36%',
  'LF-089':'28%', 'LF-090':'52%', 'LF-091':'24%', 'LF-092':'0%',
  'LF-093':'0%', 'LF-094':'26%', 'LF-095':'34%', 'LF-096':'0%',
+ 'LF-097':'0%', 'LF-098':'0%', 'LF-099':'25%', 'LF-100':'0%',
+ 'LF-101':'32%', 'LF-102':'8%', 'LF-103':'48%', 'LF-104':'31%',
+ 'LF-105':'26%', 'LF-106':'72%', 'LF-107':'19%', 'LF-108':'42%',
+ 'LF-109':'27%', 'LF-110':'6%', 'LF-111':'10%', 'LF-112':'24%',
+ 'LF-113':'16%', 'LF-114':'42%', 'LF-115':'31%', 'LF-116':'42%',
+ 'LF-117':'22%', 'LF-118':'42%', 'LF-119':'48%', 'LF-120':'17%',
  'LP-001':'14%', 'LP-002':'5%', 'LP-003':'0%', 'LP-007':'0%',
  'LP-008':'8%', 'LP-009':'6%', 'LP-012':'14%',
  'LP-013':'0%', 'LP-014':'14%', 'LP-015':'25%', 'LP-016':'26%',
@@ -112,7 +118,7 @@ export function renderRelics(container,player){
  container.hidden=!container.childElementCount;
 }
 
-export function showCard(card,context='',live='',{codex=false}={}){
+export function showCard(card,context='',live='',{codex=false,duel=false,browse=Boolean(context)}={}){
  const $=id=>document.getElementById(id);
  const name=document.createElement('h2');
  name.id='featuredName';
@@ -141,15 +147,25 @@ export function showCard(card,context='',live='',{codex=false}={}){
  }
  const label=document.createElement('p');
  label.textContent=context;
+ label.className='inspect-context';
  label.setAttribute('aria-live','polite');
- $('browseCards').hidden=!context;
+ $('browseCards').hidden=!browse;
  const featured=$('featuredDetail'),viewer=$('cardViewer');
- viewer.classList.toggle('codex-inspector',codex);
- if(codex){
+ viewer.classList.toggle('codex-inspector',codex||duel);
+ viewer.classList.toggle('duel-inspector',duel);
+ if(codex||duel){
   const info=document.createElement('div');
   info.className='codex-inspector-info';
-  info.append(name,detail);
-  if(stats.textContent)info.append(stats);
+  info.append(name);
+  if(context)info.append(label);
+  info.append(detail);
+  if(stats.textContent){
+   if(duel&&live){
+    stats.className='inspect-live';
+    stats.prepend('On board · ');
+   }
+   info.append(stats);
+  }
   info.append(copy);
   featured.replaceChildren(info,cardFace(card));
  }else{

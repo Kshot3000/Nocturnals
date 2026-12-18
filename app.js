@@ -313,7 +313,7 @@ switchDeck();
 $('inspectBattle').onclick=()=>{
  if(Number.isInteger(pending)){
   const card=duel.s.players[viewSeat()].hand[pending], costs=duel.options(pending).map(o=>o.cost);
-  if(card&&costs.length){showCard(card,'','Playable from '+Math.min(...costs)+' Moonlight');return;}
+  if(card&&costs.length){showCard(card,'Selected in hand · Playable from '+Math.min(...costs)+' Moonlight','',{duel:true,browse:false});return;}
  }
  const {active,players,phase}=duel.s;
  const entries=players[active].hand.map((card,i)=>{
@@ -335,7 +335,7 @@ $('inspectBattle').onclick=()=>{
  function browse(step){
   index=(index+step+entries.length)%entries.length;
   const {card,where,live}=entries[index];
-  showCard(card,(index+1)+' / '+entries.length+' · '+where,live);
+  showCard(card,(index+1)+' / '+entries.length+' · '+where,live,{duel:true});
  }
  $('prevCard').onclick=()=>browse(-1);
  $('nextCard').onclick=()=>browse(1);
