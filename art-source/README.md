@@ -78,3 +78,5 @@ Both masters were generated with the built-in image tool. Individual crop positi
 - **Lantern Fair 04 (LF-037–LF-048)** introduces Gravebloom. Gourdling, Lantern Gourd and The Harvest King share a crooked grin and a candle held in both hands. [Original master](masters/lantern-fair-04.png) · [runtime WebP](../design/lantern-fair-04.webp) · [art brief](briefs/lantern-fair.md#lantern-fair-04-lf-037lf-048).
 
 Both sheets were generated with the built-in image tool and framed individually for the gameplay view.
+
+- **Long Procession 04 (LP-037–LP-048):** twelve Gravebloom paintings, including a white-hellebore motif across Wreathling, Garland Golem and The Evergreen Widow. The [original master](masters/long-procession-04.png) was generated from the [Gravebloom brief](briefs/long-procession.md#long-procession-04-lp-037lp-048). The [runtime WebP](../design/long-procession-04.webp) uses fixed tile positions and is cached for offline play.
