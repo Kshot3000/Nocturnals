@@ -222,6 +222,40 @@ try {
     console.log('Long card title fits in desktop and phone Codex, offline duel hand and inspector.');
   }
 
+  // The landing page must remain usable at both navigation breakpoints.
+  {
+    const {page,context}=await freshPage();
+    await page.goto(base+'/');
+    const motion=page.locator('#skyMotion'), spark=page.locator('.embers i').first();
+    await spark.waitFor({state:'attached'});
+    assert.ok(await motion.isHidden());
+    assert.equal(await spark.evaluate(el=>getComputedStyle(el).animationName),'none');
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await motion.waitFor();
+    await page.waitForFunction(()=>getComputedStyle(document.querySelector('.embers i')).animationPlayState==='running');
+    await motion.click();
+    assert.equal(await spark.evaluate(el=>getComputedStyle(el).animationPlayState),'paused');
+    await motion.click();
+    for(const width of [1280,961,821,390,320,1024]){
+      await page.setViewportSize({width,height:800});
+      const summary=page.locator('#nightMenu summary');
+      await summary.filter({hasText:width<=960?'Menu':'More'}).waitFor();
+      await summary.click();
+      assert.ok(await page.locator('.night-nav a:visible').evaluateAll(links=>
+        links.length===10 && links.every(el=>el.getBoundingClientRect().left>=0 && el.getBoundingClientRect().right<=innerWidth)));
+      await summary.press('Escape');
+      assert.ok(await page.locator('#nightMenu div').isHidden());
+      assert.ok(await page.locator('.night-sky').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    }
+    await page.locator('#featuredCards button').nth(1).click();
+    await page.locator('#cardViewer').waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('.hero a[href="#starters"]').click();
+    await page.waitForURL('**/#starters');
+    await context.close();
+    console.log('Landing page motion, menu, card inspector and starter link passed.');
+  }
+
   // Test the public landing entry and its real game assets at phone size.
   {
     const {page,context} = await freshPage();

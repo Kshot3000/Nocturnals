@@ -1060,3 +1060,82 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .duel-hud-table .hand-zoom{min-height:44px}
   .duel-hud-table .actions .btn{padding-inline:9px}
 }
+
+/* Landing page — the blood moon */
+.night-nav{max-width:1440px;padding:14px 5%;flex-wrap:nowrap;gap:12px}
+.night-nav .brand{display:flex;align-items:center;gap:10px;color:#f7e4c3}
+.night-nav .brand svg{color:#ebbb75}
+.night-nav nav{order:0;width:auto;gap:clamp(15px,2.1vw,36px);align-items:center;overflow:visible;padding:0}
+.night-nav nav a,.night-nav summary{font-size:.9rem;color:#e1d9e6}
+.night-nav summary{cursor:pointer;list-style:none;padding:13px 0}
+.night-nav summary::-webkit-details-marker{display:none}
+.night-nav summary:after{content:"";display:inline-block;width:6px;height:6px;transform:translateY(-3px) rotate(45deg);border:solid #ebbb75;border-width:0 1px 1px 0;margin-left:9px}
+.night-nav details{position:relative}
+.night-nav details div{position:absolute;top:100%;right:0;width:210px;background:#120e1bf7;border:1px solid #a08056;border-radius:8px;box-shadow:0 15px 36px #000b;padding:6px;max-height:75dvh;overflow:auto}
+.night-nav details a{display:block;padding:12px}
+.night-nav details a:hover,.night-nav details a:focus-visible{background:#362334}
+.night-nav .nav-cta{background:#271725;border:1px solid #987248;border-radius:5px;font-size:.87rem;padding:11px 18px}
+@media(min-width:521px){.night-nav details .mobile-join{display:none}}.night-nav .nav-cta:hover{background:#503043}
+.night-sky{max-width:1680px;min-height:clamp(570px,48vw,750px);border-radius:0;border-inline:none;align-items:center;background:#0b0811}
+.night-sky .hero-art{object-position:50% top}
+.night-sky .hero-shade{background:linear-gradient(90deg,#090611f5,#100919ae 29%,transparent 54%),linear-gradient(transparent 48%,#0b0811ed)}
+.night-sky .hero-copy{padding:4rem 0 4rem 6%;width:49%}
+.night-sky h1{font-size:clamp(2.4rem,5.35vw,5.6rem);letter-spacing:.01em;color:#fff4e4;text-shadow:0 4px 24px #090513;margin:20px 0}
+.night-sky h1 span{letter-spacing:.055em;color:#f2c384}
+@supports (background-clip:text){
+ .night-sky h1 span{background:linear-gradient(#fff4d9 16%,#edbb82 64%,#ba784b 92%);background-clip:text;color:transparent;text-shadow:none}
+}
+.night-sky .kicker,#starters .kicker{font-size:clamp(.65rem,1vw,.78rem);letter-spacing:.22em;color:#ebc38f}
+.night-sky .kicker:before,#starters .kicker:before,#starters .kicker:after{content:"✦";margin-inline-end:12px}
+#starters .kicker:after{margin-inline:12px 0}
+.night-sky .tagline{font-size:clamp(1rem,1.45vw,1.23rem);line-height:1.55;max-width:38ch;color:#eee4ea;margin-bottom:26px;text-wrap:balance}
+.night-sky .btn{border-radius:5px;padding:.9rem 1.45rem;border-color:#b69569;background:#120f1bcf}
+.night-sky .btn-blood{background:linear-gradient(#d8324d,#981732);border-color:#ff897d;min-width:154px;text-align:center}
+.night-sky .btn-blood:before{content:"";display:inline-block;border:6px solid transparent;border-left:9px solid;margin-right:5px}
+.night-sky .btn:hover{filter:brightness(1.25)}
+.night-sky .hero-note{color:#cabece;font-size:.87rem}
+.night-sky .fan{width:34%;bottom:13%;right:7%}
+.night-sky .preview-card{font-size:clamp(.74rem,1.14vw,1.15rem);border:1px solid #f5cf99;box-shadow:0 14px 29px #030207de,inset 0 0 0 3px #130d1b,inset 0 0 0 4px #f2ca8755;padding:7px;background:linear-gradient(155deg,var(--portrait-accent),#150f1d 64%)}
+.night-sky .preview-card:is(:hover,:focus-visible){z-index:2;translate:0 -10%;scale:1.08;filter:brightness(1.13)}
+#starters{text-align:center}
+#starters .demo-note{max-width:72ch;margin-inline:auto}
+.night-sky .embers{position:absolute;inset:0;mask-image:linear-gradient(90deg,transparent 30%,black 51%);pointer-events:none;z-index:-1;overflow:hidden}
+.embers i{position:absolute;width:3px;height:3px;background:#ffe39e;box-shadow:0 0 5px 2px #ff6634;border-radius:50%;opacity:0;animation:sky-spark linear infinite paused}
+.embers:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 22% 40% at 50% 14%,#ff512b55,transparent);mix-blend-mode:screen;animation:sky-glow 6s ease-in-out infinite alternate paused}
+.embers:after{content:"";position:absolute;inset:23% -15% 0;background:radial-gradient(ellipse 35% 13% at 62% 50%,#d8b4ff30,transparent),radial-gradient(ellipse 26% 9% at 68% 61%,#cab7ff38,transparent);animation:sky-haze 15s ease-in-out infinite alternate paused}
+.night-sky.moving:not(.offscreen) .embers::before,
+.night-sky.moving:not(.offscreen) .embers::after,.night-sky.moving:not(.offscreen) .embers i{animation-play-state:running}
+@keyframes sky-spark{15%,65%{opacity:.85}100%{transform:translate(65px,-320px) scale(.3);opacity:0}}
+@keyframes sky-glow{from{opacity:.2}to{opacity:1}}
+@keyframes sky-haze{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
+#skyMotion{position:absolute;right:16px;bottom:16px;background:#100917cf;color:#ffe3bc;border:1px solid #b99769;border-radius:50%;width:44px;height:44px;cursor:pointer}
+#skyMotion:after{content:"";display:block;margin:auto;width:4px;height:13px;border-inline:3px solid}
+.night-sky:not(.moving) #skyMotion:after{width:0;height:0;border:7px solid transparent;border-left:11px solid;transform:translateX(5px)}
+@media(prefers-reduced-motion:no-preference){
+ .night-sky .preview-card{transition:translate .24s,scale .24s,filter .24s}
+}
+@media(max-width:960px){
+ .night-nav nav{order:3}
+ .night-nav .nav-cta{margin-left:auto}
+ .night-sky .btn{padding:.8rem .95rem;min-width:0}
+}
+@media(max-width:820px){
+ .night-nav{padding:8px 4%}
+ .night-sky{padding-top:clamp(186px,40vw,290px)}
+ .night-sky .hero-art{height:clamp(404px,80vw,570px);object-position:center top}
+ .night-sky .hero-shade{background:linear-gradient(transparent 130px,#0b0811 55%)}
+ .night-sky .embers{mask-image:linear-gradient(black 32%,transparent 53%)} .night-sky .fan{width:min(68%,340px)}
+ .night-sky .hero-copy{width:100%;padding:46px 12px 20px}
+ .night-sky h1{font-size:clamp(2rem,11vw,3.6rem);margin:12px 0}
+ .night-sky .tagline{margin:0 auto 20px}
+ .night-sky .hero-note{font-size:.8rem}
+ #skyMotion{top:12px;right:12px}
+}
+@media(max-width:520px){
+ .night-nav .nav-cta{display:none}
+ .night-nav .brand{font-size:.94rem}
+ .night-sky .hero-ctas{gap:8px}
+ .night-sky .btn{padding:.85rem .75rem;font-size:.87rem}
+ .night-sky .kicker:before{display:none}
+ #starters .kicker{letter-spacing:.12em}
+}

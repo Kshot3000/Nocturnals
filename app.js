@@ -446,6 +446,53 @@ function previewCard(card){
 for(const id of ['FN-003','FN-019','FN-067']){
  $('featuredCards').append(previewCard(cards.find(card=>card.id===id)));
 }
+function setupNightSky(){
+ const menu=$('nightMenu'), nav=menu.closest('nav');
+ const compact=matchMedia('(max-width: 960px)'), primary=[...nav.querySelectorAll(':scope > a')];
+ function arrangeLinks(){
+  menu.open=false;
+  menu.querySelector('span').textContent=compact.matches?'Menu':'More';
+  if(compact.matches)menu.querySelector('div').prepend(...primary);
+  else menu.before(...primary);
+ }
+ compact.addEventListener('change',arrangeLinks);
+ arrangeLinks();
+ document.addEventListener('click',event=>{
+  if(menu.open&&(!nav.contains(event.target)||event.target.closest('a')))menu.open=false;
+ });
+ nav.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&menu.open){
+   menu.open=false;
+   menu.querySelector('summary').focus();
+  }
+ });
+ nav.addEventListener('focusout',event=>{
+  if(event.relatedTarget&&!nav.contains(event.relatedTarget))menu.open=false;
+ });
+ const toggle=$('skyMotion'), sky=toggle.closest('.night-sky'), sparks=sky.querySelector('.embers');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let paused=reduced.matches;
+ function updateMotion(){
+  sky.classList.toggle('moving',!paused);
+  toggle.setAttribute('aria-label',paused?'Play sky animation':'Pause sky animation');
+ }
+ for(let i=0;i<28;i++){
+  const spark=document.createElement('i');
+  spark.style.left=(i*37%100)+'%';
+  spark.style.bottom=(i*17%48)+'%';
+  spark.style.animationDuration=(8+i%7)+'s';
+  spark.style.animationDelay=-(i*2.71%10)+'s';
+  sparks.append(spark);
+ }
+ toggle.hidden=reduced.matches;
+ toggle.onclick=()=>{paused=!paused;updateMotion()};
+ reduced.addEventListener('change',()=>{toggle.hidden=reduced.matches;paused=reduced.matches;updateMotion()});
+ if('IntersectionObserver' in window){
+  new IntersectionObserver(([entry])=>sky.classList.toggle('offscreen',!entry.isIntersecting)).observe(sky);
+ }
+ updateMotion();
+}
+setupNightSky();
 // Show real Codex entries and their playable card frames, not mockup art.
 const vaultForms=['BD-061','BD-062','BD-063'].map(id=>cards.find(c=>c.id===id));
 const playableIllustrations=cards.filter(c=>supported(c)&&cardArt(c.id)).length;

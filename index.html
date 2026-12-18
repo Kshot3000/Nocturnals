@@ -9,37 +9,44 @@
 <meta property="og:description" content="The dark TCG on Midnight. Collect. Evolve. Corrupt. Duel.">
 <meta property="og:image" content="design/key-art.webp">
 <meta name="theme-color" content="#100b19"><link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=47">
+<link rel="stylesheet" href="style.css?v=48">
 </head>
 <body>
 <div class="moon-glow" aria-hidden="true"></div>
 
-<header class="nav">
-  <div class="brand"><span class="brand-moon">☾</span> NOCTURNALS</div>
-  <nav>
-    <a href="#battle">Battle Table</a><a href="#campaign">Story campaign</a><a href="online.html">Private duels</a>
-    <a href="#deckbuilder">Deck Forge</a><a href="#collection">Card Codex</a><a href="#monsters">Monsters</a>
+<header class="nav night-nav">
+  <div class="brand"><svg width="37" height="40" viewBox="0 0 40 44" aria-hidden="true" fill="currentColor">
+    <path d="M20 2 37 22 20 42 3 22Z" fill="none" stroke="currentColor" opacity=".5"/>
+    <path d="M25 6a16 16 0 1 0 10 22Q7 32 25 6Z M26 8l2 9 6 2-6 2-2 8-2-8-6-2 6-2Z"/>
+  </svg>NOCTURNALS</div>
+  <nav aria-label="Main">
+    <a href="#battle">Battle Table</a><a href="#campaign">Story campaign</a>
+    <a href="#deckbuilder">Deck Forge</a><a href="#collection">Card Codex</a>
+    <details id="nightMenu"><summary><span>More</span></summary><div>
+    <a href="online.html">Private duels</a><a href="#monsters">Monsters</a>
     <a href="#elements">Elements</a>
     <a href="#market">Marketplace</a>
-    <a href="#roadmap">Roadmap</a>
+    <a href="#roadmap">Roadmap</a><a class="mobile-join" href="#join">Join the Night</a>
+    </div></details>
   </nav>
   <a class="nav-cta" href="#join">Join the Night</a>
 </header>
 
-<section class="hero">
+<section class="hero night-sky">
   <img class="hero-art" src="design/key-art.webp" alt="A Nightcaller under a blood moon, surrounded by nocturnal monsters">
   <div class="hero-shade"></div>
+  <div class="embers" aria-hidden="true"></div>
+  <button type="button" id="skyMotion" aria-label="Pause sky animation" hidden></button>
   <div class="fan" id="featuredCards" role="group" aria-label="Featured monsters"></div>
   <div class="hero-copy">
-    <p class="kicker">A dark trading card game · Built on Midnight</p>
-    <h1>NOCTURNAL<br>MONSTERS</h1>
-    <p class="tagline">Collect monsters that were never meant to be found.<br>
-    Evolve them under a blood moon. Then duel for what remains of the dark.</p>
+    <p class="kicker">A dark trading card game</p>
+    <h1>NOCTURNAL<br><span>MONSTERS</span></h1>
+    <p class="tagline">Choose a god. Evolve your monsters under the blood moon. Duel for the Long Night.</p>
     <div class="hero-ctas">
-      <a class="btn btn-blood" href="#starters">▶ Play free</a>
+      <a class="btn btn-blood" href="#starters">Play free</a>
       <a class="btn btn-ghost" href="#arenas">Explore the arenas</a>
     </div>
-    <p class="hero-note">Free starter decks. No purchase, wallet or blockchain fees required to begin playing.</p>
+    <p class="hero-note">Six free starter decks · No wallet required</p>
   </div>
 </section>
 
@@ -254,6 +261,6 @@
 </section>
 
 <footer>NOCTURNALS · Nocturnal Monsters — an original dark TCG on Midnight · Offline prototype, test networks first · © Kshot3000</footer>
-<script type="module" src="app.js?v=45"></script><script type="module" src="ownership/ui.mjs"></script>
+<script type="module" src="app.js?v=46"></script><script type="module" src="ownership/ui.mjs"></script>
 </body>
 </html>
