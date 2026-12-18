@@ -370,6 +370,17 @@ function previewCard(card){
 for(const id of ['FN-003','FN-019','FN-067']){
  $('featuredCards').append(previewCard(cards.find(card=>card.id===id)));
 }
+function prepareStarterPractice(domain){
+ customDeck=null;
+ $('domain').value=domain;
+ $('mode').value='ai';
+ fresh();
+ $('battle').scrollIntoView({block:'start'});
+ $('startBtn').focus({preventScroll:true});
+}
+for(const practice of $('arenas').querySelectorAll('[data-practice-domain]')){
+ practice.onclick=()=>prepareStarterPractice(practice.dataset.practiceDomain);
+}
 function renderStarters(){
  $('starterDecks').replaceChildren();
  for(const entry of freeStarters){
@@ -378,7 +389,7 @@ function renderStarters(){
   const deity=gods[entry.domain],sigil=document.createElement('div');sigil.className='god-portrait';sigil.dataset.portrait=entry.domain.toLowerCase();sigil.setAttribute('aria-hidden','true');const h=document.createElement('h3');h.textContent=deity.name;const subtitle=document.createElement('p');subtitle.className='god-title';subtitle.textContent=deity.title;const starterName=document.createElement('strong');starterName.textContent=entry.name;const power=document.createElement('p');power.className='god-power';power.textContent=deity.power+' · 2☾ — '+deity.description;
   const description=document.createElement('p');description.textContent=entry.style;
   const counts=document.createElement('p');counts.textContent=deck.length+' cards · '+deck.filter(c=>c.type==='Monster').length+' monsters · '+deck.filter(c=>c.type==='Rite').length+' Rites';
-  const play=button('Play free →',()=>{customDeck=null;$('domain').value=entry.domain;$('mode').value='ai';fresh();$('battle').scrollIntoView({block:'start'});$('startBtn').focus({preventScroll:true});},'btn btn-blood');
+  const play=button('Play free →',()=>prepareStarterPractice(entry.domain),'btn btn-blood');
   const samples=document.createElement("div");
   samples.className="deck-samples";
   const monsters=deck.filter(c=>c.type==="Monster" && c.domain===entry.domain);

@@ -604,6 +604,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .arena-gallery figcaption{display:grid;gap:4px;padding:12px 15px;color:#fff0d5}
 .arena-gallery figcaption small{color:#d0b479;letter-spacing:.12em;text-transform:uppercase}
 .arena-gallery figcaption strong{font:700 clamp(1.0rem,2vw,1.35rem)/1.2 Georgia,serif}
+.arena-gallery .arena-practice{justify-self:start;margin-top:7px;min-height:44px;padding:.55rem .9rem;
+  border-color:#a48859;color:#fae6bd;background:#271b31;font-size:.875rem}
+.arena-gallery .arena-practice:hover{background:#3e293f;border-color:#f2ce8a}
 @media (max-width:960px){.arena-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:540px){.arena-gallery-grid{grid-template-columns:1fr}}
 

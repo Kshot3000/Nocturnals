@@ -174,13 +174,35 @@ try {
     await gallery.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
     const fits=await gallery.evaluate(el=>el.scrollWidth<=el.clientWidth+1);
     assert.ok(fits,'arena gallery spills horizontally');
+    if (process.env.NOCTURNALS_CAPTURE_DIR)
+      await gallery.screenshot({animations:'disabled',path:process.env.NOCTURNALS_CAPTURE_DIR+'/arena-gallery.png'});
     await gallery.getByRole('link',{name:'Open the Battle Table'}).click();
     await page.waitForURL('**/#battle');
     await page.locator('#startBtn').waitFor();
-    if (process.env.NOCTURNALS_CAPTURE_DIR)
-      await gallery.screenshot({animations:'disabled',path:process.env.NOCTURNALS_CAPTURE_DIR+'/arena-gallery.png'});
+    await assertWalletFree(page);
+    await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>undefined));
+    await context.setOffline(true);
+    await page.reload();
+    // Do not only count buttons: activate each venue and verify the actual
+    // starter hand and the matching arena. Keyboard activation works offline.
+    const table=page.locator('#table');
+    for(const [domain,[title]] of Object.entries(paintedArenas)){
+      const practice=gallery.getByRole('button',{name:'Practice as '+domain,exact:true});
+      await practice.press('Enter');
+      assert.equal(await page.locator('#domain').inputValue(),domain);
+      assert.equal(await page.locator('#mode').inputValue(),'ai');
+      assert.ok(await page.locator('#startBtn').evaluate(el=>el===document.activeElement));
+      assert.ok(await table.locator('.hud-god[data-portrait="'+domain.toLowerCase()+'"]').count());
+      assert.ok(await table.locator('.arena-title:visible').getByText(title,{exact:true}).isVisible());
+      assert.ok(await page.locator('#hand .nc-card[data-domain="'+domain.toLowerCase()+'"]').count() > 0 ||
+        await page.locator('#hand .nc-card[data-domain="moonless"]').count() > 0,'starter hand present');
+    }
+    await page.locator('#startBtn').click();
+    assert.equal(await page.locator('#startBtn').isVisible(),false,'offline duel started');
+    assert.ok(await page.locator('#endTurnBtn').isEnabled(),'solo turn is playable');
+    await assertPaintedArena(page,'#table',true,'Ironcrypt');
     await context.close();
-    console.log('Website: painted gallery images decode and open the Battle Table at 390px.');
+    console.log('Website: all six arenas open their free starter at 390px offline; Ironcrypt starts a playable solo duel.');
   }
 
   // The later-wave sheet is real, shared card art, not just a catalog image.
