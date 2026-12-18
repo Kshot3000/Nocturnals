@@ -154,3 +154,14 @@ The bots are simple, so these are leads to playtest, not verdicts.
 
 `card-sim.mjs` is slower now (about 4 minutes for 30,000 duels), because every
 spell is tried on a copy before it is cast.
+
+### Desktop-shell duel acceptance
+
+A title check is not a gameplay receipt. On the Windows test seat, pin the source SHA and stage the client with the normal unsigned playtest recipe. Keep the packaged portable launch check separate from this staged-shell check. From the repository:
+
+```powershell
+npm install --no-save --package-lock=false playwright
+node tools/desktop-duel-smoke.mjs dist-client PATH_TO_EVIDENCE
+```
+
+Use the Electron dependency from the staged app’s `npm install`. The runner uses [Playwright’s experimental Electron support](https://playwright.dev/docs/api/class-electron), opens the real `nocturnals://game/` window and blocks external HTTP(S) there. It checks both on-board gods, Health and Moonlight, the played card frame, and Thistlefang’s real in-place evolution into Briartooth Stalker. Keep the screenshot, console output and exact source SHA; report the staged Electron check separately from Windows portable and Android/Fold7 acceptance. This does not replace a native Android duel or an OS airplane-mode check.
