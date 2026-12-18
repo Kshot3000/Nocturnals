@@ -258,7 +258,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
  switch(c.id){
  case 'FN-077':add('Split '+stormDamage(p,4)+' damage, one point at a time');break;
  case 'FN-016':case 'FN-032':case 'FN-048':case 'FN-064':case 'FN-080':case 'FN-096':case 'FN-120':add('Unleash Nightmare');break;
- case 'FN-119':e.hand.forEach((card,i)=>add('Discard '+card.name,i,1));break;
+ case 'FN-119':if(e.hand.length)add('Look at the enemy hand');break;
  case 'AW-019':case 'FN-011':p.board.forEach((m,i)=>{if(m)add(m.card.name,i,0);});break;
  case 'FN-060':monsters(m=>m.id>turnStartSerial);break;
  case 'FN-112':add('Wait for the next enemy Rite costing 3 or less');break;
@@ -286,7 +286,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
  case 'FN-064':for(const x of s.players)for(const unit of [...x.board])if(unit?.stalk)bounce(x,unit);break;
  case 'FN-080':for(const unit of e.board)if(unit)hurt(unit,3);heroHurt(e,3);break;
  case 'FN-096':e.attackLocked=true;break;
- case 'FN-119':if(e.hand[o.target])e.discard.push(e.hand.splice(o.target,1)[0]);break;
+ case 'FN-119':if(e.hand.length)s.pending={seat:s.active,kind:'look',card:c.name};break;
  case 'AW-019':case 'FN-011':m.stalk=true;m.stalkUntil=p.turn+1;break;
  case 'FN-060':case 'FN-012':m.hp=0;break;
  case 'FN-109':p.immune=true;break;
@@ -392,8 +392,10 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     spendDurability(owner,mirror);
   }
   // Some effects pause the turn for a decision: Skysplit assigns damage one
-  // point at a time, and The Rent Is Due asks each Nightcaller in turn order.
-  // Nothing else can happen until every choice is made.
+  // point at a time, The Rent Is Due asks each Nightcaller in turn order, and
+  // It Knows Your Name shows the caster the enemy hand only once it is cast
+  // (listing the names as cast options would reveal the hand to anyone holding
+  // the card). Nothing else can happen until every choice is made.
   function pendingOptions(){
     const q=s.pending;if(!q||s.phase!=='duel')return [];
     const me=s.players[q.seat],foe=s.players[1-q.seat],out=[];
@@ -402,6 +404,8 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
       out.push({side:1,slot:-1,label:'1 damage · enemy Nightcaller'});
       me.board.forEach((m,slot)=>{if(m)out.push({side:0,slot,label:'1 damage · '+m.card.name+' · your slot '+(slot+1)});});
       out.push({side:0,slot:-1,label:'1 damage · your Nightcaller'});
+    }else if(q.kind==='look'){
+      foe.hand.forEach((card,slot)=>out.push({slot,label:'Discard '+card.name}));
     }else if(q.kind==='rent'){
       out.push({pay:true,label:'Pay 4 Health'});
       me.board.forEach((m,slot)=>{if(m)out.push({slot,label:'Sacrifice '+m.card.name+' · slot '+(slot+1)});});
@@ -420,6 +424,9 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
       q.left--;say(q.card+' strikes '+(o.slot<0?x.domain+"'s Nightcaller":x.board[o.slot].card.name)+' for 1.');
       if(q.left<=0)s.pending=null;
       cleanup();
+    }else if(q.kind==='look'){
+      const card=foe.hand.splice(o.slot,1)[0];foe.discard.push(card);s.pending=null;
+      say(foe.domain+' discards '+card.name+'.');
     }else{
       if(o.pay){me.hp-=4;say(me.domain+' pays 4 Health.');}
       else{const m=me.board[o.slot];m.hp=0;say(me.domain+' sacrifices '+m.card.name+'.');}
@@ -436,6 +443,8 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
       const kill=opts.filter(o=>o.side===1&&o.slot>=0).sort((a,b)=>foe.board[a.slot].hp-foe.board[b.slot].hp)[0];
       return opts.indexOf(kill&&foe.board[kill.slot].hp<=q.left?kill:opts.find(o=>o.side===1&&o.slot<0));
     }
+    // It Knows Your Name: take the costliest card (a Nightmare counts double, as in a deck).
+    if(q.kind==='look'){const worth=c=>c.cost*(c.type==='Nightmare'?2:1);let best=0;foe.hand.forEach((c,i)=>{if(worth(c)>worth(foe.hand[best]))best=i;});return best;}
     const cheap=opts.filter(o=>!o.pay).sort((a,b)=>me.board[a.slot].card.cost-me.board[b.slot].card.cost)[0];
     return cheap&&(me.hp<=8||me.board[cheap.slot].card.cost<=3)?opts.indexOf(cheap):0;
   }

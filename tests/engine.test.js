@@ -144,7 +144,8 @@ console.log('Relic durability, repair, destruction, Guard bypass, upkeep and loc
  const ocean=cast('Abyssal','FN-064',(_d,p,e)=>{p.board[0]=unit('FN-001');p.board[0].stalk=true;e.board[0]=unit('FN-017');e.board[0].stalk=true;});assert.equal(ocean.p.board[0],null);assert.equal(ocean.e.board[0],null);assert.ok(ocean.p.hand.some(c=>c.id==='FN-001'));assert.ok(ocean.e.hand.some(c=>c.id==='FN-017'));
  const sky=cast('Stormhowl','FN-080',(_d,p,e)=>{p.board[0]=unit('FN-065',5);e.board[0]=unit('FN-033',4);});assert.equal(sky.p.board[0].hp,5);assert.equal(sky.e.board[0].hp,1);assert.equal(sky.e.hp,27);
  const lock=cast('Ironcrypt','FN-096',(_d,p,e)=>{e.board[0]=unit('FN-017');});lock.d.end();assert.equal(lock.d.s.active,1);assert.deepEqual(lock.d.targets(0),[]);lock.d.end();assert.equal(lock.e.attackLocked,false);
- const named=cast('Gravebloom','FN-119',(_d,_p,e)=>{e.hand=[card('FN-017'),card('FN-018')];},1);assert.equal(named.e.hand.length,1);assert.equal(named.e.hand[0].id,'FN-017');assert.equal(named.e.discard.at(-1).id,'FN-018');
+ // It Knows Your Name shows the hand only once cast: a pending choice for the caster.
+ const named=cast('Gravebloom','FN-119',(_d,_p,e)=>{e.hand=[card('FN-017'),card('FN-018')];});assert.equal(named.d.s.pending.kind,'look');assert.deepEqual(named.d.pendingOptions().map(o=>o.label),['Discard '+card('FN-017').name,'Discard '+card('FN-018').name]);assert.ok(named.d.choose(1));assert.equal(named.d.s.pending,null);assert.equal(named.e.hand.length,1);assert.equal(named.e.hand[0].id,'FN-017');assert.equal(named.e.discard.at(-1).id,'FN-018');
 }
 console.log('Seven Nightmares, two-slot decks, once-per-game gate and deterministic effects passed');
 
