@@ -32,7 +32,7 @@ export function playTurn(d){
   for(let n=0;n<40&&s.phase==='duel';n++){
    const p=s.players[s.active];
    if(d.winningStrikes().length){for(const {slot} of d.winningStrikes())d.attack(slot,-1);return;}
-   d.shard();
+   if(d.aiShard())d.shard();
    const spells=new Map(),keep=new Map();
    const plays=p.hand.flatMap((c,i)=>d.options(i).map((o,j)=>({i,j,o,c})))
     .filter(({c,i,j,o})=>{if(c.type!=='Rite'&&c.type!=='Nightmare')return true;if(!spells.has(i))spells.set(i,d.aiOption(i));if(spells.get(i)!==j)return false;if(holdFire&&d.aiHoldsFire(i,j)){held.add(c);keep.set(i,Math.max(keep.get(i)||0,o.cost));return false;}return true;})
