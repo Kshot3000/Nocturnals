@@ -820,10 +820,20 @@ try {
     await page.addInitScript(()=>{
       const animate=Element.prototype.animate;
       window.invocations=[];
+      window.duelOverlays=[];
       window.turnRimCues=[];
       Element.prototype.animate=function(frames, options){
         if(this.matches('.stage-god-cast'))window.invocations.push({seat:this.parentNode.dataset.stageGod,moves:frames.some(f=>f.transform)});
         if(this.matches('.turn-ribbon'))window.turnRimCues.push(this.textContent);
+        if(this.matches('.feel-toast, .feel-banner.result')){
+          const rect=this.getBoundingClientRect();
+          window.duelOverlays.push({
+            text:this.textContent,
+            changesSizeOrPosition:frames.some(f=>'transform' in f || 'letterSpacing' in f),
+            initiallyVisible:frames[0].opacity===1,
+            contained:rect.left>=0 && rect.right<=innerWidth && this.scrollWidth<=this.clientWidth
+          });
+        }
         return animate.call(this,frames,options);
       };
     });
@@ -869,6 +879,9 @@ try {
     await page.getByRole('button',{name:'Enemy Nightcaller',exact:true}).click();
     await page.waitForFunction(()=>window.invocations.length===1);
     assert.deepEqual(await page.evaluate(()=>window.invocations),[{seat:'0',moves:!reduced}]);
+    assert.deepEqual(await page.evaluate(()=>window.duelOverlays),[
+      {text:'Stormhowl invokes Thunder’s Judgment',changesSizeOrPosition:!reduced,initiallyVisible:reduced,contained:true}
+    ]);
     assert.equal(await page.locator('#enemyRail [data-hud=health]').textContent(),'29');
     if(process.env.NOCTURNALS_CAPTURE_DIR)
       await board.screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/manifestation-'+(reduced?'phone':'desktop')+'.png'});
@@ -877,6 +890,15 @@ try {
       await end.click();
       await assertMoonRim(page,'#table',phase,reduced);
     }
+    // Exercise the shared result renderer without scripting a lethal duel.
+    await page.evaluate(async ()=>{
+      const {createFeel}=await import('/feel.js');
+      await createFeel().play([{type:'result',winner:'draw'}]);
+    });
+    assert.deepEqual((await page.evaluate(()=>window.duelOverlays)).at(-1),
+      {text:'Both Nightcallers fall',changesSizeOrPosition:!reduced,initiallyVisible:reduced,contained:true});
+    await page.locator('.feel-toast, .feel-banner.result').first().waitFor({state:'detached'});
+    assert.equal(await page.locator('.feel-toast, .feel-banner.result').count(),0);
     await context.close();
     console.log('All four Moonwheel phases update the arena edges; both Nightcallers remain readable.');
     console.log('Divine power: Ilsa manifests and Thunder’s Judgment hits for 1; '+(reduced?'reduced motion':'full motion')+'.');
