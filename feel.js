@@ -59,6 +59,8 @@ export function planFeel(events, {you = null, names = [], reduced = false} = {})
 const stillCue = [{opacity: 1, offset: 0}, {opacity: 1, offset: .8}, {opacity: 0}];
 
 const STYLE = `
+.feel-shrine-health{position:absolute;inset:3% 3% 6%;border-radius:50%;pointer-events:none;border:2px dashed #ffc2ca;box-shadow:0 0 8px #ff4d6c,inset 0 0 5px #ff4d6c;opacity:0}
+.feel-shrine-health[data-tone=heal]{border:2px solid #d5ffe6;box-shadow:0 0 8px #55e9a2,inset 0 0 5px #55e9a2}
 .feel-ghost{position:fixed;margin:0;pointer-events:none;z-index:40;box-sizing:border-box}
 .feel-number{position:fixed;z-index:70;pointer-events:none;transform:translate(-50%,-50%);font:700 2rem/1 Cinzel,Georgia,serif;color:#ff4d5e;text-shadow:0 0 6px #000,0 2px 10px #000}
 .feel-number.heal{color:#7dffb0}
@@ -100,6 +102,7 @@ export function createFeel({root = globalThis.document, storage = null} = {}) {
   const unitEl = (seat, unit) => root.querySelector('[data-seat="' + seat + '"][data-unit="' + unit + '"]');
   const portraitOf = el => el?.querySelector('[data-feel-portrait]') ?? el;
   const heroEl = seat => portraitOf(root.querySelector('[data-hero="' + seat + '"]'));
+  const stageGod = seat => root.querySelector('[data-stage-god="' + seat + '"]');
   const center = r => ({x: r.left + r.width / 2, y: r.top + r.height / 2});
 
   function sound(name) {
@@ -169,6 +172,25 @@ export function createFeel({root = globalThis.document, storage = null} = {}) {
       const gone = () => el.remove();
       if (anim) anim.onfinish = gone; else setTimeout(gone, life);
     };
+    // A hit or heal also reaches the shrine, without altering the portrait,
+    // card lanes, or the HUD anchor used for the numeric change.
+    const shrineHealth = (seat, tone) => {
+      const stage = stageGod(seat);
+      if (!stage) return;
+      stage.querySelector('.feel-shrine-health')?.remove();
+      const cue = doc.createElement('span');
+      cue.className = 'feel-shrine-health';
+      cue.dataset.tone = tone;
+      stage.insertBefore(cue, stage.querySelector('.stage-god-name'));
+      const frames = motion
+        ? [{opacity: .95, transform: tone === 'hurt' ? 'scale(1.04)' : 'scale(.92)'},
+           {opacity: .82, transform: 'scale(1)', offset: .34}, {opacity: 0, transform: 'scale(1.04)'}]
+        : stillCue;
+      const duration = motion ? 540 : 500;
+      const effect = cue.animate?.(frames, {duration, easing: 'ease-out'});
+      if (effect) effect.onfinish = effect.oncancel = () => cue.remove();
+      else { cue.style.opacity = '.8'; setTimeout(() => cue.remove(), duration); }
+    };
     const shake = el => motion && el?.animate?.([
       {transform: 'translateX(0)', filter: 'brightness(1)'}, {transform: 'translateX(-7px)', filter: 'brightness(1.9)'},
       {transform: 'translateX(6px)'}, {transform: 'translateX(-3px)'}, {transform: 'translateX(0)', filter: 'brightness(1)'}], {duration: 280});
@@ -197,14 +219,17 @@ export function createFeel({root = globalThis.document, storage = null} = {}) {
           overlay('feel-number ' + step.tone, step.text, 1100,
             motion ? [{opacity: 0, transform: 'translate(-50%,-30%) scale(.6)'}, {opacity: 1, transform: 'translate(-50%,-60%) scale(1.15)', offset: .18},
              {opacity: 1, transform: 'translate(-50%,-90%) scale(1)', offset: .7}, {opacity: 0, transform: 'translate(-50%,-140%) scale(1)'}] : [{opacity: 1, offset: 0}, {opacity: 1, offset: .72}, {opacity: 0}], c);
-          if (step.hero !== null && step.tone === 'hurt') shake(heroEl(step.hero));
+          if (step.hero !== null) {
+            shrineHealth(step.hero, step.tone);
+            if (step.tone === 'hurt') shake(heroEl(step.hero));
+          }
           if (step.tone === 'heal') sound('heal');
           break;
         }
         case 'toast':
           sound('toast');
           if (step.invocation) {
-            const flare = root.querySelector('[data-stage-god="' + step.seat + '"] .stage-god-cast');
+            const flare = stageGod(step.seat)?.querySelector('.stage-god-cast');
             flare?.animate?.(motion
               ? [{opacity: .05, transform: 'scale(.7)'}, {opacity: .87, transform: 'scale(1.04)', offset: .35}, {opacity: 0, transform: 'scale(1.32)'}]
               : [{opacity: .58, offset: 0}, {opacity: .58, offset: .63}, {opacity: 0}],
