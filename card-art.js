@@ -3,7 +3,7 @@ const originals=Object.freeze({'FN-033':'design/gravepup.webp','FN-035':'design/
 const firstNightSheets = ['umbral', 'bloodmoon', 'gravebloom', 'abyssal', 'stormhowl', 'ironcrypt'];
 // Later-wave sheets (3x4, twelve cards each in ID order) that have been painted
 // and ingested. tools/ingest_art.py adds names here; see art-source/briefs/.
-const ILLUSTRATED_SHEETS=new Set(['lantern-fair-01','lantern-fair-02','long-procession-01','long-procession-02','long-procession-03','witching-hour-01','witching-hour-02','witching-hour-03','witching-hour-04','witching-hour-05','witching-hour-06','witching-hour-07','witching-hour-08','witching-hour-09','witching-hour-10']);
+const ILLUSTRATED_SHEETS=new Set(['lantern-fair-01','lantern-fair-02','lantern-fair-03','lantern-fair-04','long-procession-01','long-procession-02','long-procession-03','witching-hour-01','witching-hour-02','witching-hour-03','witching-hour-04','witching-hour-05','witching-hour-06','witching-hour-07','witching-hour-08','witching-hour-09','witching-hour-10']);
 const waveSlugs=Object.freeze({WH:'witching-hour',LP:'long-procession',LF:'lantern-fair',BD:'before-dawn'});
 export function waveSheet(id){
  const match=typeof id==='string'&&/^(WH|LP|LF|BD)-(\d{3})$/.exec(id);if(!match||match[2]==='000')return null;
@@ -40,6 +40,12 @@ const portraitFocus=Object.freeze({
  'LF-013':'30%', 'LF-014':'50%', 'LF-015':'0%', 'LF-016':'86%',
  'LF-017':'45%', 'LF-018':'48%', 'LF-019':'42%', 'LF-020':'0%',
  'LF-021':'5%', 'LF-022':'18%', 'LF-023':'0%', 'LF-024':'30%',
+ 'LF-025':'52%', 'LF-026':'23%', 'LF-027':'0%', 'LF-028':'0%',
+ 'LF-029':'42%', 'LF-030':'26%', 'LF-031':'55%', 'LF-032':'6%',
+ 'LF-033':'0%', 'LF-034':'57%', 'LF-035':'73%', 'LF-036':'68%',
+ 'LF-037':'54%', 'LF-038':'42%', 'LF-039':'0%', 'LF-040':'0%',
+ 'LF-041':'23%', 'LF-042':'45%', 'LF-043':'21%', 'LF-044':'12%',
+ 'LF-045':'12%', 'LF-046':'21%', 'LF-047':'25%', 'LF-048':'55%',
  'LP-001':'14%', 'LP-002':'5%', 'LP-003':'0%', 'LP-007':'0%',
  'LP-008':'8%', 'LP-009':'6%', 'LP-012':'14%',
  'LP-013':'0%', 'LP-014':'14%', 'LP-015':'25%', 'LP-016':'26%',
@@ -91,7 +97,7 @@ export function renderRelics(container,player){
  container.hidden=!container.childElementCount;
 }
 
-export function showCard(card,context='',live=''){
+export function showCard(card,context='',live='',{codex=false}={}){
  const $=id=>document.getElementById(id);
  const name=document.createElement('h2');
  name.id='featuredName';
@@ -122,8 +128,18 @@ export function showCard(card,context='',live=''){
  label.textContent=context;
  label.setAttribute('aria-live','polite');
  $('browseCards').hidden=!context;
- $('featuredDetail').replaceChildren(label,cardFace(card),name,detail,stats,copy);
- const viewer=$('cardViewer');
+ const featured=$('featuredDetail'),viewer=$('cardViewer');
+ viewer.classList.toggle('codex-inspector',codex);
+ if(codex){
+  const info=document.createElement('div');
+  info.className='codex-inspector-info';
+  info.append(name,detail);
+  if(stats.textContent)info.append(stats);
+  info.append(copy);
+  featured.replaceChildren(info,cardFace(card));
+ }else{
+  featured.replaceChildren(label,cardFace(card),name,detail,stats,copy);
+ }
  if(!viewer.open)viewer.showModal();
  viewer.scrollTop=0;
 }

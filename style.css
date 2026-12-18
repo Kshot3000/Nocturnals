@@ -404,7 +404,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .table .hand-card.chosen .nc-card{box-shadow:0 0 0 3px #fff1c0,0 0 30px #e8c476}
 /* Codex and viewer frames */
 .catalog{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));max-height:760px}
-.catalog-card>.nc-card{margin-bottom:10px}
+/* The whole card opens its large rules view, with a visible tap hint. */
+.catalog-card>.codex-inspect{margin:0 0 6px;padding:0;min-width:0;border:0;border-radius:10px;background:transparent;color:#e8cb92;cursor:pointer}
+.codex-inspect-label{display:block;padding:5px 2px 2px;font:600 .74rem/1.25 system-ui,sans-serif;letter-spacing:.035em}
+.codex-inspect:is(:hover,:focus-visible) .codex-inspect-label{color:#fff2d4;text-decoration:underline}
+#cardViewer.codex-inspector{width:min(680px,94vw);text-align:left;padding:48px clamp(12px,3vw,24px) 18px}
+.codex-inspector #featuredDetail{display:grid;gap:14px;min-width:0}
+.codex-inspector-info{min-width:0;overflow-wrap:anywhere}
+.codex-inspector-info h2{margin:0;font-size:clamp(1.32rem,3vw,1.75rem)}
+.codex-inspector-info>p{margin:.45rem 0;color:#dcc9eb}
+.codex-inspector #featuredDetail>.nc-card{width:min(100%,250px);margin:0 auto}
+@media(min-width:650px){
+ .codex-inspector #featuredDetail{grid-template-columns:minmax(0,216px) minmax(0,1fr);align-items:start}
+ .codex-inspector #featuredDetail>.nc-card{grid-column:1;grid-row:1}
+ .codex-inspector-info{grid-column:2;grid-row:1}
+}
 #featuredDetail>.nc-card{max-width:300px;margin:0 auto 12px}
 @media(max-width:640px){
  .table{padding:10px 6px 12px;border-radius:14px}

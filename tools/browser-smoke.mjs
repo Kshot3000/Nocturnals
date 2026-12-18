@@ -97,6 +97,51 @@ try {
     assert.ok(frame.ratio>0.70 && frame.ratio<0.82,'played card stays portrait');
   }
 
+  // The Codex opens a full rules view for ordinary cards, not only evolutions.
+  // Closing the dialog must preserve the filters and restore keyboard focus.
+  {
+    const {page,context}=await freshPage();
+    await page.setViewportSize({width:390,height:844});
+    await page.goto(base+'/#collection');
+    const search=page.locator('#search');
+    await search.fill('LP-027');
+    const inspect=page.getByRole('button',{name:'Inspect Lancet Bat',exact:true});
+    await inspect.waitFor();
+    await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>undefined));
+    await context.setOffline(true);
+    await page.reload();
+    await search.fill('LP-027');
+    await inspect.press('Enter');
+    const viewer=page.getByRole('dialog',{name:'Lancet Bat'});
+    await viewer.waitFor();
+    const rules=viewer.locator('.inspect-rules'), art=viewer.locator('.nc-card');
+    assert.match(await rules.textContent(),/When summoned, deal 1 damage to the enemy Nightcaller/);
+    assert.match(await viewer.locator('.inspect-lore').textContent(),/It opens a vein/);
+    assert.match(await viewer.locator('.codex-inspector-info').textContent(),/2 attack · 1 health/);
+    assert.ok((await rules.boundingBox()).y < (await art.boundingBox()).y,'printed rules sit ahead of art at phone width');
+    assert.equal(await art.locator('.card-atlas-tile').evaluate(el=>el.style.backgroundPosition),'100% 0%');
+    if(process.env.NOCTURNALS_CAPTURE_DIR)
+      await viewer.screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/codex-inspector-390.png'});
+    await page.keyboard.press('Escape');
+    await viewer.waitFor({state:'hidden'});
+    assert.equal(await search.inputValue(),'LP-027');
+    assert.ok(await inspect.evaluate(el=>el===document.activeElement));
+    await page.setViewportSize({width:1060,height:900});
+    await search.fill('LP-003');
+    await page.locator('#compare-LP-003').click();
+    const compareInspect=page.getByRole('button',{name:'Inspect The Mourner Without a Face',exact:true});
+    await compareInspect.click();
+    const dreadform=page.getByRole('dialog',{name:'The Mourner Without a Face'});
+    await dreadform.waitFor();
+    const info=dreadform.locator('.codex-inspector-info');
+    assert.ok((await dreadform.locator('.nc-card').boundingBox()).x < (await info.boundingBox()).x,'desktop uses a side-by-side view');
+    await dreadform.getByRole('button',{name:'Close card'}).click();
+    assert.equal(await page.locator('#lineTitle').textContent(),'Train Line');
+    assert.equal(await page.locator('#catalog .catalog-card').count(),3);
+    await context.close();
+    console.log('Card Codex inspector: offline rules, lore and artwork at 390px; desktop evolution comparison and focus retained.');
+  }
+
   // Real Codex and offline duel: full names must fit the plate, not just exist
   // in the DOM behind an ellipsis. Check the rendered text and nearby labels.
   {

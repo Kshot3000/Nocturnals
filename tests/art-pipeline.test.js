@@ -65,16 +65,20 @@ runInNewContext(cache, {
   async fetch() { throw new Error('offline'); }
 });
 await new Promise(resolve => events.install({waitUntil: resolve}));
-// Every Witching Hour ID must retain its own portrait, even if a sheet
-// disappears from both the renderer and the cache in the same change.
+
+// Protect shipped portraits even if a sheet disappears from both the
+// renderer and the offline cache in the same change.
 const portraits = new Set();
-for (let i = 1; i <= 120; i++) {
-  const id = 'WH-' + String(i).padStart(3, '0');
-  const art = cardArt(id);
-  assert.ok(art, id + ' lost its artwork');
-  portraits.add([art.file, art.column, art.row].join('/'));
+for (const [prefix, count] of [['WH', 120], ['LP', 36], ['LF', 48]]) {
+  for (let i = 1; i <= count; i++) {
+    const id = prefix + '-' + String(i).padStart(3, '0');
+    const art = cardArt(id);
+    assert.ok(art, id + ' lost its artwork');
+    const tile = [art.file, art.column, art.row].join('/');
+    assert.ok(!portraits.has(tile), id + ' reuses ' + tile);
+    portraits.add(tile);
+  }
 }
-assert.equal(portraits.size, 120, 'Witching Hour cards share a portrait');
 
 for (const sheet of listed) {
   const path = 'design/' + sheet + '.webp';
@@ -84,9 +88,9 @@ for (const sheet of listed) {
   assert.deepEqual(await response, readFileSync(file(path)), sheet + ' unavailable offline');
 }
 
-// The first two Fair sheets include two complete, ordered evolution rows.
+// The first four Fair sheets include three complete, ordered evolution rows.
 const fair = JSON.parse(readFileSync(file('data/lantern-fair.json'), 'utf8')).cards;
-for (const [line, sheet, row] of [['Mask Line', '01', 0], ['Strongman Line', '02', 2]]) {
+for (const [line, sheet, row] of [['Mask Line', '01', 0], ['Strongman Line', '02', 2], ['Pumpkin Line', '04', 0]]) {
   const forms = fair.filter(c => c.line === line).sort((a,b) => a.id.localeCompare(b.id));
   assert.deepEqual(forms.map(c => c.form), ['Spawn', 'Stalker', 'Dreadform'], line);
   forms.forEach((card, column) => {

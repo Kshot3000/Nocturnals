@@ -422,7 +422,18 @@ function catalog(line=''){
      n.append(el);
      return el;
    }
-   n.append(cardFace(c));
+   const inspect=button('',()=>{
+     inspect.focus({preventScroll:true});
+     showCard(c,'','',{codex:true});
+   },'codex-inspect');
+   inspect.setAttribute('aria-label','Inspect '+c.name);
+   inspect.setAttribute('aria-haspopup','dialog');
+   const inspectLabel=document.createElement('span');
+   inspectLabel.className='codex-inspect-label';
+   inspectLabel.textContent='Inspect card';
+   inspectLabel.setAttribute('aria-hidden','true');
+   inspect.append(cardFace(c),inspectLabel);
+   n.append(inspect);
    add('h3',c.name+' · '+c.cost+' ☾').className='visually-hidden';
    add('small',(cardPatron(c)?.name||'Moonless · All gods')+' / '+c.rarity+' / '+c.type);
    if(c.text&&c.flavour) add('p',c.flavour).className='codex-flavour';
