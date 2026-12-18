@@ -194,7 +194,27 @@ function render(){const s=state;if(!s)return;renderSeries(s);updateClock();if(s.
   handCount:e.handCount,deckCount:e.deckCount,note:s.peek?'Mirror saw: '+(s.peek.cards.join(', ')||'nothing'):''});
  paintDuelRail($('playerRail'),p,{seat:s.seat,active:activeDuel&&s.active===s.seat,label:'You',
   handCount:p.handCount,deckCount:p.deckCount,note:s.seen?'Top of deck: '+s.seen.cards.join(', '):''});
- for(const [id,who] of [['ownBoard',p],['enemyBoard',e]]){const el=$(id);el.replaceChildren();who.board.forEach((m,i)=>{const b=btn(m?m.card.name+' · '+m.atk+'⚔ '+m.hp+'♥':'Empty',()=>{pending={kind:'attack',slot:i};render();},'slot '+(m?'filled':'empty'));if(m){b.setAttribute('aria-label',b.textContent);b.replaceChildren(unitFace(m,{attack:m.atk,health:m.hp}));b.dataset.seat=who===p?s.seat:1-s.seat;b.dataset.unit=m.id;}b.disabled=id==='enemyBoard'||!a?.attacks[i]?.length;el.append(b);});}
+ for(const [id,who] of [['ownBoard',p],['enemyBoard',e]]){
+  const el=$(id);el.replaceChildren();
+  who.board.forEach((m,i)=>{
+   const actionable=id==='ownBoard'&&!!a?.attacks[i]?.length;
+   const inspect=()=>{
+    const where=(who===p?'Your':'Enemy')+' slot '+(i+1)+' · '+(s.phase==='finished'?'Duel over':'Inspecting');
+    const live=[m.atk+' attack',m.hp+' health',m.bellBonus&&'Bell +'+m.bellBonus+' max HP',m.mirror&&'Copy · reverts to '+m.mirror.name+' at end of turn',m.huntedOn&&'Hunted · must attack on turn '+m.huntedOn,m.armour&&m.armour+' armour',m.stalk&&'Hidden'].filter(Boolean).join(' · ');
+    $('inspectClock').textContent=$('turnClock').hidden?'':$('turnClockLabel').textContent;
+    showCard(m.card,where,live,{duel:true,browse:false});
+   };
+   const b=btn(m?m.card.name+' · '+m.atk+'⚔ '+m.hp+'♥':'Empty',()=>{
+    if(actionable){pending={kind:'attack',slot:i};render();return;}
+    if(m)inspect();
+   },'slot '+(m?'filled':'empty'));
+   if(m){
+    b.setAttribute('aria-label',b.textContent);b.replaceChildren(unitFace(m,{attack:m.atk,health:m.hp}));b.dataset.seat=who===p?s.seat:1-s.seat;b.dataset.unit=m.id;
+    if(!actionable){b.classList.add('inspect-only');b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label',b.getAttribute('aria-label')+' · Inspect card');}
+   }
+   b.disabled=!m;el.append(b);
+  });
+ }
  const opening=(s.phase==='mulligan'&&!!a)||!!s.canMulligan;
  paintHandLabel($('handLabel'),s.hand.length,opening);
  $('inspectBattle').disabled=!s.hand.length&&!p.board.some(Boolean)&&!e.board.some(Boolean);
