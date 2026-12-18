@@ -101,3 +101,9 @@ Both masters were generated with the built-in image tool. The ten sheets cover a
 - **Long Procession 07 (LP-073–LP-084)** opens Stormhowl. Thunder Lamb's cry becomes Stormcrier's cloud bell and then The Thunder Herald's lightning trumpet. The horns grow with each form. [Original render](originals/long-procession-07.png) · [square master](masters/long-procession-07.png) · [runtime WebP](../design/long-procession-07.webp)
 
 Both sheets use the [Long Procession briefs](briefs/long-procession.md) and the built-in image generator. For sheet 07, crop 349 px squares at x offsets 1, 353, 705 and y offsets 9, 375, 748, 1122. Resize each to 362 px square and assemble in reading order before ingestion.
+
+- **Long Procession 08 (LP-085–LP-096)** ends Stormhowl and opens Ironcrypt. A round amber light and a ridge of coffin nails grow from Nailbiter through Iron Hearse-Hound to The Iron Hearse. [Original master](masters/long-procession-08.png) · [runtime WebP](../design/long-procession-08.webp)
+- **Long Procession 09 (LP-097–LP-108)** closes Ironcrypt. March in Step frames the soldiers from ground level. The Iron Procession looks down on the whole column crossing a ravine. [Original render](originals/long-procession-09.png) · [square master](masters/long-procession-09.png) · [runtime WebP](../design/long-procession-09.webp)
+- **Long Procession 10 (LP-109–LP-120)** follows the Moonless on foot. Roadside Saint opens with the statue's glowing eyes. Shrine of Small Mercies pulls back to show the candles and coins left by travelers. [Original master](masters/long-procession-10.png) · [runtime WebP](../design/long-procession-10.webp)
+
+These three sheets complete the [Long Procession briefs](briefs/long-procession.md) using the built-in image generator. For sheet 09, crop 349 px squares at x offsets 1, 353, 705 and y offsets 10, 384, 757, 1130. Resize each to 362 px square and assemble in reading order before ingestion.
