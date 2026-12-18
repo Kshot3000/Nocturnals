@@ -85,8 +85,9 @@ function rollout(f, seat) {
 // simulated: its hand is hidden, so the copy plays no cards for it and just
 // attacks with what is already on the table (a lethal swing at the
 // Nightcaller, otherwise a clean kill, otherwise face), then the result is
-// scored for `seat`. This sees Guard, Stalk and armour the way the real
-// attack rules do, which the static lethal check in score() cannot.
+// scored for `seat`. Through targets() and strikePreview() this sees Guard,
+// Stalk, armour, the element wheel and Venom the way the real attack rules
+// do, which the static lethal check in score() cannot.
 export function judge(f, seat) {
   if (f.s.phase !== 'duel' || f.s.active === seat) return score(f.s, seat);
   replyAttacks(f);
@@ -103,10 +104,10 @@ export function replyAttacks(f) {
     const slots = ready();
     if (!slots.length) return;
     const reach = slots.reduce((t, slot) => t + (f.targets(slot).includes(-1) ? f.attackValue(foe, slot) : 0), 0);
-    const slot = slots[0], t = f.targets(slot), power = f.attackValue(foe, slot);
+    const slot = slots[0], t = f.targets(slot);
     let target = t.includes(-1) && reach >= them.hp ? -1 : null;
     if (target === null) {
-      const kill = t.filter(i => i >= 0).find(i => { const b = them.board[i]; return power - (b.armour || 0) >= b.hp; });
+      const kill = t.filter(i => i >= 0).find(i => f.strikePreview(slot, i).kills);
       target = kill ?? (t.includes(-1) ? -1 : t[0]);
     }
     if (!f.attack(slot, target)) return;
