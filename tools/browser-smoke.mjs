@@ -984,12 +984,26 @@ try {
     await page.setViewportSize({width:reduced?390:1280,height:900});
     await page.emulateMedia({reducedMotion:reduced?'reduce':'no-preference'});
     await page.addInitScript(()=>{
+      Math.random=()=>0;
       const animate=Element.prototype.animate;
+      window.shrineCues=[];
       window.invocations=[];
       window.duelOverlays=[];
       window.turnRimCues=[];
       Element.prototype.animate=function(frames, options){
         if(this.matches('.stage-god-cast'))window.invocations.push({seat:this.parentNode.dataset.stageGod,moves:frames.some(f=>f.transform)});
+        if(this.matches('.feel-shrine-health')){
+          const rect=this.getBoundingClientRect(), shrine=this.parentElement.getBoundingClientRect();
+          const laneOverlap=[...document.querySelectorAll('#table .frontline')].some(el=>{
+            const lane=el.getBoundingClientRect();
+            return rect.left<lane.right&&rect.right>lane.left&&rect.top<lane.bottom&&rect.bottom>lane.top;
+          });
+          window.shrineCues.push({
+            seat:this.parentElement.dataset.stageGod,side:this.parentElement.dataset.stageSide,tone:this.dataset.tone,
+            moves:frames.some(f=>f.transform),pointer:getComputedStyle(this).pointerEvents,outline:getComputedStyle(this).borderTopStyle,
+            inShrine:rect.top>=shrine.top&&rect.bottom<=shrine.bottom&&!laneOverlap
+          });
+        }
         if(this.matches('.turn-ribbon'))window.turnRimCues.push(this.textContent);
         if(this.matches('.feel-toast, .feel-banner.result')){
           const rect=this.getBoundingClientRect();
@@ -1010,7 +1024,7 @@ try {
       await page.reload();
     }
     await page.locator('#domain').selectOption('Stormhowl');
-    await page.locator('#opponent').selectOption('Abyssal');
+    await page.locator('#opponent').selectOption('Gravebloom');
     await page.locator('#mode').selectOption('hotseat');
     await page.locator('#newBtn').click();
     const ribbon=page.locator('#turnRibbon');
@@ -1024,14 +1038,14 @@ try {
     assert.equal(await player.getAttribute('data-portrait'),'stormhowl');
     assert.equal(await player.getAttribute('data-active'),'true');
     assert.equal(await player.locator('.stage-god-name').textContent(),'Ilsa Stormhowl');
-    assert.equal(await board.locator('.stage-god-enemy').getAttribute('data-portrait'),'abyssal');
+    assert.equal(await board.locator('.stage-god-enemy').getAttribute('data-portrait'),'gravebloom');
     assert.equal(await player.locator('.stage-god-art').evaluate(el=>getComputedStyle(el).animationName),reduced?'none':'noct-manifest');
     assert.equal(await player.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
     await assertOpenLanes(board);
     const end=page.locator('#endTurnBtn');
     await end.click();
-    assert.equal(await player.getAttribute('data-portrait'),'abyssal');
-    assert.equal(await ribbon.textContent(),'Abyssal’s turn');
+    assert.equal(await player.getAttribute('data-portrait'),'gravebloom');
+    assert.equal(await ribbon.textContent(),'Gravebloom’s turn');
     assert.equal(await page.locator('.feel-banner.turn').count(),0);
     const ribbonBox=await ribbon.boundingBox(), boardBox=await board.boundingBox();
     assert.ok(ribbonBox.y+ribbonBox.height<boardBox.y,'turn cue must sit outside the board');
@@ -1039,7 +1053,7 @@ try {
       await page.locator('#table').screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/turn-cue-'+(reduced?'phone':'desktop')+'.png'});
     await end.click();
     assert.equal(await ribbon.textContent(),'Stormhowl’s turn');
-    assert.deepEqual(await page.evaluate(()=>window.turnRimCues),reduced?[]:['Stormhowl’s turn','Abyssal’s turn','Stormhowl’s turn']);
+    assert.deepEqual(await page.evaluate(()=>window.turnRimCues),reduced?[]:['Stormhowl’s turn','Gravebloom’s turn','Stormhowl’s turn']);
     await assertMoonRim(page,'#table','full-moon',reduced);
     await page.locator('#riteBtn').click();
     await page.getByRole('button',{name:'Enemy Nightcaller',exact:true}).click();
@@ -1049,10 +1063,25 @@ try {
       {text:'Stormhowl invokes Thunder’s Judgment',changesSizeOrPosition:!reduced,initiallyVisible:reduced,contained:true}
     ]);
     assert.equal(await page.locator('#enemyRail [data-hud=health]').textContent(),'29');
+    const shrineCue=board.locator('.feel-shrine-health');
+    await page.waitForFunction(()=>window.shrineCues.length===1);
+    assert.deepEqual(await page.evaluate(()=>window.shrineCues),[
+      {seat:'1',side:'enemy',tone:'hurt',moves:!reduced,pointer:'none',outline:'dashed',inShrine:true}
+    ]);
+    await shrineCue.waitFor({state:'detached'});
     if(process.env.NOCTURNALS_CAPTURE_DIR)
       await board.screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/manifestation-'+(reduced?'phone':'desktop')+'.png'});
     for(const phase of ['eclipse','new-moon']){
       await end.click();
+      if(phase==='eclipse'){
+        await page.locator('#riteBtn').click();
+        await page.getByRole('button',{name:'Offer the top card',exact:true}).click();
+        assert.equal(await page.locator('#playerRail [data-hud=health]').textContent(),'30');
+        await page.waitForFunction(()=>window.shrineCues.length===2);
+        assert.deepEqual((await page.evaluate(()=>window.shrineCues)).at(-1),
+          {seat:'1',side:'player',tone:'heal',moves:!reduced,pointer:'none',outline:'solid',inShrine:true});
+        await shrineCue.waitFor({state:'detached'});
+      }
       await end.click();
       await assertMoonRim(page,'#table',phase,reduced);
     }
@@ -1160,6 +1189,9 @@ try {
               const [dx,dy]=frames[1].transform.match(/translate\(([-.\d]+)px,([-.\d]+)px\)/).slice(1).map(Number);
               window.hitEffects.lungeError=Math.hypot(dx-.72*(x-from.left-from.width/2),dy-.72*(y-from.top-from.height/2));
             }
+            if(this.classList.contains('feel-shrine-health')){
+              window.hitEffects.shrine=[this.dataset.tone,this.parentElement.dataset.stageSide,frames.some(frame=>frame.transform)];
+            }
             if(this===portrait&&frames.some(frame=>frame.transform?.includes('translateX')))window.hitEffects.portraitShake=true;
             if(this.classList.contains('feel-number')&&this.textContent==='−2'){
               window.hitEffects.damageError=Math.hypot(parseFloat(this.style.left)-x,parseFloat(this.style.top)-y);
@@ -1176,6 +1208,7 @@ try {
         assert.equal(await page.locator('#'+side+'Rail [data-hud=health]').textContent(),'28');
         const hit=await page.evaluate(()=>window.hitEffects);
         assert.ok(hit.damageError<10,'damage number misses the portrait: '+hit.damageError);
+        assert.deepEqual(hit.shrine,['hurt',side,animated]);
         assert.equal(hit.numberMoves,animated);
         assert.equal(Boolean(hit.portraitShake),animated);
         if(animated) assert.ok(hit.lungeError<1,'attack lunge misses the portrait: '+hit.lungeError);
