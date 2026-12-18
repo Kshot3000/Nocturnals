@@ -3,7 +3,7 @@ const originals=Object.freeze({'FN-033':'design/gravepup.webp','FN-035':'design/
 const firstNightSheets = ['umbral', 'bloodmoon', 'gravebloom', 'abyssal', 'stormhowl', 'ironcrypt'];
 // Later-wave sheets (3x4, twelve cards each in ID order) that have been painted
 // and ingested. tools/ingest_art.py adds names here; see art-source/briefs/.
-const ILLUSTRATED_SHEETS=new Set(['lantern-fair-01','lantern-fair-02','lantern-fair-03','lantern-fair-04','long-procession-01','long-procession-02','long-procession-03','long-procession-04','witching-hour-01','witching-hour-02','witching-hour-03','witching-hour-04','witching-hour-05','witching-hour-06','witching-hour-07','witching-hour-08','witching-hour-09','witching-hour-10']);
+const ILLUSTRATED_SHEETS=new Set(['lantern-fair-01','lantern-fair-02','lantern-fair-03','lantern-fair-04','lantern-fair-05','lantern-fair-06','long-procession-01','long-procession-02','long-procession-03','long-procession-04','witching-hour-01','witching-hour-02','witching-hour-03','witching-hour-04','witching-hour-05','witching-hour-06','witching-hour-07','witching-hour-08','witching-hour-09','witching-hour-10']);
 const waveSlugs=Object.freeze({WH:'witching-hour',LP:'long-procession',LF:'lantern-fair',BD:'before-dawn'});
 export function waveSheet(id){
  const match=typeof id==='string'&&/^(WH|LP|LF|BD)-(\d{3})$/.exec(id);if(!match||match[2]==='000')return null;
@@ -46,6 +46,12 @@ const portraitFocus=Object.freeze({
  'LF-037':'54%', 'LF-038':'42%', 'LF-039':'0%', 'LF-040':'0%',
  'LF-041':'23%', 'LF-042':'45%', 'LF-043':'21%', 'LF-044':'12%',
  'LF-045':'12%', 'LF-046':'21%', 'LF-047':'25%', 'LF-048':'55%',
+ 'LF-049':'50%', 'LF-050':'14%', 'LF-051':'32%', 'LF-052':'52%',
+ 'LF-053':'12%', 'LF-054':'48%', 'LF-055':'34%', 'LF-056':'0%',
+ 'LF-057':'6%', 'LF-058':'67%', 'LF-059':'38%', 'LF-060':'0%',
+ 'LF-061':'60%', 'LF-062':'0%', 'LF-063':'22%', 'LF-064':'28%',
+ 'LF-065':'30%', 'LF-066':'24%', 'LF-067':'28%', 'LF-068':'48%',
+ 'LF-069':'32%', 'LF-070':'50%', 'LF-071':'0%', 'LF-072':'42%',
  'LP-001':'14%', 'LP-002':'5%', 'LP-003':'0%', 'LP-007':'0%',
  'LP-008':'8%', 'LP-009':'6%', 'LP-012':'14%',
  'LP-013':'0%', 'LP-014':'14%', 'LP-015':'25%', 'LP-016':'26%',

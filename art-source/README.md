@@ -80,3 +80,8 @@ Both masters were generated with the built-in image tool. Individual crop positi
 Both sheets were generated with the built-in image tool and framed individually for the gameplay view.
 
 - **Long Procession 04 (LP-037–LP-048):** twelve Gravebloom paintings, including a white-hellebore motif across Wreathling, Garland Golem and The Evergreen Widow. The [original master](masters/long-procession-04.png) was generated from the [Gravebloom brief](briefs/long-procession.md#long-procession-04-lp-037lp-048). The [runtime WebP](../design/long-procession-04.webp) uses fixed tile positions and is cached for offline play.
+
+- **Lantern Fair 05 (LF-049–LF-060)** finishes Gravebloom and introduces Abyssal. A brass spiral links the foal’s ornament to the kelpie’s pole and the roof of The Drowned Carousel. [Original master](masters/lantern-fair-05.png) · [runtime WebP](../design/lantern-fair-05.webp) · [art brief](briefs/lantern-fair.md#lantern-fair-05-lf-049lf-060).
+- **Lantern Fair 06 (LF-061–LF-072)** completes Abyssal. Warm pier lights recur in the bubbles, the fishbowl reflection and the collapsing boardwalk. [Original master](masters/lantern-fair-06.png) · [runtime WebP](../design/lantern-fair-06.webp) · [art brief](briefs/lantern-fair.md#lantern-fair-06-lf-061lf-072).
+
+Both sheets were generated with the built-in image tool and framed individually for the gameplay view.
