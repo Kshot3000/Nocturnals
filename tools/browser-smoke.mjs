@@ -6,6 +6,7 @@ import {NightLadder} from '../server/ladder.mjs';
 import {newDuel} from '../server/replay.mjs';
 import {starter} from '../engine.js';
 import {encodeDeck} from '../deck-code.js';
+import {seedThornDuel,playThornDuel} from './thorn-duel-fixture.mjs';
 import {healthReadout,moonlightReadout} from '../duel-hud.js';
 
 assert.deepEqual(healthReadout(15),{value:15,percent:50});
@@ -174,18 +175,7 @@ try {
     const {page,context}=await freshPage();
     await page.setViewportSize({width:390,height:844});
     await page.emulateMedia({reducedMotion:'no-preference'});
-    await page.addInitScript(()=>{
-      Math.random=()=>0;
-      const animate=Element.prototype.animate;
-      window.brambleWipes=[];
-      Element.prototype.animate=function(frames,options){
-        if(this.matches('.feel-ascend-old')) {
-          const art=this.querySelector('.card-atlas-tile');
-          window.brambleWipes.push(art?.style.backgroundPosition);
-        }
-        return animate.call(this,frames,options);
-      };
-    });
+    await page.addInitScript(seedThornDuel);
     await page.goto(base+'/#collection');
     await page.locator('#search').fill('WH-019');
     await page.locator('#compare-WH-019').click();
@@ -205,30 +195,7 @@ try {
     }),[1086,1448]);
     await context.setOffline(true);
     await page.reload();
-    await page.locator('#mode').selectOption('hotseat');
-    const ids=starter(rooms.cards,'Bloodmoon').map(c=>c.id);
-    ids[0]='WH-019';
-    ids[ids.length-1]='WH-020';
-    await page.locator('#deckCode').fill(encodeDeck(rooms.cards,'Bloodmoon',ids));
-    await page.locator('#deckImport').click();
-    await page.locator('#deckApply').click();
-    await page.locator('#startBtn').click();
-    await page.locator('#hand').getByRole('button',{name:/^Thistlefang · Bloodmoon/}).click();
-    await page.getByRole('button',{name:/^Place Thistlefang in slot 1/}).click();
-    const slot=page.locator('#playerLine .slot.filled');
-    await assertPlayedCard(slot,'Thistlefang',2,1);
-    const before=await slot.getAttribute('data-unit');
-    await page.locator('#endTurnBtn').click();
-    await page.locator('#endTurnBtn').click();
-    await page.locator('#hand').getByRole('button',{name:/^Briartooth Stalker · Bloodmoon/}).click();
-    await page.getByRole('button',{name:/^Ascend slot 1/}).click();
-    await assertPlayedCard(slot,'Briartooth Stalker',2,2);
-    assert.equal(await slot.getAttribute('data-unit'),before);
-    await page.waitForFunction(()=>window.brambleWipes.length>0);
-    assert.deepEqual(await page.evaluate(()=>window.brambleWipes),['0% 66.6667%']);
-    assert.deepEqual(await slot.locator('.nc-art:not(.feel-ascend-old) .card-atlas-tile').evaluate(el=>
-      [el.style.backgroundImage.includes('witching-hour-02.webp'),el.style.backgroundPosition]),[true,'50% 66.6667%']);
-    await slot.locator('.feel-ascend-old').waitFor({state:'detached'});
+    await playThornDuel(page,rooms.cards);
     await context.close();
     console.log('Witching Hour: Thistlefang evolved offline into Briartooth Stalker, preserving its slot and revealing the new tile.');
   }
