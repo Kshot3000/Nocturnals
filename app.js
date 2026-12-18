@@ -1,4 +1,4 @@
-import {paintDuelRail,paintHandLabel,paintStageGods,paintTurnRibbon} from './duel-hud.js';
+import {paintDuelRail,paintHandLabel,paintStageGods,paintMoonForecast,paintTurnRibbon} from './duel-hud.js';
 import {findCards} from './codex.js';
 import {encodeDeck,decodeDeck} from './deck-code.js';
 import {deckStats,completeDeck,CURVE_BUCKETS} from './deck-tools.js';
@@ -123,6 +123,7 @@ if (mode === 'story') renderStory();
 if(mode==='training'){$('coachSection').textContent='Nightcaller Academy';const h=pending==='offer'?{title:'Choose an offering',hint:'Select one of your friendly monsters. It is sacrificed for Moonlight.'}:pending==='relic'?{title:'Use a Relic',hint:'House Key to Nowhere returns a friendly Spawn to your hand once per turn.'}:pending==='rite'?{title:'Choose a divine target',hint:p.god.description}:Number.isInteger(pending)&&!mull?{title:'Choose how to play '+p.hand[pending].name,hint:'Review the available summon, ascension, Relic, Rite or once-per-game Nightmare choice.'}:busy?{title:'Opponent’s turn',hint:'Watch how '+e.god.name+' answers. The turn indicator tells you when it is your move.'}:selected!==null?{title:'Choose an attack target',hint:'Select a highlighted enemy monster, or the enemy god when Guard allows.'}:trainingHint(duel);currentLesson=h;narrator.speak(h);voiceControls();$('coachTitle').textContent=h.title;$('coachHint').textContent=h.hint;$('coachProgress').textContent='Practiced: '+(Array.from(milestones).join(' · ')||'none yet')+' | Round '+s.round+' · '+s.moonPhase.name;}
 $('table').dataset.player=p.domain.toLowerCase();$('table').dataset.enemy=e.domain.toLowerCase();$('table').dataset.phase=s.moonPhase.name.toLowerCase().replaceAll(' ','-');$('moonPhase').textContent=s.moonPhase.icon+' '+s.moonPhase.name;$('moonRule').textContent=s.moonPhase.rule;$('offerBtn').disabled=!duel.offeringOptions().length;$('offerBtn').hidden=s.moonPhase.name!=='Eclipse';$('roundLabel').textContent=s.round;
 const activeDuel=!mull&&!done;
+paintMoonForecast($('moonForecast'),s);
 paintTurnRibbon($('turnRibbon'),{phase:s.phase,active:s.active,seat:0,hotseatDomain:mode==='hotseat'?p.domain:''});
 paintStageGods($('table'),{player:p,enemy:e,seat:view,active:activeDuel?s.active:null});
  paintDuelRail($('enemyRail'),e,{seat:1-view,active:activeDuel&&s.active!==view,label:'Opponent',

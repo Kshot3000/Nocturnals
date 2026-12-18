@@ -1,4 +1,4 @@
-import {paintDuelRail,paintHandLabel,paintStageGods,paintTurnRibbon} from './duel-hud.js';
+import {paintDuelRail,paintHandLabel,paintStageGods,paintMoonForecast,paintTurnRibbon} from './duel-hud.js';
 import {gods,domains,starter,validateDeck,deckWeight} from './engine.js';
 import {cardArtNode,cardFace,unitFace,renderRelics,showCard} from './card-art.js';
 import {createFeel} from './feel.js';
@@ -187,6 +187,7 @@ function render(){const s=state;if(!s)return;renderSeries(s);updateClock();if(s.
  $('arena').dataset.player=p.domain.toLowerCase();$('arena').dataset.enemy=e.domain.toLowerCase();$('arena').dataset.phase=s.moonPhase.name.toLowerCase().replaceAll(' ','-');
  $('moon').textContent=s.moonPhase.icon+' '+s.moonPhase.name+' · Round '+s.round+' · '+s.moonPhase.rule;
  const activeDuel=s.phase==='duel';
+ paintMoonForecast($('moonForecast'),s);
  paintTurnRibbon($('turnRibbon'),{phase:s.phase,active:s.active,seat:s.seat});
  paintStageGods($('arena'),{player:p,enemy:e,seat:s.seat,active:activeDuel?s.active:null});
  paintDuelRail($('enemyRail'),e,{seat:1-s.seat,active:activeDuel&&s.active!==s.seat,label:'Opponent',
