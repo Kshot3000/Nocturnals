@@ -708,6 +708,24 @@ try {
 
   }
 
+  async function assertMoonRim(page,table,phase,reduced){
+    const rims={'waxing-moon':'rgb(169, 139, 98)','full-moon':'rgb(179, 210, 228)',
+      eclipse:'rgb(213, 104, 110)','new-moon':'rgb(146, 127, 184)'};
+    await page.waitForFunction(({table,phase,rim})=>{
+      const root=document.querySelector(table),board=root.querySelector('.painted-playfield');
+      return root.dataset.phase===phase&&getComputedStyle(board).borderTopColor===rim;
+    },{table,phase,rim:rims[phase]});
+    const board=page.locator(table+' .painted-playfield');
+    const style=await board.evaluate(el=>{
+      const rim=getComputedStyle(el,'::after');
+      return {animation:rim.animationName,pointer:rim.pointerEvents,layer:rim.zIndex,hasLight:rim.backgroundImage.includes('radial-gradient')};
+    });
+    assert.deepEqual(style,{animation:reduced?'none':'noct-moon-rim',pointer:'none',layer:'-1',hasLight:true});
+    await assertOpenLanes(board);
+    if(process.env.NOCTURNALS_CAPTURE_DIR&&table==='#table'&&reduced)
+      await board.screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/moon-rim-'+phase+'-390.png'});
+  }
+
   // Use a real divine power in the rule engine. The stage manifestation reacts,
   // but still stays decorative and cannot intercept any play or target.
   for (const reduced of [false,true]){
@@ -725,6 +743,11 @@ try {
       };
     });
     await page.goto(base+'/#battle');
+    if(reduced){
+      await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>undefined));
+      await context.setOffline(true);
+      await page.reload();
+    }
     await page.locator('#domain').selectOption('Stormhowl');
     await page.locator('#opponent').selectOption('Abyssal');
     await page.locator('#mode').selectOption('hotseat');
@@ -735,6 +758,7 @@ try {
     assert.equal(await ribbon.textContent(),'Stormhowl’s turn');
     const board=page.locator('#table .painted-playfield');
     await assertPaintedArena(page,'#table',reduced,'Stormhowl');
+    await assertMoonRim(page,'#table','waxing-moon',reduced);
     const player=board.locator('.stage-god-player');
     assert.equal(await player.getAttribute('data-portrait'),'stormhowl');
     assert.equal(await player.getAttribute('data-active'),'true');
@@ -755,6 +779,7 @@ try {
     await end.click();
     assert.equal(await ribbon.textContent(),'Stormhowl’s turn');
     assert.deepEqual(await page.evaluate(()=>window.turnRimCues),reduced?[]:['Stormhowl’s turn','Abyssal’s turn','Stormhowl’s turn']);
+    await assertMoonRim(page,'#table','full-moon',reduced);
     await page.locator('#riteBtn').click();
     await page.getByRole('button',{name:'Enemy Nightcaller',exact:true}).click();
     await page.waitForFunction(()=>window.invocations.length===1);
@@ -762,7 +787,13 @@ try {
     assert.equal(await page.locator('#enemyRail [data-hud=health]').textContent(),'29');
     if(process.env.NOCTURNALS_CAPTURE_DIR)
       await board.screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/manifestation-'+(reduced?'phone':'desktop')+'.png'});
+    for(const phase of ['eclipse','new-moon']){
+      await end.click();
+      await end.click();
+      await assertMoonRim(page,'#table',phase,reduced);
+    }
     await context.close();
+    console.log('All four Moonwheel phases update the arena edges; both Nightcallers remain readable.');
     console.log('Divine power: Ilsa manifests and Thunder’s Judgment hits for 1; '+(reduced?'reduced motion':'full motion')+'.');
   }
 
@@ -831,6 +862,8 @@ try {
     await guestPage.getByRole('button', {name:'End turn', exact:true}).click();
     await hostPage.getByRole('button', {name:'End turn', exact:true}).waitFor();
     if (hostDomain === 'Bloodmoon' && guestDomain === 'Umbral') {
+      await assertMoonRim(hostPage,'#arena','full-moon',true);
+      await assertMoonRim(guestPage,'#arena','full-moon',true);
       await hostPage.emulateMedia({reducedMotion:'no-preference'});
       for (const [page, selector] of [[hostPage,'#enemyHero'],[guestPage,'#ownHero']]) {
         await page.evaluate(selector => {
