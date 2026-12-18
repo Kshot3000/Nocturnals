@@ -50,7 +50,7 @@ function setup(){
   const nightmare=cards.find(c=>c.type==='Nightmare'&&supported(c)&&c.domain==='Moonless');
   foe.hand=[nightmare,card('017')];foe.moon=9;
   const i=d.options(0).findIndex(o=>o.kind==='nightmare');
-  if(i>=0){assert.ok(d.play(0,i));assert.equal(me.peek,undefined);}
+  if(i>=0){assert.ok(d.play(0,i));d.settle();assert.equal(me.peek,undefined);}
   d.end();me.hand=[rite];me.moon=9;
   assert.ok(d.play(0,d.options(0).findIndex(o=>o.kind==='rite')));
   assert.equal(me.peek,undefined);

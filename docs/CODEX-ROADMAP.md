@@ -1,10 +1,10 @@
 # Nocturnals collection roadmap
 
-All 156 cards pass the duel support check. The renderer assigns art to 120 First Night and 36 Awakening cards. Playability and art coverage overlap.
+All 600 cards are duel-enabled and have distinct illustrations. The [art archive](../art-source/README.md) tracks every expansion sheet and its source painting.
 
-1. All 36 Awakening cards now have artwork. Preserve source art and test each tile assignment.
-2. All preview cards are implemented and tested, including online resolution. New cards should ship playable with their own tests.
-3. Expand to 600 with 444 additional designs. The Witching Hour adds 120 playable monsters ([WITCHING-HOUR.md](WITCHING-HOUR.md)) and The Long Procession adds 120 playable cards with data-driven Rites, Relics, Nightmares and summon effects ([LONG-PROCESSION.md](LONG-PROCESSION.md)). The Lantern Fair and Before Dawn add the last 204 ([LANTERN-FAIR-AND-BEFORE-DAWN.md](LANTERN-FAIR-AND-BEFORE-DAWN.md)), so the catalog holds 600 designed cards and every new card is duel-enabled. Original art for all 444 new cards is the next step. Test each batch against all six starters, check evolution paths and ship original art with each form.
+1. [The Witching Hour](WITCHING-HOUR.md), [The Long Procession](LONG-PROCESSION.md), [The Lantern Fair and Before Dawn](LANTERN-FAIR-AND-BEFORE-DAWN.md) are fully illustrated: 444 expansion portraits across 37 source sheets. Run `node tests/art-pipeline.test.js` to verify every portrait, evolution row and offline atlas.
+2. Preserve each master and check each form in its gameplay crop. Verify tile assignments and offline loading before publishing.
+3. Keep new cards playable on release. Test against all six starters, check evolution paths and verify online resolution.
 
 ## Saint Line
 
@@ -58,9 +58,14 @@ Some effects now pause the duel for a decision. While one is open, nobody can pl
 
 Random damage effects only hit monsters, and a duel has no pause inside an effect, so the Crown re-rolls for its owner automatically. Once per turn, when its owner's random damage would hit a target without killing it and another target exists, the target is rolled again and the new result stands. This spends 1 durability. Lethal rolls are kept, and a locked Crown does nothing.
 
+## Sol's rulings on Ascend and combat
+
+- [#110](https://github.com/Kshot3000/Nocturnals/pull/110) — Put the replaced card in the Mulch on Ascend. This rewards committing a second card to a unit and makes the old form available for recursion. It does not kill the monster. A token base dissolves. See SPEC-1 §6.
+- [#113](https://github.com/Kshot3000/Nocturnals/pull/113) — A 0-Attack defender can counter for 1 on an elemental advantage. Two matching edges give wider coverage, capped at +1 per direction. Apply armour afterwards. See DATA-1 for combat scope.
+
 ## Grandmother Mulch and "When this dies"
 
-A later-wave ability that starts "When this dies" is a Last Scream (SPEC §6: triggers when this monster dies), so Grandmother Mulch makes it trigger twice, the same as Hollow Hound or Rotling. Each trigger rolls its own random target. Tokens still never trigger, and a Grandmother Mulch that dies in the same batch does not double that batch. Proposed by Kyle; awaiting Sol's confirmation.
+A later-wave ability that starts "When this dies" is a Last Scream (SPEC §6: triggers when this monster dies), so Grandmother Mulch makes it trigger twice, the same as Hollow Hound or Rotling. Each trigger rolls its own random target. Tokens still never trigger, and a Grandmother Mulch that dies in the same batch does not double that batch. Confirmed by Sol. Ascending a monster never triggers this ability.
 
 ## Spade of the Patient (rewritten)
 
