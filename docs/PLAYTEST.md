@@ -154,3 +154,19 @@ The bots are simple, so these are leads to playtest, not verdicts.
 
 `card-sim.mjs` is slower now (about 4 minutes for 30,000 duels), because every
 spell is tried on a copy before it is cast.
+
+
+## Native playtest package identity
+
+Manually running the Offline playtest workflow builds an unsigned Windows
+portable and an Android debug APK. Each native artifact includes
+`build-receipt.json` (source commit, package type, byte size and SHA-256)
+and `SHA256SUMS.txt`. Check the downloaded package before testing it:
+
+- Windows PowerShell: `Get-FileHash -Algorithm SHA256 -LiteralPath '.\Your Playtest.exe'`
+- Android package on a workstation: `sha256sum app-debug.apk`
+
+Compare that hash with the receipt. Attach the commit and hash to any native
+test report so browser or older-device receipts don't get mistaken for this
+build. A checksum identifies the package bytes; it is not a signature or
+evidence that either native app has been installed, started, or tested.
