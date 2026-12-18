@@ -3,7 +3,7 @@ const originals=Object.freeze({'FN-033':'design/gravepup.webp','FN-035':'design/
 const firstNightSheets = ['umbral', 'bloodmoon', 'gravebloom', 'abyssal', 'stormhowl', 'ironcrypt'];
 // Later-wave sheets (3x4, twelve cards each in ID order) that have been painted
 // and ingested. tools/ingest_art.py adds names here; see art-source/briefs/.
-const ILLUSTRATED_SHEETS=new Set(['long-procession-01','long-procession-02','witching-hour-01','witching-hour-02','witching-hour-03','witching-hour-04','witching-hour-05','witching-hour-06','witching-hour-07','witching-hour-08','witching-hour-09','witching-hour-10']);
+const ILLUSTRATED_SHEETS=new Set(['lantern-fair-01','lantern-fair-02','long-procession-01','long-procession-02','long-procession-03','witching-hour-01','witching-hour-02','witching-hour-03','witching-hour-04','witching-hour-05','witching-hour-06','witching-hour-07','witching-hour-08','witching-hour-09','witching-hour-10']);
 const waveSlugs=Object.freeze({WH:'witching-hour',LP:'long-procession',LF:'lantern-fair',BD:'before-dawn'});
 export function waveSheet(id){
  const match=typeof id==='string'&&/^(WH|LP|LF|BD)-(\d{3})$/.exec(id);if(!match||match[2]==='000')return null;
@@ -34,11 +34,20 @@ const portraitFocus=Object.freeze({
  'WH-109':'4%', 'WH-110':'0%', 'WH-111':'0%', 'WH-112':'0%',
  'WH-113':'0%', 'WH-114':'0%', 'WH-115':'40%', 'WH-116':'0%',
  'WH-117':'0%', 'WH-118':'32%', 'WH-119':'46%', 'WH-120':'0%',
+ 'LF-001':'58%', 'LF-002':'12%', 'LF-003':'0%', 'LF-004':'20%',
+ 'LF-005':'30%', 'LF-006':'10%', 'LF-007':'0%', 'LF-008':'18%',
+ 'LF-009':'40%', 'LF-010':'30%', 'LF-011':'22%', 'LF-012':'34%',
+ 'LF-013':'30%', 'LF-014':'50%', 'LF-015':'0%', 'LF-016':'86%',
+ 'LF-017':'45%', 'LF-018':'48%', 'LF-019':'42%', 'LF-020':'0%',
+ 'LF-021':'5%', 'LF-022':'18%', 'LF-023':'0%', 'LF-024':'30%',
  'LP-001':'14%', 'LP-002':'5%', 'LP-003':'0%', 'LP-007':'0%',
  'LP-008':'8%', 'LP-009':'6%', 'LP-012':'14%',
  'LP-013':'0%', 'LP-014':'14%', 'LP-015':'25%', 'LP-016':'26%',
  'LP-017':'34%', 'LP-018':'15%', 'LP-019':'22%', 'LP-020':'0%',
- 'LP-021':'0%', 'LP-022':'21%', 'LP-023':'0%', 'LP-024':'27%'
+ 'LP-021':'0%', 'LP-022':'21%', 'LP-023':'0%', 'LP-024':'27%',
+ 'LP-025':'2%', 'LP-026':'0%', 'LP-027':'33%', 'LP-028':'0%',
+ 'LP-029':'18%', 'LP-030':'0%', 'LP-031':'0%', 'LP-032':'10%',
+ 'LP-033':'14%', 'LP-034':'28%', 'LP-035':'20%', 'LP-036':'22%'
 });
 const symbols=Object.freeze({Gravebloom:'♰',Bloodmoon:'☽',Umbral:'◐',Abyssal:'≈',Stormhowl:'ϟ',Ironcrypt:'⬢',Moonless:'◇'});
 export function cardArt(id){

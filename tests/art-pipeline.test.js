@@ -83,3 +83,15 @@ for (const sheet of listed) {
   events.fetch({request, respondWith(value) { response = value; }});
   assert.deepEqual(await response, readFileSync(file(path)), sheet + ' unavailable offline');
 }
+
+// The first two Fair sheets include two complete, ordered evolution rows.
+const fair = JSON.parse(readFileSync(file('data/lantern-fair.json'), 'utf8')).cards;
+for (const [line, sheet, row] of [['Mask Line', '01', 0], ['Strongman Line', '02', 2]]) {
+  const forms = fair.filter(c => c.line === line).sort((a,b) => a.id.localeCompare(b.id));
+  assert.deepEqual(forms.map(c => c.form), ['Spawn', 'Stalker', 'Dreadform'], line);
+  forms.forEach((card, column) => {
+    assert.deepEqual(cardArt(card.id), {
+      file: 'design/lantern-fair-' + sheet + '.webp', columns: 3, rows: 4, column, row
+    }, card.name);
+  });
+}
