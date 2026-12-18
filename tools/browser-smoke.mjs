@@ -804,6 +804,60 @@ try {
     console.log('Gravepup · '+width+'px: inspect, cancel, one legal placement, one payment; motion preference respected.');
   }
 
+  // The forecast is made from the actual legal attack, not printed stats.
+  {
+    const {page,context}=await freshPage();
+    await page.setViewportSize({width:390,height:844});
+    await page.addInitScript(()=>{Math.random=()=>0;});
+    await page.goto(base+'/#battle');
+    assert.deepEqual(await page.evaluate(async()=>{
+      await navigator.serviceWorker.ready;
+      const css=document.querySelector('link[rel=stylesheet]').href;
+      const script=document.querySelector('script[src*="app.js"]').src;
+      return [Boolean(await caches.match(css)),Boolean(await caches.match(script))];
+    }),[true,true],'the exact app and stylesheet URLs are available offline');
+    await context.setOffline(true);
+    await page.reload();
+    await page.locator('#domain').selectOption('Gravebloom');
+    await page.locator('#opponent').selectOption('Bloodmoon');
+    await page.locator('#mode').selectOption('hotseat');
+    await page.locator('#newBtn').click();
+    await page.locator('#startBtn').click();
+    for(const [name,domain] of [['Gravepup','Gravebloom'],['Rustpup','Bloodmoon']]){
+      await page.locator('#hand').getByRole('button',{name:new RegExp('^'+name+' · '+domain)}).first().click();
+      await page.getByRole('button',{name:new RegExp('^Place '+name+' in slot 1')}).click();
+      await page.locator('#endTurnBtn').click();
+    }
+    const attacker=page.locator('#playerLine .filled').first();
+    const defender=page.locator('#enemyLine .filled').first();
+    const forecast=page.locator('#strikeForecast');
+    assert.ok(await forecast.isHidden());
+    await attacker.press('Enter');
+    assert.ok(await forecast.isVisible());
+    assert.ok(await attacker.evaluate(el=>el===document.activeElement));
+    assert.equal(await forecast.locator('#strikeForecastTitle').textContent(),'Strike forecast · Gravepup');
+    assert.equal(await forecast.locator('[data-strike-target="0"] span').textContent(),'1 dealt · 2 back · Both fall');
+    assert.equal(await forecast.locator('[data-strike-target="-1"] span').textContent(),'1 to Health');
+    assert.match(await defender.getAttribute('aria-label'),/Attack Rustpup .*1 dealt · 2 back · Both fall/);
+    assert.match(await page.locator('#enemyHero').getAttribute('aria-label'),/1 to Health/);
+    const f=await forecast.boundingBox(),b=await page.locator('#table .painted-playfield').boundingBox();
+    assert.ok(f.y>=b.y+b.height&&f.x+f.width<=390,'forecast stays outside the play lanes');
+    await page.keyboard.press('Escape');
+    assert.ok(await forecast.isHidden());
+    assert.equal(await page.locator('#playerLine .filled').count(),1);
+    assert.equal(await page.locator('#enemyLine .filled').count(),1);
+    await attacker.click();
+    if(process.env.NOCTURNALS_CAPTURE_DIR)
+      await forecast.screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/strike-forecast-390.png'});
+    await defender.click();
+    assert.ok(await forecast.isHidden());
+    assert.equal(await page.locator('#playerLine .filled').count(),0);
+    assert.equal(await page.locator('#enemyLine .filled').count(),0);
+    assert.equal(await page.locator('#enemyRail [data-hud=health]').textContent(),'30');
+    await context.close();
+    console.log('Offline strike forecast: Gravepup and Rustpup trade exactly as previewed at 390px.');
+  }
+
   // Actual hotseat Ascend, not a synthetic animation event. Seed the ordinary
   // shuffle to open Rotling and Corpsebloom; keep both turns and costs real.
   for (const reduced of [false,true]) {

@@ -779,6 +779,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .moon-forecast p{margin:0;padding:0 12px 10px;font:.8rem/1.4 system-ui,sans-serif}
 .moon-forecast summary:focus-visible{outline:2px solid var(--forecast);outline-offset:-3px;border-radius:7px}
 
+/* Forecasts sit below the arena and never cover the live card art/stats. */
+.strike-forecast{width:min(100%,1060px);margin:6px auto;padding:8px;border:1px solid #aa825f;
+  border-radius:8px;background:linear-gradient(120deg,#241b27,#12101c);color:#fff0db;font-size:.75rem}
+.strike-forecast header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:0 2px 6px}
+.strike-forecast header small{color:#dfc5df}
+.strike-forecast ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,143px),1fr));gap:5px;list-style:none;padding:0;margin:0}
+.strike-forecast li{display:grid;gap:3px;min-width:0;padding:6px;border-radius:5px;background:#0e0a14;overflow-wrap:anywhere}
+.strike-forecast li span{color:#f0cf96}
+
 /* A fixed-height line outside the arena leaves both portraits and every slot
    visible through a handoff. Shape and wording carry state without color. */
 .turn-ribbon{
