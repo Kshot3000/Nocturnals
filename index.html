@@ -9,7 +9,7 @@
 <meta property="og:description" content="The dark TCG on Midnight. Collect. Evolve. Corrupt. Duel.">
 <meta property="og:image" content="design/key-art.webp">
 <meta name="theme-color" content="#100b19"><link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=41">
+<link rel="stylesheet" href="style.css?v=42">
 </head>
 <body>
 <div class="moon-glow" aria-hidden="true"></div>
@@ -124,7 +124,10 @@
   </aside>
   <div class="table duel-hud-table" id="table">
     <div class="lunar-banner"><span id="moonPhase">Waxing Moon</span><span id="moonRule">First summon costs 1 less.</span><span>Round <strong id="roundLabel">1</strong></span></div>
-    <p class="turn-ribbon" id="turnRibbon"></p>
+    <details class="moon-forecast" id="moonForecast" hidden>
+      <summary><span>Next round</span> <strong data-next-phase></strong></summary>
+      <p data-next-rule></p>
+    </details><p class="turn-ribbon" id="turnRibbon"></p>
     <div class="duel-rail duel-rail-enemy" id="enemyRail">
    <button id="enemyHero" class="caller enemy hud-god" data-hud="god">
      <span class="hud-portrait" data-feel-portrait aria-hidden="true"></span>
@@ -243,6 +246,6 @@
 </section>
 
 <footer>NOCTURNALS · Nocturnal Monsters — an original dark TCG on Midnight · Offline prototype, test networks first · © Kshot3000</footer>
-<script type="module" src="app.js?v=41"></script><script type="module" src="ownership/ui.mjs"></script>
+<script type="module" src="app.js?v=42"></script><script type="module" src="ownership/ui.mjs"></script>
 </body>
 </html>
