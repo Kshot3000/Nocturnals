@@ -66,7 +66,7 @@ runInNewContext(cache, {
 });
 await new Promise(resolve => events.install({waitUntil: resolve}));
 // A removed registration must fail even if the renderer and cache agree.
-for (let i = 1; i <= 7; i++) {
+for (let i = 1; i <= 8; i++) {
   const sheet = 'witching-hour-' + String(i).padStart(2, '0');
   assert.ok(listed.has(sheet), sheet + ' lost its artwork');
 }

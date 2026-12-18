@@ -3,7 +3,7 @@ const originals=Object.freeze({'FN-033':'design/gravepup.webp','FN-035':'design/
 const firstNightSheets = ['umbral', 'bloodmoon', 'gravebloom', 'abyssal', 'stormhowl', 'ironcrypt'];
 // Later-wave sheets (3x4, twelve cards each in ID order) that have been painted
 // and ingested. tools/ingest_art.py adds names here; see art-source/briefs/.
-const ILLUSTRATED_SHEETS=new Set(['long-procession-01','witching-hour-01','witching-hour-02','witching-hour-03','witching-hour-04','witching-hour-05','witching-hour-06','witching-hour-07']);
+const ILLUSTRATED_SHEETS=new Set(['long-procession-01','witching-hour-01','witching-hour-02','witching-hour-03','witching-hour-04','witching-hour-05','witching-hour-06','witching-hour-07','witching-hour-08']);
 const waveSlugs=Object.freeze({WH:'witching-hour',LP:'long-procession',LF:'lantern-fair',BD:'before-dawn'});
 export function waveSheet(id){
  const match=typeof id==='string'&&/^(WH|LP|LF|BD)-(\d{3})$/.exec(id);if(!match||match[2]==='000')return null;
@@ -25,6 +25,9 @@ const portraitFocus=Object.freeze({
  'WH-073':'50%', 'WH-074':'10%', 'WH-075':'0%', 'WH-076':'40%',
  'WH-077':'0%', 'WH-078':'0%', 'WH-079':'10%', 'WH-080':'18%',
  'WH-081':'8%', 'WH-082':'0%', 'WH-083':'25%', 'WH-084':'32%',
+ 'WH-085':'65%', 'WH-086':'18%', 'WH-087':'48%', 'WH-088':'20%',
+ 'WH-089':'54%', 'WH-090':'32%', 'WH-091':'34%', 'WH-092':'0%',
+ 'WH-093':'0%', 'WH-094':'5%', 'WH-095':'4%', 'WH-096':'0%',
  'LP-001':'14%', 'LP-002':'5%', 'LP-003':'0%', 'LP-007':'0%',
  'LP-008':'8%', 'LP-009':'6%', 'LP-012':'14%'
 });

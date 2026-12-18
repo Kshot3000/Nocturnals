@@ -1,10 +1,10 @@
 # Nocturnals collection roadmap
 
-All 156 cards pass the duel support check. The renderer assigns art to 120 First Night and 36 Awakening cards. Playability and art coverage overlap.
+All 600 cards are duel-enabled. The original 120 First Night and 36 Awakening cards have distinct illustrations. The [art archive](../art-source/README.md) tracks the expansion sheets and their source paintings.
 
-1. All 36 Awakening cards now have artwork. Preserve source art and test each tile assignment.
-2. All preview cards are implemented and tested, including online resolution. New cards should ship playable with their own tests.
-3. Expand to 600 with 444 additional designs. The Witching Hour adds 120 playable monsters ([WITCHING-HOUR.md](WITCHING-HOUR.md)) and The Long Procession adds 120 playable cards with data-driven Rites, Relics, Nightmares and summon effects ([LONG-PROCESSION.md](LONG-PROCESSION.md)). The Lantern Fair and Before Dawn add the last 204 ([LANTERN-FAIR-AND-BEFORE-DAWN.md](LANTERN-FAIR-AND-BEFORE-DAWN.md)), so the catalog holds 600 designed cards and every new card is duel-enabled. Original art for all 444 new cards is the next step. Test each batch against all six starters, check evolution paths and ship original art with each form.
+1. Complete the remaining portraits for [The Witching Hour](WITCHING-HOUR.md), [The Long Procession](LONG-PROCESSION.md), and [The Lantern Fair and Before Dawn](LANTERN-FAIR-AND-BEFORE-DAWN.md). Run `node tests/art-pipeline.test.js` for the current illustrated count among the 444 expansion cards.
+2. Preserve each master and check each form in its gameplay crop. Verify tile assignments and offline loading before publishing.
+3. Keep new cards playable on release. Test against all six starters, check evolution paths and verify online resolution.
 
 ## Saint Line
 
