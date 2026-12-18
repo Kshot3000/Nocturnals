@@ -360,7 +360,13 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
         bounce(owner,unit);
         say(unit.token?unit.card.name+' dissolves.':'Deepcaller returns '+unit.card.name+' to hand.');
       }
-      if(c.id==='FN-004'&&p.deck.length){say('Dustmoth sees '+p.deck.at(-1).name);p.seen={turn:p.turn,cards:[p.deck.at(-1).name]};}if(c.id==='FN-008'&&visible(e).length)say('Mirror Imp echoes: '+visible(e)[0].card.flavour);if(c.id==='FN-010')for(const m of e.board)if(m)m.stalk=false;if(c.id==='FN-083')for(const m of p.board)if(m&&m.card.id!=='FN-083')m.armour=Math.max(m.armour||0,1);if(c.id==='FN-086'&&e.relics.length){const target=e.relics[o.relic??0];target.locked=2;syncBells(e);say(c.name+' locks '+target.card.name+' for 2 turns.');}if(c.id==='FN-054')e.skipDraw=true;if(c.id==='FN-068')ping(e,stormDamage(p,1));if(c.id==='FN-070')for(const m of e.board)if(m&&m.card.cost<=3)hurt(m,stormDamage(p,2));if(c.id==='FN-098')s.players.forEach(draw);if(c.id==='FN-103'){if(p.hand.length)p.discard.push(p.hand.splice(Math.floor(random()*p.hand.length),1)[0]);draw(p);}if(c.effect)fx.summoned(c,p,e);}else{const m=p.board[o.slot];const damage=maxHealth(m)-m.hp;m.card=c;m.hp=maxHealth(m)-damage;m.atk=c.attack+(m.tempAtk||0);m.armour=Math.max(armour(m),p.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);if(c.id==='FN-083')for(const z of p.board)if(z&&z!==m)z.armour=Math.max(z.armour||0,1);m.born=p.turn;m.stalk=c.keywords.includes('Stalk');if(o.offering!==undefined)p.board[o.offering].hp=0;}stormTrigger(p,c);say(p.domain+' '+(o.kind==='summon'?'summons ':'ascends to ')+c.name);cleanup();return true;}
+      if(c.id==='FN-004'&&p.deck.length){say('Dustmoth sees '+p.deck.at(-1).name);p.seen={turn:p.turn,cards:[p.deck.at(-1).name]};}if(c.id==='FN-008'&&visible(e).length)say('Mirror Imp echoes: '+visible(e)[0].card.flavour);if(c.id==='FN-010')for(const m of e.board)if(m)m.stalk=false;if(c.id==='FN-083')for(const m of p.board)if(m&&m.card.id!=='FN-083')m.armour=Math.max(m.armour||0,1);if(c.id==='FN-086'&&e.relics.length){const target=e.relics[o.relic??0];target.locked=2;syncBells(e);say(c.name+' locks '+target.card.name+' for 2 turns.');}if(c.id==='FN-054')e.skipDraw=true;if(c.id==='FN-068')ping(e,stormDamage(p,1));if(c.id==='FN-070')for(const m of e.board)if(m&&m.card.cost<=3)hurt(m,stormDamage(p,2));if(c.id==='FN-098')s.players.forEach(draw);if(c.id==='FN-103'){if(p.hand.length)p.discard.push(p.hand.splice(Math.floor(random()*p.hand.length),1)[0]);draw(p);}if(c.effect)fx.summoned(c,p,e);}else{
+      const m=p.board[o.slot],damage=maxHealth(m)-m.hp;
+      // Ascend sheds the previous card without a death. A token base dissolves,
+      // but the new form paid from hand is always a real card.
+      if(!m.token)p.discard.push(m.card);
+      m.token=false;
+      m.card=c;m.hp=maxHealth(m)-damage;m.atk=c.attack+(m.tempAtk||0);m.armour=Math.max(armour(m),p.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);if(c.id==='FN-083')for(const z of p.board)if(z&&z!==m)z.armour=Math.max(z.armour||0,1);m.born=p.turn;m.stalk=c.keywords.includes('Stalk');if(o.offering!==undefined)p.board[o.offering].hp=0;}stormTrigger(p,c);say(p.domain+' '+(o.kind==='summon'?'summons ':'ascends to ')+c.name);cleanup();return true;}
   function stormTrigger(p,c){if(c.elements.includes('Storm'))for(const m of p.board.filter(m=>m?.card.id==='FN-067'))ping(s.players[1-s.active],stormDamage(p,1));}
   function targets(slot){const p=s.players[s.active],e=s.players[1-s.active],m=p.board[slot];if(s.phase!=='duel'||s.pending||p.attackLocked||!m?.ready||attackValue(m,p,e)<=0)return [];const visible=e.board.flatMap((v,i)=>v&&!v.stalk?[i]:[]);const guards=visible.filter(i=>has(e.board[i],'Guard'));const key=activeRelic(p,'FN-094');return guards.length&&(!key||p.keyUsed)?guards:[...visible,-1];}
   const wheel=['Shadow','Spirit','Bone','Iron','Frost','Moon','Ember','Venom','Grave','Abyss','Storm','Blood'];
@@ -775,7 +781,7 @@ export function trainingHint(duel){
  }
  const choices=p.hand.flatMap((c,i)=>duel.options(i).map(o=>({c,o})));
  const ascend=choices.find(x=>x.o.kind==='ascend');
- if(ascend)return {title:'Evolve a monster',hint:'Select '+ascend.c.name+' and choose Ascend. Evolution keeps your monster on the battlefield.'};
+ if(ascend)return {title:'Evolve a monster',hint:'Select '+ascend.c.name+' and choose Ascend. The old card goes to the Mulch without dying. A token base dissolves.'};
  const attack=p.board.findIndex((_,i)=>duel.targets(i).length);
  if(attack>=0)return {title:'Attack with a ready monster',hint:'Select a highlighted friendly monster, then a legal target. Guard enemies protect their god.'};
  const summon=choices.find(x=>x.o.kind==='summon');

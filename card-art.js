@@ -146,6 +146,18 @@ export function cardArtNode(card,{fallback=true}={}){
  else outer.textContent=symbols[card.domain]||'✦';
  return outer;
 }
+export function paintAscend(button,base,next){
+ const portraits=document.createElement('span');
+ portraits.className='ascend-pair';
+ portraits.setAttribute('aria-hidden','true');
+ portraits.append(cardArtNode(base.card),'→',cardArtNode(next));
+ const caption=document.createElement('span');
+ const detail=document.createElement('small');
+ detail.textContent=base.card.name+(base.token?' token dissolves':' enters the Mulch');
+ caption.append(button.textContent,detail);
+ button.classList.add('ascend-choice');
+ button.replaceChildren(portraits,caption);
+}
 export function renderRelics(container,player){
  if(!container)return;
  container.replaceChildren();

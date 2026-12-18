@@ -52,9 +52,7 @@ function check(d,where){
 // Card conservation: every real card the duel was dealt stays somewhere in
 // play (hand, deck, Mulch, relics, frontline, or under Mirror Twin's copy),
 // across both seats so control changes are fine. Tokens are not cards.
-// The only card that leaves the game is the form an Ascend replaces: the
-// engine keeps one card per unit, so the Spawn under a Stalker is not put in
-// the Mulch when the stack dies (SPEC-1 sec. 6 does not say; question for Sol).
+// Ascend moves the old card to the Mulch, so the opening multiset never changes.
 const cardsInPlay=s=>{const bag=new Map(),add=c=>bag.set(c.id,(bag.get(c.id)||0)+1);for(const p of s.players){[...p.hand,...p.deck,...p.discard].forEach(add);p.relics.forEach(r=>add(r.card));for(const m of p.board)if(m&&!m.token)add(m.mirror||m.card);}return bag;};
 function conserve(d,expected,where){
  const now=cardsInPlay(d.s);
@@ -93,9 +91,8 @@ for(const a of domains)for(const b of domains)for(let seed=1;seed<=seeds;seed++)
    const p=d.s.players[d.s.active];
    const moves=[];
    p.hand.forEach((_,i)=>d.options(i).forEach((o,j)=>moves.push(()=>{
-    if(o.kind!=='ascend')return d.play(i,j);
-    const below=p.board[o.slot].card,ok=d.play(i,j);
-    if(ok){d.dealt.set(below.id,d.dealt.get(below.id)-1);ascends++;}
+    const ok=d.play(i,j);
+    if(ok&&o.kind==='ascend')ascends++;
     return ok;
    })));
    p.board.forEach((_,i)=>d.targets(i).forEach(t=>moves.push(()=>d.attack(i,t))));

@@ -44,6 +44,15 @@ for(const [i,el] of ring.entries()){
  assert.deepEqual([far.dealt,far.back],[2,2],el+' two steps away: no bonus');
 }
 
+// Zero Attack bars initiation, but a defender still has its elemental edge.
+{const d=fresh(),[a,b]=d.s.players;
+ a.board[0]=unit(mon(['Shadow'],{attack:0}));b.board[0]=unit(mon(['Spirit']));
+ assert.deepEqual(d.targets(0),[]);assert.equal(d.strikePreview(0,0),null);}
+{const r=fight(['Spirit'],['Shadow'],{b:{attack:0}});
+ assert.deepEqual([r.preview.back,r.back],[1,1]);}
+{const r=fight(['Spirit'],['Iron'],{b:{attack:0}});
+ assert.deepEqual([r.preview.back,r.back],[0,0]);}
+
 // Dual elements: the bonus applies once, whichever element matches, and the
 // defender's second element can open a weakness.
 {const r=fight(['Shadow','Frost'],['Spirit','Moon']);assert.deepEqual([r.dealt,r.back],[3,2],'two matching edges still add +1 once');}

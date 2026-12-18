@@ -134,6 +134,16 @@ try {
     await page.setViewportSize({width:1060,height:900});
     await search.fill('LP-003');
     await page.locator('#compare-LP-003').click();
+    await page.setViewportSize({width:320,height:740});
+    const gallery=page.locator('#lineArt');
+    assert.deepEqual(await gallery.locator('strong').allTextContents(),['Spawn','Stalker','Dreadform']);
+    assert.ok(await gallery.evaluate(el=>el.scrollWidth<=el.clientWidth));
+    const middle=gallery.getByRole('button',{name:/Stalker artwork/});
+    await middle.press('Enter');
+    await page.getByRole('dialog',{name:'Veilbearer'}).waitFor();
+    await page.keyboard.press('Escape');
+    assert.ok(await middle.evaluate(el=>el===document.activeElement));
+    await page.setViewportSize({width:1060,height:900});
     const compareInspect=page.getByRole('button',{name:'Inspect The Mourner Without a Face',exact:true});
     await compareInspect.click();
     const dreadform=page.getByRole('dialog',{name:'The Mourner Without a Face'});
@@ -901,7 +911,10 @@ try {
     await page.locator('#endTurnBtn').click();
     await page.locator('#endTurnBtn').click();
     await page.locator('#hand').getByRole('button',{name:/^Corpsebloom · Gravebloom/}).first().click();
-    await page.getByRole('button',{name:/^Ascend slot 1 · 1 ☾/}).click();
+    const evolve=page.getByRole('button',{name:/^Ascend slot 1 · 1 ☾/});
+    assert.equal(await evolve.locator('.card-artlet').count(),2);
+    assert.equal(await evolve.locator('small').textContent(),'Rotling enters the Mulch');
+    await evolve.click();
     await assertPlayedCard(slot,'Corpsebloom',2,4);
     assert.equal(await slot.getAttribute('data-unit'),serial);
     assert.equal(await slot.locator('.nc-form').textContent(),'II');

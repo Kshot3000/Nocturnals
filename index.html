@@ -9,7 +9,7 @@
 <meta property="og:description" content="The dark TCG on Midnight. Collect. Evolve. Corrupt. Duel.">
 <meta property="og:image" content="design/key-art.webp">
 <meta name="theme-color" content="#100b19"><link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=46">
+<link rel="stylesheet" href="style.css?v=47">
 </head>
 <body>
 <div class="moon-glow" aria-hidden="true"></div>
@@ -186,7 +186,11 @@
 <section class="section" id="collection"><p class="kicker">THE ARCHIVE</p><h2>Card Codex</h2><p class="demo-note">Open any card for its full artwork, rules and lore. Compare marked evolution lines side by side.</p><div class="battle-controls"><label>Search <input id="search" type="search" placeholder="Name, ID, god or ability"></label><label>Domain <select id="filter"><option value="">All domains</option><option>Umbral</option><option>Bloodmoon</option><option>Gravebloom</option><option>Abyssal</option><option>Stormhowl</option><option>Ironcrypt</option><option>Moonless</option></select></label><label>Type <select id="codexType"><option value="">All types</option></select></label>
 <label>Availability <select id="codexStatus"><option value="">All cards</option><option value="duel">Duel enabled</option><option value="preview">Collection preview</option></select></label>
 <button id="clearCodex">Reset filters</button><span id="count" role="status"></span></div>
-<div id="lineView" hidden><button id="backCodex">← Back to results</button> <strong id="lineTitle"></strong></div><div id="catalog" class="catalog" tabindex="0" aria-label="Card collection"></div></section>
+<div id="lineView" hidden>
+  <button id="backCodex">← Back to results</button> <strong id="lineTitle"></strong>
+  <div id="lineArt" role="group" aria-label="Evolution artwork"></div>
+  <p>Ascend keeps the monster in play. Its old card enters the Mulch without triggering Last Scream. A token dissolves instead.</p>
+</div><div id="catalog" class="catalog" tabindex="0" aria-label="Card collection"></div></section>
 <section id="monsters" class="section">
   <h2>Evolution is a threat <span class="h2-sub">Spawn → Stalker → Dreadform</span></h2>
   <div class="evo-row">
@@ -250,6 +254,6 @@
 </section>
 
 <footer>NOCTURNALS · Nocturnal Monsters — an original dark TCG on Midnight · Offline prototype, test networks first · © Kshot3000</footer>
-<script type="module" src="app.js?v=44"></script><script type="module" src="ownership/ui.mjs"></script>
+<script type="module" src="app.js?v=45"></script><script type="module" src="ownership/ui.mjs"></script>
 </body>
 </html>

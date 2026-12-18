@@ -4,7 +4,7 @@ import {encodeDeck,decodeDeck} from './deck-code.js';
 import {deckStats,completeDeck,CURVE_BUCKETS} from './deck-tools.js';
 import {game,supported,starter,validateDeck,deckWeight,freeStarters,gods,cardPatron,trainingHint} from './engine.js';
 import {createAcademyVoice} from './academy-voice.js';
-import {cardArt,cardArtNode,cardFace,unitFace,renderRelics,showCard} from './card-art.js';
+import {cardArt,cardArtNode,cardFace,unitFace,renderRelics,paintAscend,showCard} from './card-art.js';
 import {chapters, createCampaign} from './campaign.js';
 import {aiSteps as levelSteps} from './ai.js';
 import {createFeel} from './feel.js';
@@ -221,7 +221,9 @@ if(Number.isInteger(pending)&&summonSlot<0){
  handOptions.forEach((o,j)=>{
   const label=o.kind==='rite'||o.kind==='nightmare'?o.label+' · '+o.cost+' ☾':o.kind==='summon'?(o.label||'Summon')+' · '+o.cost+' ☾':o.kind==='relic'?(o.label||'Equip Relic')+' · '+o.cost+' ☾':'Ascend slot '+(o.slot+1)+' · '+o.cost+' ☾'+(o.offering===undefined?'':' · Offer slot '+(o.offering+1));
   const lesson=o.kind==='ascend'?'Evolution':o.kind==='nightmare'?'Nightmare':o.kind==='rite'?'Rite':o.kind==='relic'?'Relic':'Summon';
-  $('choices').append(button(label,()=>act(()=>duel.play(pending,j),lesson)));
+  const choice=button(label,()=>act(()=>duel.play(pending,j),lesson));
+  if(o.kind==='ascend')paintAscend(choice,p.board[o.slot],c);
+  $('choices').append(choice);
  });
 }
 $('table').inert=busy;$('table').setAttribute('aria-busy',String(busy));if(busy)$('choices').replaceChildren();
@@ -502,6 +504,19 @@ function catalog(line=''){
    type:$('codexType').value,status:$('codexStatus').value,line});
  $('lineView').hidden=!line;
  $('lineTitle').textContent=line;
+ $('lineArt').replaceChildren();
+ if(line){
+   for(const card of matches){
+     const tile=button('',()=>showCard(card,'','',{codex:true}),'line-portrait');
+     tile.setAttribute('aria-label','View '+card.form+' artwork and rules for '+card.name);
+     tile.setAttribute('aria-haspopup','dialog');
+     tile.dataset.portrait=card.domain.toLowerCase();
+     const title=document.createElement('strong');
+     title.textContent=card.form;
+     tile.append(cardArtNode(card),title);
+     $('lineArt').append(tile);
+   }
+ }
  $('count').textContent=line ? line+' · '+matches.length+' forms' : matches.length+' / '+cards.length+' cards';
  grid.replaceChildren();
  if(!matches.length) grid.textContent='No matching cards. Try resetting the filters.';

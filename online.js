@@ -1,6 +1,6 @@
 import {paintDuelRail,paintHandLabel,paintStageGods,paintMoonForecast,paintTurnRibbon} from './duel-hud.js';
 import {gods,domains,starter,validateDeck,deckWeight} from './engine.js';
-import {cardArtNode,cardFace,unitFace,renderRelics,showCard} from './card-art.js';
+import {cardArtNode,cardFace,unitFace,renderRelics,paintAscend,showCard} from './card-art.js';
 import {createFeel} from './feel.js';
 import {renderLadder,describeResult} from './ladder-ui.js';
 import {MATCH_ID,replayLink,sharedLink} from './replay-view.js';
@@ -281,7 +281,16 @@ function render(){const s=state;if(!s)return;renderSeries(s);updateClock();if(s.
  const controls=$('actions');controls.replaceChildren();if(s.canMulligan)controls.append(btn(swaps.size?'Replace '+swaps.size+' opening cards':'Keep opening hand',()=>{const chosen=[...swaps];swaps.clear();act('mulligan',{mulligan:chosen});},'btn btn-blood'));if(a){if(s.phase==='mulligan')controls.append(btn(swaps.size?'Replace '+swaps.size+' and begin':'Keep all and begin',()=>act('start',{mulligan:[...swaps]}), 'btn btn-blood'));if(a.rites.length)controls.append(btn(p.god.power+' · '+a.riteCost+'☾',()=>{pending={kind:'rite'};render();}));if(a.offerings.length)controls.append(btn('Eclipse offering',()=>{pending={kind:'offer'};render();}));if(a.relicUses?.length)controls.append(btn('Use Relic',()=>{pending={kind:'relic'};render();}));if(a.shard)controls.append(btn('Eclipse shard',()=>act('shard')));if(a.end)controls.append(btn('End turn',()=>act('end'),'btn btn-blood'));}
  if(pending||swaps.size)controls.append(btn('Cancel selection',()=>{const slot=pending?.kind==='attack'?pending.slot:null;pending=null;swaps.clear();render();if(slot!==null)$('ownBoard').children[slot]?.focus();}));
  const ch=$('choices');ch.classList.remove('strike-forecast');ch.replaceChildren();if(s.pending){ch.append(document.createTextNode(s.choices.length?(s.pending.kind==='split'?s.pending.card+': assign '+s.pending.left+' more damage.':s.pending.kind==='look'?s.pending.card+': choose a card for them to discard.':s.pending.card+': pay 4 Health or sacrifice a monster.'):'Waiting for '+s.players[s.pending.seat].god.name+' to answer '+s.pending.card+'.'));s.choices.forEach((o,i)=>ch.append(btn(o.label,()=>act('choose',{choice:i}))));return;}if(!a||!pending)return;
- if(pending.kind==='play'){const {hand}=pending;const c=s.hand[hand];ch.append(document.createTextNode(c.text||c.flavour||''));a.plays[hand].forEach((o,i)=>ch.append(btn((o.label||o.kind)+(o.slot!==undefined?' slot '+(o.slot+1):'')+(o.offering!==undefined?' offer slot '+(o.offering+1):'')+' · '+o.cost+'☾',()=>act('play',{hand,choice:i}))));}
+ if(pending.kind==='play'){
+  const {hand}=pending,c=s.hand[hand];
+  ch.append(document.createTextNode(c.text||c.flavour||''));
+  a.plays[hand].forEach((o,i)=>{
+   const label=(o.label||o.kind)+(o.slot!==undefined?' slot '+(o.slot+1):'')+(o.offering!==undefined?' offer slot '+(o.offering+1):'')+' · '+o.cost+'☾';
+   const choice=btn(label,()=>act('play',{hand,choice:i}));
+   if(o.kind==='ascend')paintAscend(choice,p.board[o.slot],c);
+   ch.append(choice);
+  });
+ }
  if(pending.kind==='attack')renderStrikeChoices(ch,a,p,e,pending.slot);
  if(pending.kind==='relic')a.relicUses.forEach((o,i)=>ch.append(btn(o.label,()=>act('relic',{choice:i}))));
  if(pending.kind==='rite')a.rites.forEach((o,i)=>ch.append(btn(o.label,()=>act('rite',{choice:i}))));

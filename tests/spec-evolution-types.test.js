@@ -63,7 +63,20 @@ const fullMoon=d=>d.s.moonPhase.name==='Full Moon'?1:0;
  assert.equal(o.cost,Math.max(1,stalker.cost-spawn.cost-fullMoon(d)),'pays only the difference');
  const id=a.board[0].id;assert.ok(d.play(0,d.options(0).findIndex(x=>x.kind==='ascend')));
  assert.equal(a.board[0].card.id,stalker.id);assert.equal(a.board[0].id,id,'the same unit stays on the frontline');assert.equal(a.moon,9-o.cost);
- assert.equal(a.discard.some(c=>c.id===spawn.id),false,'the earlier form is not discarded');}
+ assert.deepEqual(a.discard.map(c=>c.id),[spawn.id]);}
+// Gravepup would put itself back on deck if the replacement were a death.
+{const d=atTurn(3,'Gravebloom'),[a]=d.s.players;
+ a.board[0]=unit(card('FN-033'));a.hand=[card('FN-034')];a.moon=9;
+ assert.ok(d.play(0,d.options(0).findIndex(o=>o.kind==='ascend')));
+ assert.deepEqual(a.discard.map(c=>c.id),['FN-033'],'no Last Scream on Ascend');
+ a.board[0].hp=0;d.end();
+ assert.deepEqual(a.discard.map(c=>c.id),['FN-033','FN-034'],'only the current form dies');}
+{const d=atTurn(3,'Gravebloom'),[a]=d.s.players;
+ a.board[0]=unit(card('FN-036'),{token:true});a.hand=[card('FN-037')];a.moon=9;
+ assert.ok(d.play(0,d.options(0).findIndex(o=>o.kind==='ascend')));
+ assert.equal(a.discard.length,0);assert.equal(a.board[0].token,false);
+ a.board[0].hp=0;d.end();
+ assert.deepEqual(a.discard.map(c=>c.id),['FN-037'],'the real form survives its token base');}
 {const d=atTurn(3);const [a]=d.s.players;a.board[0]=unit(spawn,{born:1});a.board[1]=unit(other,{born:1});a.hand=[dread,stalker];a.moon=9;
  assert.deepEqual(ascends(d,0),[],'Spawn cannot skip straight to Dreadform');
  assert.deepEqual(ascends(d,1).map(o=>o.slot),[0],'only onto the same Line');}
@@ -86,7 +99,7 @@ const fullMoon=d=>d.s.moonPhase.name==='Full Moon'?1:0;
  a.board[3]=unit(cat);const opts=ascends(d,0);
  assert.deepEqual(opts.map(o=>o.offering),[3],'the only other friendly monster can be offered');
  assert.ok(d.play(0,d.options(0).findIndex(o=>o.kind==='ascend')));
- assert.equal(a.board[0].card.id,dread.id);assert.equal(a.board[3],null,'the Offering dies');assert.equal(a.discard.at(-1).id,cat.id);}
+ assert.equal(a.board[0].card.id,dread.id);assert.equal(a.board[3],null,'the Offering dies');assert.deepEqual(a.discard.map(c=>c.id),[stalker.id,cat.id]);}
 {const d=atTurn(6);const [a]=d.s.players;a.board[0]=unit(stalker,{born:1});a.hand=[dread];a.moon=9;
  const opts=ascends(d,0);assert.equal(opts.length,1,'deep night needs no Offering');assert.equal(opts[0].offering,undefined);}
 {const d=atTurn(5);const [a,b]=d.s.players;a.board[0]=unit(stalker,{born:1});b.board[0]=unit(cat);a.hand=[dread];a.moon=9;
