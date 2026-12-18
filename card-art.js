@@ -91,7 +91,7 @@ export function renderRelics(container,player){
  container.hidden=!container.childElementCount;
 }
 
-export function showCard(card,context='',live=''){
+export function showCard(card,context='',live='',{codex=false}={}){
  const $=id=>document.getElementById(id);
  const name=document.createElement('h2');
  name.id='featuredName';
@@ -122,8 +122,18 @@ export function showCard(card,context='',live=''){
  label.textContent=context;
  label.setAttribute('aria-live','polite');
  $('browseCards').hidden=!context;
- $('featuredDetail').replaceChildren(label,cardFace(card),name,detail,stats,copy);
- const viewer=$('cardViewer');
+ const featured=$('featuredDetail'),viewer=$('cardViewer');
+ viewer.classList.toggle('codex-inspector',codex);
+ if(codex){
+  const info=document.createElement('div');
+  info.className='codex-inspector-info';
+  info.append(name,detail);
+  if(stats.textContent)info.append(stats);
+  info.append(copy);
+  featured.replaceChildren(info,cardFace(card));
+ }else{
+  featured.replaceChildren(label,cardFace(card),name,detail,stats,copy);
+ }
  if(!viewer.open)viewer.showModal();
  viewer.scrollTop=0;
 }
