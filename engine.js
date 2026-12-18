@@ -125,11 +125,13 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
   const attackValue=(m,p,e,active=s.players[s.active])=>Math.max(0,m.atk+(m.card.domain==='Umbral'?p.board.filter(x=>x&&x!==m&&x.card.id==='FN-003').length:0)-(active===e?e.board.filter(x=>x?.card.id==='FN-071').length:0));
   const armour=m=>Number(m.card.keywords.find(k=>k.startsWith('Armoured '))?.split(' ')[1]||0);
   const hurt=(m,n)=>{const shield=m.armour??0;const blocked=Math.min(shield,n);m.armour=shield-blocked;m.hp-=n-blocked;return n-blocked;};
+  // Lightning Rod Halo that would take n damage aimed at p's Nightcaller now.
+  function haloFor(p,n){const turn=s.players[0].turn+s.players[1].turn;return n>0&&p.relics.find(r=>r.card.id==='FN-078'&&!r.locked&&r.usedTurn!==turn&&p.board.some(m=>m?.id===r.bearer));}
   function heroHurt(p,n){
     if(p.immune)return 0;
     // Lightning Rod Halo takes the first damage to its Nightcaller each turn.
     const turn=s.players[0].turn+s.players[1].turn;
-    const halo=n>0&&p.relics.find(r=>r.card.id==='FN-078'&&!r.locked&&r.usedTurn!==turn&&p.board.some(m=>m?.id===r.bearer));
+    const halo=haloFor(p,n);
     if(halo){
       const bearer=p.board.find(m=>m?.id===halo.bearer);halo.usedTurn=turn;
       hurt(bearer,n);say(halo.card.name+' draws '+n+' damage into '+bearer.card.name+'.');
@@ -363,6 +365,24 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
   function targets(slot){const p=s.players[s.active],e=s.players[1-s.active],m=p.board[slot];if(s.phase!=='duel'||s.pending||p.attackLocked||!m?.ready||attackValue(m,p,e)<=0)return [];const visible=e.board.flatMap((v,i)=>v&&!v.stalk?[i]:[]);const guards=visible.filter(i=>has(e.board[i],'Guard'));const key=activeRelic(p,'FN-094');return guards.length&&(!key||p.keyUsed)?guards:[...visible,-1];}
   const wheel=['Shadow','Spirit','Bone','Iron','Frost','Moon','Ember','Venom','Grave','Abyss','Storm','Blood'];
   const damage=(a,b,p,e,active)=>attackValue(a,p,e,active)+(a.card.elements.some(el=>b.card.elements.includes(wheel[(wheel.indexOf(el)+1)%wheel.length]))?1:0);
+  // Combat preview: what attack(slot,target) would do, before it is made,
+  // with the same math (Attack value, element wheel, armour, Venom, and for a
+  // Nightcaller: immunity, Lightning Rod Halo, shield, Last Candle). It changes
+  // nothing and reads only public board facts, so clients and the AI may call
+  // it freely. Effects that follow the blow (strike and death triggers, Drain,
+  // Corpsebloom, Tuskfrenzy) are not included. null when the attack is illegal.
+  function strikePreview(slot,target){
+    if(!targets(slot).includes(target))return null;
+    const p=s.players[s.active],e=s.players[1-s.active],a=p.board[slot],n=attackValue(a,p,e);
+    if(target===-1){
+      let dealt=0;
+      if(!e.immune&&!haloFor(e,n)){dealt=n-Math.min(e.shield||0,n);if(activeRelic(e,'FN-118')&&e.hp>0&&dealt>=e.hp)dealt=0;}
+      return {target,dealt,back:0,kills:dealt>=e.hp,dies:false};
+    }
+    const b=e.board[target];
+    const dealt=Math.max(0,damage(a,b,p,e)-(b.armour??0)),back=Math.max(0,damage(b,a,e,p)-(a.armour??0));
+    return {target,dealt,back,kills:dealt>=b.hp||(dealt>0&&has(a,'Venom')),dies:back>=a.hp||(back>0&&has(b,'Venom'))};
+  }
   // Venom (SPEC-1 §6): combat damage a Venom monster deals to a monster, after
   // armour, destroys it. Fully prevented damage does not; Nightcallers are
   // unaffected. Counterattacks count, so two Venom monsters trade.
@@ -532,8 +552,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     const p=s.players[s.active],e=s.players[1-s.active],a=p.board[slot];
     const reach=p.board.reduce((sum,m,i)=>sum+(m&&targets(i).includes(-1)?attackValue(m,p,e):0),0);
     if(t.includes(-1)&&reach>=e.hp)return -1;
-    const trades=t.filter(i=>i>=0).map(i=>{const b=e.board[i];const dealt=damage(a,b,p,e)-(b.armour??0),back=damage(b,a,e,p)-(a.armour??0);
-      const kills=dealt>=b.hp||(dealt>0&&has(a,'Venom')),dies=back>=a.hp||(back>0&&has(b,'Venom'));
+    const trades=t.filter(i=>i>=0).map(i=>{const b=e.board[i],{kills,dies}=strikePreview(slot,i);
       return {i,kills,survives:!dies,gain:b.card.cost-(dies?a.card.cost:0),threat:attackValue(b,e,p)};})
       .filter(x=>x.kills&&(x.survives||x.gain>0)).sort((x,y)=>y.gain-x.gain||y.threat-x.threat);
     if(trades.length)return trades[0].i;
@@ -688,7 +707,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     return g;
   }
   function adopt(state,serial){for(const k of Object.keys(s))delete s[k];Object.assign(s,state);turnStartSerial=serial;}
-  return {s,fork,adopt,mulligan,winningStrikes,attackValue:(seat,slot)=>{const p=s.players[seat],m=p.board[slot];return m?attackValue(m,p,s.players[1-seat]):0;},start,options,aiOption,play,targets,attack,riteOptions,riteCost,rite,relicActions,useRelic,pendingOptions,choose,settle,offeringOptions,offer,shard,end,ai,aiSteps};
+  return {s,fork,adopt,mulligan,winningStrikes,attackValue:(seat,slot)=>{const p=s.players[seat],m=p.board[slot];return m?attackValue(m,p,s.players[1-seat]):0;},start,options,aiOption,play,targets,attack,strikePreview,riteOptions,riteCost,rite,relicActions,useRelic,pendingOptions,choose,settle,offeringOptions,offer,shard,end,ai,aiSteps};
 }
 
 // Coach observes the same legal actions as the duel UI; it never changes the rules.
