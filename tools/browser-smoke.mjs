@@ -280,6 +280,48 @@ try {
     console.log('Website: all six arenas open their free starter at 390px offline; Ironcrypt starts a playable solo duel.');
   }
 
+  // The homepage uses real, offline card faces and the authoritative inspector.
+  {
+    const {page,context}=await freshPage();
+    await page.goto(base+'/');
+    const exhibit=page.locator('#card-showcase');
+    await exhibit.waitFor();
+    assert.equal(await exhibit.locator('#cardShowcaseCount').textContent(),'600 illustrated cards · Before Dawn');
+    await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>undefined));
+    await context.setOffline(true);
+    await page.reload();
+    const names=['Bolt-Shut Larva','Shuttered Sentinel','The Door That Closes at Dawn'];
+    for(const width of [390,1280]){
+      await page.setViewportSize({width,height:844});
+      const entries=exhibit.locator('.showcase-card');
+      assert.equal(await entries.count(),3);
+      assert.deepEqual(await exhibit.locator('.showcase-card-form').allTextContents(),['Spawn','Stalker','Dreadform']);
+      const metrics=await entries.evaluateAll(nodes=>nodes.map(el=>{
+        const r=el.getBoundingClientRect(),tile=el.querySelector('.card-atlas-tile');
+        return [r.left>=0&&r.right<=innerWidth&&r.height>=44,tile.style.backgroundPosition,
+          tile.style.backgroundImage.includes('before-dawn-06.webp')];
+      }));
+      assert.deepEqual(metrics,[[true,'0% 0%',true],[true,'50% 0%',true],[true,'100% 0%',true]]);
+      for(const name of names){
+        const inspect=exhibit.getByRole('button',{name:'Inspect '+name,exact:true});
+        await inspect.press('Enter');
+        const dialog=page.getByRole('dialog',{name,exact:true});
+        await dialog.waitFor();
+        assert.ok((await dialog.locator('.inspect-rules').textContent()).length>0);
+        if(name===names[2])assert.match(await dialog.locator('.inspect-rules').textContent(),/summon a 1\/2 Night Warden/);
+        await page.keyboard.press('Escape');
+        assert.ok(await inspect.evaluate(el=>el===document.activeElement));
+      }
+      if(process.env.NOCTURNALS_CAPTURE_DIR)
+        await exhibit.screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/vault-door-showcase-'+width+'.png'});
+    }
+    await exhibit.getByRole('link',{name:'Browse the Card Codex'}).click();
+    await page.waitForURL('**/#collection');
+    await page.locator('#search').waitFor();
+    await context.close();
+    console.log('Website: all three Vault-Door forms open their real rules offline at 390px and 1280px.');
+  }
+
   // The later-wave sheet is real, shared card art, not just a catalog image.
   // Compare the Hush line, then import a legal deck and play Hushling offline.
   {

@@ -4,7 +4,7 @@ import {encodeDeck,decodeDeck} from './deck-code.js';
 import {deckStats,completeDeck,CURVE_BUCKETS} from './deck-tools.js';
 import {game,supported,starter,validateDeck,deckWeight,freeStarters,gods,cardPatron,trainingHint} from './engine.js';
 import {createAcademyVoice} from './academy-voice.js';
-import {cardArtNode,cardFace,unitFace,renderRelics,showCard} from './card-art.js';
+import {cardArt,cardArtNode,cardFace,unitFace,renderRelics,showCard} from './card-art.js';
 import {chapters, createCampaign} from './campaign.js';
 import {aiSteps as levelSteps} from './ai.js';
 import {createFeel} from './feel.js';
@@ -392,6 +392,25 @@ function previewCard(card){
 }
 for(const id of ['FN-003','FN-019','FN-067']){
  $('featuredCards').append(previewCard(cards.find(card=>card.id===id)));
+}
+// Show real Codex entries and their playable card frames, not mockup art.
+const vaultForms=['BD-061','BD-062','BD-063'].map(id=>cards.find(c=>c.id===id));
+const playableIllustrations=cards.filter(c=>supported(c)&&cardArt(c.id)).length;
+if(vaultForms.every(c=>c&&cardArt(c.id))){
+ $('cardShowcaseCount').textContent=playableIllustrations+' illustrated cards · Before Dawn';
+ $('cardShowcaseForms').replaceChildren(...vaultForms.map(c=>{
+  const item=document.createElement('li');
+  const inspect=button('',()=>showCard(c,'','',{codex:true}),'showcase-card');
+  inspect.setAttribute('aria-label','Inspect '+c.name);
+  inspect.setAttribute('aria-haspopup','dialog');
+  inspect.append(cardFace(c));
+  const form=document.createElement('span');
+  form.className='showcase-card-form';
+  form.textContent=c.form;
+  item.append(inspect,form);
+  return item;
+ }));
+ $('card-showcase').hidden=false;
 }
 function prepareStarterPractice(domain){
  customDeck=null;
