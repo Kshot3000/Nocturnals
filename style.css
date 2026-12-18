@@ -658,6 +658,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  .duel-showcase-capture{width:min(100%,370px);margin-inline:auto}
 }
 
+/* The landing page uses the same card faces and rule inspector as the Codex. */
+.card-showcase{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);
+  background:radial-gradient(ellipse at 90% 45%,#433020,#18121a 73%)}
+.card-showcase h2{margin:8px 0 12px;color:#ffe7ba;font-size:clamp(1.55rem,3.4vw,2.75rem)}
+#cardShowcaseForms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(5px,1.5vw,16px);list-style:none;margin:0;padding:0}
+#cardShowcaseForms li{min-width:0;text-align:center}
+.showcase-card{display:block;width:100%;padding:0;border:0;border-radius:8px;background:none;cursor:pointer}
+.showcase-card:is(:hover,:focus-visible){outline:2px solid #ffe0a1;outline-offset:2px}
+.showcase-card .nc-card{width:100%;max-width:none}
+.showcase-card-form{display:block;margin-top:.55rem;color:#efdbb2;
+  font:700 clamp(.66rem,1.5vw,.86rem)/1.25 system-ui,sans-serif}
+@media(max-width:720px){.card-showcase{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:721px){.card-showcase #cardShowcaseForms{max-width:550px;justify-self:end;width:100%}}
+
 /* Landing gallery uses the actual arena textures, not concept captures. */
 .arena-gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,26px);margin:20px 0}
 .arena-gallery-grid figure{margin:0;overflow:hidden;border:1px solid #998054;border-radius:14px;
