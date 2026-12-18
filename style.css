@@ -698,6 +698,23 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  .duel-hud-table .hud-hand .hand-card:focus-visible,.duel-hud-table .hud-hand .hand-card.chosen{transform:none}
 }
 
+/* A fixed-height line outside the arena leaves both portraits and every slot
+   visible through a handoff. Shape and wording carry state without color. */
+.turn-ribbon{
+  display:flex;align-items:center;justify-content:center;gap:.46rem;
+  width:max-content;max-width:100%;min-height:26px;margin:0 auto 7px;
+  padding:3px 13px;border:1px solid #675575;border-radius:999px;
+  background:#181122;color:#efddf4;font:700 .76rem/1.25 system-ui,sans-serif;letter-spacing:.035em;
+}
+.turn-ribbon::before{
+  content:"";display:block;width:6px;height:6px;
+  transform:rotate(45deg);border:1px solid currentColor;
+}
+.turn-ribbon:is([data-turn=local],[data-turn=handoff]){
+  border-color:#a38251;background:#2d221c;color:#ffe8b1;
+}
+.turn-ribbon:is([data-turn=local],[data-turn=handoff])::before{background:currentColor}
+
 /* Lit shrines make the gods readable without drawing over the card lanes. */
 .stage-god{
   pointer-events:none;position:absolute;z-index:0;display:grid;place-items:center;

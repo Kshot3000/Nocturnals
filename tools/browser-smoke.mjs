@@ -704,8 +704,10 @@ try {
     await page.addInitScript(()=>{
       const animate=Element.prototype.animate;
       window.invocations=[];
+      window.turnRimCues=[];
       Element.prototype.animate=function(frames, options){
         if(this.matches('.stage-god-cast'))window.invocations.push({seat:this.parentNode.dataset.stageGod,moves:frames.some(f=>f.transform)});
+        if(this.matches('.turn-ribbon'))window.turnRimCues.push(this.textContent);
         return animate.call(this,frames,options);
       };
     });
@@ -714,7 +716,10 @@ try {
     await page.locator('#opponent').selectOption('Abyssal');
     await page.locator('#mode').selectOption('hotseat');
     await page.locator('#newBtn').click();
+    const ribbon=page.locator('#turnRibbon');
+    assert.equal(await ribbon.textContent(),'Opening hands');
     await page.locator('#startBtn').click();
+    assert.equal(await ribbon.textContent(),'Stormhowl’s turn');
     const board=page.locator('#table .painted-playfield');
     await assertPaintedArena(page,'#table',reduced,'Stormhowl');
     const player=board.locator('.stage-god-player');
@@ -728,7 +733,15 @@ try {
     const end=page.locator('#endTurnBtn');
     await end.click();
     assert.equal(await player.getAttribute('data-portrait'),'abyssal');
+    assert.equal(await ribbon.textContent(),'Abyssal’s turn');
+    assert.equal(await page.locator('.feel-banner.turn').count(),0);
+    const ribbonBox=await ribbon.boundingBox(), boardBox=await board.boundingBox();
+    assert.ok(ribbonBox.y+ribbonBox.height<boardBox.y,'turn cue must sit outside the board');
+    if(process.env.NOCTURNALS_CAPTURE_DIR)
+      await page.locator('#table').screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/turn-cue-'+(reduced?'phone':'desktop')+'.png'});
     await end.click();
+    assert.equal(await ribbon.textContent(),'Stormhowl’s turn');
+    assert.deepEqual(await page.evaluate(()=>window.turnRimCues),reduced?[]:['Stormhowl’s turn','Abyssal’s turn','Stormhowl’s turn']);
     await page.locator('#riteBtn').click();
     await page.getByRole('button',{name:'Enemy Nightcaller',exact:true}).click();
     await page.waitForFunction(()=>window.invocations.length===1);
@@ -791,9 +804,13 @@ try {
     await hostPage.getByRole('button', {name:'End turn', exact:true}).click();
     await guestPage.getByRole('button', {name:'End turn', exact:true}).waitFor();
     const moonBefore = await guestPage.locator('#moon').textContent();
+    assert.equal(await hostPage.locator('#turnRibbon').textContent(),'Opponent’s turn');
+    assert.equal(await guestPage.locator('#turnRibbon').textContent(),'Your turn');
+    assert.equal(await guestPage.locator('.feel-banner.turn').count(),0);
     await guestPage.reload();
     await guestPage.getByRole('button', {name:'End turn', exact:true}).waitFor();
     assert.equal(await guestPage.locator('#roomLabel').textContent(), 'Room ' + room);
+    assert.equal(await guestPage.locator('#turnRibbon').textContent(),'Your turn');
     assert.equal(await guestPage.locator('#moon').textContent(), moonBefore);
     assert.equal(await hostPage.locator('#moon').textContent(), moonBefore);
     assert.equal(await guestPage.locator('#arena').getAttribute('data-player'), guestDomain.toLowerCase());

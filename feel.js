@@ -61,8 +61,7 @@ const STYLE = `
 .feel-number.heal{color:#7dffb0}
 .feel-toast{position:fixed;left:50%;top:34%;z-index:65;pointer-events:none;transform:translate(-50%,-50%);padding:.7rem 1.4rem;border:1px solid rgba(214,180,110,.6);border-radius:10px;background:rgba(14,10,22,.9);color:#f2e6cf;font:600 1.15rem/1.3 Cinzel,Georgia,serif;box-shadow:0 8px 30px rgba(0,0,0,.6);white-space:nowrap}
 .feel-toast.nightmare{border-color:#c43a4c;color:#ffd5da}
-.feel-banner{position:fixed;inset:0;z-index:80;pointer-events:none;display:grid;place-items:center;font:700 clamp(2rem,7vw,4.5rem)/1 Cinzel,Georgia,serif;letter-spacing:.08em;color:#f6e7c8;text-shadow:0 0 18px rgba(150,110,255,.8),0 4px 16px #000;background:radial-gradient(ellipse at center,rgba(10,6,20,.55),transparent 65%)}
-.feel-banner.result{font-size:clamp(2.5rem,10vw,6rem)}
+.feel-banner.result{position:fixed;inset:0;z-index:80;pointer-events:none;display:grid;place-items:center;font:700 clamp(2.5rem,10vw,6rem)/1 Cinzel,Georgia,serif;letter-spacing:.08em;color:#f6e7c8;text-shadow:0 0 18px rgba(150,110,255,.8),0 4px 16px #000;background:radial-gradient(ellipse at center,rgba(10,6,20,.55),transparent 65%)}
 .feel-lifted{position:relative;z-index:30}
 .nc-unit>.feel-ascend-old{z-index:1;pointer-events:none}
 .feel-ascend-seal{position:absolute;z-index:2;pointer-events:none;left:50%;top:calc(100% + 2px);transform:translateX(-50%);padding:.25em .45em;border:1px solid #d6ad67;border-radius:4px;background:#170f21;color:#ffedc7;font:700 clamp(8px,10cqw,12px)/1.15 Georgia,serif;white-space:nowrap;letter-spacing:.06em}
@@ -270,11 +269,21 @@ export function createFeel({root = globalThis.document, storage = null} = {}) {
           }
           break;
         }
-        case 'banner':
-          sound(step.tone === 'result' ? (step.text === 'Defeat' ? 'defeat' : 'victory') : 'turn');
-          overlay('feel-banner ' + step.tone, step.text, step.tone === 'result' ? 2600 : 1150,
-            [{opacity: 0, letterSpacing: '.3em'}, {opacity: 1, letterSpacing: '.08em', offset: .25}, {opacity: 1, offset: .75}, {opacity: 0}]);
+        case 'banner': {
+          if (step.tone === 'turn') {
+            sound('turn');
+            const ribbon = root.querySelector('.turn-ribbon');
+            if (motion && ribbon?.textContent === step.text) ribbon.animate?.([
+              {boxShadow:'0 0 0 1px #fff3c9, 0 0 15px #e8bc72b8'},
+              {boxShadow:'0 0 0 0 transparent, 0 0 0 transparent'}
+            ],{duration:650,easing:'ease-out'});
+          } else {
+            sound(step.text === 'Defeat' ? 'defeat' : 'victory');
+            overlay('feel-banner result', step.text, 2600,
+              [{opacity: 0, letterSpacing: '.3em'}, {opacity: 1, letterSpacing: '.08em', offset: .25}, {opacity: 1, offset: .75}, {opacity: 0}]);
+          }
           break;
+        }
       }
       if (step.wait) await sleep(step.wait);
     }
