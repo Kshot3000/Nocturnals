@@ -198,6 +198,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 #featuredDetail .card-artlet{height:auto;aspect-ratio:1;position:relative}
 #browseCards{margin-top:1rem}
 #browseCards button{padding:.65rem .9rem}
+.duel-inspector #browseCards{margin:0 0 12px}
+.duel-inspector #browseCards button{min-height:44px}
+.duel-inspector #inspectClock:not(:empty){display:block;margin:0 0 8px;color:#efcc8e}
+.duel-inspector .codex-inspector-info>p:is(.inspect-context,.inspect-live){font:600 .88rem/1.35 system-ui,sans-serif;color:#f2d398}
 #featuredDetail h2{margin-bottom:0;color:var(--gold)}
 @media(max-width:820px){
  .nav{gap:12px;padding:12px}

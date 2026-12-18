@@ -522,8 +522,16 @@ try {
     assert.equal(await page.locator('#playerLine .summon-target').count(), 1);
     assert.equal(await page.locator('#endTurnBtn').isDisabled(), true);
     await page.locator('#inspectBattle').click();
-    await page.getByRole('dialog', {name:'Gravepup'}).waitFor();
-    await page.locator('#cardViewer img[src="design/gravepup.webp"]').waitFor();
+    const selectedViewer=page.getByRole('dialog', {name:'Gravepup'});
+    await selectedViewer.waitFor();
+    await selectedViewer.locator('img[src="design/gravepup.webp"]').waitFor();
+    assert.match(await selectedViewer.locator('.inspect-context').textContent(),/Selected in hand · Playable from 1 Moonlight/);
+    assert.match(await selectedViewer.locator('.codex-inspector-info').textContent(),/1 attack · 2 health/);
+    assert.equal(await selectedViewer.locator('#browseCards').isHidden(),true);
+    const rulesBox=await selectedViewer.locator('.inspect-rules').boundingBox();
+    const artBox=await selectedViewer.locator('.nc-card').boundingBox();
+    assert.ok(rulesBox.y+rulesBox.height<page.viewportSize().height,'printed duel rules visible without scrolling');
+    assert.ok(width===390?rulesBox.y<artBox.y:artBox.x<rulesBox.x,'duel rules precede art on phones and sit next to it on desktop');
     assert.equal(await page.locator('.inspect-rules').textContent(),'Last Scream: put a Common from your Mulch on top of your deck.');
     assert.equal(await page.locator('.inspect-rules b').textContent(),'Last Scream:');
     assert.equal(await page.locator('.inspect-lore em').textContent(),'It buried itself. It was practising.');
@@ -762,6 +770,23 @@ try {
       await assertPlayedCard(guestPage.locator('#enemyBoard .filled').first(),'Rustpup',2,1);
       await assertGodRail(hostPage,'player',30,0,1);
       await assertGodRail(guestPage,'enemy',30,0,1);
+      await guestPage.setViewportSize({width:390,height:844});
+      const openInspector=guestPage.locator('#inspectBattle');
+      await openInspector.click();
+      const inspector=guestPage.locator('#cardViewer');
+      const previous=inspector.getByRole('button',{name:/Previous/});
+      await previous.click(); // wrap from the first hand card to the enemy's played card
+      await guestPage.getByRole('dialog',{name:'Rustpup'}).waitFor();
+      assert.match(await inspector.locator('.inspect-context').textContent(),/Enemy slot 1/);
+      assert.equal(await inspector.locator('.inspect-live').textContent(),'On board · 2 attack · 1 health');
+      const navBox=await previous.boundingBox(), rulesBox=await inspector.locator('.inspect-rules').boundingBox();
+      assert.ok(navBox.height>=44&&navBox.y<rulesBox.y&&rulesBox.y+rulesBox.height<844);
+      assert.equal(await previous.evaluate(el=>document.activeElement===el),true);
+      if(process.env.NOCTURNALS_CAPTURE_DIR)
+        await inspector.screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/duel-card-details-390.png'});
+      await guestPage.keyboard.press('Escape');
+      assert.equal(await openInspector.evaluate(el=>document.activeElement===el),true);
+      await guestPage.setViewportSize({width:1280,height:900});
     }
     await hostPage.getByRole('button', {name:'End turn', exact:true}).click();
     await guestPage.getByRole('button', {name:'End turn', exact:true}).waitFor();

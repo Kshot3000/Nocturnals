@@ -112,7 +112,7 @@ export function renderRelics(container,player){
  container.hidden=!container.childElementCount;
 }
 
-export function showCard(card,context='',live='',{codex=false}={}){
+export function showCard(card,context='',live='',{codex=false,duel=false,browse=Boolean(context)}={}){
  const $=id=>document.getElementById(id);
  const name=document.createElement('h2');
  name.id='featuredName';
@@ -141,15 +141,25 @@ export function showCard(card,context='',live='',{codex=false}={}){
  }
  const label=document.createElement('p');
  label.textContent=context;
+ label.className='inspect-context';
  label.setAttribute('aria-live','polite');
- $('browseCards').hidden=!context;
+ $('browseCards').hidden=!browse;
  const featured=$('featuredDetail'),viewer=$('cardViewer');
- viewer.classList.toggle('codex-inspector',codex);
- if(codex){
+ viewer.classList.toggle('codex-inspector',codex||duel);
+ viewer.classList.toggle('duel-inspector',duel);
+ if(codex||duel){
   const info=document.createElement('div');
   info.className='codex-inspector-info';
-  info.append(name,detail);
-  if(stats.textContent)info.append(stats);
+  info.append(name);
+  if(context)info.append(label);
+  info.append(detail);
+  if(stats.textContent){
+   if(duel&&live){
+    stats.className='inspect-live';
+    stats.prepend('On board · ');
+   }
+   info.append(stats);
+  }
   info.append(copy);
   featured.replaceChildren(info,cardFace(card));
  }else{

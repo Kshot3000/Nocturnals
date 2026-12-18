@@ -151,7 +151,7 @@ $('inspectBattle').onclick=()=>{
  function browse(step){
   index=(index+step+entries.length)%entries.length;
   const {card,where,live}=entries[index];
-  showCard(card,(index+1)+' / '+entries.length+' · '+where,live);
+  showCard(card,(index+1)+' / '+entries.length+' · '+where,live,{duel:true});
   $('inspectClock').textContent=$('turnClock').hidden?'':$('turnClockLabel').textContent;
  }
  $('prevCard').onclick=()=>browse(-1);
