@@ -23,7 +23,24 @@ function glow(ctx,x,y,r,color,opacity) {
   ctx.fillRect(x-r,y-r,2*r,2*r);
 }
 
-function paint(ctx,w,h,t,realm,phase) {
+// Particle halos have the same radial falloff on every frame. Rasterize each
+// palette color once; varying the stamp's radius and alpha keeps the drift
+// unchanged without building 36–64 new gradients per frame.
+function particleGlow(ctx,stamps,x,y,r,color,opacity) {
+  if(!stamps.has(color)){
+    const stamp=ctx.canvas.ownerDocument.createElement('canvas');
+    stamp.width=stamp.height=48;
+    const paint=stamp.getContext('2d');
+    if(paint)glow(paint,24,24,24,color,1);
+    stamps.set(color,paint?stamp:null);
+  }
+  const stamp=stamps.get(color);
+  if(!stamp)return glow(ctx,x,y,r,color,opacity);
+  ctx.globalAlpha=opacity;
+  ctx.drawImage(stamp,x-r,y-r,r*2,r*2);
+}
+
+function paint(ctx,stamps,w,h,t,realm,phase) {
   const [tint,hot]=realms[realm] || realms.umbral;
   const moon=phase==='eclipse'?'#ff5261':phase==='full-moon'?'#fff0bc':tint;
   ctx.clearRect(0,0,w,h);
@@ -97,17 +114,17 @@ function paint(ctx,w,h,t,realm,phase) {
         break;
       case 'ironcrypt':
         ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(angle)*2,y+r*2.4);ctx.stroke();
-        glow(ctx,x,y,r*3,tint,alpha*.55);
+        particleGlow(ctx,stamps,x,y,r*3,tint,alpha*.55);
         break;
       case 'gravebloom':
         y=p.seed*h+Math.sin(angle*.83)*17;
-        glow(ctx,x,y,r*4,tint,alpha*.5);
+        particleGlow(ctx,stamps,x,y,r*4,tint,alpha*.5);
         ctx.fillStyle=hot;ctx.globalAlpha=alpha;ctx.arc(x,y,r*.48,0,tau);ctx.fill();
         break;
       default:
         y=p.seed*h+12*Math.sin(angle*.4);
         ctx.moveTo(x-r,y);ctx.lineTo(x+r,y);ctx.moveTo(x,y-r*1.6);ctx.lineTo(x,y+r*1.6);ctx.stroke();
-        glow(ctx,x,y,r*3,tint,alpha*.36);
+        particleGlow(ctx,stamps,x,y,r*3,tint,alpha*.36);
     }
   }
 }
@@ -121,13 +138,14 @@ export function lightArena(table){
   canvas.className='arena-light';
   canvas.setAttribute('aria-hidden','true');
   field.prepend(canvas);
+  const stamps=new Map();
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   let visible=false,frame=0,last=0,w=0,h=0;
   function draw(now){
     frame=requestAnimationFrame(draw);
     if(now-last<1000/24)return;
     last=now;
-    paint(ctx,w,h,now/1000,table.dataset.player,table.dataset.phase);
+    paint(ctx,stamps,w,h,now/1000,table.dataset.player,table.dataset.phase);
   }
   function sync(){
     cancelAnimationFrame(frame);

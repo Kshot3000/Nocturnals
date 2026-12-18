@@ -688,6 +688,41 @@ try {
     console.log('Rotling ascended in place; live card stats, costs, motion and cleanup verified ('+(reduced?'390px reduced':'1280px full')+').');
   }
 
+  // Particle rendering on the actual compact board must reuse halo stamps
+  // instead of re-creating a radial gradient for each particle every frame.
+  {
+    const {page,context}=await freshPage();
+    await page.setViewportSize({width:390,height:844});
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.addInitScript(()=>{
+      const proto=CanvasRenderingContext2D.prototype;
+      window.weatherFrames=[];
+      for(const [method,metric] of [['clearRect','begin'],['createRadialGradient','gradients'],['drawImage','halos']]){
+        const original=proto[method];
+        proto[method]=function(...args){
+          if(this.canvas.classList.contains('arena-light')){
+            if(metric==='begin')window.weatherFrames.push({gradients:0,halos:0});
+            else if(window.weatherFrames.length)window.weatherFrames.at(-1)[metric]++;
+          }
+          return original.apply(this,args);
+        };
+      }
+    });
+    await page.goto(base+'/#battle');
+    await page.locator('#domain').selectOption('Gravebloom');
+    await page.locator('#newBtn').click();
+    await page.locator('#startBtn').click();
+    await page.locator('.painted-playfield').scrollIntoViewIfNeeded();
+    await page.evaluate(()=>{window.weatherFrames=[];});
+    await page.waitForFunction(()=>window.weatherFrames.length>=4);
+    const settledFrames=await page.evaluate(()=>window.weatherFrames.slice(1,-1));
+    assert.ok(settledFrames.every(frame=>frame.gradients===3&&frame.halos===36));
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.locator('canvas.arena-light').waitFor({state:'hidden'});
+    await context.close();
+    console.log('Gravebloom keeps all 36 mobile halos with only three live radial gradients per frame.');
+  }
+
   // Verify each faction surface and its distinct motion while playing a real
   // opening move, then shrink the in-progress table to a phone-sized view.
   for (const [domain, creature] of [['Bloodmoon','Rustpup'],['Abyssal','Drownling'],['Umbral','Murkling'],['Stormhowl','Staticub'],['Ironcrypt','Rivetling']]) {
