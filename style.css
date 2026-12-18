@@ -710,10 +710,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   box-shadow:0 3px 10px #000e,inset 0 0 0 3px #100b13,inset 0 0 0 4px var(--shrine-rim);
 }
 .stage-god-art{
-  inset:7% 7% 10%;border:1px solid color-mix(in srgb,var(--god-aura) 64%,#f7dfaa);
-  box-shadow:inset 0 0 14px #0007,0 0 4px #000;
-  filter:brightness(1.13) contrast(1.04);opacity:1;
+  inset:5% 6% 7%;border:1px solid color-mix(in srgb,var(--god-aura) 64%,#f7dfaa);
+  box-shadow:inset 0 0 8px #0005,0 0 5px #000;
+  background-size:450% 300%;background-position:var(--shrine-x) var(--shrine-y);
+  filter:brightness(var(--shrine-light,1.22)) contrast(1.03) saturate(1.09);opacity:1;
 }
+/* Read the face, not the whole costume. Each 1.5× crop remains inside its
+   square of the shared atlas; the portraits outside the arena stay unchanged. */
+.stage-god[data-portrait=gravebloom]{--shrine-x:8.9%;--shrine-y:1.5%;--shrine-light:1.26}
+.stage-god[data-portrait=bloodmoon]{--shrine-x:49.6%;--shrine-y:0%;--shrine-light:1.30}
+.stage-god[data-portrait=umbral]{--shrine-x:93.7%;--shrine-y:1.1%}
+.stage-god[data-portrait=abyssal]{--shrine-x:6.7%;--shrine-y:76.9%;--shrine-light:1.27}
+.stage-god[data-portrait=stormhowl]{--shrine-x:52.6%;--shrine-y:75.8%}
+.stage-god[data-portrait=ironcrypt]{--shrine-x:93.3%;--shrine-y:78.4%;--shrine-light:1.27}
 .stage-god-name{
   position:absolute;bottom:-2px;max-width:calc(100% + 15px);width:max-content;
   padding:3px 6px;border:1px solid var(--shrine-rim);border-radius:5px;
@@ -735,7 +744,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 }
 @media(max-width:830px){
   .duel-hud-table.table .painted-playfield{padding-top:76px;padding-bottom:76px}
-  .stage-god{width:67px}
+  .stage-god{width:72px}
   .stage-god-enemy{top:4px;left:6%}
   .stage-god-player{bottom:4px;right:6%}
   .stage-god-name{font-size:.62rem;padding:2px 4px}
