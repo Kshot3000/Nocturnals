@@ -9,6 +9,8 @@ Thanks for helping build Nocturnal Monsters. Issues and pull requests are welcom
 3. **Run the checks** before you push: `python3 tools/validate_cards.py` must pass. If you touch the site, open `index.html` and confirm the page and battle table still work.
 4. **Open the PR against `main`** describing what changed, what you tested, and the observed result. Claims should not exceed evidence.
 
+When changing a versioned stylesheet or script in the offline page, update its exact URL in `sw.js` and bump the cache name. Run `node --test tests/offline-shell.test.mjs` to check the offline boot files and the shared package staging step.
+
 ## Rules
 
 - **Original IP only.** No third-party franchise assets, names, characters, or artwork. Every monster, name, and piece of art here is created for this project.
