@@ -265,11 +265,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
    repeating-conic-gradient(from 0deg at 50% 48%,color-mix(in srgb,var(--c) 10%,transparent) 0 6deg,transparent 6deg 15deg),
    radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--m) 70%,#000) 0,var(--d) 45%,#050308 100%)!important}
 .nc-unit .nc-art.unpainted .card-artlet{font-size:34cqw}
-.nc-card .nc-name{position:absolute;left:3.5cqw;right:3.5cqw;top:66cqw;height:12.5cqw;display:grid;place-items:center;padding:0 8cqw;
+.nc-card .nc-name{position:absolute;left:3.5cqw;right:3.5cqw;top:64cqw;height:15.5cqw;display:grid;place-items:center;padding:0 7.5cqw;
   background:linear-gradient(180deg,#2a2233,#120d18 55%,#0a070e);border:.6cqw solid color-mix(in srgb,var(--c) 65%,#000);
   border-radius:2cqw;clip-path:polygon(4% 0,96% 0,100% 50%,96% 100%,4% 100%,0 50%);box-shadow:inset 0 .5cqw 0 rgba(255,255,255,.12)}
 .nc-card .nc-name span{font-size:7.4cqw;font-weight:bold;letter-spacing:.02em;font-variant:small-caps;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;text-shadow:0 .4cqw 0 #000}
-.nc-card .nc-name.long span{font-size:6.2cqw}
+/* Two balanced lines fit inside the nameplate without moving the type or rules. */
+.nc-card .nc-name.long span{font-size:6.5cqw;line-height:1.03;white-space:normal;text-wrap:balance;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
 .nc-card .nc-type{position:absolute;left:0;right:0;top:79.5cqw;font-size:4.6cqw;letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--c) 70%,#fff);display:flex;justify-content:center;align-items:center;gap:2cqw}
 .nc-card .nc-rarity{display:block;width:4.2cqw;height:4.2cqw;transform:rotate(45deg);border:.4cqw solid #0008;background:#b9b2c4;box-shadow:0 0 2cqw currentColor;color:#b9b2c4;order:-1}
 .nc-card[data-rarity=rare] .nc-rarity{background:#58a6ff;color:#58a6ff}

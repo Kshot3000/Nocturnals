@@ -97,6 +97,71 @@ try {
     assert.ok(frame.ratio>0.70 && frame.ratio<0.82,'played card stays portrait');
   }
 
+  // Real Codex and offline duel: full names must fit the plate, not just exist
+  // in the DOM behind an ellipsis. Check the rendered text and nearby labels.
+  {
+    const {page,context}=await freshPage();
+    await page.addInitScript(()=>{Math.random=()=>0;});
+    const name='The Mourner Without a Face';
+    const plateStats=plates=>plates.map(plate=>{
+      const label=plate.firstElementChild;
+      const range=document.createRange();
+      range.selectNodeContents(label);
+      const lines=[...range.getClientRects()];
+      const box=label.getBoundingClientRect();
+      const bounds=plate.getBoundingClientRect();
+      const type=plate.nextElementSibling.getBoundingClientRect();
+      return {name:label.textContent,lines:new Set(lines.map(r=>r.top)).size,
+        fits:lines.length>0&&lines.every(r=>r.left>=box.left-1&&r.right<=box.right+1&&r.top>=bounds.top+0.5&&r.bottom<=bounds.bottom-0.5)
+          &&bounds.bottom<=type.top+1};
+    });
+    async function assertTitle(locator){
+      const [label]=await locator.evaluateAll(plateStats);
+      assert.equal(label.name,name);
+      assert.deepEqual(label,{name,lines:2,fits:true});
+    }
+    for(const width of [1060,390]){
+      await page.setViewportSize({width,height:844});
+      await page.goto(base+'/#collection');
+      await page.locator('#clearCodex').click();
+      const names=await page.locator('#catalog .nc-name').evaluateAll(plateStats);
+      assert.equal(names.length,rooms.cards.length);
+      assert.deepEqual(names.filter(n=>!n.fits||n.lines>2),[],'catalog names fit at '+width+'px');
+      await page.locator('#search').fill('LP-003');
+      await assertTitle(page.locator('#catalog .nc-name'));
+      await page.locator('#compare-LP-003').click();
+      const cards=page.locator('#catalog .nc-name');
+      assert.equal(await cards.count(),3);
+      const progression=await cards.evaluateAll(plateStats);
+      assert.equal(progression[0].lines,1,'short titles stay on one line');
+      assert.ok(progression.every(p=>p.fits),'Train Line titles fit their plates');
+      if(process.env.NOCTURNALS_CAPTURE_DIR)
+        await page.locator('#catalog').screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/card-name-codex-'+width+'.png'});
+    }
+    await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>undefined));
+    await context.setOffline(true);
+    await page.reload();
+    await page.locator('#mode').selectOption('hotseat');
+    const ids=starter(rooms.cards,'Umbral').map(c=>c.id);
+    ids[0]='LP-003';
+    await page.locator('#deckCode').fill(encodeDeck(rooms.cards,'Umbral',ids));
+    await page.locator('#deckImport').click();
+    await page.locator('#deckApply').click();
+    await page.locator('#startBtn').click();
+    await assertTitle(page.locator('#hand').getByRole('button',{name:/^The Mourner Without a Face · Umbral/}).locator('.nc-name'));
+    await page.locator('#inspectBattle').click();
+    const viewer=page.locator('#cardViewer');
+    for(let i=0;i<ids.length&&await viewer.locator('#featuredName').textContent()!==name;i++){
+      await viewer.locator('#nextCard').click();
+    }
+    await viewer.getByRole('heading',{name,exact:true}).waitFor();
+    await assertTitle(viewer.locator('.nc-name'));
+    assert.match(await viewer.locator('.inspect-rules').textContent(),/When summoned/);
+    assert.match(await viewer.locator('.inspect-lore').textContent(),/Nobody invited her/);
+    await context.close();
+    console.log('Long card title fits in desktop and phone Codex, offline duel hand and inspector.');
+  }
+
   // Test the public landing entry and its real game assets at phone size.
   {
     const {page,context} = await freshPage();
@@ -265,7 +330,8 @@ try {
     assert.deepEqual(await page.evaluate(async ()=>{
       await navigator.serviceWorker.ready;
       const response=await caches.match('./design/witching-hour-03.webp');
-      if(!response||!(await caches.match('./style.css?v=30'))) return null;
+      const stylesheet=document.querySelector('link[rel=stylesheet][href^="style.css?"]');
+      if(!response||!stylesheet||!(await caches.match(stylesheet.href))) return null;
       const img=await createImageBitmap(await response.blob());
       const size=[img.width,img.height];
       img.close();
