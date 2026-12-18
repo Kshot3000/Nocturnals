@@ -649,6 +649,7 @@ try {
     await page.setViewportSize({width:390,height:844});
     await page.emulateMedia({reducedMotion:'reduce'});
     await assertPaintedArena(page,'#table',true,domain);
+    await assertOpenLanes(page.locator('#table .painted-playfield'));
     assert.match(await page.locator('#playerLine .filled').getAttribute('aria-label'),new RegExp('^'+creature));
     if (process.env.NOCTURNALS_CAPTURE_DIR)
       await page.locator('#table').screenshot({animations:'disabled',path:process.env.NOCTURNALS_CAPTURE_DIR+'/'+domain.toLowerCase()+'-390.png'});
@@ -667,13 +668,21 @@ try {
     assert.ok(clear,'god manifestations overlap card slots');
     const portraits=await board.locator('.stage-god-art').evaluateAll(arts=>arts.map(a=>{
       const css=getComputedStyle(a),box=a.getBoundingClientRect();
-      return [css.opacity,css.maskImage,box.width];
+      const domain=a.closest('.stage-god').dataset.portrait;
+      const i=['gravebloom','bloodmoon','umbral','abyssal','stormhowl','ironcrypt'].indexOf(domain);
+      const [x,y]=css.backgroundPosition.split(' ').map(parseFloat);
+      const left=x*3.5/150,top=y*2/150;
+      const col=i%3,row=Math.floor(i/3);
+      const contained=i>=0&&left>=col-.001&&left+2/3<=col+1.001&&top>=row-.001&&top+2/3<=row+1.001;
+      return [css.opacity,css.maskImage,box.width,css.backgroundSize,contained,domain];
     }));
     assert.equal(portraits.length,2);
-    for(const [opacity,mask,width] of portraits){
+    for(const [opacity,mask,width,zoom,contained,domain] of portraits){
       assert.equal(opacity,'1','the inactive god remains fully legible');
       assert.equal(mask,'none','a fade mask must not hide the portrait');
-      assert.ok(width>=56,'god portrait too small: '+width);
+      assert.ok(width>=60,'god portrait too small: '+width);
+      assert.equal(zoom,'450% 300%');
+      assert.ok(contained,'portrait crop must not cross into a neighbor: '+domain);
     }
 
   }
