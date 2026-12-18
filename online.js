@@ -180,6 +180,39 @@ function renderSeries(s){
  if(!mine)panel.append(btn('Accept rematch',()=>act('acceptRematch'),'btn btn-blood'));
  panel.append(btn(mine?'Cancel offer':'Decline',()=>act('dismissRematch')));
 }
+function renderStrikeChoices(ch,a,p,e,slot){
+ const targets=a.attacks[slot]||[];
+ if(!targets.length)return;
+ const previews=new Map((a.strikePreviews?.[slot]||[]).map(impact=>[impact.target,impact]));
+ const forecast=previews.size>0;
+ let list=ch;
+ if(forecast){
+  ch.classList.add('strike-forecast');
+  const header=document.createElement('header'),title=document.createElement('strong'),note=document.createElement('small');
+  title.textContent='Strike forecast · '+p.board[slot].card.name;
+  note.textContent='Before triggered effects';
+  header.append(title,note);
+  list=document.createElement('ul');
+  ch.append(header,list);
+ }
+ for(const target of targets){
+  const label=target===-1?'Attack enemy god':'Attack '+e.board[target].card.name;
+  const action=btn(label,()=>act('attack',{slot,target}));
+  if(!forecast){list.append(action);continue;}
+  const item=document.createElement('li'),name=document.createElement('strong');
+  name.textContent=target===-1?e.god.name:e.board[target].card.name+' · Slot '+(target+1);
+  action.replaceChildren(name);
+  const impact=previews.get(target);
+  if(impact){
+   const result=document.createElement('span');
+   result.textContent=target===-1?impact.dealt+' to Health'+(impact.kills?' · Nightcaller falls':'')
+    :impact.dealt+' dealt · '+impact.back+' back'+(impact.kills&&impact.dies?' · Both fall':impact.kills?' · Target falls':impact.dies?' · Attacker falls':'');
+   action.append(result);
+  }
+  action.setAttribute('aria-label',label+' · '+(target===-1?e.god.name:'slot '+(target+1))+(impact?' · '+action.lastChild.textContent:''));
+  item.append(action);list.append(item);
+ }
+}
 function render(){const s=state;if(!s)return;renderSeries(s);updateClock();if(s.phase==='finished')refreshProfile();$('surrender').hidden=s.phase==='waiting'||s.phase==='finished';$('arena').hidden=s.phase==='waiting';if(s.phase==='waiting'){$('matchStatus').textContent='Waiting for another player. Share your room code.';return;}
  renderRelics($('ownRelics'),s.players[s.seat]);renderRelics($('enemyRelics'),s.players[1-s.seat]);
  const p=s.players[s.seat],e=s.players[1-s.seat],a=s.actions;
@@ -205,11 +238,12 @@ function render(){const s=state;if(!s)return;renderSeries(s);updateClock();if(s.
     showCard(m.card,where,live,{duel:true,browse:false});
    };
    const b=btn(m?m.card.name+' · '+m.atk+'⚔ '+m.hp+'♥':'Empty',()=>{
-    if(actionable){pending={kind:'attack',slot:i};render();return;}
+    if(actionable){if(busy)return;pending={kind:'attack',slot:i};render();$('choices').querySelector('button')?.focus();return;}
     if(m)inspect();
    },'slot '+(m?'filled':'empty'));
    if(m){
     b.setAttribute('aria-label',b.textContent);b.replaceChildren(unitFace(m,{attack:m.atk,health:m.hp}));b.dataset.seat=who===p?s.seat:1-s.seat;b.dataset.unit=m.id;
+    if(actionable)b.setAttribute('aria-pressed',String(pending?.kind==='attack'&&pending.slot===i));
     if(!actionable){b.classList.add('inspect-only');b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label',b.getAttribute('aria-label')+' · Inspect card');}
    }
    b.disabled=!m;el.append(b);
@@ -245,10 +279,10 @@ function render(){const s=state;if(!s)return;renderSeries(s);updateClock();if(s.
   $('hand').append(b);
  });
  const controls=$('actions');controls.replaceChildren();if(s.canMulligan)controls.append(btn(swaps.size?'Replace '+swaps.size+' opening cards':'Keep opening hand',()=>{const chosen=[...swaps];swaps.clear();act('mulligan',{mulligan:chosen});},'btn btn-blood'));if(a){if(s.phase==='mulligan')controls.append(btn(swaps.size?'Replace '+swaps.size+' and begin':'Keep all and begin',()=>act('start',{mulligan:[...swaps]}), 'btn btn-blood'));if(a.rites.length)controls.append(btn(p.god.power+' · '+a.riteCost+'☾',()=>{pending={kind:'rite'};render();}));if(a.offerings.length)controls.append(btn('Eclipse offering',()=>{pending={kind:'offer'};render();}));if(a.relicUses?.length)controls.append(btn('Use Relic',()=>{pending={kind:'relic'};render();}));if(a.shard)controls.append(btn('Eclipse shard',()=>act('shard')));if(a.end)controls.append(btn('End turn',()=>act('end'),'btn btn-blood'));}
- if(pending||swaps.size)controls.append(btn('Cancel selection',()=>{pending=null;swaps.clear();render();}));
- const ch=$('choices');ch.replaceChildren();if(s.pending){ch.append(document.createTextNode(s.choices.length?(s.pending.kind==='split'?s.pending.card+': assign '+s.pending.left+' more damage.':s.pending.kind==='look'?s.pending.card+': choose a card for them to discard.':s.pending.card+': pay 4 Health or sacrifice a monster.'):'Waiting for '+s.players[s.pending.seat].god.name+' to answer '+s.pending.card+'.'));s.choices.forEach((o,i)=>ch.append(btn(o.label,()=>act('choose',{choice:i}))));return;}if(!a||!pending)return;
+ if(pending||swaps.size)controls.append(btn('Cancel selection',()=>{const slot=pending?.kind==='attack'?pending.slot:null;pending=null;swaps.clear();render();if(slot!==null)$('ownBoard').children[slot]?.focus();}));
+ const ch=$('choices');ch.classList.remove('strike-forecast');ch.replaceChildren();if(s.pending){ch.append(document.createTextNode(s.choices.length?(s.pending.kind==='split'?s.pending.card+': assign '+s.pending.left+' more damage.':s.pending.kind==='look'?s.pending.card+': choose a card for them to discard.':s.pending.card+': pay 4 Health or sacrifice a monster.'):'Waiting for '+s.players[s.pending.seat].god.name+' to answer '+s.pending.card+'.'));s.choices.forEach((o,i)=>ch.append(btn(o.label,()=>act('choose',{choice:i}))));return;}if(!a||!pending)return;
  if(pending.kind==='play'){const {hand}=pending;const c=s.hand[hand];ch.append(document.createTextNode(c.text||c.flavour||''));a.plays[hand].forEach((o,i)=>ch.append(btn((o.label||o.kind)+(o.slot!==undefined?' slot '+(o.slot+1):'')+(o.offering!==undefined?' offer slot '+(o.offering+1):'')+' · '+o.cost+'☾',()=>act('play',{hand,choice:i}))));}
- if(pending.kind==='attack')for(const target of a.attacks[pending.slot])ch.append(btn(target===-1?'Attack enemy god':'Attack '+e.board[target].card.name,()=>act('attack',{slot:pending.slot,target})));
+ if(pending.kind==='attack')renderStrikeChoices(ch,a,p,e,pending.slot);
  if(pending.kind==='relic')a.relicUses.forEach((o,i)=>ch.append(btn(o.label,()=>act('relic',{choice:i}))));
  if(pending.kind==='rite')a.rites.forEach((o,i)=>ch.append(btn(o.label,()=>act('rite',{choice:i}))));
  if(pending.kind==='offer')a.offerings.forEach(o=>ch.append(btn('Offer '+o.label,()=>act('offer',{slot:o.slot}))));
