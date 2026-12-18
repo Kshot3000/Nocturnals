@@ -533,8 +533,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   min-height:clamp(240px,39vw,402px);max-width:1060px;
   margin:7px auto 10px;padding:27px 0 16px;
   border:1px solid #827252;border-radius:18px;
-  background:var(--arena-slate) var(--arena-image) center/100% 100% no-repeat;
-  box-shadow:0 10px 28px #000b,0 0 0 3px #231b18,inset 0 0 28px #0009;
+  /* One painted slab: bronze joinery above the scenery, a quiet center,
+     and a deep lower edge. No new hit areas or animated layers. */
+  background:
+    url("design/table-inlay.svg") center/100% 100% no-repeat,
+    radial-gradient(ellipse at 50% 43%,transparent 37%,#0b080a68 100%),
+    var(--arena-image) center/100% 100% no-repeat var(--arena-slate);
+  box-shadow:0 4px 0 2px #1a1114,0 6px 0 2px #09070b,0 16px 25px #000a,
+    inset 0 0 0 3px #130e15,inset 0 1px 0 4px #d5af705e,inset 0 -16px 28px #0009;
 }
 #arena[data-player] .painted-playfield{
   grid-template-rows:1fr 1fr;
@@ -547,8 +553,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .table[data-player=ironcrypt] .arena-title[data-for=ironcrypt]{
   position:absolute;top:8px;left:50%;z-index:1;display:block;
   transform:translateX(-50%);white-space:nowrap;
-  padding:3px 10px;border:1px solid #a18b62;border-radius:5px;
-  color:#ffe8b2;background:#161714f2;
+  padding:3px 10px;border:1px solid #b89a67;border-radius:4px;
+  color:#ffebbd;background:linear-gradient(#322620,#151019 42%,#100d12 83%,#2a1e1d);
+  box-shadow:inset 0 1px #fff2,0 2px 5px #000c;
   font:700 clamp(.59rem,1.23vw,.76rem)/1.2 Georgia,serif;
   letter-spacing:.12em;text-transform:uppercase;
 }
@@ -647,7 +654,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
              linear-gradient(#15272021,#0b16135e);
 }
 .table[data-player] .painted-playfield .table-mid{
-  background:var(--arena-chip);color:#fff3d7;border:1px solid #b0996966;text-align:center;
+  background:linear-gradient(#382b25,var(--arena-chip) 42%,#100c13);
+  color:#fff3d7;border:1px solid #b495685e;text-align:center;
+  box-shadow:0 2px 5px #000b,inset 0 1px #ffe6bc25;
 }
 .table[data-player] .caller[data-portrait]::before{width:58px;height:58px}
 .table[data-player] .caller[data-portrait] .hp{width:32px;height:32px;margin:0 0 -20px 43px}
@@ -977,8 +986,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 /* Moonlit duel surface. Decoration stays behind the interactive layers. */
 .arena-light{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;mix-blend-mode:screen}
 .table[data-player] .painted-playfield .slot.empty:not(.summon-target){
-  background:url("design/lunar-gates.svg") center/contain no-repeat,linear-gradient(140deg,#0004,#03061524);
-  box-shadow:inset 0 0 12px #0007,inset 0 0 0 1px #ffe2a636;opacity:.68
+  background:url("design/lunar-gates.svg") center/contain no-repeat,
+    radial-gradient(ellipse at 50% 65%,color-mix(in srgb,var(--light) 13%,transparent),transparent 66%),
+    linear-gradient(160deg,#09080da6,#0a0e128a 39%,#2434210d 69%,#ac89531c);
+  border-color:#d7ae7747;
+  box-shadow:inset 0 3px 5px #000b,inset 0 -1px #f0d4a342,inset 0 0 0 2px #080911ad,0 2px 3px #0006;
+  opacity:.82
 }
 .duel-hud-table[data-player=gravebloom]{--light:#89e895}
 .duel-hud-table[data-player=abyssal]{--light:#51dae9}
@@ -993,8 +1006,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   border-color:#ac895a;box-shadow:inset 0 0 0 3px #0a0810,inset 0 0 0 4px #d9b27a42,0 14px 42px #000a
 }
 .duel-hud-table .duel-rail{
-  background:linear-gradient(105deg,var(--glaze),#0c0c16ed 60%,#191822);
-  border-radius:8px;border-color:#a991695e
+  background:linear-gradient(180deg,#e8b98015 0 1px,transparent 2px 75%,#0005 100%),
+    linear-gradient(105deg,var(--glaze),#0c0c16ed 64%,#241920);
+  border-radius:8px;border-color:#a9916978;
+  box-shadow:0 2px 0 #08070d,inset 0 -1px #84583350
 }
 .duel-hud-table .duel-rail:has(.hud-god[data-active=true]){
   border-color:#d2ae70;box-shadow:inset 4px 0 #ffe1a1,inset 0 0 18px #e6b7681a,0 0 12px #0009
