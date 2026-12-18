@@ -656,8 +656,8 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     for(const {slot} of winningStrikes()){attack(slot,-1);yield;}
     if(s.phase==='finished')return;
     if(aiShard()&&shard())yield;
-    const gifts=offeringOptions();
-    if(gifts.length&&me.moon<=2&&me.hand.some(c=>c.cost>me.moon&&c.cost<=me.moon+2)){gifts.sort((a,b)=>me.board[a.slot].atk-me.board[b.slot].atk);offer(gifts[0].slot);yield;}
+    {const gift=aiOffer();if(gift>=0&&offer(gift))yield;}
+    if(s.pending||s.phase!=='duel')return;
     const held=new Set();
     yield* aiCasts(true,held);
     if(s.pending||s.phase!=='duel')return;
@@ -667,29 +667,55 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     for(let k=keyRescue();k>=0&&s.phase==='duel';k=keyRescue()){useRelic(k);yield;}
     if(s.phase==='duel'){const r=aiRite();if(r>=0&&rite(r))yield;end();yield;}
   }
+  // Most Moonlight the active player's hand (plus the Moonrite) can use this
+  // turn in duel g: a subset sum over each card's cheapest option. Waxing
+  // Moon takes 1 off only the first summon, so a subset pays printed prices
+  // less 1 if it holds any summon that discount covers.
+  function usableMoon(g){
+    const q=g.s.players[g.s.active],wax=g.s.moonPhase.name==='Waxing Moon'&&!q.summoned,items=[];
+    q.hand.forEach((c,i)=>{const o=g.options(i);if(!o.length)return;const cost=Math.min(...o.map(x=>x.cost));
+      const waxed=wax&&c.cost>1&&o.some(x=>x.kind==='summon'&&x.cost===cost);items.push({full:waxed?cost+1:cost,waxed});});
+    if(!q.rite&&g.riteOptions().length)items.push({full:g.riteCost(),waxed:false});
+    const fits=new Map([['0:0',0]]);
+    for(const {full,waxed} of items)for(const [k] of [...fits]){
+      const [n,w]=k.split(':').map(Number),m=n+full,v=w||waxed?1:0,paid=m-v;
+      if(paid<=q.moon)fits.set(m+':'+v,paid);
+    }
+    return Math.max(...fits.values());
+  }
   // Eclipse Shard: the practice AI spends it only when the extra Moonlight
   // lets this turn's hand (plus the Moonrite) use more Moonlight than it
   // could without it. The shard lasts all game, so spending it on a turn
   // where it buys nothing wastes it.
   function aiShard(){
     const p=s.players[s.active];if(!p.shard||s.phase!=='duel'||s.pending)return false;
-    // Most Moonlight the hand can use: a subset sum over each card's cheapest
-    // option. Waxing Moon takes 1 off only the first summon, so a subset
-    // pays printed prices less 1 if it holds any summon that discount covers.
-    const spend=g=>{
-      const q=g.s.players[g.s.active],wax=g.s.moonPhase.name==='Waxing Moon'&&!q.summoned,items=[];
-      q.hand.forEach((c,i)=>{const o=g.options(i);if(!o.length)return;const cost=Math.min(...o.map(x=>x.cost));
-        const waxed=wax&&c.cost>1&&o.some(x=>x.kind==='summon'&&x.cost===cost);items.push({full:waxed?cost+1:cost,waxed});});
-      if(!q.rite&&g.riteOptions().length)items.push({full:g.riteCost(),waxed:false});
-      const fits=new Map([['0:0',0]]);
-      for(const {full,waxed} of items)for(const [k] of [...fits]){
-        const [n,w]=k.split(':').map(Number),m=n+full,v=w||waxed?1:0,paid=m-v;
-        if(paid<=q.moon)fits.set(m+':'+v,paid);
-      }
-      return Math.max(...fits.values());
-    };
     const f=fork(()=>0.5);f.shard();
-    return spend(f)>spend({s,options,riteOptions,riteCost});
+    return usableMoon(f)>usableMoon({s,options,riteOptions,riteCost});
+  }
+  // Eclipse Offering: the practice AI offers a monster for 2 Moonlight only
+  // when it raises the Moonlight this turn's hand (plus the Moonrite) can use,
+  // and the monster's printed cost is below that gain (a token counts as 0).
+  // So a Cat goes for a play 2 Moonlight bigger, and even a 2-cost monster
+  // goes when 3 Moonlight would otherwise buy nothing but 5 buys a 5-drop.
+  // Bot sims found trading a monster for an equal gain slightly worse than
+  // never offering. Offering frees the slot, so a full board counts.
+  // Among those it offers the cheapest, then one that cannot attack this turn,
+  // then the weakest. Returns a board slot, or -1 to keep the board.
+  function aiOffer(){
+    const opts=offeringOptions();if(!opts.length)return -1;
+    const p=s.players[s.active],before=usableMoon({s,options,riteOptions,riteCost});
+    let best=-1,bestKey=null;
+    for(const {slot} of opts){
+      const m=p.board[slot],worth=m.token?0:m.card.cost;
+      const f=fork(()=>0.5);if(!f.offer(slot))continue;
+      if(f.s.phase!=='duel'||f.s.pending||f.s.active!==s.active)continue;
+      const gain=usableMoon(f)-before;
+      if(gain<=0||(!m.token&&worth>=gain))continue;
+      const key=[worth,targets(slot).length?1:0,m.atk+m.hp];
+      const k=key.findIndex((x,i)=>x!==bestKey?.[i]);
+      if(!bestKey||k>=0&&key[k]<bestKey[k]){best=slot;bestKey=key;}
+    }
+    return best;
   }
   // House Key: after attacking, the practice AI saves a wounded Spawn that the
   // enemy board could kill next turn by returning it to hand. Tokens would
@@ -764,7 +790,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     return g;
   }
   function adopt(state,serial){for(const k of Object.keys(s))delete s[k];Object.assign(s,state);turnStartSerial=serial;}
-  return {s,fork,adopt,mulligan,winningStrikes,attackValue:(seat,slot)=>{const p=s.players[seat],m=p.board[slot];return m?attackValue(m,p,s.players[1-seat]):0;},start,options,aiOption,aiHoldsFire,aiShard,play,targets,attack,strikePreview,riteOptions,riteCost,rite,relicActions,useRelic,pendingOptions,choose,settle,offeringOptions,offer,shard,end,ai,aiSteps};
+  return {s,fork,adopt,mulligan,winningStrikes,attackValue:(seat,slot)=>{const p=s.players[seat],m=p.board[slot];return m?attackValue(m,p,s.players[1-seat]):0;},start,options,aiOption,aiHoldsFire,aiShard,aiOffer,play,targets,attack,strikePreview,riteOptions,riteCost,rite,relicActions,useRelic,pendingOptions,choose,settle,offeringOptions,offer,shard,end,ai,aiSteps};
 }
 
 // Coach observes the same legal actions as the duel UI; it never changes the rules.

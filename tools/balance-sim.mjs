@@ -25,6 +25,7 @@ export function playTurn(d){
  // Rites and Nightmares take the option the engine's aiOption() rates best
  // (or are held when every option hurts the caster), so damage never lands
  // on the bot's own monsters just because friendly targets are listed first.
+ // Eclipse Shard and Offering follow the practice AI (aiShard, aiOffer).
  // A spell that would kill one of the bot's own ready attackers waits until
  // after the attacks (aiHoldsFire), with its Moonlight kept back.
  const held=new Set();
@@ -33,6 +34,7 @@ export function playTurn(d){
    const p=s.players[s.active];
    if(d.winningStrikes().length){for(const {slot} of d.winningStrikes())d.attack(slot,-1);return;}
    if(d.aiShard())d.shard();
+   {const gift=d.aiOffer();if(gift>=0)d.offer(gift);}
    const spells=new Map(),keep=new Map();
    const plays=p.hand.flatMap((c,i)=>d.options(i).map((o,j)=>({i,j,o,c})))
     .filter(({c,i,j,o})=>{if(c.type!=='Rite'&&c.type!=='Nightmare')return true;if(!spells.has(i))spells.set(i,d.aiOption(i));if(spells.get(i)!==j)return false;if(holdFire&&d.aiHoldsFire(i,j)){held.add(c);keep.set(i,Math.max(keep.get(i)||0,o.cost));return false;}return true;})
