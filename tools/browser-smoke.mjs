@@ -1002,6 +1002,14 @@ try {
       });
     }));
     assert.ok(clear,'god manifestations overlap card slots');
+    const shrines=await board.locator('.stage-god').evaluateAll(nodes=>nodes.map(god=>{
+      const dial=god.querySelector('.stage-god-sigil');
+      const moving=god.dataset.active==='true'&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
+      return [!!god.dataset.power&&!!god.dataset.sigil,dial.childElementCount,
+        getComputedStyle(dial,'::after').animationName===(moving?'noct-orbit':'none'),
+        getComputedStyle(dial.firstElementChild).animationName===(moving?'noct-scatter':'none')];
+    }));
+    assert.deepEqual(shrines,[[true,6,true,true],[true,6,true,true]]);
     const portraits=await board.locator('.stage-god-art').evaluateAll(arts=>arts.map(a=>{
       const css=getComputedStyle(a),box=a.getBoundingClientRect();
       const domain=a.closest('.stage-god').dataset.portrait;
@@ -1124,6 +1132,8 @@ try {
     assert.equal(await player.getAttribute('data-portrait'),'stormhowl');
     assert.equal(await player.getAttribute('data-active'),'true');
     assert.equal(await player.locator('.stage-god-name').textContent(),'Ilsa Stormhowl');
+    assert.equal(await player.getAttribute('data-power'),'Thunder’s Judgment');
+    assert.equal(await player.getAttribute('data-sigil'),'ϟ');
     assert.equal(await board.locator('.stage-god-enemy').getAttribute('data-portrait'),'gravebloom');
     assert.equal(await player.locator('.stage-god-art').evaluate(el=>getComputedStyle(el).animationName),reduced?'none':'noct-manifest');
     assert.equal(await player.evaluate(el=>getComputedStyle(el).pointerEvents),'none');

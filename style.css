@@ -816,12 +816,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 /* Lit shrines make the gods readable without drawing over the card lanes. */
 .stage-god{
   pointer-events:none;position:absolute;z-index:0;display:grid;place-items:center;
-  width:min(12%,142px);aspect-ratio:1;isolation:isolate;
+  width:clamp(10%,calc(50% - 344px),154px);aspect-ratio:1;isolation:isolate;
+  --shrine-center:max(6%,calc(25% - 153px));
   --god-aura:color-mix(in srgb,var(--portrait-accent) 72%,#f6ddb8);
   --shrine-rim:color-mix(in srgb,var(--portrait-accent) 58%,#d8b677);
 }
-.stage-god-enemy{top:8%;left:0}
-.stage-god-player{right:0;bottom:8%}
+.stage-god-enemy{top:10%;left:var(--shrine-center);translate:-50% 0}
+.stage-god-player{right:var(--shrine-center);bottom:16%;translate:50% 0}
 .stage-god-art,.stage-god-sigil,.stage-god-cast{position:absolute;border-radius:50%}
 .stage-god-sigil{
   inset:0 0 3%;border:1px solid var(--shrine-rim);
@@ -842,11 +843,42 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .stage-god[data-portrait=abyssal]{--shrine-x:6.7%;--shrine-y:76.9%;--shrine-light:1.27}
 .stage-god[data-portrait=stormhowl]{--shrine-x:52.6%;--shrine-y:75.8%}
 .stage-god[data-portrait=ironcrypt]{--shrine-x:93.3%;--shrine-y:78.4%;--shrine-light:1.27}
-.stage-god-name{
-  position:absolute;bottom:-2px;max-width:100%;width:max-content;
-  padding:3px 6px;border:1px solid var(--shrine-rim);border-radius:5px;
-  background:#100b15;color:#fff1cc;text-align:center;font:700 clamp(.59rem,1vw,.82rem)/1.05 Georgia,serif;
-  text-shadow:0 1px #000;overflow-wrap:anywhere;
+/* An engraved dial behind each portrait and a travelling pair of lights.
+   All motion stays on small compositor layers, separate from the cast cue. */
+.stage-god-sigil::before,.stage-god-sigil::after{
+  content:"";position:absolute;inset:-8%;border-radius:50%;color:var(--god-aura)
+}
+.stage-god-sigil::before{
+  background:repeating-conic-gradient(currentColor 0 1deg,transparent 1deg 6deg),
+    repeating-conic-gradient(#ffe5a9 0 2deg,transparent 2deg 30deg);
+  mask:radial-gradient(closest-side,transparent 87%,black 88% 94%,transparent 95% 97%,black 98%);
+  opacity:.6
+}
+.stage-god[data-active=true] .stage-god-sigil::after{
+  background:radial-gradient(circle at 50% 4%,white 1%,currentColor 2%,transparent 7%),
+    radial-gradient(circle at 50% 96%,white 1%,currentColor 2%,transparent 7%),
+    repeating-conic-gradient(from -80deg,transparent,currentColor 80deg,transparent 81deg 180deg);
+  mask:radial-gradient(closest-side,transparent 86%,black 91% 93%,transparent 99%)
+}
+.stage-god::before{
+  content:attr(data-sigil);position:absolute;z-index:1;top:-16%;width:24%;aspect-ratio:1;
+  display:grid;place-items:center;color:var(--god-aura);font:700 clamp(13px,1.7vw,22px)/1 Georgia,serif;
+  background:linear-gradient(#382a30,#080814);border:1px solid #edcf94;border-radius:50% 50% 30% 30%;
+  box-shadow:0 2px 6px #000b,inset 0 0 0 2px #150e18;text-shadow:0 0 6px currentColor
+}
+.stage-god-name,.stage-god::after{
+  position:absolute;top:91%;width:119%;padding:4px 2px;text-align:center;
+  color:#fff1cc;font:700 clamp(.64rem,1.15vw,1rem)/1.1 Georgia,serif;text-shadow:0 1px 3px #000;
+  background:linear-gradient(90deg,transparent,#0e0918f5 12% 88%,transparent);
+  border-block:1px solid var(--shrine-rim)
+}
+.stage-god::after{
+  content:attr(data-power);top:calc(91% + 28px);border:0;color:var(--god-aura);
+  font:600 .73rem/1.15 system-ui,sans-serif
+}
+@media(min-width:831px) and (max-width:1050px){
+  .stage-god::after{display:none}
+  .stage-god-name{width:113%}
 }
 .stage-god[data-active=true] .stage-god-sigil{
   box-shadow:0 0 15px color-mix(in srgb,var(--god-aura) 65%,transparent),inset 0 0 0 3px #100b13,inset 0 0 0 4px #f1d69f;
@@ -854,19 +886,51 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .stage-god[data-active=true] .stage-god-name{border-color:#f1d69f}
 .stage-god-cast{inset:0;background:radial-gradient(circle,transparent 47%,var(--god-aura) 58%,transparent 72%);opacity:0}
 .duel-hud-table .painted-playfield .frontline{position:relative;z-index:1}
+.shrine-spark{display:none}
 @media(prefers-reduced-motion:no-preference){
+  .stage-god[data-active=true] .shrine-spark{
+    display:block;position:absolute;top:46%;left:46%;width:8%;height:8%;opacity:0;
+    background:linear-gradient(135deg,white 20%,var(--portrait-accent) 80%);
+    animation:noct-scatter 4.4s ease-out infinite
+  }
+  [data-portrait=gravebloom] .shrine-spark{border-radius:90% 0}
+  [data-portrait=bloodmoon] .shrine-spark{border-radius:60% 60% 0;background:#ff516b!important}
+  [data-portrait=abyssal] .shrine-spark{border-radius:50%;border:1px solid #afffff;background:radial-gradient(circle at 25% 25%,white,transparent 42%)!important}
+  [data-portrait=stormhowl] .shrine-spark{clip-path:polygon(45% 0,95% 0,60% 38%,95% 38%,10% 100%,35% 56%,5% 56%)}
+  [data-portrait=umbral] .shrine-spark{clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+  [data-portrait=ironcrypt] .shrine-spark{clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
   .stage-god[data-active=true] .stage-god-art{animation:noct-manifest 5.4s ease-in-out infinite alternate}
+  .stage-god[data-active=true] .stage-god-sigil::after{animation:noct-orbit 9s linear infinite}
+  .stage-god-enemy[data-active=true] .stage-god-sigil::after{animation-direction:reverse}
+  .stage-god[data-active=true]::before{animation:noct-crown 3.4s ease-in-out infinite alternate}
 }
+@keyframes noct-scatter{
+  0%{transform:rotate(var(--bearing)) translateY(-575%) scale(.25)}
+  22%{opacity:1}
+  70%,100%{opacity:0;transform:rotate(calc(var(--bearing) + 32deg)) translateY(-805%) rotate(95deg)}
+}
+@keyframes noct-orbit{to{transform:rotate(1turn)}}
+@keyframes noct-crown{to{transform:translateY(-3px);filter:brightness(1.38)}}
 @keyframes noct-manifest{
   from{transform:translateY(0)}
   to{transform:translateY(-3px) scale(1.025)}
 }
 @media(max-width:830px){
   .duel-hud-table.table .painted-playfield{padding-top:76px;padding-bottom:76px}
-  .stage-god{width:72px}
-  .stage-god-enemy{top:4px;left:6%}
-  .stage-god-player{bottom:4px;right:6%}
-  .stage-god-name{font-size:.62rem;padding:2px 4px}
+  .stage-god{width:72px;translate:none}
+  .stage-god-enemy{top:4px;left:4%}
+  .stage-god-player{bottom:4px;right:4%}
+  .stage-god::before{top:34%;left:-11%;border-radius:50%}
+  .stage-god-player::before{left:auto;right:-11%}
+  .stage-god-name,.stage-god::after{width:166px;left:100%;padding:3px 0}
+  .stage-god-name{top:37%;font-size:.86rem}
+  .stage-god::after{top:68%;font-size:.7rem}
+  .stage-god-player .stage-god-name,.stage-god-player::after{left:auto;right:100%}
+  .stage-god-player .stage-god-name{top:21%}
+  .stage-god-player::after{top:52%}
+}
+@media(max-width:430px){
+  .duel-hud-table.table[data-player] .painted-playfield .arena-title[data-for]{left:59%;font-size:.55rem;letter-spacing:.06em}
 }
 
 /* Keep the full rule paragraph readable even when card-face type is small. */

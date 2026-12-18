@@ -69,6 +69,19 @@ export function paintStageGods(table, {player,enemy,seat,active}) {
   god.dataset.stageGod=String(playerSeat);
   god.dataset.portrait=view.domain.toLowerCase();
   god.dataset.active=String(active===playerSeat);
+  god.dataset.sigil=view.god.sigil;
+  god.dataset.power=view.god.power;
+  // Leave the orbit intact across renders and hotseat changes.
+  const dial=god.querySelector('.stage-god-sigil');
+  if(!dial.childElementCount){
+   for(let i=0;i<6;i++){
+    const spark=document.createElement('span');
+    spark.className='shrine-spark';
+    spark.style.setProperty('--bearing',(i*60+30)+'deg');
+    spark.style.animationDelay=(-i*.71)+'s';
+    dial.append(spark);
+   }
+  }
   const name=god.querySelector('.stage-god-name');
   const title=view.god.name.split(',',1)[0];
   if(name&&name.textContent!==title)name.textContent=title;
