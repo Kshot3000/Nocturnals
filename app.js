@@ -104,6 +104,24 @@ function renderStory() {
   if (done) $('coachTitle').focus();
 }
 function act(fn,lesson){if(busy)return;const before=feel.capture(),seq=duel.s.eventSeq;if(fn()){if(lesson)milestones.add(lesson);selected=pending=null;render();feel.play(since(seq),before,feelOptions());}}
+// Engine previews are read-only and only include currently legal targets.
+function showStrikeForecast(attacker,enemy,previews){
+ const panel=$('strikeForecast'),list=$('strikeForecastTargets');
+ panel.hidden=!previews.size;
+ $('strikeForecastTitle').textContent=attacker?'Strike forecast · '+attacker.card.name:'Strike forecast';
+ list.replaceChildren(...Array.from(previews,([target,impact])=>{
+  const li=document.createElement('li'),title=document.createElement('strong'),result=document.createElement('span');
+  li.dataset.strikeTarget=target;
+  title.textContent=target<0?enemy.god.name:enemy.board[target].card.name+' · Slot '+(target+1);
+  result.textContent=strikeImpact(impact,target);
+  li.append(title,result);
+  return li;
+ }));
+}
+function strikeImpact(impact,target){
+ if(target<0)return impact.dealt+' to Health'+(impact.kills?' · Nightcaller falls':'');
+ return impact.dealt+' dealt · '+impact.back+' back'+(impact.kills&&impact.dies?' · Both fall':impact.kills?' · Target falls':impact.dies?' · Attacker falls':'');
+}
 function render(){const {s}=duel;const view=viewSeat();const p=s.players[view],e=s.players[1-view];const mull=s.phase==='mulligan',done=s.phase==='finished';
 // The engine fills the first vacant slot; show that destination without
 // inventing placement choices or bypassing additional summon targets.
@@ -111,6 +129,14 @@ const handOptions=Number.isInteger(pending)?duel.options(pending):[];
 const summonChoice=handOptions.length===1&&handOptions[0].kind==='summon'&&!handOptions[0].label?handOptions[0]:null;
 const summonSlot=summonChoice&&s.active===view&&!busy?p.board.indexOf(null):-1;
 const focusSource=i=>$('hand').children[i]?.focus({preventScroll:true});
+const previews=new Map();
+if(!busy&&selected!==null&&s.active===view){
+ for(const target of duel.targets(selected)){
+  const impact=duel.strikePreview(selected,target);
+  if(impact)previews.set(target,impact);
+ }
+}
+showStrikeForecast(p.board[selected],e,previews);
 $('inspectBattle').textContent=summonSlot>=0?'Inspect '+p.hand[pending].name:'Inspect cards';
 $('inspectBattle').disabled=!p.hand.length&&!p.board.some(Boolean)&&!e.board.some(Boolean);
 $('cancelWrap').hidden=selected===null&&pending===null&&!swaps.size;
@@ -134,10 +160,10 @@ paintHandLabel($('handLabel'),p.hand.length,mull);
 $('logLine').textContent=done?s.log.at(-1):mull?'Choose cards to replace, then enter the Long Night.':pending==='offer'?'Choose a friendly monster to offer.':pending==='relic'?'Choose a friendly Spawn to return to your hand.':pending==='rite'?'Choose a target for '+p.god.power+'.':selected!==null?'Choose a highlighted enemy or Nightcaller.':summonSlot>=0?'Summon '+p.hand[pending].name+' for '+summonChoice.cost+' Moonlight.':s.log.at(-1)||'Choose an action.';
 $('history').textContent=s.log.slice(-6).reverse().join('\n');$('endTurnBtn').disabled=mull||done||summonSlot>=0;$('endTurnBtn').textContent='End turn ☾';
 $('startBtn').hidden=!mull;$('riteBtn').textContent=p.god.power+' · '+duel.riteCost()+'☾';$('riteBtn').title=p.god.description;$('riteBtn').disabled=!duel.riteOptions().length;$('shardBtn').hidden=!p.shard||mull||done;$('relicBtn').hidden=!duel.relicActions().length||mull||done;
-$('enemyHero').disabled=selected===null||!duel.targets(selected).includes(-1);
+$('enemyHero').disabled=!previews.has(-1);
 if($('enemyHero').disabled)$('enemyHero').removeAttribute('aria-label');
-else $('enemyHero').setAttribute('aria-label','Attack '+e.god.name+' · '+Math.max(0,e.hp)+' Health');
-for(const [id,player,enemy] of [['playerLine',p,false],['enemyLine',e,true]]){$(id).replaceChildren();player.board.forEach((m,i)=>{if(!m){if(!enemy&&i===summonSlot){const target=button('＋ Place',()=>{act(()=>duel.play(pending,0),'Summon');$('endTurnBtn').focus({preventScroll:true});},'slot summon-target');target.setAttribute('aria-label','Place '+p.hand[pending].name+' in slot '+(i+1)+' for '+summonChoice.cost+' Moonlight');$(id).append(target);return;}const x=document.createElement('span');x.className='slot empty';x.textContent='◇';$(id).append(x);return;}const legal=!busy&&(enemy?(selected!==null&&duel.targets(selected).includes(i)):duel.targets(i).length>0);const b=cardNode(m.card,duel.attackValue(enemy?1-view:view,i)+' ⚔ · '+m.hp+' ♥'+(m.armour?' · Armour '+m.armour:'')+(m.stalk?' · Hidden':''),()=>{if(enemy){act(()=>duel.attack(selected,i),'Attack');}else{selected=i;pending=null;render();}},'slot filled '+(legal?'ready ':'')+(!enemy&&selected===i?'chosen':''),unitFace(m,{attack:duel.attackValue(enemy?1-view:view,i),health:m.hp}));b.dataset.seat=enemy?1-view:view;b.dataset.unit=m.id;b.disabled=!legal||done;$(id).append(b);});}
+else $('enemyHero').setAttribute('aria-label','Attack '+e.god.name+' · '+Math.max(0,e.hp)+' Health · '+strikeImpact(previews.get(-1),-1));
+for(const [id,player,enemy] of [['playerLine',p,false],['enemyLine',e,true]]){$(id).replaceChildren();player.board.forEach((m,i)=>{if(!m){if(!enemy&&i===summonSlot){const target=button('＋ Place',()=>{act(()=>duel.play(pending,0),'Summon');$('endTurnBtn').focus({preventScroll:true});},'slot summon-target');target.setAttribute('aria-label','Place '+p.hand[pending].name+' in slot '+(i+1)+' for '+summonChoice.cost+' Moonlight');$(id).append(target);return;}const x=document.createElement('span');x.className='slot empty';x.textContent='◇';$(id).append(x);return;}const legal=!busy&&(enemy?previews.has(i):duel.targets(i).length>0);const b=cardNode(m.card,duel.attackValue(enemy?1-view:view,i)+' ⚔ · '+m.hp+' ♥'+(m.armour?' · Armour '+m.armour:'')+(m.stalk?' · Hidden':''),()=>{if(enemy){act(()=>duel.attack(selected,i),'Attack');}else{selected=i;pending=null;render();$('playerLine').children[i]?.focus({preventScroll:true});}},'slot filled '+(legal?'ready ':'')+(!enemy&&selected===i?'chosen':''),unitFace(m,{attack:duel.attackValue(enemy?1-view:view,i),health:m.hp}));b.dataset.seat=enemy?1-view:view;b.dataset.unit=m.id;b.disabled=!legal||done;if(enemy&&legal)b.setAttribute('aria-label','Attack '+b.getAttribute('aria-label')+' · '+strikeImpact(previews.get(i),i));$(id).append(b);});}
 $('hand').replaceChildren();
 p.hand.forEach((c,i)=>{
  const opts=duel.options(i);
