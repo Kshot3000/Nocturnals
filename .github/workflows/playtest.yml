@@ -12,6 +12,7 @@ jobs:
         with:
           node-version: 24
       - run: npm test
+      - run: node --test tests/build-receipt.test.mjs
       - run: python3 tools/validate_cards.py
   windows:
     if: github.event_name == 'workflow_dispatch'
@@ -31,10 +32,15 @@ jobs:
         working-directory: dist-client
       - run: npx electron-builder --win portable --x64
         working-directory: dist-client
+      - run: node tools/build-receipt.mjs windows dist-client/dist
       - uses: actions/upload-artifact@v4
         with:
+          if-no-files-found: error
           name: nocturnals-windows-unsigned
-          path: dist-client/dist/*.exe
+          path: |
+            dist-client/dist/*.exe
+            dist-client/dist/build-receipt.json
+            dist-client/dist/SHA256SUMS.txt
   android:
     if: github.event_name == 'workflow_dispatch'
     needs: verify
@@ -53,7 +59,12 @@ jobs:
           gradle-version: '8.9'
       - run: node tools/stage-client.mjs android/app/src/main/assets
       - run: gradle -p android assembleDebug
+      - run: node tools/build-receipt.mjs android android/app/build/outputs/apk/debug
       - uses: actions/upload-artifact@v4
         with:
+          if-no-files-found: error
           name: nocturnals-android-debug
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/apk/debug/build-receipt.json
+            android/app/build/outputs/apk/debug/SHA256SUMS.txt

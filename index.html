@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Nocturnal Monsters — The Dark TCG on Midnight</title>
-<meta name="description" content="Collect monsters that were never meant to be found. Evolve them under a blood moon. Duel for the Long Night — a dark trading card game on Midnight where you truly own every card.">
+<meta name="description" content="Collect monsters that were never meant to be found. Evolve them under a blood moon. Duel for the Long Night — a dark trading card game on Midnight with free starter decks and optional collectibles.">
 <meta property="og:title" content="Nocturnal Monsters">
 <meta property="og:description" content="The dark TCG on Midnight. Collect. Evolve. Corrupt. Duel.">
 <meta property="og:image" content="design/key-art.webp">
 <meta name="theme-color" content="#100b19"><link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=38">
+<link rel="stylesheet" href="style.css?v=39">
 </head>
 <body>
 <div class="moon-glow" aria-hidden="true"></div>
@@ -50,7 +50,22 @@
   <p class="kicker">THE DUEL ARENAS</p>
   <h2 id="arenaGalleryTitle">Choose where you fight</h2>
   <p class="demo-note">Pick a painted arena to set up a new solo practice duel with its free starter deck. You can review your opening hand before you start.</p>
-  <div class="arena-gallery-grid">
+  <article class="duel-showcase" aria-labelledby="duelShowcaseTitle">
+    <div class="duel-showcase-copy">
+      <p class="kicker">FROM THE BROWSER PLAYTEST</p>
+      <h3 id="duelShowcaseTitle">See the table in play</h3>
+      <p>The Nightcallers watch from the edges of the board. Played monsters keep their frames and live stats, while the Moonwheel changes both the light and the rules each round.</p>
+      <a class="btn btn-ghost" href="#arena-choices">Pick a free arena</a>
+    </div>
+    <figure class="duel-showcase-capture">
+      <picture>
+        <source media="(min-width: 721px)" srcset="design/showcase/duel-wide.webp" width="1136" height="1233">
+        <img loading="lazy" decoding="async" width="370" height="900" src="design/showcase/duel-compact.webp" alt="A real Nocturnals duel with both Nightcaller portraits, a played monster, and cards in hand">
+      </picture>
+      <figcaption>Gameplay capture · Browser playtest</figcaption>
+    </figure>
+  </article>
+  <div class="arena-gallery-grid" id="arena-choices">
     <figure><img loading="lazy" decoding="async" width="1536" height="1024" src="design/arenas/gravebloom-cathedral.webp" alt="A rooted stone garden with glowing fungi and carved slate lanes"><figcaption><small>Gravebloom</small><strong>Garden That Keeps</strong><button type="button" class="btn btn-ghost arena-practice" data-practice-domain="Gravebloom">Practice as Gravebloom</button></figcaption></figure>
     <figure><img loading="lazy" decoding="async" width="1536" height="1024" src="design/arenas/bloodmoon-hunting-grounds.webp" alt="Crimson lanterns and a carved eclipse above a dark basalt court"><figcaption><small>Bloodmoon</small><strong>Crimson Hunting Grounds</strong><button type="button" class="btn btn-ghost arena-practice" data-practice-domain="Bloodmoon">Practice as Bloodmoon</button></figcaption></figure>
     <figure><img loading="lazy" decoding="async" width="1536" height="1024" src="design/arenas/abyssal-drowned-cathedral.webp" alt="A blue slate arena among submerged stone arches and a bronze tide gate"><figcaption><small>Abyssal</small><strong>Drowned Cathedral</strong><button type="button" class="btn btn-ghost arena-practice" data-practice-domain="Abyssal">Practice as Abyssal</button></figcaption></figure>
