@@ -1,4 +1,5 @@
 import {lightArena} from './arena-light.js';
+import {phaseForRound} from './engine.js';
 // Presentation only. Both clients pass the same authoritative public values;
 // the HUD neither calculates legal plays nor inspects an opponent's hand.
 export function healthReadout(health) {
@@ -29,6 +30,17 @@ export function paintDuelRail(rail, player, {seat,active,label,handCount,deckCou
 }
 export function paintHandLabel(label,count,opening=false) {
  label.textContent=(opening?'Opening hand':'Your hand')+' · '+count+(count===1?' card':' cards');
+}
+
+// Read-only forecast from the engine's public cycle, never from either hand.
+export function paintMoonForecast(panel,{phase,round}) {
+ panel.hidden=phase!=='duel';
+ if(panel.hidden){panel.open=false;return;}
+ const next=phaseForRound(round+1),name=panel.querySelector('[data-next-phase]');
+ if(name.textContent===next.name)return;
+ name.textContent=next.name;
+ panel.querySelector('[data-next-rule]').textContent=next.rule;
+ panel.dataset.next=next.name.toLowerCase().replaceAll(' ','-');
 }
 
 // Turn ownership stays readable and comes from current duel state, even after
