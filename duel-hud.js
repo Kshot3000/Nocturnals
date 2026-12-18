@@ -30,6 +30,16 @@ export function paintHandLabel(label,count,opening=false) {
  label.textContent=(opening?'Opening hand':'Your hand')+' · '+count+(count===1?' card':' cards');
 }
 
+// Turn ownership stays readable and comes from current duel state, even after
+// a reconnect with no animation events. The existing live status still announces turns.
+export function paintTurnRibbon(ribbon,{phase,active,seat,hotseatDomain=''}) {
+ const side=phase!=='duel'?'still':hotseatDomain?'handoff':active===seat?'local':'remote';
+ const text=phase==='finished'?'Duel complete':phase!=='duel'?'Opening hands':
+  hotseatDomain?hotseatDomain+'’s turn':active===seat?'Your turn':'Opponent’s turn';
+ ribbon.dataset.turn=side;
+ if(ribbon.textContent!==text)ribbon.textContent=text;
+}
+
 // The arena shows short titles; accessible identity, targeting and health stay in the rails.
 export function paintStageGods(table, {player,enemy,seat,active}) {
  for(const [side,view,playerSeat] of [['player',player,seat],['enemy',enemy,1-seat]]) {
