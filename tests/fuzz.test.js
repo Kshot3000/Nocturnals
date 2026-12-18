@@ -49,6 +49,18 @@ function check(d,where){
  structuredClone(s);
 }
 
+// Card conservation: every real card the duel was dealt stays somewhere in
+// play (hand, deck, Mulch, relics, frontline, or under Mirror Twin's copy),
+// across both seats so control changes are fine. Tokens are not cards.
+// The only card that leaves the game is the form an Ascend replaces: the
+// engine keeps one card per unit, so the Spawn under a Stalker is not put in
+// the Mulch when the stack dies (SPEC-1 sec. 6 does not say; question for Sol).
+const cardsInPlay=s=>{const bag=new Map(),add=c=>bag.set(c.id,(bag.get(c.id)||0)+1);for(const p of s.players){[...p.hand,...p.deck,...p.discard].forEach(add);p.relics.forEach(r=>add(r.card));for(const m of p.board)if(m&&!m.token)add(m.mirror||m.card);}return bag;};
+function conserve(d,expected,where){
+ const now=cardsInPlay(d.s);
+ for(const id of new Set([...expected.keys(),...now.keys()]))assert.equal(now.get(id)||0,expected.get(id)||0,where+': card '+id+' was created or lost');
+}
+let ascends=0;
 // All 36 ordered domain pairings, several seeds each. Set FUZZ_SEEDS=50 for a deeper local soak.
 let duels=0,actions=0,choices=0;
 // Pending choices (Split strikes, Rent and similar) block other actions until resolved.
@@ -59,7 +71,7 @@ function resolve(d,rng,label){
   const opts=d.pendingOptions();
   assert.ok(opts.length>0,label+': pending choice with no options');
   assert.equal(d.choose(Math.floor(rng()*opts.length)),true,label+': an offered pending choice was rejected');
-  choices++;check(d,label+' choice');
+  choices++;check(d,label+' choice');conserve(d,d.dealt,label+' choice');
  }
 }
 // A bad FUZZ_SEEDS must fail loudly, never pass vacuously with zero duels.
@@ -71,6 +83,8 @@ for(const a of domains)for(const b of domains)for(let seed=1;seed<=seeds;seed++)
  const label=a+' v '+b+' seed '+seed;
  d.start(rng()<.5?[]:[0]);
  check(d,label+' start');
+ d.dealt=cardsInPlay(d.s);
+ assert.equal([...d.dealt.values()].reduce((a,b)=>a+b,0),d.s.players.reduce((n,p)=>n+p.hand.length+p.deck.length,0),label+': opening cards counted');
  let turns=0;
  while(d.s.phase==='duel'){
   assert.ok(turns++<300,label+': duel did not terminate');
@@ -78,7 +92,12 @@ for(const a of domains)for(const b of domains)for(let seed=1;seed<=seeds;seed++)
    resolve(d,rng,label);if(d.s.phase!=='duel')break;
    const p=d.s.players[d.s.active];
    const moves=[];
-   p.hand.forEach((_,i)=>d.options(i).forEach((_o,j)=>moves.push(()=>d.play(i,j))));
+   p.hand.forEach((_,i)=>d.options(i).forEach((o,j)=>moves.push(()=>{
+    if(o.kind!=='ascend')return d.play(i,j);
+    const below=p.board[o.slot].card,ok=d.play(i,j);
+    if(ok){d.dealt.set(below.id,d.dealt.get(below.id)-1);ascends++;}
+    return ok;
+   })));
    p.board.forEach((_,i)=>d.targets(i).forEach(t=>moves.push(()=>d.attack(i,t))));
    d.riteOptions().forEach((_o,j)=>moves.push(()=>d.rite(j)));
    d.offeringOptions().forEach(o=>moves.push(()=>d.offer(o.slot)));
@@ -87,14 +106,14 @@ for(const a of domains)for(const b of domains)for(let seed=1;seed<=seeds;seed++)
    if(!moves.length||rng()<.08)break;
    const ok=pick(rng,moves)();
    assert.equal(ok,true,label+': an offered legal action was rejected');
-   actions++;check(d,label);
+   actions++;check(d,label);conserve(d,d.dealt,label);
   }
   resolve(d,rng,label);
-  if(d.s.phase==='duel'){assert.equal(d.end(),true,label+': end turn');check(d,label+' end');}
+  if(d.s.phase==='duel'){assert.equal(d.end(),true,label+': end turn');check(d,label+' end');conserve(d,d.dealt,label+' end');}
  }
  assert.equal(d.s.phase,'finished');
  assert.equal(d.end(),false);assert.equal(d.play(0),false);assert.equal(d.attack(0,-1),false);
  duels++;
 }
 assert.equal(duels,domains.length*domains.length*seeds,'every pairing and seed must have run');
-console.log('Fuzz: '+duels+' random-deck duels, '+actions+' random legal actions, '+choices+' pending choices; invariants held and every duel ended');
+console.log('Fuzz: '+duels+' random-deck duels, '+actions+' random legal actions, '+choices+' pending choices, '+ascends+' ascends; invariants and card conservation held and every duel ended');
