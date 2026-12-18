@@ -73,3 +73,8 @@ Both sheets were generated with the built-in image tool. All 120 Witching Hour p
 - **Lantern Fair 02 (LF-013–LF-024)** finishes Umbral and introduces Bloodmoon. The Strongman line moves from a bent barbell to a hammer and finally a championship belt. [Original master](masters/lantern-fair-02.png) · [runtime WebP](../design/lantern-fair-02.webp) · [art brief](briefs/lantern-fair.md#lantern-fair-02-lf-013lf-024).
 
 Both masters were generated with the built-in image tool. Individual crop positions keep the acts and props visible in the shorter gameplay frames.
+
+- **Lantern Fair 03 (LF-025–LF-036)** finishes Bloodmoon. A wide view of the hammer strike distinguishes Test Your Strength from the close view of Strongman’s Bell. [Original master](masters/lantern-fair-03.png) · [runtime WebP](../design/lantern-fair-03.webp) · [art brief](briefs/lantern-fair.md#lantern-fair-03-lf-025lf-036).
+- **Lantern Fair 04 (LF-037–LF-048)** introduces Gravebloom. Gourdling, Lantern Gourd and The Harvest King share a crooked grin and a candle held in both hands. [Original master](masters/lantern-fair-04.png) · [runtime WebP](../design/lantern-fair-04.webp) · [art brief](briefs/lantern-fair.md#lantern-fair-04-lf-037lf-048).
+
+Both sheets were generated with the built-in image tool and framed individually for the gameplay view.
