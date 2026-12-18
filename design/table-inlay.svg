@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 400" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="metal" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#e8c991"/><stop offset=".27" stop-color="#736043"/>
+      <stop offset=".57" stop-color="#372526"/><stop offset=".78" stop-color="#745941"/>
+      <stop offset="1" stop-color="#bc8f61"/>
+    </linearGradient>
+    <linearGradient id="seam">
+      <stop stop-color="#0d0c12" stop-opacity="0"/><stop offset=".16" stop-color="#130e15"/>
+      <stop offset=".84" stop-color="#130e15"/><stop offset="1" stop-color="#0d0c12" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#a47a4c" stop-opacity="0"/><stop offset=".23" stop-color="#dcb980" stop-opacity=".8"/>
+      <stop offset=".5" stop-color="#ffdeb0"/><stop offset=".77" stop-color="#dcb980" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#a47a4c" stop-opacity="0"/>
+    </linearGradient>
+    <g id="corner">
+      <path d="M14 50V26L26 14h110l17 7h28M22 43V29l9-8h42l10 5h23" stroke="#171011" stroke-width="5"/>
+      <path d="M14 50V26L26 14h110l17 7h28" stroke="url(#metal)" stroke-width="2.5"/>
+      <path d="M22 43V29l9-8h42l10 5h23" stroke="#dbb886" stroke-opacity=".7"/>
+      <path d="M19 35l6-6 6 6-6 6z" fill="#724a37" stroke="#e4c58d"/>
+      <path d="M45 15l5 5 5-5-5-5zM109 14l4 4 4-4-4-4z" fill="#f0cd92" fill-opacity=".72"/>
+    </g>
+  </defs>
+  <path d="M10 44V25L25 10h1010l15 15v350l-15 15H25l-15-15V356" stroke="#0b080d" stroke-width="5" stroke-opacity=".68"/>
+  <path d="M10 44V25L25 10h1010l15 15v350l-15 15H25l-15-15V356" stroke="url(#metal)" stroke-width="2" stroke-opacity=".8"/>
+  <use href="#corner"/><use href="#corner" transform="translate(1060 0) scale(-1 1)"/>
+  <use href="#corner" transform="translate(0 400) scale(1 -1)"/><use href="#corner" transform="translate(1060 400) scale(-1 -1)"/>
+  <path d="M30 200l104-5h294l22-9h160l22 9h294l104 5-104 5H632l-22 9H450l-22-9H134z" fill="url(#seam)" fill-opacity=".82"/>
+  <path d="M32 200l102-5h294l22-9h160l22 9h294l104 5M32 200l102 5h294l22 9h160l22-9h294l104-5" stroke="url(#edge)" stroke-opacity=".72"/>
+  <path d="M367 200h326" stroke="url(#edge)" stroke-opacity=".23"/>
+  <path d="m417 200 5-4 5 4-5 4zm216 0 5-4 5 4-5 4z" fill="#efcd97" fill-opacity=".77"/>
+</svg>
