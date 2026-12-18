@@ -607,6 +607,41 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     });
     return bestValue<base?-1:best;
   }
+  // Attack before a sweeper: a Rite or Nightmare that would remove one of
+  // the caster's own monsters that can still attack this turn is held until
+  // after the attacks (Everyone Bleeds, The Pier Collapses, The Garden Takes
+  // All...), so those monsters strike first instead of dying unused. The
+  // spell is then judged again by aiOption() on the post-combat board.
+  function aiHoldsFire(i,j){
+    const p=s.players[s.active],c=p.hand[i];
+    if(!c||(c.type!=='Rite'&&c.type!=='Nightmare'))return false;
+    const ready=p.board.flatMap((m,slot)=>m&&targets(slot).length?[m.id]:[]);
+    if(!ready.length)return false;
+    let n=(s.serial*2246822519+i*3266489917+j)>>>0;const rand=()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);
+    const f=fork(rand);if(!f.play(i,j))return false;f.settle();
+    const left=new Set(f.s.players[s.active].board.filter(Boolean).map(m=>m.id));
+    return ready.some(id=>!left.has(id));
+  }
+  // held: cards held for the attacks (first pass adds, second pass casts them first).
+  function* aiCasts(holdFire,held){
+    const me=s.players[1];
+    for(let n=0;n<30&&s.phase==='duel';n++){
+      const spells=new Map(),keep=new Map();
+      const plays=me.hand.flatMap((c,i)=>options(i).map((o,j)=>({i,j,o,c})))
+        .filter(({c,o})=>c.id!=='FN-060'||o.side===1)
+        .filter(({c,o})=>c.id!=='FN-050'||o.side!==0)
+        .filter(({c,i,j,o})=>{if(c.type!=='Rite'&&c.type!=='Nightmare')return true;if(!spells.has(i))spells.set(i,aiOption(i));if(spells.get(i)!==j)return false;if(holdFire&&aiHoldsFire(i,j)){held.add(c);keep.set(i,Math.max(keep.get(i)||0,o.cost));return false;}return true;})
+        // Keep the Moonlight every held spell needs for after the attacks.
+        .filter(({o})=>o.cost<=me.moon-[...keep.values()].reduce((x,y)=>x+y,0))
+        .sort((a,b)=>(held.has(b.c)?100:0)-(held.has(a.c)?100:0)+(b.o.kind==='ascend'?5:0)+b.c.cost-(a.o.kind==='ascend'?5:0)-a.c.cost);
+      if(!plays.length)break;
+      if(!holdFire)held.delete(plays[0].c);
+      play(plays[0].i,plays[0].j);settle(1);yield;
+      if(s.pending||s.phase!=='duel')return;
+      for(const {slot} of winningStrikes()){attack(slot,-1);yield;}
+      if(s.phase==='finished')return;
+    }
+  }
   function* aiSteps(){
     if(s.active!==1||s.phase!=='duel')return;
     const me=s.players[1];
@@ -617,20 +652,12 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     if(shard())yield;
     const gifts=offeringOptions();
     if(gifts.length&&me.moon<=2&&me.hand.some(c=>c.cost>me.moon&&c.cost<=me.moon+2)){gifts.sort((a,b)=>me.board[a.slot].atk-me.board[b.slot].atk);offer(gifts[0].slot);yield;}
-    for(let n=0;n<30&&s.phase==='duel';n++){
-      const spells=new Map();
-      const plays=me.hand.flatMap((c,i)=>options(i).map((o,j)=>({i,j,o,c})))
-        .filter(({c,o})=>c.id!=='FN-060'||o.side===1)
-        .filter(({c,o})=>c.id!=='FN-050'||o.side!==0)
-        .filter(({c,i,j})=>{if(c.type!=='Rite'&&c.type!=='Nightmare')return true;if(!spells.has(i))spells.set(i,aiOption(i));return spells.get(i)===j;})
-        .sort((a,b)=>(b.o.kind==='ascend'?5:0)+b.c.cost-(a.o.kind==='ascend'?5:0)-a.c.cost);
-      if(!plays.length)break;
-      play(plays[0].i,plays[0].j);settle(1);yield;
-      if(s.pending||s.phase!=='duel')return;
-      for(const {slot} of winningStrikes()){attack(slot,-1);yield;}
-      if(s.phase==='finished')return;
-    }
+    const held=new Set();
+    yield* aiCasts(true,held);
+    if(s.pending||s.phase!=='duel')return;
     for(let i=0;i<5&&s.phase==='duel';i++){const t=targets(i);if(t.length){attack(i,aiTarget(i,t));yield;}}
+    // Spells held for the attacks above get their turn now.
+    if(s.phase==='duel'&&!s.pending){yield* aiCasts(false,held);if(s.pending||s.phase!=='duel')return;}
     for(let k=keyRescue();k>=0&&s.phase==='duel';k=keyRescue()){useRelic(k);yield;}
     if(s.phase==='duel'){const r=aiRite();if(r>=0&&rite(r))yield;end();yield;}
   }
@@ -707,7 +734,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     return g;
   }
   function adopt(state,serial){for(const k of Object.keys(s))delete s[k];Object.assign(s,state);turnStartSerial=serial;}
-  return {s,fork,adopt,mulligan,winningStrikes,attackValue:(seat,slot)=>{const p=s.players[seat],m=p.board[slot];return m?attackValue(m,p,s.players[1-seat]):0;},start,options,aiOption,play,targets,attack,strikePreview,riteOptions,riteCost,rite,relicActions,useRelic,pendingOptions,choose,settle,offeringOptions,offer,shard,end,ai,aiSteps};
+  return {s,fork,adopt,mulligan,winningStrikes,attackValue:(seat,slot)=>{const p=s.players[seat],m=p.board[slot];return m?attackValue(m,p,s.players[1-seat]):0;},start,options,aiOption,aiHoldsFire,play,targets,attack,strikePreview,riteOptions,riteCost,rite,relicActions,useRelic,pendingOptions,choose,settle,offeringOptions,offer,shard,end,ai,aiSteps};
 }
 
 // Coach observes the same legal actions as the duel UI; it never changes the rules.
