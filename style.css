@@ -824,6 +824,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 #choices.strike-forecast button{display:grid;gap:3px;text-align:left;width:100%;min-height:44px;white-space:normal}
 #choices.strike-forecast button:focus-visible{outline:2px solid #f0cf96;outline-offset:1px}
 #ownBoard .slot[aria-pressed="true"]{outline:2px solid #f0cf96;outline-offset:2px}
+#arena #enemyBoard .slot[data-strike-target],
+#arena[data-strike-god] .stage-god-enemy .stage-god-art,
+#arena[data-strike-god] #enemyHero .hud-portrait{
+  outline:2px dashed #ffd591;outline-offset:2px
+}
 
 /* A fixed-height line outside the arena leaves both portraits and every slot
    visible through a handoff. Shape and wording carry state without color. */

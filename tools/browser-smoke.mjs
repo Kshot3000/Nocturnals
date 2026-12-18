@@ -1361,9 +1361,14 @@ try {
       assert.match(await forecast.textContent(),/Strike forecast · Rustpup.*Before triggered effects/);
       assert.equal(await forecast.evaluate(el=>el.scrollWidth<=el.clientWidth),true,'forecast fits phone width');
       assert.equal(await guestPage.locator('#choices.strike-forecast').count(),0);
+      assert.equal(await guestPage.locator('#arena[data-strike-god]').count(),0);
+      const halo=hostPage.locator('#arena[data-strike-god] .stage-god-enemy .stage-god-art');
+      assert.equal(await halo.evaluate(el=>getComputedStyle(el).outlineStyle),'dashed');
       assert.equal(await guestPage.locator('#playerRail [data-hud=health]').textContent(),'30');
-      await hostPage.getByRole('button',{name:'Cancel selection',exact:true}).click();
+      await strike.press('Escape');
       await forecast.waitFor({state:'detached'});
+      assert.equal(await halo.count(),0);
+      assert.equal(await hostPage.locator('#enemyRail [data-hud=health]').textContent(),'30');
       assert.equal(await rustpup.evaluate(el=>document.activeElement===el),true);
       await assertOpenLanes(hostPage.locator('#arena .painted-playfield'));
       await rustpup.press('Enter');
