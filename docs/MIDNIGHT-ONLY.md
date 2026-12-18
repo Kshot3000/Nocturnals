@@ -53,7 +53,7 @@ This is a direction change, not a finished migration. On current main:
   compiles with toolchain 0.36.1. It is still a review candidate — no
   deployment — and stdlib 0.36.1 has no unshielded burn, so the sink parks
   the burn half in the contract balance (flagged in the contract header).
-- The marketplace trade fee is NIGHT on Midnight (Kyle, 17 Dec 2026),
+- The marketplace trade fee is DUSK on Midnight (Kyle, 17 Dec 2026, issue #62),
   enforced by `payments/validate.mjs`; rate unset, marketplace disabled.
   `payments/config.json` still carries the old Cardano revenue address and
   ADA/NIGHT/USDCx currencies (used by the receipts and wallet code that

@@ -31,9 +31,9 @@
   },
   "marketplace": {
     "enabled": false,
-    "feeCurrency": "NIGHT",
+    "feeCurrency": "DUSK",
     "feeChain": "midnight",
     "tradeFeeBps": null,
-    "note": "Revenue: a fee in NIGHT on Midnight, on player-to-player NFT trades (Kyle, 17 Dec 2026), paid to the Midnight treasury. DUSK stays earn-and-spend. Fee rate is Kyle's to set."
+    "note": "Revenue: a fee in DUSK on Midnight, on player-to-player NFT trades (Kyle, 17 Dec 2026, issue #62), paid to the Midnight treasury. Fee rate is Kyle's to set."
   }
 }

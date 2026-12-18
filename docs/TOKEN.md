@@ -217,14 +217,12 @@ These are proposed, and none are built in the game yet:
   per-account cap (0.5% of the ≈5.89M daily pool, ≈29,500 DUSK in year 1); as emission decays, packs get slower to earn unless the
   price is revisited. With no paid random packs, loot-box and gambling rules
   are much less likely to apply (still part of the legal review).
-- **Marketplace trade fee: NIGHT on Midnight (Kyle, 17 Dec 2026).** The
-  game's income is a fee in NIGHT on player-to-player NFT trades, paid to the
-  Midnight treasury, so trades bring in real money while DUSK stays
-  earn-and-spend (`payments/config.json` → `marketplace.feeCurrency: "NIGHT"`,
-  `feeChain: "midnight"`; the validator refuses ADA or DUSK fees). The rate
-  (`tradeFeeBps`) is unset and capped at 10%, and the marketplace is
-  disabled. Kyle's 20% of DUSK has no cash value while DUSK is non-tradable,
-  and no revenue path is live yet.
+- **Marketplace trade fee: DUSK on Midnight (Kyle, 17 Dec 2026, issue #62).** The
+  game's income is a fee in DUSK on player-to-player NFT trades, paid to the
+  Midnight treasury (`payments/config.json` → `marketplace.feeCurrency: "DUSK"`,
+  `feeChain: "midnight"`; the validator refuses NIGHT, ADA or any other fee
+  currency). The rate (`tradeFeeBps`) is unset — Kyle's call — and capped at
+  10%, and the marketplace is disabled. No revenue path is live yet.
 - **Cosmetics:** card backs, arenas and god skins.
 - **Tournament entry:** only after the legal review (prize events with paid
   entry can count as gambling or contests in many places).
