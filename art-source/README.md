@@ -80,6 +80,7 @@ Both masters were generated with the built-in image tool. Individual crop positi
 Both sheets were generated with the built-in image tool and framed individually for the gameplay view.
 
 - **Long Procession 04 (LP-037–LP-048):** twelve Gravebloom paintings, including a white-hellebore motif across Wreathling, Garland Golem and The Evergreen Widow. The [original master](masters/long-procession-04.png) was generated from the [Gravebloom brief](briefs/long-procession.md#long-procession-04-lp-037lp-048). The [runtime WebP](../design/long-procession-04.webp) uses fixed tile positions and is cached for offline play.
+- **Long Procession 05 (LP-049–LP-060):** concludes Gravebloom and opens Abyssal. A three-window funeral lantern links Bilgelamp Fry, Wakelight Angler and The Drowned Procession. The untouched [original render](originals/long-procession-05.png) is retained beside the [square-tile master](masters/long-procession-05.png) and [offline runtime WebP](../design/long-procession-05.webp). Based on the [Long Procession brief](briefs/long-procession.md#long-procession-05-lp-049lp-060).
 
 - **Lantern Fair 05 (LF-049–LF-060)** finishes Gravebloom and introduces Abyssal. A brass spiral links the foal’s ornament to the kelpie’s pole and the roof of The Drowned Carousel. [Original master](masters/lantern-fair-05.png) · [runtime WebP](../design/lantern-fair-05.webp) · [art brief](briefs/lantern-fair.md#lantern-fair-05-lf-049lf-060).
 - **Lantern Fair 06 (LF-061–LF-072)** completes Abyssal. Warm pier lights recur in the bubbles, the fishbowl reflection and the collapsing boardwalk. [Original master](masters/lantern-fair-06.png) · [runtime WebP](../design/lantern-fair-06.webp) · [art brief](briefs/lantern-fair.md#lantern-fair-06-lf-061lf-072).
@@ -95,3 +96,8 @@ Both sheets were generated with the built-in image tool. Each portrait has a ver
 - **Lantern Fair 10 (LF-109–LF-120)** closes the fair with twelve Moonless scenes. An emerald horseshoe, an amber star and a spinning coin distinguish the three final cards at small sizes. [Original master](masters/lantern-fair-10.png) · [runtime WebP](../design/lantern-fair-10.webp) · [art brief](briefs/lantern-fair.md#lantern-fair-10-lf-109lf-120).
 
 Both masters were generated with the built-in image tool. The ten sheets cover all 120 cards and all six evolution lines.
+
+- **Long Procession 06 (LP-061–LP-072)** closes Abyssal. The eel coils around a submerged bell in teal light, while the Lighthouse Bell hangs in warm lantern light above the surf. [Original master](masters/long-procession-06.png) · [runtime WebP](../design/long-procession-06.webp)
+- **Long Procession 07 (LP-073–LP-084)** opens Stormhowl. Thunder Lamb's cry becomes Stormcrier's cloud bell and then The Thunder Herald's lightning trumpet. The horns grow with each form. [Original render](originals/long-procession-07.png) · [square master](masters/long-procession-07.png) · [runtime WebP](../design/long-procession-07.webp)
+
+Both sheets use the [Long Procession briefs](briefs/long-procession.md) and the built-in image generator. For sheet 07, crop 349 px squares at x offsets 1, 353, 705 and y offsets 9, 375, 748, 1122. Resize each to 362 px square and assemble in reading order before ingestion.
