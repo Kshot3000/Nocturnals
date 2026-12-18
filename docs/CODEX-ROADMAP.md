@@ -1,8 +1,8 @@
 # Nocturnals collection roadmap
 
-All 600 cards are duel-enabled. The original 120 First Night and 36 Awakening cards have distinct illustrations. The [art archive](../art-source/README.md) tracks the expansion sheets and their source paintings.
+All 600 cards are duel-enabled and have distinct illustrations. The [art archive](../art-source/README.md) tracks every expansion sheet and its source painting.
 
-1. [The Witching Hour](WITCHING-HOUR.md), [The Long Procession](LONG-PROCESSION.md) and [The Lantern Fair](LANTERN-FAIR-AND-BEFORE-DAWN.md) each have 120 illustrated cards. Before Dawn has 24 of 84 cards illustrated, including its Umbral and Bloodmoon evolution lines. Complete the remaining 60 portraits. Run `node tests/art-pipeline.test.js` for the current illustrated count among the 444 expansion cards.
+1. [The Witching Hour](WITCHING-HOUR.md), [The Long Procession](LONG-PROCESSION.md), [The Lantern Fair and Before Dawn](LANTERN-FAIR-AND-BEFORE-DAWN.md) are fully illustrated: 444 expansion portraits across 37 source sheets. Run `node tests/art-pipeline.test.js` to verify every portrait, evolution row and offline atlas.
 2. Preserve each master and check each form in its gameplay crop. Verify tile assignments and offline loading before publishing.
 3. Keep new cards playable on release. Test against all six starters, check evolution paths and verify online resolution.
 

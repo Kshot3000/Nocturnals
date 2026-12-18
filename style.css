@@ -403,7 +403,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   transform:rotate(calc(var(--fan)*3deg)) translateY(calc(var(--fan)*var(--fan)*3px));transform-origin:50% 120%;transition:transform .18s,filter .18s;position:relative}
 .table .hand-card:hover:not(:disabled),.table .hand-card:focus-visible{transform:translateY(-26px) scale(1.12);z-index:5;box-shadow:none}
 .table .hand-card:disabled{opacity:1;filter:brightness(.55) saturate(.6)}
-.table .hand-card:not(:disabled) .nc-card{box-shadow:0 0 0 2px #9dffb0aa,0 0 18px #5dff8a55,0 10px 22px #000c}
+.table .hand-card:not(:disabled,.inspect-only) .nc-card{box-shadow:0 0 0 2px #9dffb0aa,0 0 18px #5dff8a55,0 10px 22px #000c}
 .table .hand-card.chosen{outline:none!important;transform:translateY(-30px) scale(1.12);z-index:6}
 .table .hand-card.chosen .nc-card{box-shadow:0 0 0 3px #fff1c0,0 0 30px #e8c476}
 /* Codex and viewer frames */
@@ -658,6 +658,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  .duel-showcase-capture{width:min(100%,370px);margin-inline:auto}
 }
 
+/* The landing page uses the same card faces and rule inspector as the Codex. */
+.card-showcase{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);
+  background:radial-gradient(ellipse at 90% 45%,#433020,#18121a 73%)}
+.card-showcase h2{margin:8px 0 12px;color:#ffe7ba;font-size:clamp(1.55rem,3.4vw,2.75rem)}
+#cardShowcaseForms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(5px,1.5vw,16px);list-style:none;margin:0;padding:0}
+#cardShowcaseForms li{min-width:0;text-align:center}
+.showcase-card{display:block;width:100%;padding:0;border:0;border-radius:8px;background:none;cursor:pointer}
+.showcase-card:is(:hover,:focus-visible){outline:2px solid #ffe0a1;outline-offset:2px}
+.showcase-card .nc-card{width:100%;max-width:none}
+.showcase-card-form{display:block;margin-top:.55rem;color:#efdbb2;
+  font:700 clamp(.66rem,1.5vw,.86rem)/1.25 system-ui,sans-serif}
+@media(max-width:720px){.card-showcase{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:721px){.card-showcase #cardShowcaseForms{max-width:550px;justify-self:end;width:100%}}
+
 /* Landing gallery uses the actual arena textures, not concept captures. */
 .arena-gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,26px);margin:20px 0}
 .arena-gallery-grid figure{margin:0;overflow:hidden;border:1px solid #998054;border-radius:14px;
@@ -726,7 +741,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   scroll-snap-type:x proximity;scrollbar-color:#856943 #16121b;
 }
 .duel-hud-table .hud-hand .hand-card{flex:0 0 clamp(94px,13vw,145px);width:clamp(94px,13vw,145px);margin:0;transform:none;scroll-snap-align:center}
-.duel-hud-table .hud-hand .hand-card:disabled{filter:brightness(.78) saturate(.72)}
+/* Keep the art readable and distinguish looking from a legal play. */
+.duel-hud-table .hud-hand .inspect-only{position:relative}
+.duel-hud-table .hud-hand .inspect-only .nc-card{filter:saturate(.72)}
+.duel-hud-table .hud-hand .inspect-only::after{
+  content:'Inspect';position:absolute;top:100%;left:50%;transform:translate(-50%,3px);
+  color:#e2cda3;font:600 .68rem/1 system-ui,sans-serif;white-space:nowrap;pointer-events:none
+}
 .duel-hud-table .hud-hand .hand-card:hover:not(:disabled),
 .duel-hud-table .hud-hand .hand-card:focus-visible,.duel-hud-table .hud-hand .hand-card.chosen{transform:translateY(-4px)}
 .duel-hud-table>.duel-rail+.actions{width:min(100%,1060px);margin:5px auto 0;justify-content:space-between}
@@ -902,6 +923,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .duel-hud-table .hand-zoom[aria-pressed=true]::before{content:"−"}
 .duel-hud-table.large-hand .hud-hand .hand-card{flex:0 0 clamp(210px,65vw,250px);width:clamp(210px,65vw,250px)}
 .duel-hud-table.large-hand .hand.hud-hand{justify-content:flex-start}
+.duel-hud-table .hand.hud-hand:has(.inspect-only){padding-bottom:25px}
 @container (max-width:120px){
   .nc-card .nc-name{top:59cqw;height:20.5cqw}
   .nc-card .nc-name.long span{font-size:6.5cqw;line-height:1.12}

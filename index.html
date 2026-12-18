@@ -9,7 +9,7 @@
 <meta property="og:description" content="The dark TCG on Midnight. Collect. Evolve. Corrupt. Duel.">
 <meta property="og:image" content="design/key-art.webp">
 <meta name="theme-color" content="#100b19"><link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=39">
+<link rel="stylesheet" href="style.css?v=41">
 </head>
 <body>
 <div class="moon-glow" aria-hidden="true"></div>
@@ -74,6 +74,18 @@
     <figure><img loading="lazy" decoding="async" width="1536" height="1024" src="design/arenas/ironcrypt-bound-foundry.webp" alt="A black iron dueling floor framed by gears, chains and amber furnaces"><figcaption><small>Ironcrypt</small><strong>Bound Foundry</strong><button type="button" class="btn btn-ghost arena-practice" data-practice-domain="Ironcrypt">Practice as Ironcrypt</button></figcaption></figure>
   </div>
   <a class="btn btn-blood" href="#battle">Open the Battle Table</a>
+</section>
+
+<section id="card-showcase" class="section" aria-labelledby="cardShowcaseTitle" hidden>
+  <article class="duel-showcase card-showcase">
+    <div class="duel-showcase-copy">
+      <p class="kicker" id="cardShowcaseCount"></p>
+      <h2 id="cardShowcaseTitle">From a bolted shell to a living vault</h2>
+      <p>Follow Ironcrypt’s Vault-Door Line from Spawn to Stalker to Dreadform. Select any form to read its rules and lore.</p>
+      <a class="btn btn-ghost" href="#collection">Browse the Card Codex</a>
+    </div>
+    <ol id="cardShowcaseForms" aria-label="Vault-Door evolution in order"></ol>
+  </article>
 </section>
 
 <section id="campaign" class="section" aria-labelledby="campaignHeading">
@@ -231,6 +243,6 @@
 </section>
 
 <footer>NOCTURNALS · Nocturnal Monsters — an original dark TCG on Midnight · Offline prototype, test networks first · © Kshot3000</footer>
-<script type="module" src="app.js?v=39"></script><script type="module" src="ownership/ui.mjs"></script>
+<script type="module" src="app.js?v=41"></script><script type="module" src="ownership/ui.mjs"></script>
 </body>
 </html>

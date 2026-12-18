@@ -280,6 +280,48 @@ try {
     console.log('Website: all six arenas open their free starter at 390px offline; Ironcrypt starts a playable solo duel.');
   }
 
+  // The homepage uses real, offline card faces and the authoritative inspector.
+  {
+    const {page,context}=await freshPage();
+    await page.goto(base+'/');
+    const exhibit=page.locator('#card-showcase');
+    await exhibit.waitFor();
+    assert.equal(await exhibit.locator('#cardShowcaseCount').textContent(),'600 illustrated cards · Before Dawn');
+    await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>undefined));
+    await context.setOffline(true);
+    await page.reload();
+    const names=['Bolt-Shut Larva','Shuttered Sentinel','The Door That Closes at Dawn'];
+    for(const width of [390,1280]){
+      await page.setViewportSize({width,height:844});
+      const entries=exhibit.locator('.showcase-card');
+      assert.equal(await entries.count(),3);
+      assert.deepEqual(await exhibit.locator('.showcase-card-form').allTextContents(),['Spawn','Stalker','Dreadform']);
+      const metrics=await entries.evaluateAll(nodes=>nodes.map(el=>{
+        const r=el.getBoundingClientRect(),tile=el.querySelector('.card-atlas-tile');
+        return [r.left>=0&&r.right<=innerWidth&&r.height>=44,tile.style.backgroundPosition,
+          tile.style.backgroundImage.includes('before-dawn-06.webp')];
+      }));
+      assert.deepEqual(metrics,[[true,'0% 0%',true],[true,'50% 0%',true],[true,'100% 0%',true]]);
+      for(const name of names){
+        const inspect=exhibit.getByRole('button',{name:'Inspect '+name,exact:true});
+        await inspect.press('Enter');
+        const dialog=page.getByRole('dialog',{name,exact:true});
+        await dialog.waitFor();
+        assert.ok((await dialog.locator('.inspect-rules').textContent()).length>0);
+        if(name===names[2])assert.match(await dialog.locator('.inspect-rules').textContent(),/summon a 1\/2 Night Warden/);
+        await page.keyboard.press('Escape');
+        assert.ok(await inspect.evaluate(el=>el===document.activeElement));
+      }
+      if(process.env.NOCTURNALS_CAPTURE_DIR)
+        await exhibit.screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/vault-door-showcase-'+width+'.png'});
+    }
+    await exhibit.getByRole('link',{name:'Browse the Card Codex'}).click();
+    await page.waitForURL('**/#collection');
+    await page.locator('#search').waitFor();
+    await context.close();
+    console.log('Website: all three Vault-Door forms open their real rules offline at 390px and 1280px.');
+  }
+
   // The later-wave sheet is real, shared card art, not just a catalog image.
   // Compare the Hush line, then import a legal deck and play Hushling offline.
   {
@@ -361,6 +403,117 @@ try {
     await context.close();
     console.log('Before Dawn: Twilight evolution preview, focused portraits and source sheet available offline at 390px.');
   }
+
+  // The Moonless finale is available in the Codex and a real offline duel.
+  {
+    const {page,context}=await freshPage();
+    await page.setViewportSize({width:390,height:844});
+    await page.addInitScript(()=>{Math.random=()=>0;});
+    await page.goto(base+'/#collection');
+    assert.deepEqual(await page.evaluate(async()=>{
+      await navigator.serviceWorker.ready;
+      const response=await caches.match('./design/before-dawn-07.webp');
+      if(!response)return null;
+      const atlas=await createImageBitmap(await response.blob());
+      const size=[atlas.width,atlas.height];
+      atlas.close();
+      return size;
+    }),[1086,1448]);
+    await context.setOffline(true);
+    await page.reload();
+    const tiles=await page.evaluate(async()=>{
+      const {cardArt}=await import('/card-art.js');
+      return Array.from({length:12},(_,i)=>cardArt('BD-'+String(i+73).padStart(3,'0')));
+    });
+    assert.deepEqual(tiles,Array.from({length:12},(_,i)=>({
+      file:'design/before-dawn-07.webp',columns:3,rows:4,column:i%3,row:Math.floor(i/3)
+    })));
+    await page.locator('#search').fill('BD-084');
+    await page.getByRole('button',{name:'Inspect Morning Star Lantern',exact:true}).click();
+    await page.getByRole('dialog',{name:'Morning Star Lantern'}).waitFor();
+    assert.match(await page.locator('.inspect-rules').textContent(),/At the start of your turn, draw 1 card/);
+    assert.equal(await page.locator('#featuredDetail .card-atlas-tile').evaluate(el=>el.style.backgroundPosition),'100% 100%');
+    await page.getByRole('button',{name:'Close card'}).click();
+    await page.locator('#mode').selectOption('hotseat');
+    const ids=starter(rooms.cards,'Umbral').map(c=>c.id);
+    ids[0]='BD-073';
+    await page.locator('#deckCode').fill(encodeDeck(rooms.cards,'Umbral',ids));
+    await page.locator('#deckImport').click();
+    await page.locator('#deckApply').click();
+    await page.locator('#startBtn').click();
+    await page.locator('#endTurnBtn').click();
+    await page.locator('#endTurnBtn').click();
+    const rooster=page.locator('#hand').getByRole('button',{name:/^Rooster of Omens · Moonless/});
+    await rooster.click();
+    await page.getByRole('button',{name:/^Place Rooster of Omens in slot 1/}).click();
+    const slot=page.locator('#playerLine .slot.filled');
+    await assertPlayedCard(slot,'Rooster of Omens',2,2);
+    assert.deepEqual(await slot.locator('.card-atlas-tile').evaluate(el=>[
+      el.style.backgroundImage.includes('before-dawn-07.webp'),el.style.backgroundPosition
+    ]),[true,'0% 0%']);
+    if(process.env.NOCTURNALS_CAPTURE_DIR)
+      await page.locator('#table .painted-playfield').screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/moonless-rooster-390.png'});
+    await context.close();
+    console.log('Before Dawn: twelve Moonless tiles available offline; Rooster played as a 2/2 at 390px.');
+  }
+
+  // Gravebloom's new evolution art follows the same comparison and offline
+  // paths as the launch lines instead of merely existing in the catalog.
+  {
+    const {page,context}=await freshPage();
+    await page.setViewportSize({width:390,height:844});
+    await page.goto(base+'/#collection');
+    await page.locator('#search').fill('BD-025');
+    await page.locator('#compare-BD-025').click();
+    assert.equal(await page.locator('#lineTitle').textContent(),'Morning Glory Line');
+    const cards=page.locator('#catalog .nc-card');
+    assert.equal(await cards.count(),3);
+    assert.deepEqual(await cards.locator('.card-atlas-tile').evaluateAll(nodes=>nodes.map(el=>({
+      image:el.style.backgroundImage,
+      position:el.style.backgroundPosition
+    }))),[
+      {image:'url("design/before-dawn-03.webp")',position:'0% 0%'},
+      {image:'url("design/before-dawn-03.webp")',position:'50% 0%'},
+      {image:'url("design/before-dawn-03.webp")',position:'100% 0%'}
+    ]);
+    await page.getByRole('button',{name:'Inspect Dew Sprout',exact:true}).click();
+    await page.getByRole('dialog',{name:'Dew Sprout'}).waitFor();
+    assert.ok((await page.locator('.inspect-rules').textContent()).trim().length>0);
+    assert.ok(await page.evaluate(async()=>!!(await caches.match('./design/before-dawn-03.webp'))));
+    await context.setOffline(true);
+    await page.reload();
+    await page.locator('#search').fill('BD-025');
+    await page.locator('#compare-BD-025').click();
+    assert.equal(await page.locator('#catalog .nc-card').count(),3);
+    await context.close();
+    console.log('Before Dawn: Morning Glory evolution preview and source sheet available offline at 390px.');
+  }
+
+  // The last two faction evolutions use real source paintings in comparison
+  // mode and remain available after the client loses its connection.
+  for(const sample of [
+    {id:'BD-049',line:'Daybreak Line',sheet:'before-dawn-05'},
+    {id:'BD-061',line:'Vault-Door Line',sheet:'before-dawn-06'}
+  ]){
+    const {page,context}=await freshPage();
+    await page.setViewportSize({width:390,height:844});
+    await page.goto(base+'/#collection');
+    await page.locator('#search').fill(sample.id);
+    await page.locator('#compare-'+sample.id).click();
+    assert.equal(await page.locator('#lineTitle').textContent(),sample.line);
+    const cards=page.locator('#catalog .nc-card');
+    assert.equal(await cards.count(),3);
+    assert.deepEqual(await cards.locator('.card-atlas-tile').evaluateAll(nodes=>nodes.map(el=>el.style.backgroundImage)),
+      Array(3).fill('url("design/'+sample.sheet+'.webp")'));
+    assert.ok(await page.evaluate(async sheet=>!!(await caches.match('./design/'+sheet+'.webp')),sample.sheet));
+    await context.setOffline(true);
+    await page.reload();
+    await page.locator('#search').fill(sample.id);
+    await page.locator('#compare-'+sample.id).click();
+    assert.equal(await page.locator('#catalog .nc-card').count(),3);
+    await context.close();
+  }
+  console.log('Before Dawn: Daybreak and Vault-Door evolution previews available offline at 390px.');
 
   // Both forms of an actual Bloodmoon ascension must paint distinct tiles
   // from the second sheet. Run with no connection and through the real UI.
@@ -583,6 +736,19 @@ try {
     await place.waitFor();
     assert.equal(await page.locator('#playerLine .summon-target').count(), 1);
     assert.equal(await page.locator('#endTurnBtn').isDisabled(), true);
+    const unplayable=page.locator('#hand .inspect-only').first();
+    const unplayableName=await unplayable.locator('.nc-name').textContent();
+    assert.equal(await unplayable.getAttribute('aria-haspopup'),'dialog');
+    assert.equal(await unplayable.evaluate(el=>getComputedStyle(el,'::after').content),'"Inspect"');
+    assert.equal(await page.locator("#hand").evaluate(el=>getComputedStyle(el).paddingBottom),"25px");
+    await unplayable.focus();
+    await page.keyboard.press('Enter');
+    const unplayableViewer=page.getByRole('dialog',{name:unplayableName,exact:true});
+    assert.match(await unplayableViewer.locator('.inspect-context').textContent(),/No legal play right now/);
+    await page.keyboard.press('Escape');
+    assert.equal(await unplayable.evaluate(el=>document.activeElement===el),true);
+    await place.waitFor();
+    assert.deepEqual([await moon.textContent(),await hand.count(),await occupied.count()],before);
     await page.locator('#inspectBattle').click();
     const selectedViewer=page.getByRole('dialog', {name:'Gravepup'});
     await selectedViewer.waitFor();
@@ -935,6 +1101,15 @@ try {
       await assertGodRail(hostPage,'player',30,0,1);
       await assertGodRail(guestPage,'enemy',30,0,1);
       await guestPage.setViewportSize({width:390,height:844});
+      const waitingCard=hostPage.locator('#hand .inspect-only').first();
+      const waitingName=await waitingCard.locator('.nc-name').textContent();
+      await waitingCard.click();
+      const direct=hostPage.getByRole('dialog',{name:waitingName,exact:true});
+      assert.match(await direct.locator('.inspect-context').textContent(),/No legal play right now/);
+      assert.match(await direct.locator('#inspectClock').textContent(),/Your clock/);
+      await hostPage.keyboard.press('Escape');
+      assert.equal(await waitingCard.evaluate(el=>document.activeElement===el),true);
+      await assertGodRail(hostPage,'player',30,0,1);
       const openInspector=guestPage.locator('#inspectBattle');
       await openInspector.click();
       const inspector=guestPage.locator('#cardViewer');

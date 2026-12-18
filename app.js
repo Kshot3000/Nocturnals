@@ -4,7 +4,7 @@ import {encodeDeck,decodeDeck} from './deck-code.js';
 import {deckStats,completeDeck,CURVE_BUCKETS} from './deck-tools.js';
 import {game,supported,starter,validateDeck,deckWeight,freeStarters,gods,cardPatron,trainingHint} from './engine.js';
 import {createAcademyVoice} from './academy-voice.js';
-import {cardArtNode,cardFace,unitFace,renderRelics,showCard} from './card-art.js';
+import {cardArt,cardArtNode,cardFace,unitFace,renderRelics,showCard} from './card-art.js';
 import {chapters, createCampaign} from './campaign.js';
 import {aiSteps as levelSteps} from './ai.js';
 import {createFeel} from './feel.js';
@@ -137,7 +137,29 @@ $('enemyHero').disabled=selected===null||!duel.targets(selected).includes(-1);
 if($('enemyHero').disabled)$('enemyHero').removeAttribute('aria-label');
 else $('enemyHero').setAttribute('aria-label','Attack '+e.god.name+' · '+Math.max(0,e.hp)+' Health');
 for(const [id,player,enemy] of [['playerLine',p,false],['enemyLine',e,true]]){$(id).replaceChildren();player.board.forEach((m,i)=>{if(!m){if(!enemy&&i===summonSlot){const target=button('＋ Place',()=>{act(()=>duel.play(pending,0),'Summon');$('endTurnBtn').focus({preventScroll:true});},'slot summon-target');target.setAttribute('aria-label','Place '+p.hand[pending].name+' in slot '+(i+1)+' for '+summonChoice.cost+' Moonlight');$(id).append(target);return;}const x=document.createElement('span');x.className='slot empty';x.textContent='◇';$(id).append(x);return;}const legal=!busy&&(enemy?(selected!==null&&duel.targets(selected).includes(i)):duel.targets(i).length>0);const b=cardNode(m.card,duel.attackValue(enemy?1-view:view,i)+' ⚔ · '+m.hp+' ♥'+(m.armour?' · Armour '+m.armour:'')+(m.stalk?' · Hidden':''),()=>{if(enemy){act(()=>duel.attack(selected,i),'Attack');}else{selected=i;pending=null;render();}},'slot filled '+(legal?'ready ':'')+(!enemy&&selected===i?'chosen':''),unitFace(m,{attack:duel.attackValue(enemy?1-view:view,i),health:m.hp}));b.dataset.seat=enemy?1-view:view;b.dataset.unit=m.id;b.disabled=!legal||done;$(id).append(b);});}
-$('hand').replaceChildren();p.hand.forEach((c,i)=>{const opts=duel.options(i);const b=cardNode(c,c.cost+' ☾ · '+(c.type==='Monster'?c.attack+' ⚔ · '+c.health+' ♥':c.type),()=>{if(mull){swaps.has(i)?swaps.delete(i):swaps.add(i);render();}else{pending=i;selected=null;render();const target=$('playerLine').querySelector('.summon-target');if(target)target.focus({preventScroll:true});else focusSource(i);}},'hand-card '+(swaps.has(i)||pending===i?'chosen':''),cardFace(c,{cost:opts.find(o=>o.kind==='summon')?.cost??c.cost}));b.style.setProperty('--fan',String(i-(p.hand.length-1)/2));b.disabled=busy||done||(!mull&&!opts.length);$('hand').append(b);});
+$('hand').replaceChildren();
+p.hand.forEach((c,i)=>{
+ const opts=duel.options(i);
+ const inspectOnly=!mull&&(busy||done||!opts.length);
+ const b=cardNode(c,c.cost+' ☾ · '+(c.type==='Monster'?c.attack+' ⚔ · '+c.health+' ♥':c.type),()=>{
+  if(inspectOnly){
+   const status=done?'Duel over':busy?'Opponent’s turn':'No legal play right now';
+   showCard(c,'Hand '+(i+1)+' · '+status,'',{duel:true,browse:false});
+   return;
+  }
+  if(mull){swaps.has(i)?swaps.delete(i):swaps.add(i);render();return;}
+  pending=i;selected=null;render();
+  const target=$('playerLine').querySelector('.summon-target');
+  if(target)target.focus({preventScroll:true});else focusSource(i);
+ },'hand-card '+(swaps.has(i)||pending===i?'chosen':''),cardFace(c,{cost:opts.find(o=>o.kind==='summon')?.cost??c.cost}));
+ if(inspectOnly){
+  b.classList.add('inspect-only');
+  b.setAttribute('aria-haspopup','dialog');
+  b.setAttribute('aria-label',b.getAttribute('aria-label')+' · Inspect card');
+ }
+ b.style.setProperty('--fan',String(i-(p.hand.length-1)/2));
+ $('hand').append(b);
+});
 $('choices').replaceChildren();
 if(s.pending&&s.phase==='duel'){const q=s.pending,who=s.players[q.seat];$('choices').append(document.createTextNode(who.god.name+' · '+(q.kind==='split'?q.card+': assign '+q.left+' more damage. ':q.kind==='look'?q.card+': choose a card for them to discard. ':q.card+': pay 4 Health or sacrifice a monster. ')));duel.pendingOptions().forEach((o,j)=>$('choices').append(button(o.label,()=>act(()=>{const ok=duel.choose(j);if(ok&&mode!=='hotseat'){duel.settle(1);setTimeout(runAI);}return ok;},'Choice'))));}
 if(pending==='offer')duel.offeringOptions().forEach(o=>$('choices').append(button('Offer '+o.label+' · +2☾',()=>act(()=>duel.offer(o.slot),'Eclipse offering'))));
@@ -370,6 +392,25 @@ function previewCard(card){
 }
 for(const id of ['FN-003','FN-019','FN-067']){
  $('featuredCards').append(previewCard(cards.find(card=>card.id===id)));
+}
+// Show real Codex entries and their playable card frames, not mockup art.
+const vaultForms=['BD-061','BD-062','BD-063'].map(id=>cards.find(c=>c.id===id));
+const playableIllustrations=cards.filter(c=>supported(c)&&cardArt(c.id)).length;
+if(vaultForms.every(c=>c&&cardArt(c.id))){
+ $('cardShowcaseCount').textContent=playableIllustrations+' illustrated cards · Before Dawn';
+ $('cardShowcaseForms').replaceChildren(...vaultForms.map(c=>{
+  const item=document.createElement('li');
+  const inspect=button('',()=>showCard(c,'','',{codex:true}),'showcase-card');
+  inspect.setAttribute('aria-label','Inspect '+c.name);
+  inspect.setAttribute('aria-haspopup','dialog');
+  inspect.append(cardFace(c));
+  const form=document.createElement('span');
+  form.className='showcase-card-form';
+  form.textContent=c.form;
+  item.append(inspect,form);
+  return item;
+ }));
+ $('card-showcase').hidden=false;
 }
 function prepareStarterPractice(domain){
  customDeck=null;

@@ -201,7 +201,14 @@ function render(){const s=state;if(!s)return;renderSeries(s);updateClock();if(s.
  $('hand').replaceChildren();
  s.hand.forEach((c,i)=>{
   const marked=swaps.has(i);
+  const inspectOnly=!opening&&!a?.plays[i]?.length;
   const b=btn((marked?'Replace · ':'')+c.name+' · '+c.cost+'☾',()=>{
+   if(inspectOnly){
+    const status=s.phase==='finished'?'Duel over':s.pending?'Waiting for a choice':s.active!==s.seat?'Opponent’s turn':'No legal play right now';
+    $('inspectClock').textContent=$('turnClock').hidden?'':$('turnClockLabel').textContent;
+    showCard(c,'Hand '+(i+1)+' · '+status,'',{duel:true,browse:false});
+    return;
+   }
    if(busy)return;
    if(opening){
     if(marked)swaps.delete(i);
@@ -212,7 +219,7 @@ function render(){const s=state;if(!s)return;renderSeries(s);updateClock();if(s.
   },'hand-card'+(marked||pending?.hand===i?' chosen':''));
   if(opening)b.setAttribute('aria-pressed',String(marked));
   b.setAttribute('aria-label',b.textContent+(c.text?' · '+c.text:''));b.replaceChildren(cardFace(c));b.style.setProperty('--fan',String(i-(s.hand.length-1)/2));
-  b.disabled=opening?false:!a?.plays[i]?.length;
+  if(inspectOnly){b.classList.add('inspect-only');b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label',b.getAttribute('aria-label')+' · Inspect card');}
   b.title=c.text||c.flavour;
   $('hand').append(b);
  });
