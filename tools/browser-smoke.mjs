@@ -362,6 +362,59 @@ try {
     console.log('Before Dawn: Twilight evolution preview, focused portraits and source sheet available offline at 390px.');
   }
 
+  // The Moonless finale is available in the Codex and a real offline duel.
+  {
+    const {page,context}=await freshPage();
+    await page.setViewportSize({width:390,height:844});
+    await page.addInitScript(()=>{Math.random=()=>0;});
+    await page.goto(base+'/#collection');
+    assert.deepEqual(await page.evaluate(async()=>{
+      await navigator.serviceWorker.ready;
+      const response=await caches.match('./design/before-dawn-07.webp');
+      if(!response)return null;
+      const atlas=await createImageBitmap(await response.blob());
+      const size=[atlas.width,atlas.height];
+      atlas.close();
+      return size;
+    }),[1086,1448]);
+    await context.setOffline(true);
+    await page.reload();
+    const tiles=await page.evaluate(async()=>{
+      const {cardArt}=await import('/card-art.js');
+      return Array.from({length:12},(_,i)=>cardArt('BD-'+String(i+73).padStart(3,'0')));
+    });
+    assert.deepEqual(tiles,Array.from({length:12},(_,i)=>({
+      file:'design/before-dawn-07.webp',columns:3,rows:4,column:i%3,row:Math.floor(i/3)
+    })));
+    await page.locator('#search').fill('BD-084');
+    await page.getByRole('button',{name:'Inspect Morning Star Lantern',exact:true}).click();
+    await page.getByRole('dialog',{name:'Morning Star Lantern'}).waitFor();
+    assert.match(await page.locator('.inspect-rules').textContent(),/At the start of your turn, draw 1 card/);
+    assert.equal(await page.locator('#featuredDetail .card-atlas-tile').evaluate(el=>el.style.backgroundPosition),'100% 100%');
+    await page.getByRole('button',{name:'Close card'}).click();
+    await page.locator('#mode').selectOption('hotseat');
+    const ids=starter(rooms.cards,'Umbral').map(c=>c.id);
+    ids[0]='BD-073';
+    await page.locator('#deckCode').fill(encodeDeck(rooms.cards,'Umbral',ids));
+    await page.locator('#deckImport').click();
+    await page.locator('#deckApply').click();
+    await page.locator('#startBtn').click();
+    await page.locator('#endTurnBtn').click();
+    await page.locator('#endTurnBtn').click();
+    const rooster=page.locator('#hand').getByRole('button',{name:/^Rooster of Omens · Moonless/});
+    await rooster.click();
+    await page.getByRole('button',{name:/^Place Rooster of Omens in slot 1/}).click();
+    const slot=page.locator('#playerLine .slot.filled');
+    await assertPlayedCard(slot,'Rooster of Omens',2,2);
+    assert.deepEqual(await slot.locator('.card-atlas-tile').evaluate(el=>[
+      el.style.backgroundImage.includes('before-dawn-07.webp'),el.style.backgroundPosition
+    ]),[true,'0% 0%']);
+    if(process.env.NOCTURNALS_CAPTURE_DIR)
+      await page.locator('#table .painted-playfield').screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/moonless-rooster-390.png'});
+    await context.close();
+    console.log('Before Dawn: twelve Moonless tiles available offline; Rooster played as a 2/2 at 390px.');
+  }
+
   // Both forms of an actual Bloodmoon ascension must paint distinct tiles
   // from the second sheet. Run with no connection and through the real UI.
   {
