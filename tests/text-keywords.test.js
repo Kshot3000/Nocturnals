@@ -51,4 +51,30 @@ assert.ok(score(position(monk), 0) > score(position({...monk, id: 'TEST-PLAIN', 
   assert.deepEqual(d.targets(0), [2], 'Leech Monk guards its Nightcaller');
 }
 
-console.log('Text-only keywords: ' + textOnly.join(', ') + ' honoured by the engine and the Hard AI score');
+// 4. The other direction: every keyword the engine plays from a card's
+// keyword list is printed on the card, so no rule is hidden from players.
+// Keywords print as their own sentence ("Stalk.", "Armoured 1."); Last
+// Scream prints as a named ability ("Last Scream: ...").
+const unprinted = all.filter(c => c.keywords.some(k => !new RegExp('(^|[.!] )' + k + (k === 'Last Scream' ? ':' : '\\.')).test(c.text)))
+  .map(c => c.id + ' ' + c.name);
+assert.deepEqual(unprinted, [], 'every listed keyword is printed in the card text');
+
+// 5. The three cards whose text used to leave a keyword out play as printed:
+// Vesperfang strikes the turn it lands, Petal Wraith and Gear Ghost arrive hidden.
+{
+  const byId = id => all.find(c => c.id === id);
+  for (const [id, stalk, ready] of [['FN-003', true, true], ['FN-041', true, false], ['FN-090', true, false]]) {
+    const c = byId(id);
+    const d = game(all, c.domain, seeded(11), null, 'Bloodmoon', null);
+    d.start([]);
+    const p = d.s.players[d.s.active];
+    p.board.fill(null); p.relics = []; p.moon = 9; p.max = 9; p.hand = [c];
+    const i = d.options(0).findIndex(o => o.kind === 'summon');
+    assert.ok(i >= 0 && d.play(0, i), id + ' can be summoned');
+    const m = p.board.find(x => x?.card.id === id);
+    assert.equal(m.stalk, stalk, id + ' ' + c.name + ' arrives with Stalk as printed');
+    assert.equal(m.ready, ready, id + ' ' + c.name + (ready ? ' has Frenzy as printed' : ' must wait a turn'));
+  }
+}
+
+console.log('Text-only keywords: ' + textOnly.join(', ') + ' honoured by the engine and the Hard AI score; every listed keyword is printed');
