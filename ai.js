@@ -8,6 +8,8 @@
 // cannot read its upcoming draws, and the score never reads the opponent's
 // hand or deck.
 
+import {hasKeyword} from './engine.js';
+
 export const levels = Object.freeze(['easy', 'normal', 'hard']);
 
 export const lcg = seed => { let n = seed >>> 0; return () => ((n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 4294967296); };
@@ -53,7 +55,7 @@ export function apply(d, a) {
 export function score(s, seat) {
   const me = s.players[seat], foe = s.players[1 - seat];
   if (s.phase === 'finished') return s.winner === seat ? 1e6 : s.winner === 'draw' ? 0 : -1e6;
-  const unit = m => m ? m.atk * 1.5 + m.hp + (m.card.keywords?.includes('Guard') ? 1.5 : 0) + (m.stalk ? 1 : 0) + (m.armour || 0) : 0;
+  const unit = m => m ? m.atk * 1.5 + m.hp + (hasKeyword(m, 'Guard') ? 1.5 : 0) + (m.stalk ? 1 : 0) + (m.armour || 0) : 0;
   const side = p => p.board.reduce((n, m) => n + unit(m), 0);
   const reach = p => p.board.reduce((n, m) => n + (m ? m.atk : 0), 0);
   let v = (me.hp - foe.hp) * 2 + side(me) - side(foe) * 1.2 + me.hand.length * 1.5 - (foe.handCount ?? foe.hand.length) * 0.5;
@@ -83,8 +85,9 @@ function rollout(f, seat) {
 // simulated: its hand is hidden, so the copy plays no cards for it and just
 // attacks with what is already on the table (a lethal swing at the
 // Nightcaller, otherwise a clean kill, otherwise face), then the result is
-// scored for `seat`. This sees Guard, Stalk and armour the way the real
-// attack rules do, which the static lethal check in score() cannot.
+// scored for `seat`. Through targets() and strikePreview() this sees Guard,
+// Stalk, armour, the element wheel and Venom the way the real attack rules
+// do, which the static lethal check in score() cannot.
 export function judge(f, seat) {
   if (f.s.phase !== 'duel' || f.s.active === seat) return score(f.s, seat);
   replyAttacks(f);
@@ -101,10 +104,10 @@ export function replyAttacks(f) {
     const slots = ready();
     if (!slots.length) return;
     const reach = slots.reduce((t, slot) => t + (f.targets(slot).includes(-1) ? f.attackValue(foe, slot) : 0), 0);
-    const slot = slots[0], t = f.targets(slot), power = f.attackValue(foe, slot);
+    const slot = slots[0], t = f.targets(slot);
     let target = t.includes(-1) && reach >= them.hp ? -1 : null;
     if (target === null) {
-      const kill = t.filter(i => i >= 0).find(i => { const b = them.board[i]; return power - (b.armour || 0) >= b.hp; });
+      const kill = t.filter(i => i >= 0).find(i => f.strikePreview(slot, i).kills);
       target = kill ?? (t.includes(-1) ? -1 : t[0]);
     }
     if (!f.attack(slot, target)) return;

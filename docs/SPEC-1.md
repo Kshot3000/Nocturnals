@@ -122,6 +122,11 @@ Dreadform), and card text.
   on the frontline, you may play its next form *from your hand* onto it,
   paying the difference in cost. The evolved monster keeps damage already
   taken and any attachments; it is ready if the previous form was ready.
+- **Shed the old form** into your Mulch immediately, before resolving an
+  Offering. The unit stays in its slot. Shedding never triggers death,
+  Last Scream or summon effects. A token base dissolves instead. The new
+  form from hand is a real card, and only it moves if killed or returned.
+  Direct summons and temporary copies do not shed a form.
 - **Dreadform gate:** ascending to a Dreadform additionally requires
   **deep night** (turn count ≥ 6) *or* a sacrifice of another friendly
   monster (**the Offering**).

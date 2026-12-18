@@ -4,61 +4,95 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Nocturnal Monsters — The Dark TCG on Midnight</title>
-<meta name="description" content="Collect monsters that were never meant to be found. Evolve them under a blood moon. Duel for the Long Night — a dark trading card game on Midnight where you truly own every card.">
+<meta name="description" content="Collect monsters that were never meant to be found. Evolve them under a blood moon. Duel for the Long Night — a dark trading card game on Midnight with free starter decks and optional collectibles.">
 <meta property="og:title" content="Nocturnal Monsters">
 <meta property="og:description" content="The dark TCG on Midnight. Collect. Evolve. Corrupt. Duel.">
 <meta property="og:image" content="design/key-art.webp">
 <meta name="theme-color" content="#100b19"><link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=29">
+<link rel="stylesheet" href="style.css?v=48">
 </head>
 <body>
 <div class="moon-glow" aria-hidden="true"></div>
 
-<header class="nav">
-  <div class="brand"><span class="brand-moon">☾</span> NOCTURNALS</div>
-  <nav>
-    <a href="#battle">Battle Table</a><a href="#campaign">Story campaign</a><a href="online.html">Private duels</a>
-    <a href="#deckbuilder">Deck Forge</a><a href="#collection">Card Codex</a><a href="#monsters">Monsters</a>
+<header class="nav night-nav">
+  <div class="brand"><svg width="37" height="40" viewBox="0 0 40 44" aria-hidden="true" fill="currentColor">
+    <path d="M20 2 37 22 20 42 3 22Z" fill="none" stroke="currentColor" opacity=".5"/>
+    <path d="M25 6a16 16 0 1 0 10 22Q7 32 25 6Z M26 8l2 9 6 2-6 2-2 8-2-8-6-2 6-2Z"/>
+  </svg>NOCTURNALS</div>
+  <nav aria-label="Main">
+    <a href="#battle">Battle Table</a><a href="#campaign">Story campaign</a>
+    <a href="#deckbuilder">Deck Forge</a><a href="#collection">Card Codex</a>
+    <details id="nightMenu"><summary><span>More</span></summary><div>
+    <a href="online.html">Private duels</a><a href="#monsters">Monsters</a>
     <a href="#elements">Elements</a>
     <a href="#market">Marketplace</a>
-    <a href="#roadmap">Roadmap</a>
+    <a href="#roadmap">Roadmap</a><a class="mobile-join" href="#join">Join the Night</a>
+    </div></details>
   </nav>
   <a class="nav-cta" href="#join">Join the Night</a>
 </header>
 
-<section class="hero">
+<section class="hero night-sky">
   <img class="hero-art" src="design/key-art.webp" alt="A Nightcaller under a blood moon, surrounded by nocturnal monsters">
   <div class="hero-shade"></div>
+  <div class="embers" aria-hidden="true"></div>
+  <button type="button" id="skyMotion" aria-label="Pause sky animation" hidden></button>
   <div class="fan" id="featuredCards" role="group" aria-label="Featured monsters"></div>
   <div class="hero-copy">
-    <p class="kicker">A dark trading card game · Built on Midnight</p>
-    <h1>NOCTURNAL<br>MONSTERS</h1>
-    <p class="tagline">Collect monsters that were never meant to be found.<br>
-    Evolve them under a blood moon. Then duel for what remains of the dark.</p>
+    <p class="kicker">A dark trading card game</p>
+    <h1>NOCTURNAL<br><span>MONSTERS</span></h1>
+    <p class="tagline">Choose a god. Evolve your monsters under the blood moon. Duel for the Long Night.</p>
     <div class="hero-ctas">
-      <a class="btn btn-blood" href="#starters">▶ Play free</a>
+      <a class="btn btn-blood" href="#starters">Play free</a>
       <a class="btn btn-ghost" href="#arenas">Explore the arenas</a>
     </div>
-    <p class="hero-note">Free starter decks. No purchase, wallet or blockchain fees required to begin playing.</p>
+    <p class="hero-note">Six free starter decks · No wallet required</p>
   </div>
 </section>
 
-<dialog id="cardViewer" aria-labelledby="featuredName"><form method="dialog"><button aria-label="Close card">×</button></form><div id="featuredDetail"></div><div id="browseCards" hidden><button class="btn btn-ghost" id="prevCard">← Previous</button> <button class="btn btn-ghost" id="nextCard">Next →</button></div></dialog>
+<dialog id="cardViewer" aria-labelledby="featuredName"><form method="dialog"><button aria-label="Close card">×</button></form><div id="browseCards" hidden><button class="btn btn-ghost" id="prevCard">← Previous</button> <button class="btn btn-ghost" id="nextCard">Next →</button></div><div id="featuredDetail"></div></dialog>
 <section id="starters" class="section"><p class="kicker">FREE FOREVER / NO WALLET NEEDED</p><h2>Choose your god</h2><p class="demo-note">All six starter decks are unlocked for everyone. Choose a Nightcaller deity and its faction deck to start a duel immediately, or customize your free cards in the Deck Forge. Collectible NFTs are optional.</p><div id="starterDecks" class="starter-grid" aria-label="Free starter decks"></div></section>
 
 <section id="arenas" class="section arena-gallery" aria-labelledby="arenaGalleryTitle">
   <p class="kicker">THE DUEL ARENAS</p>
   <h2 id="arenaGalleryTitle">Choose where you fight</h2>
-  <p class="demo-note">Explore all six painted arenas now in the game. Your faction sets the scene; the cards and rules stay the same.</p>
-  <div class="arena-gallery-grid">
-    <figure><img loading="lazy" decoding="async" width="1536" height="1024" src="design/arenas/gravebloom-cathedral.webp" alt="A rooted stone garden with glowing fungi and carved slate lanes"><figcaption><small>Gravebloom</small><strong>Garden That Keeps</strong></figcaption></figure>
-    <figure><img loading="lazy" decoding="async" width="1536" height="1024" src="design/arenas/bloodmoon-hunting-grounds.webp" alt="Crimson lanterns and a carved eclipse above a dark basalt court"><figcaption><small>Bloodmoon</small><strong>Crimson Hunting Grounds</strong></figcaption></figure>
-    <figure><img loading="lazy" decoding="async" width="1536" height="1024" src="design/arenas/abyssal-drowned-cathedral.webp" alt="A blue slate arena among submerged stone arches and a bronze tide gate"><figcaption><small>Abyssal</small><strong>Drowned Cathedral</strong></figcaption></figure>
-    <figure><img loading="lazy" decoding="async" width="1536" height="1024" src="design/arenas/umbral-veiled-observatory.webp" alt="An obsidian arena framed by a brass armillary and violet prism lanterns"><figcaption><small>Umbral</small><strong>Veiled Observatory</strong></figcaption></figure>
-    <figure><img loading="lazy" decoding="async" width="1536" height="1024" src="design/arenas/stormhowl-howling-spires.webp" alt="A mountain-slate arena rimmed by ruined spires and violet storm clouds"><figcaption><small>Stormhowl</small><strong>Howling Spires</strong></figcaption></figure>
-    <figure><img loading="lazy" decoding="async" width="1536" height="1024" src="design/arenas/ironcrypt-bound-foundry.webp" alt="A black iron dueling floor framed by gears, chains and amber furnaces"><figcaption><small>Ironcrypt</small><strong>Bound Foundry</strong></figcaption></figure>
+  <p class="demo-note">Pick a painted arena to set up a new solo practice duel with its free starter deck. You can review your opening hand before you start.</p>
+  <article class="duel-showcase" aria-labelledby="duelShowcaseTitle">
+    <div class="duel-showcase-copy">
+      <p class="kicker">FROM THE BROWSER PLAYTEST</p>
+      <h3 id="duelShowcaseTitle">See the table in play</h3>
+      <p>The Nightcallers watch from the edges of the board. Played monsters keep their frames and live stats, while the Moonwheel changes both the light and the rules each round.</p>
+      <a class="btn btn-ghost" href="#arena-choices">Pick a free arena</a>
+    </div>
+    <figure class="duel-showcase-capture">
+      <picture>
+        <source media="(min-width: 721px)" srcset="design/showcase/duel-wide.webp" width="1136" height="1233">
+        <img loading="lazy" decoding="async" width="370" height="900" src="design/showcase/duel-compact.webp" alt="A real Nocturnals duel with both Nightcaller portraits, a played monster, and cards in hand">
+      </picture>
+      <figcaption>Gameplay capture · Browser playtest</figcaption>
+    </figure>
+  </article>
+  <div class="arena-gallery-grid" id="arena-choices">
+    <figure><img loading="lazy" decoding="async" width="1536" height="1024" src="design/arenas/gravebloom-cathedral.webp" alt="A rooted stone garden with glowing fungi and carved slate lanes"><figcaption><small>Gravebloom</small><strong>Garden That Keeps</strong><button type="button" class="btn btn-ghost arena-practice" data-practice-domain="Gravebloom">Practice as Gravebloom</button></figcaption></figure>
+    <figure><img loading="lazy" decoding="async" width="1536" height="1024" src="design/arenas/bloodmoon-hunting-grounds.webp" alt="Crimson lanterns and a carved eclipse above a dark basalt court"><figcaption><small>Bloodmoon</small><strong>Crimson Hunting Grounds</strong><button type="button" class="btn btn-ghost arena-practice" data-practice-domain="Bloodmoon">Practice as Bloodmoon</button></figcaption></figure>
+    <figure><img loading="lazy" decoding="async" width="1536" height="1024" src="design/arenas/abyssal-drowned-cathedral.webp" alt="A blue slate arena among submerged stone arches and a bronze tide gate"><figcaption><small>Abyssal</small><strong>Drowned Cathedral</strong><button type="button" class="btn btn-ghost arena-practice" data-practice-domain="Abyssal">Practice as Abyssal</button></figcaption></figure>
+    <figure><img loading="lazy" decoding="async" width="1536" height="1024" src="design/arenas/umbral-veiled-observatory.webp" alt="An obsidian arena framed by a brass armillary and violet prism lanterns"><figcaption><small>Umbral</small><strong>Veiled Observatory</strong><button type="button" class="btn btn-ghost arena-practice" data-practice-domain="Umbral">Practice as Umbral</button></figcaption></figure>
+    <figure><img loading="lazy" decoding="async" width="1536" height="1024" src="design/arenas/stormhowl-howling-spires.webp" alt="A mountain-slate arena rimmed by ruined spires and violet storm clouds"><figcaption><small>Stormhowl</small><strong>Howling Spires</strong><button type="button" class="btn btn-ghost arena-practice" data-practice-domain="Stormhowl">Practice as Stormhowl</button></figcaption></figure>
+    <figure><img loading="lazy" decoding="async" width="1536" height="1024" src="design/arenas/ironcrypt-bound-foundry.webp" alt="A black iron dueling floor framed by gears, chains and amber furnaces"><figcaption><small>Ironcrypt</small><strong>Bound Foundry</strong><button type="button" class="btn btn-ghost arena-practice" data-practice-domain="Ironcrypt">Practice as Ironcrypt</button></figcaption></figure>
   </div>
   <a class="btn btn-blood" href="#battle">Open the Battle Table</a>
+</section>
+
+<section id="card-showcase" class="section" aria-labelledby="cardShowcaseTitle" hidden>
+  <article class="duel-showcase card-showcase">
+    <div class="duel-showcase-copy">
+      <p class="kicker" id="cardShowcaseCount"></p>
+      <h2 id="cardShowcaseTitle">From a bolted shell to a living vault</h2>
+      <p>Follow Ironcrypt’s Vault-Door Line from Spawn to Stalker to Dreadform. Select any form to read its rules and lore.</p>
+      <a class="btn btn-ghost" href="#collection">Browse the Card Codex</a>
+    </div>
+    <ol id="cardShowcaseForms" aria-label="Vault-Door evolution in order"></ol>
+  </article>
 </section>
 
 <section id="campaign" class="section" aria-labelledby="campaignHeading">
@@ -97,6 +131,10 @@
   </aside>
   <div class="table duel-hud-table" id="table">
     <div class="lunar-banner"><span id="moonPhase">Waxing Moon</span><span id="moonRule">First summon costs 1 less.</span><span>Round <strong id="roundLabel">1</strong></span></div>
+    <details class="moon-forecast" id="moonForecast" hidden>
+      <summary><span>Next round</span> <strong data-next-phase></strong></summary>
+      <p data-next-rule></p>
+    </details><p class="turn-ribbon" id="turnRibbon"></p>
     <div class="duel-rail duel-rail-enemy" id="enemyRail">
    <button id="enemyHero" class="caller enemy hud-god" data-hud="god">
      <span class="hud-portrait" data-feel-portrait aria-hidden="true"></span>
@@ -112,6 +150,10 @@
     <div class="battlefield painted-playfield"><span class="stage-god stage-god-enemy" data-stage-side="enemy" aria-hidden="true"><span class="stage-god-sigil"></span><span class="stage-god-art"></span><span class="stage-god-cast"></span><span class="stage-god-name"></span></span><span class="stage-god stage-god-player" data-stage-side="player" aria-hidden="true"><span class="stage-god-sigil"></span><span class="stage-god-art"></span><span class="stage-god-cast"></span><span class="stage-god-name"></span></span><div class="arena-title" data-for="gravebloom">Garden That Keeps</div><div class="arena-title" data-for="bloodmoon">Crimson Hunting Grounds</div><div class="arena-title" data-for="abyssal">Drowned Cathedral</div><div class="arena-title" data-for="umbral">Veiled Observatory</div><div class="arena-title" data-for="stormhowl">Howling Spires</div><div class="arena-title" data-for="ironcrypt">Bound Foundry</div><div class="frontline enemy-line" id="enemyLine"></div>
     <div class="table-mid" role="status" id="logLine"></div>
     <div class="frontline player-line" id="playerLine"></div></div>
+    <section class="strike-forecast" id="strikeForecast" aria-labelledby="strikeForecastTitle" hidden>
+      <header><strong id="strikeForecastTitle">Strike forecast</strong><small>Before triggered effects</small></header>
+      <ul id="strikeForecastTargets" aria-live="polite"></ul>
+    </section>
     <div class="relic-row player-relics" id="playerRelics" hidden></div>
     <div class="duel-rail duel-rail-player" id="playerRail">
    <div id="playerHero" class="caller player hud-god" data-hud="god">
@@ -125,7 +167,7 @@
    <small class="hud-note" data-hud="note" hidden></small>
  </div>
     <div class="actions"><button class="btn btn-ghost" id="riteBtn">Moonrite · 2☾</button><button class="btn btn-ghost" id="offerBtn" hidden>Blood offering · +2☾</button><button class="btn btn-ghost" id="shardBtn">Eclipse shard</button><button class="btn btn-ghost" id="relicBtn" hidden>Use Relic</button><button class="btn btn-blood" id="startBtn">Start duel</button><button class="btn btn-blood" id="endTurnBtn">End turn</button></div>
-    <div class="actions"><button class="btn btn-ghost" id="inspectBattle">Inspect cards</button><span id="cancelWrap" hidden><button class="btn btn-ghost" id="cancelMove">Cancel selection</button></span></div>
+    <div class="actions"><button class="btn btn-ghost" id="inspectBattle">Inspect cards</button> <button type="button" class="btn btn-ghost hand-zoom" aria-pressed="false" aria-controls="hand">Large cards</button><span id="cancelWrap" hidden><button class="btn btn-ghost" id="cancelMove">Cancel selection</button></span></div>
     <div class="hud-hand-label" id="handLabel">Your hand</div><div id="hand" class="hand hud-hand" role="group" aria-labelledby="handLabel"></div><div id="choices" class="actions"></div>
     <details><summary>Battle chronicle</summary><pre id="history"></pre></details>
   </div>
@@ -135,6 +177,8 @@
 <div class="battle-controls">
 <button class="btn btn-ghost" id="deckSave">Save deck</button>
 <button class="btn btn-ghost" id="deckLoad">Load saved deck</button>
+<button class="btn btn-ghost" id="deckComplete">Complete my deck</button>
+<button class="btn btn-ghost" id="deckClear">Empty deck</button>
 <label>Find cards <input id="deckSearch" type="search" placeholder="Name, type or ability"></label>
 <label><input type="checkbox" id="ownedOnly"> In deck only</label>
 </div>
@@ -144,11 +188,16 @@
 <button class="btn btn-ghost" id="deckImport">Import code</button>
 </div>
 <p id="deckMessage" role="status"></p>
+<p id="deckCurve"></p>
 <div id="deckPool" class="deck-pool"></div></div></section>
-<section class="section" id="collection"><p class="kicker">THE ARCHIVE</p><h2>First Night & Awakening — card codex</h2><div class="battle-controls"><label>Search <input id="search" type="search" placeholder="Name, ID, god or ability · try cost<=2 kw:stalk -t:rite"></label><label>Domain <select id="filter"><option value="">All domains</option><option>Umbral</option><option>Bloodmoon</option><option>Gravebloom</option><option>Abyssal</option><option>Stormhowl</option><option>Ironcrypt</option><option>Moonless</option></select></label><label>Type <select id="codexType"><option value="">All types</option></select></label>
+<section class="section" id="collection"><p class="kicker">THE ARCHIVE</p><h2>Card Codex</h2><p class="demo-note">Open any card for its full artwork, rules and lore. Compare marked evolution lines side by side.</p><div class="battle-controls"><label>Search <input id="search" type="search" placeholder="Name, ID, god or ability · try cost<=2 kw:stalk -t:rite"></label><label>Domain <select id="filter"><option value="">All domains</option><option>Umbral</option><option>Bloodmoon</option><option>Gravebloom</option><option>Abyssal</option><option>Stormhowl</option><option>Ironcrypt</option><option>Moonless</option></select></label><label>Type <select id="codexType"><option value="">All types</option></select></label>
 <label>Availability <select id="codexStatus"><option value="">All cards</option><option value="duel">Duel enabled</option><option value="preview">Collection preview</option></select></label>
 <button id="clearCodex">Reset filters</button><span id="count" role="status"></span></div>
-<div id="lineView" hidden><button id="backCodex">← Back to results</button> <strong id="lineTitle"></strong></div><div id="catalog" class="catalog" tabindex="0" aria-label="Card collection"></div></section>
+<div id="lineView" hidden>
+  <button id="backCodex">← Back to results</button> <strong id="lineTitle"></strong>
+  <div id="lineArt" role="group" aria-label="Evolution artwork"></div>
+  <p>Ascend keeps the monster in play. Its old card enters the Mulch without triggering Last Scream. A token dissolves instead.</p>
+</div><div id="catalog" class="catalog" tabindex="0" aria-label="Card collection"></div></section>
 <section id="monsters" class="section">
   <h2>Evolution is a threat <span class="h2-sub">Spawn → Stalker → Dreadform</span></h2>
   <div class="evo-row">
@@ -212,6 +261,6 @@
 </section>
 
 <footer>NOCTURNALS · Nocturnal Monsters — an original dark TCG on Midnight · Offline prototype, test networks first · © Kshot3000</footer>
-<script type="module" src="app.js?v=33"></script><script type="module" src="ownership/ui.mjs"></script>
+<script type="module" src="app.js?v=46"></script><script type="module" src="ownership/ui.mjs"></script>
 </body>
 </html>

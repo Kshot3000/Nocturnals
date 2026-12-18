@@ -37,17 +37,31 @@ try{
  assert.equal((await req(url+'/action',{token:a.token,body:{revision:s.revision,type:'play',hand:999,choice:0}}))[0],409);
  const [ended,next]=await req(url+'/action',{token:a.token,body:{revision:s.revision,type:'end'}});assert.equal(ended,200);assert.equal(next.active,1);
  const [,reconnected]=await req(url+'/state',{token:b.token});assert.equal(reconnected.revision,next.revision);assert.equal(reconnected.seat,1);assert.ok(reconnected.actions);
- let current=reconnected,turns=0;
+ let current=reconnected,turns=0,forecasts=0;
  while(current.phase==='duel'&&turns++<200){
    const credential=current.active===0?a.token:b.token;
    [,current]=await req(url+'/state',{token:credential});
    const act=async(type,params={})=>{const [status,data]=await req(url+'/action',{token:credential,body:{type,revision:current.revision,...params}});assert.equal(status,200);current=data;};
    if(current.actions?.shard)await act('shard');
    for(let n=0;n<30&&current.phase==='duel';n++){const hand=current.actions.plays.findIndex(o=>o.length);if(hand<0)break;await act('play',{hand,choice:0});}
-   for(let slot=0;slot<5&&current.phase==='duel';slot++){const ts=current.actions.attacks[slot];if(ts.length)await act('attack',{slot,target:ts.includes(-1)?-1:ts[0]});}
+   for(let slot=0;slot<5&&current.phase==='duel';slot++){
+    const ts=current.actions.attacks[slot],foreseen=current.actions.strikePreviews[slot];
+    assert.deepEqual(foreseen.map(p=>p.target),ts,'only legal targets have a forecast');
+    if(ts.length){
+     const other=credential===a.token?b.token:a.token;
+     const [,waiting]=await req(url+'/state',{token:other});
+     assert.equal(waiting.actions,null,'inactive seat receives no attack options or forecasts');
+     const target=ts.includes(-1)?-1:ts[0];
+     const impact=foreseen.find(p=>p.target===target);
+     assert.ok(Number.isInteger(impact.dealt)&&Number.isInteger(impact.back));
+     forecasts++;
+     await act('attack',{slot,target});
+    }
+   }
    if(current.phase==='duel')await act('end');
  }
  assert.equal(current.phase,'finished');
+ assert.ok(forecasts>0,'played an actual forecast strike');
  assert.equal((await fetch(base+'/online.html')).status,200);for(const file of ['effects.js','feel.js','data/witching-hour.json','data/long-procession.json','data/lantern-fair.json','data/before-dawn.json'])assert.equal((await fetch(base+'/'+file)).status,200,file);
  const [queued,q1]=await req('/api/queue',{body:{domain:'Umbral'}});assert.equal(queued,201);assert.equal(q1.status,'waiting');
  assert.equal((await req('/api/queue/status',{token:'f'.repeat(64)}))[0],404);
