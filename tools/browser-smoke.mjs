@@ -1294,8 +1294,25 @@ try {
           };
         },selector);
       }
-      await hostPage.locator('#ownBoard .filled').first().click();
-      await hostPage.getByRole('button',{name:'Attack enemy god'}).click();
+      await hostPage.setViewportSize({width:390,height:844});
+      const rustpup=hostPage.locator('#ownBoard .filled').first();
+      const forecast=hostPage.locator('#choices.strike-forecast');
+      await rustpup.press('Enter');
+      const strike=forecast.getByRole('button',{name:/Attack enemy god .*2 to Health/});
+      await strike.waitFor();
+      assert.equal(await strike.evaluate(el=>document.activeElement===el),true);
+      assert.match(await forecast.textContent(),/Strike forecast · Rustpup.*Before triggered effects/);
+      assert.equal(await forecast.evaluate(el=>el.scrollWidth<=el.clientWidth),true,'forecast fits phone width');
+      assert.equal(await guestPage.locator('#choices.strike-forecast').count(),0);
+      assert.equal(await guestPage.locator('#playerRail [data-hud=health]').textContent(),'30');
+      await hostPage.getByRole('button',{name:'Cancel selection',exact:true}).click();
+      await forecast.waitFor({state:'detached'});
+      assert.equal(await rustpup.evaluate(el=>document.activeElement===el),true);
+      await assertOpenLanes(hostPage.locator('#arena .painted-playfield'));
+      await rustpup.press('Enter');
+      if(process.env.NOCTURNALS_CAPTURE_DIR)
+        await forecast.screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/online-strike-390.png'});
+      await strike.click();
       for (const [page,side,animated] of [[hostPage,'enemy',true],[guestPage,'player',false]]) {
         await page.waitForFunction(()=>Number.isFinite(window.hitEffects.damageError));
         assert.equal(await page.locator('#'+side+'Rail [data-hud=health]').textContent(),'28');

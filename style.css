@@ -790,6 +790,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .strike-forecast ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,143px),1fr));gap:5px;list-style:none;padding:0;margin:0}
 .strike-forecast li{display:grid;gap:3px;min-width:0;padding:6px;border-radius:5px;background:#0e0a14;overflow-wrap:anywhere}
 .strike-forecast li span{color:#f0cf96}
+#choices.strike-forecast{display:block}
+#choices.strike-forecast li{padding:0}
+#choices.strike-forecast button{display:grid;gap:3px;text-align:left;width:100%;min-height:44px;white-space:normal}
+#choices.strike-forecast button:focus-visible{outline:2px solid #f0cf96;outline-offset:1px}
+#ownBoard .slot[aria-pressed="true"]{outline:2px solid #f0cf96;outline-offset:2px}
 
 /* A fixed-height line outside the arena leaves both portraits and every slot
    visible through a handoff. Shape and wording carry state without color. */
