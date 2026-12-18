@@ -55,13 +55,16 @@ export function planFeel(events, {you = null, names = [], reduced = false} = {})
   return steps;
 }
 
+// Keep feedback visible long enough to read without moving or resizing text.
+const stillCue = [{opacity: 1, offset: 0}, {opacity: 1, offset: .8}, {opacity: 0}];
+
 const STYLE = `
 .feel-ghost{position:fixed;margin:0;pointer-events:none;z-index:40;box-sizing:border-box}
 .feel-number{position:fixed;z-index:70;pointer-events:none;transform:translate(-50%,-50%);font:700 2rem/1 Cinzel,Georgia,serif;color:#ff4d5e;text-shadow:0 0 6px #000,0 2px 10px #000}
 .feel-number.heal{color:#7dffb0}
-.feel-toast{position:fixed;left:50%;top:34%;z-index:65;pointer-events:none;transform:translate(-50%,-50%);padding:.7rem 1.4rem;border:1px solid rgba(214,180,110,.6);border-radius:10px;background:rgba(14,10,22,.9);color:#f2e6cf;font:600 1.15rem/1.3 Cinzel,Georgia,serif;box-shadow:0 8px 30px rgba(0,0,0,.6);white-space:nowrap}
+.feel-toast{position:fixed;left:50%;top:34%;z-index:65;pointer-events:none;transform:translate(-50%,-50%);padding:.7rem 1.4rem;border:1px solid rgba(214,180,110,.6);border-radius:10px;background:rgba(14,10,22,.9);color:#f2e6cf;font:600 1.15rem/1.3 Cinzel,Georgia,serif;box-shadow:0 8px 30px rgba(0,0,0,.6);box-sizing:border-box;width:max-content;max-width:calc(100% - 2rem);text-align:center;overflow-wrap:anywhere}
 .feel-toast.nightmare{border-color:#c43a4c;color:#ffd5da}
-.feel-banner.result{position:fixed;inset:0;z-index:80;pointer-events:none;display:grid;place-items:center;font:700 clamp(2.5rem,10vw,6rem)/1 Cinzel,Georgia,serif;letter-spacing:.08em;color:#f6e7c8;text-shadow:0 0 18px rgba(150,110,255,.8),0 4px 16px #000;background:radial-gradient(ellipse at center,rgba(10,6,20,.55),transparent 65%)}
+.feel-banner.result{position:fixed;inset:0;z-index:80;pointer-events:none;display:grid;place-items:center;box-sizing:border-box;padding:1rem;text-align:center;overflow-wrap:anywhere;font:700 clamp(2rem,9vw,6rem)/1.15 Cinzel,Georgia,serif;letter-spacing:.08em;color:#f6e7c8;text-shadow:0 0 18px rgba(150,110,255,.8),0 4px 16px #000;background:radial-gradient(ellipse at center,rgba(10,6,20,.55),transparent 65%)}
 .feel-lifted{position:relative;z-index:30}
 .nc-unit>.feel-ascend-old{z-index:1;pointer-events:none}
 .feel-ascend-seal{position:absolute;z-index:2;pointer-events:none;left:50%;top:calc(100% + 2px);transform:translateX(-50%);padding:.25em .45em;border:1px solid #d6ad67;border-radius:4px;background:#170f21;color:#ffedc7;font:700 clamp(8px,10cqw,12px)/1.15 Georgia,serif;white-space:nowrap;letter-spacing:.06em}
@@ -208,8 +211,8 @@ export function createFeel({root = globalThis.document, storage = null} = {}) {
               {duration: motion ? 800 : 450, easing: 'ease-out'});
           }
           overlay('feel-toast ' + (step.tone || ''), step.text, 1300,
-            [{opacity: 0, transform: 'translate(-50%,-30%) scale(.92)'}, {opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: .15},
-             {opacity: 1, offset: .8}, {opacity: 0, transform: 'translate(-50%,-62%)'}]);
+            motion ? [{opacity: 0, transform: 'translate(-50%,-30%) scale(.92)'}, {opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: .15},
+             {opacity: 1, offset: .8}, {opacity: 0, transform: 'translate(-50%,-62%)'}] : stillCue);
           break;
         case 'rise': {
           const el = unitEl(step.seat, step.unit);
@@ -280,7 +283,7 @@ export function createFeel({root = globalThis.document, storage = null} = {}) {
           } else {
             sound(step.text === 'Defeat' ? 'defeat' : 'victory');
             overlay('feel-banner result', step.text, 2600,
-              [{opacity: 0, letterSpacing: '.3em'}, {opacity: 1, letterSpacing: '.08em', offset: .25}, {opacity: 1, offset: .75}, {opacity: 0}]);
+              motion ? [{opacity: 0, letterSpacing: '.3em'}, {opacity: 1, letterSpacing: '.08em', offset: .25}, {opacity: 1, offset: .75}, {opacity: 0}] : stillCue);
           }
           break;
         }
