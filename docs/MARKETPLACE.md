@@ -21,14 +21,15 @@ These are decisions, not engineering tasks. Nothing in this slice makes them:
 - NFT pricing, legal review, test-network deployment, mainnet and launch.
 
 Currencies: listings are priced in **DUSK**, which is earned in play and spent
-in game. The trade fee is **NIGHT on Midnight** (Kshot's decision, 17 Dec
-2026, enforced for `payments/config.json` by `payments/validate.mjs`), with
-the rate still unset. The mock requires `feeCurrency: "NIGHT"` and
-`feeChain: "midnight"` and its test checks they match the payments config,
-so the two fee surfaces cannot drift. Because the fee is a separate NIGHT
-payment, it is never taken out of the DUSK price: the seller always receives
-the full DUSK price. `splitPrice()` is generic fee arithmetic for whichever
-amount a rate is applied to once one exists.
+in game. The trade fee is **DUSK on Midnight** (Kshot's decision, 17 Dec
+2026 evening, issue #62), with the rate still unset. The mock requires
+`feeCurrency: "DUSK"` and `feeChain: "midnight"`. Its test reads
+`payments/config.json` and checks the marketplace stays disabled with the
+rate unset; `payments/config.json` on current main still says NIGHT until
+the claimed payments alignment lands. Because the fee is a separate DUSK
+payment, it is never taken out of the listed DUSK price: the seller always
+receives the full DUSK price. `splitPrice()` is generic fee arithmetic for
+whichever amount a rate is applied to once one exists.
 
 ## Trade rules the mock enforces
 
@@ -68,7 +69,7 @@ that it compiles or that these primitives behave exactly as written.
 - **Expiry.** Contracts cannot run on a timer; expiry is a circuit anyone may
   call after the deadline, which returns the card to the seller.
 - **Fee.** No fee output exists until Kshot sets a rate. When one does, the
-  buy circuit also takes a NIGHT input for the fee to the Midnight treasury;
+  buy circuit also takes a DUSK input for the fee to the Midnight treasury;
   that is a contract change with its own review.
 
 ### Privacy, stated plainly

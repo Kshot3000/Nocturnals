@@ -8,7 +8,7 @@
 //
 // Gates that stay Kshot's (issue #62): the marketplace ships DISABLED and the
 // trade-fee rate is UNSET. Listings are priced in DUSK; the fee, when a rate
-// exists, is charged in NIGHT on Midnight, never taken out of the DUSK price. A config with a fee rate other than null is
+// exists, is charged in DUSK on Midnight, never taken out of the DUSK price. A config with a fee rate other than null is
 // rejected, so no code path here can charge a fee. splitPrice() exists only so
 // the fee arithmetic is reviewed before anyone sets a rate.
 //
@@ -61,10 +61,10 @@ export function validateConfig(c){
  for(const k of Object.keys(c))if(!KEYS.has(k))bad('unknown key '+k);
  if(typeof c.enabled!=='boolean')bad('enabled must be boolean');
  if(c.unit!=='DUSK-base-unit')bad('unit must be DUSK-base-unit');
- // Prices are DUSK; the trade fee, once Kshot sets a rate, is NIGHT on
- // Midnight (his 17 Dec 2026 decision, enforced for payments/config.json by
- // payments/validate.mjs). The mock mirrors that so the two cannot drift.
- if(c.feeCurrency!=='NIGHT'||c.feeChain!=='midnight')bad('trade fee must be NIGHT on midnight (payments/config.json marketplace)');
+ // Prices are DUSK; the trade fee, once Kshot sets a rate, is DUSK on
+ // Midnight (issue #62, 17 Dec 2026 evening). payments/config.json on main
+ // still says NIGHT until the claimed payments alignment lands.
+ if(c.feeCurrency!=='DUSK'||c.feeChain!=='midnight')bad('trade fee must be DUSK on midnight');
  if(c.tradeFeeBps!==null)bad('tradeFeeBps must stay null: the trade-fee rate is Kshot\'s gate (issue #62)');
  const minPrice=amount(c.minPrice),maxPrice=amount(c.maxPrice);
  if(minPrice===null||maxPrice===null)bad('minPrice and maxPrice must be positive integer strings');
