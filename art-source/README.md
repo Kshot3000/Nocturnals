@@ -66,3 +66,5 @@ The [Deep Water alternate](alternates/witching-hour-06-deep-water.png) is a para
 - **Witching Hour 10 (WH-109–WH-120)** completes the set with twelve Moonless portraits. The [original master](masters/witching-hour-10.png) follows the [Moonless brief](briefs/witching-hour.md#witching-hour-10-wh-109wh-120). The [runtime WebP](../design/witching-hour-10.webp) uses individual framing for details such as the Clockless Hound’s face and the Moonwell Stag’s reflection.
 
 Both sheets were generated with the built-in image tool. All 120 Witching Hour portraits are available offline.
+
+- **Long Procession 03 (LP-025–LP-036):** the remaining twelve Bloodmoon paintings, from Bloodbell Ringer to The Long Red Night. Includes the Lancet Bat, Leaking Chalice and an eclipse over the funeral road. The exact [original render](originals/long-procession-03.png) was aligned into a [square-tile master](masters/long-procession-03.png) and converted to a [runtime WebP](../design/long-procession-03.webp) for offline play. Based on the [Bloodmoon brief](briefs/long-procession.md#long-procession-03-lp-025lp-036).

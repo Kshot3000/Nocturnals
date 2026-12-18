@@ -3,7 +3,7 @@ const originals=Object.freeze({'FN-033':'design/gravepup.webp','FN-035':'design/
 const firstNightSheets = ['umbral', 'bloodmoon', 'gravebloom', 'abyssal', 'stormhowl', 'ironcrypt'];
 // Later-wave sheets (3x4, twelve cards each in ID order) that have been painted
 // and ingested. tools/ingest_art.py adds names here; see art-source/briefs/.
-const ILLUSTRATED_SHEETS=new Set(['long-procession-01','long-procession-02','witching-hour-01','witching-hour-02','witching-hour-03','witching-hour-04','witching-hour-05','witching-hour-06','witching-hour-07','witching-hour-08','witching-hour-09','witching-hour-10']);
+const ILLUSTRATED_SHEETS=new Set(['long-procession-01','long-procession-02','long-procession-03','witching-hour-01','witching-hour-02','witching-hour-03','witching-hour-04','witching-hour-05','witching-hour-06','witching-hour-07','witching-hour-08','witching-hour-09','witching-hour-10']);
 const waveSlugs=Object.freeze({WH:'witching-hour',LP:'long-procession',LF:'lantern-fair',BD:'before-dawn'});
 export function waveSheet(id){
  const match=typeof id==='string'&&/^(WH|LP|LF|BD)-(\d{3})$/.exec(id);if(!match||match[2]==='000')return null;
@@ -38,7 +38,10 @@ const portraitFocus=Object.freeze({
  'LP-008':'8%', 'LP-009':'6%', 'LP-012':'14%',
  'LP-013':'0%', 'LP-014':'14%', 'LP-015':'25%', 'LP-016':'26%',
  'LP-017':'34%', 'LP-018':'15%', 'LP-019':'22%', 'LP-020':'0%',
- 'LP-021':'0%', 'LP-022':'21%', 'LP-023':'0%', 'LP-024':'27%'
+ 'LP-021':'0%', 'LP-022':'21%', 'LP-023':'0%', 'LP-024':'27%',
+ 'LP-025':'2%', 'LP-026':'0%', 'LP-027':'33%', 'LP-028':'0%',
+ 'LP-029':'18%', 'LP-030':'0%', 'LP-031':'0%', 'LP-032':'10%',
+ 'LP-033':'14%', 'LP-034':'28%', 'LP-035':'20%', 'LP-036':'22%'
 });
 const symbols=Object.freeze({Gravebloom:'♰',Bloodmoon:'☽',Umbral:'◐',Abyssal:'≈',Stormhowl:'ϟ',Ironcrypt:'⬢',Moonless:'◇'});
 export function cardArt(id){
