@@ -1,16 +1,88 @@
-// REVIEW CANDIDATE ONLY. Compile/test on Ledger 9 before any deployment.
+// REVIEW CANDIDATE ONLY — Nocturnals shielded card issuer on Midnight
+// (issue #62 item 5, card half). Compiles with the local Compact toolchain
+// (language 0.28). Not audited. No deployment: test networks/mock only,
+// after review, on Kshot's word. The issuer secret never lives in git.
+//
+// Each card is a shielded token of value 1. Its token type comes from the
+// card's serial, and the serial is persistentHash({design, edition}), so:
+//   - design  = 32-byte id of the card design (tools: designId() in
+//               ownership/card-issuer.mjs, sha256 of "nocturnals:card:<ID>").
+//   - edition = 1..cap, minted strictly in order. A design's cap is set once
+//               and can never be raised, so no copy can be minted beyond the
+//               printed supply — not by the issuer, not by Kshot.
+// The JavaScript mirror ownership/card-issuer.mjs implements the same rules
+// for tests and tools; tests/card-issuer.test.js checks both.
+//
+// Flagged, NOT decided here: caps/rarity per design, NFT price, who holds the
+// issuer key, and ownership proofs (proving you hold a card without moving
+// it). Those stay with Kshot and later slices.
 pragma language_version >= 0.28;
 import CompactStandardLibrary;
-export sealed ledger issuerHash: Bytes<32>;
-export ledger issued: Set<Bytes<32>>;
+
+export struct CardSerial {
+  design: Bytes<32>,
+  edition: Uint<32>
+}
+
+export ledger issuerHash: Bytes<32>;               // rotatable, never the secret itself
+export ledger paused: Boolean;
+export ledger designCap: Map<Bytes<32>, Uint<32>>;    // set once per design, never raised
+export ledger designMinted: Map<Bytes<32>, Uint<32>>; // editions minted so far
+export ledger issued: Set<Bytes<32>>;                 // every serial ever minted
+export ledger totalIssued: Counter;
+
 witness issuerSecret(): Bytes<32>;
+
 constructor(issuerCommitment: Bytes<32>) {
   issuerHash = disclose(issuerCommitment);
+  paused = false;
 }
-export circuit mintCard(serialDomain: Bytes<32>, recipient: ZswapCoinPublicKey, nonce: Bytes<32>): [] {
+
+circuit authorize(): [] {
   assert(persistentHash<Bytes<32>>(issuerSecret()) == issuerHash, "Unauthorized issuer");
-  const serial = disclose(serialDomain);
+}
+
+// Fix a design's printed supply. One time only: a cap can never change.
+export circuit setDesignCap(design: Bytes<32>, cap: Uint<32>): [] {
+  authorize();
+  const d = disclose(design);
+  const c = disclose(cap);
+  assert(!designCap.member(d), "Cap already set");
+  assert(c > 0, "Cap must be positive");
+  designCap.insert(d, c);
+  designMinted.insert(d, 0);
+}
+
+export circuit serialOf(design: Bytes<32>, edition: Uint<32>): Bytes<32> {
+  return persistentHash<CardSerial>(CardSerial { design: design, edition: edition });
+}
+
+// Mint the next edition of a design to a shielded recipient.
+export circuit mintCard(design: Bytes<32>, recipient: ZswapCoinPublicKey, nonce: Bytes<32>): Bytes<32> {
+  authorize();
+  assert(!paused, "Issuer paused");
+  const d = disclose(design);
+  assert(designCap.member(d), "Unknown design");
+  const done = designMinted.lookup(d);
+  assert(done < designCap.lookup(d), "Design sold out");
+  const edition = (done + 1) as Uint<32>;
+  const serial = serialOf(d, edition);
   assert(!issued.member(serial), "Card already issued");
+  designMinted.insert(d, edition);
   issued.insert(serial);
+  totalIssued.increment(1);
   mintShieldedToken(serial, 1, disclose(nonce), left<ZswapCoinPublicKey, ContractAddress>(disclose(recipient)));
+  return serial;
+}
+
+// Hand issuance to a new key (e.g. after a suspected leak). Needs the old one.
+export circuit rotateIssuer(newCommitment: Bytes<32>): [] {
+  authorize();
+  issuerHash = disclose(newCommitment);
+}
+
+// Stop or resume minting. Pausing never touches cards already issued.
+export circuit setPaused(p: Boolean): [] {
+  authorize();
+  paused = disclose(p);
 }
