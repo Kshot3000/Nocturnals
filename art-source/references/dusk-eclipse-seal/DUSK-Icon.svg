@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title">
+  <title id="title">DUSK — compact Eclipse Seal</title>
+  <circle cx="256" cy="256" r="226" fill="#151321" stroke="#aa6849" stroke-width="17"/>
+  <circle cx="256" cy="256" r="204" fill="none" stroke="#e5b381" stroke-width="6"/>
+  <g transform="translate(-41 -40) scale(1.19)">
+    <path d="M294 139C214 113 137 168 137 247s77 134 157 108c-40-18-67-60-67-108s27-90 67-108Z" fill="#edbd83"/>
+    <path d="M306 203l24 43-24 43-23-43z" fill="#ed765d"/>
+    <path d="m306 204-22 42 22-9 22 9z" fill="#ffb394"/>
+  </g>
+</svg>
