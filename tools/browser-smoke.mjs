@@ -178,6 +178,55 @@ try {
     await context.close();
   }
 
+  // The campaign atlas presents the existing chapter options and launch action.
+  for(const [width,cleared] of [[1440,2],[390,0],[320,1]]){
+    const {page,context}=await freshPage();
+    await page.setViewportSize({width,height:width===1440?950:844});
+    await page.addInitScript(cleared=>{
+      const chapterIds=['silent-bell','iron-minute'];
+      for(const id of chapterIds.slice(0,cleared)) localStorage.setItem('nocturnals.story.missing-hour.v1.'+id,'won');
+    },cleared);
+    await page.goto(base+'/?client=hall');
+    await page.locator('#client-title:visible').waitFor();
+    await page.getByRole('link',{name:/The Missing Hour/}).click();
+    const atlas=page.locator('#chapterAtlas');
+    await atlas.waitFor();
+    const pins=atlas.getByRole('group',{name:'Campaign chapters'}).getByRole('button');
+    assert.equal(await pins.count(),6);
+    assert.equal(await atlas.locator('[data-state=cleared]').count(),cleared);
+    assert.equal(await atlas.locator('[data-state=locked]').count(),5-cleared);
+    assert.equal(await atlas.locator('progress').getAttribute('value'),String(cleared));
+    assert.equal(await pins.nth(cleared).getAttribute('aria-pressed'),'true');
+    assert.equal(await pins.nth(cleared+1).isDisabled(),true);
+    assert.equal(await page.locator('#storyChapter').isVisible(),false);
+    assert.equal(await atlas.evaluate(el=>el.scrollWidth<=el.clientWidth),true);
+    const art=await atlas.locator('.atlas-geography').evaluate(async el=>{
+      const css=getComputedStyle(el).backgroundImage;
+      const url=css.match(/url\("([^"]+)"\)/)?.[1];
+      if(!url)return false;
+      const img=new Image();img.src=url;await img.decode();return img.naturalWidth>0;
+    });
+    assert.equal(art,true,'the atlas illustration must decode');
+    await pins.nth(0).press('Enter');
+    assert.equal(await page.locator('#storyTitle').textContent(),'The Silent Bell');
+    assert.equal(await pins.nth(0).getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('#storyStart').textContent(),cleared?'Replay chapter':'Play chapter');
+    await pins.nth(cleared).click();
+    if (width<830) {
+      await atlas.getByRole('button',{name:'Review chapter'}).click();
+      assert.equal(await page.locator('#storyTitle').evaluate(el=>el===document.activeElement),true);
+    }
+    const realm=['stormhowl','ironcrypt','abyssal'][cleared];
+    assert.equal(await page.locator('#campaign .story-panel').getAttribute('data-chapter-realm'),realm);
+    await page.locator('#storyStart').click();
+    await page.waitForURL(/#battle$/);
+    assert.equal(await page.locator('#enemyRail [data-hud=god]').getAttribute('data-portrait'),realm);
+    await page.locator('#startBtn').click();
+    await page.locator('#endTurnBtn').waitFor();
+    await context.close();
+    console.log('Campaign atlas: matching locks, progress, real chapter opponent and playable opening at '+width+'px.');
+  }
+
   // Exercise the bundled Android asset origin without a query override.
   // This is Chromium with local fixture assets, not an Android device run.
   {
