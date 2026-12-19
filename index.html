@@ -134,6 +134,17 @@
 <section id="campaign" class="section" aria-labelledby="campaignHeading">
   <p class="kicker">Story campaign</p>
   <h2 id="campaignHeading">The Missing Hour</h2>
+  <div class="campaign-atlas-layout">
+  <div class="chapter-atlas" id="chapterAtlas" hidden>
+    <div class="atlas-heading">
+      <div><span class="atlas-kicker">The campaign route</span><strong>Atlas of the Long Night</strong></div>
+      <div class="atlas-progress"><span data-atlas-tally></span><progress data-atlas-progress value="0" max="6" aria-label="Chapters cleared"></progress></div>
+    </div>
+    <div class="atlas-geography" role="group" aria-label="Campaign chapters"><div class="atlas-pins" data-atlas-pins></div></div>
+    <p class="atlas-caption" data-atlas-feedback aria-live="polite"></p>
+    <p class="atlas-legend"><span>◇ Available</span><span>✓ Cleared</span><span>⊘ Locked</span></p>
+    <button class="atlas-jump" type="button" data-atlas-jump>Review chapter <svg class="chapter-command-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.8v13m-4.5-4.5 4.5 4.5 4.5-4.5M8.5 20h7"/></svg></button>
+  </div>
   <div class="story-panel">
     <div id="storyPortrait" class="god-portrait" aria-hidden="true"></div>
     <div class="story-page">
@@ -147,6 +158,7 @@
       <button id="storyStart" class="btn btn-blood">Play chapter</button>
       <p id="storyProgress" class="demo-note" role="status"></p>
     </div>
+  </div>
   </div>
 </section>
 
