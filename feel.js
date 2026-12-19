@@ -88,6 +88,10 @@ const STYLE = `
    bounded mono sample only on first use; no asset downloads, device input,
    or game RNG. Frequency and peak roles differ deliberately by action. */
 export const CUE_RATE = 32000;
+// These authored mixes are bundled/pre-cached on the same origin. The
+// procedural score remains available if a browser cannot decode Vorbis.
+const FOLEY = new Set(['lunge','impact','rise','dissolve','heal','ascend']);
+
 const SCORE = {
   // layer: [start, length, peak, low Hz, high Hz, texture]
   lunge: [[0,.177,.23,310,1300,'air'],[.019,.145,.12,430,950,'air']],
@@ -143,9 +147,17 @@ export function createFeel({root = globalThis.document, storage = null} = {}) {
   const doc = root?.ownerDocument ?? root;
   const win = doc?.defaultView ?? globalThis;
   let audio = null, bus = null, pending = 0;
-  const samples = new Map();
+  const samples = new Map(), encoded = new Map(), decoded = new Map();
   let soundOn = true;
   try { soundOn = (storage ?? win.localStorage)?.getItem('nocturnals-sound') !== 'off'; } catch { /* default on */ }
+  function preloadFoley() {
+    if (!win.fetch) return;
+    for (const name of FOLEY) if (!encoded.has(name)) {
+      const url = new URL('./design/audio/combat/' + name + '.ogg',import.meta.url);
+      encoded.set(name,win.fetch(url).then(r=>r.ok ? r.arrayBuffer() : null).catch(()=>null));
+    }
+  }
+  if (soundOn) preloadFoley();
   if (doc && !doc.getElementById('feel-style')) {
     const style = doc.createElement('style');
     style.id = 'feel-style';
@@ -170,21 +182,38 @@ export function createFeel({root = globalThis.document, storage = null} = {}) {
         bus.connect(audio.destination);
       }
       const serial=++pending;
-      const fire = () => {
-        if (!soundOn || audio.state!=='running' || serial!==pending) return;
+      const started=win.performance?.now?.() ?? Date.now();
+      const playClip = (clip) => {
+        if (!soundOn || audio.state!=='running') return;
+        const source=audio.createBufferSource();
+        source.buffer=clip;
+        source.connect(bus);
+        source.onended=()=>source.disconnect();
+        source.start();
+      };
+      const fallback = () => {
         if (!samples.has(name)) {
           const wave=renderCombatCue(name);
           const clip=audio.createBuffer(1,wave.length,CUE_RATE);
           clip.getChannelData(0).set(wave);
           samples.set(name,clip);
         }
-        const source=audio.createBufferSource();
-        source.buffer=samples.get(name);
-        source.connect(bus);
-        source.onended=()=>source.disconnect();
-        source.start();
+        playClip(samples.get(name));
       };
-      if (audio.state==='suspended') audio.resume().then(fire).catch(()=>{});
+      const fire = () => {
+        if (!soundOn || audio.state!=='running') return;
+        if (!encoded.has(name)) { fallback(); return; }
+        if (!decoded.has(name)) {
+          decoded.set(name,encoded.get(name).then(bytes=>bytes ? audio.decodeAudioData(bytes.slice(0)) : null).catch(()=>null));
+        }
+        decoded.get(name).then(clip=>{
+          const elapsed=(win.performance?.now?.() ?? Date.now())-started;
+          // Never play catch-up Foley after a blocked or very late load.
+          if (!soundOn || elapsed>220) return;
+          if (clip) playClip(clip); else fallback();
+        }).catch(()=>{});
+      };
+      if (audio.state==='suspended') audio.resume().then(()=>{if (serial===pending) fire();}).catch(()=>{});
       else fire();
     } catch { /* Audio is optional. */ }
   }
@@ -416,6 +445,7 @@ export function createFeel({root = globalThis.document, storage = null} = {}) {
     get soundOn() { return soundOn; },
     toggleSound() {
       soundOn = !soundOn;
+      if (soundOn) preloadFoley();
       if (bus) bus.gain.setTargetAtTime(soundOn ? .84 : 0,audio.currentTime,.014);
       try { (storage ?? win.localStorage)?.setItem('nocturnals-sound', soundOn ? 'on' : 'off'); } catch { /* session only */ }
       return soundOn;
