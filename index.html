@@ -14,6 +14,36 @@
 <body>
 <div class="moon-glow" aria-hidden="true"></div>
 
+<header id="client-nav" hidden>
+  <div class="client-nav-inner">
+    <a class="client-brand" href="#client-home"><span aria-hidden="true">☾</span> NOCTURNALS</a>
+    <nav class="client-tabs" aria-label="Game">
+      <a href="#battle">Play</a><a href="#campaign">Story</a>
+      <a href="#deckbuilder">Forge</a><a href="#collection">Codex</a>
+    </nav>
+  </div>
+</header>
+<section id="client-home" class="client-hall" aria-labelledby="client-title" hidden>
+  <div class="client-hall-inner">
+    <div class="client-hero">
+      <div class="client-hero-copy">
+        <p class="client-kicker">Nocturnal Monsters</p>
+        <h1 id="client-title">Nightcaller Hall</h1>
+        <p>Choose a god, build a deck, and face the Long Night.</p>
+        <a href="#battle">Practice Duel <span aria-hidden="true">›</span></a>
+        <small>Free starter decks · No wallet needed</small>
+      </div>
+    </div>
+    <div class="client-modes" aria-label="Game modes">
+      <a class="client-tile" href="#campaign"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 8C12 4 7 4 3 6v18c4-2 9-2 13 2 4-4 9-4 13-2V6c-4-2-9-2-13 2Zm0 0v18M7 10l5 2m8 0 5-2"/></svg><strong>The Missing Hour</strong><span>Play the story campaign</span></a>
+      <a class="client-tile" href="#trainingStart"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m2 12 14-7 14 7-14 7-14-7Zm6 3v7c5 4 11 4 16 0v-7m5-2v10"/></svg><strong>Academy</strong><span>Learn with a guided duel</span></a>
+      <a class="client-tile" href="#deckbuilder"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 13h26l-5 6h-5v4l5 3H8l5-3v-4H8l-5-6Zm16 0 3-7m-8 1 1 6"/></svg><strong>Deck Forge</strong><span>Build your war host</span></a>
+      <a class="client-tile" href="#collection"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="3" width="16" height="25" rx="2"/><path d="m16 8 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/></svg><strong>Card Codex</strong><span>Explore art, rules, and lore</span></a>
+    </div>
+  </div>
+</section>
+
+
 <header class="nav night-nav">
   <div class="brand"><svg width="37" height="40" viewBox="0 0 40 44" aria-hidden="true" fill="currentColor">
     <path d="M20 2 37 22 20 42 3 22Z" fill="none" stroke="currentColor" opacity=".5"/>
@@ -262,5 +292,21 @@
 
 <footer>NOCTURNALS · Nocturnal Monsters — an original dark TCG on Midnight · Offline prototype, test networks first · © Kshot3000</footer>
 <script type="module" src="app.js?v=46"></script><script type="module" src="ownership/ui.mjs"></script>
+<script>
+(() => {
+  const nativeWindows = location.protocol === 'nocturnals:' && location.host === 'game';
+  const nativeAndroid = location.origin === 'https://appassets.androidplatform.net' &&
+    location.pathname.startsWith('/assets/');
+  const browserReview = new URLSearchParams(location.search).get('client') === 'hall';
+  if (!nativeWindows && !nativeAndroid && !browserReview) return;
+  const css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = 'design/client-hall.css';
+  css.addEventListener('load', () => {
+    import('./design/client-hall.js').catch(error => console.warn('Game home unavailable:', error));
+  }, {once:true});
+  document.head.append(css);
+})();
+</script>
 </body>
 </html>
