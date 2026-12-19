@@ -110,6 +110,7 @@ $('quickMatch').onclick=()=>findMatch(false);
 // Practice against the server's AI. Normal and Hard wins count toward daily wins and quests (UI hook for Sol to style).
 async function practice(){if(busy||session||queueTicket)return;busy=true;try{const result=await request('',{...profileBody(),level:$('practiceLevel').value},null,'./api/practice');busy=false;open(result);}catch(e){msg(e.message);}finally{busy=false;}}
 {const level=document.createElement('select');level.id='practiceLevel';level.setAttribute('aria-label','Practice difficulty');for(const [v,t] of [['easy','Easy · no rewards'],['normal','Normal'],['hard','Hard']]){const o=document.createElement('option');o.value=v;o.textContent=t;level.append(o);}level.value='normal';const go=btn('Practice vs AI',practice);go.id='practiceMatch';go.title='Normal and Hard wins count toward daily wins and quests';$('rankedMatch').after(go,level);}
+{const cups=document.createElement('a');cups.id='tournamentLobby';cups.href='tournament.html';cups.textContent='Tournaments';cups.className='btn btn-ghost';cups.title='Single-elimination cups with locked decks';$('practiceMatch').after(cups);}
 
 $('cancelQueue').onclick=async()=>{if(!queueTicket||queueBusy)return;queueBusy=true;try{await request('/cancel',{},queueTicket,'./api/queue');stopQueue();msg('Matchmaking cancelled.');}catch(e){msg(e.message);}finally{queueBusy=false;queuePoll();}};
 $('surrender').onclick=()=>{if(confirm('Surrender this duel?'))act('surrender');};
