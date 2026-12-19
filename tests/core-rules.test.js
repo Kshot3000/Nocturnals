@@ -12,7 +12,7 @@ const cards=['first-night','awakening','witching-hour','long-procession','lanter
 const card=id=>cards.find(c=>c.id===id);
 const plain=card('FN-099'),cat=card('FN-097'),wraith=card('FN-041'),zap=card('FN-075');
 assert.deepEqual([plain.keywords,plain.text,cat.keywords,cat.text],[[],'',[],''],'test monsters are vanilla');
-assert.deepEqual(wraith.keywords,['Stalk']);assert.equal(wraith.text,'');
+assert.deepEqual(wraith.keywords,['Stalk']);assert.equal(wraith.text,'Stalk.');
 const frenzied={...plain,id:'TEST-F',keywords:['Frenzy']},guard={...cat,id:'TEST-G',keywords:['Guard']};
 const fresh=(domain='Ironcrypt',foe='Abyssal')=>game(cards,domain,()=>.5,null,foe);
 const unit=(c,extra={})=>({card:c,id:1000+Math.floor(Math.random()*1e6),hp:c.health,atk:c.attack,ready:true,attacked:false,born:0,stalk:c.keywords.includes('Stalk'),token:false,armour:0,...extra});

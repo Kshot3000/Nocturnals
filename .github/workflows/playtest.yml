@@ -12,7 +12,7 @@ jobs:
         with:
           node-version: 24
       - run: npm test
-      - run: node --test tests/build-receipt.test.mjs
+      - run: node --test tests/build-receipt.test.mjs tests/offline-shell.test.mjs
       - run: python3 tools/validate_cards.py
   windows:
     if: github.event_name == 'workflow_dispatch'

@@ -22,6 +22,7 @@ export function loadConfig(raw){
  if ('rewardsChainSplitBps' in c || Object.keys(c.networks ?? {}).some(k => k !== 'midnight') || !c.networks?.midnight) throw Error('DUSK is Midnight-only: networks must be {midnight} and there is no chain split');
  if (c.tokenSale !== false) throw Error('tokenSale must stay false: DUSK is play-to-earn only');
  if (c.packs?.duskPrice != null && !(typeof c.packs.duskPrice === 'string' && /^[1-9][0-9]*$/.test(c.packs.duskPrice))) throw Error('packs.duskPrice must be a whole-token decimal string');
+ if (c.nfts?.duskPrice != null && !(typeof c.nfts.duskPrice === 'string' && /^[1-9][0-9]*$/.test(c.nfts.duskPrice))) throw Error('nfts.duskPrice must be a whole-token decimal string');
  if (!['unlocked', 'lock', 'vest'].includes(c.team.mode)) throw Error('team.mode must be unlocked, lock or vest');
  if (!isInt(c.emission.years, 1) || c.emission.years > 50) throw Error('emission.years must be 1..50');
  bps(c.emission.yearlyDecayBps);
