@@ -102,6 +102,100 @@ try {
     assert.ok(frame.ratio>0.70 && frame.ratio<0.82,'played card stays portrait');
   }
 
+  // Packaged app presentation is opt-in for browser review.
+  for (const [width,height] of [[1440,950],[390,844],[320,740],[640,420]]) {
+    const {page,context}=await freshPage();
+    await page.setViewportSize({width,height});
+    await page.addInitScript(()=>{Math.random=()=>0;});
+    await page.goto(base+'/');
+    await page.locator('.hero h1').waitFor();
+    assert.equal(await page.locator('#client-title:visible').count(),0);
+    await page.goto(base+'/?client=hall');
+    await page.locator('#client-title:visible').waitFor();
+    assert.equal(await page.locator('body > section:visible').count(),1);
+    assert.equal(await page.locator('.hero').isVisible(),false);
+    const drift=()=>page.locator('.client-hero').evaluate(el=>getComputedStyle(el,'::before').animationName);
+    assert.equal(await drift(),'none');
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    assert.equal(await drift(),'hall-night-drift');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    assert.equal(await page.evaluate(()=>document.body.scrollWidth<=innerWidth),true);
+    const home=page.getByRole('link',{name:'NOCTURNALS',exact:true});
+    await page.getByRole('link',{name:'Practice Duel'}).press('Enter');
+    await page.locator('#battle').waitFor();
+    assert.equal(await page.locator('#battle h2').evaluate(el=>el===document.activeElement),true);
+    const tabRail=page.getByRole('navigation',{name:'Game',exact:true});
+    const playTab=tabRail.getByRole('link',{name:'Play',exact:true});
+    const phoneDock=width<=680&&height>=520;
+    assert.equal(await tabRail.evaluate(el=>getComputedStyle(el).position),phoneDock?'fixed':'static');
+    assert.equal(await playTab.getAttribute('aria-current'),'page');
+    assert.equal(await tabRail.locator('[aria-current=page]').count(),1);
+    const playBox=await playTab.boundingBox();
+    assert.ok(playBox.width>=44&&playBox.height>=44);
+    await playTab.focus();
+    assert.equal(await playTab.evaluate(el=>getComputedStyle(el).outlineStyle),'solid');
+    assert.notEqual(await playTab.evaluate(el=>getComputedStyle(el,'::after').content),'none');
+    const start=page.locator('#startBtn');await start.click();
+    await page.locator('#endTurnBtn').waitFor();
+    await home.click();
+    await page.getByRole('link',{name:/Academy/}).click();
+    assert.equal(await page.locator('#trainingStart').evaluate(el=>el===document.activeElement),true);
+    await page.locator('#trainingStart').click();
+    await page.locator('#startBtn').waitFor();
+    await home.click();
+    await page.getByRole('link',{name:/The Missing Hour/}).click();
+    assert.equal(await tabRail.getByRole('link',{name:'Story',exact:true}).getAttribute('aria-current'),'page');
+    const storyPick=await page.locator('#storyDeck').boundingBox();
+    assert.ok(storyPick.x>=0&&storyPick.x+storyPick.width<=width+1,'story selector fits');
+    assert.match(await page.locator('#storyDeck').evaluate(el=>getComputedStyle(el).backgroundImage),/linear-gradient/,'selector keeps its visible affordance');
+    assert.equal(await page.locator('#storyStart').evaluate(el=>getComputedStyle(el).borderBottomWidth),'3px');
+    await page.locator('#storyStart').click();
+    await page.waitForURL(/#battle$/);
+    assert.equal(await page.locator('#battle').isVisible(),true);
+    await page.getByRole('link',{name:'Forge',exact:true}).click();
+    await page.locator('#deckbuilder').waitFor();
+    await page.getByRole('link',{name:'Codex',exact:true}).click();
+    await page.locator('#collection').waitFor();
+    assert.equal(await tabRail.getByRole('link',{name:'Codex',exact:true}).getAttribute('aria-current'),'page');
+    if(phoneDock){
+      await page.locator('#search').fill('LP-027');
+      await page.locator('#catalog .catalog-card').first().waitFor();
+      await page.evaluate(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'instant'}));
+      const dock=await tabRail.boundingBox(),catalog=await page.locator('#catalog').boundingBox();
+      assert.ok(catalog.y+catalog.height<=dock.y+1,'catalog can scroll above dock');
+      assert.ok(dock.y+dock.height<=height+1,'dock fits the viewport');
+    }
+    await page.goBack();
+    await page.locator('#deckbuilder').waitFor();
+    await page.locator('#deckClear').click();
+    assert.equal(await page.locator('#deckApply').isDisabled(),true);
+    assert.equal(await page.locator('#deckApply').evaluate(el=>getComputedStyle(el).borderTopStyle),'dashed');
+    await page.locator('#deckReset').click();
+    await page.locator('#deckApply').click();
+    await page.waitForURL(/#battle$/);
+    assert.equal(await page.locator('#startBtn').isVisible(),true);
+    console.log('App home, practice, Academy, Story handoff, Forge, Codex and back verified at '+width+'px.');
+    await context.close();
+  }
+
+  // Exercise the bundled Android asset origin without a query override.
+  // This is Chromium with local fixture assets, not an Android device run.
+  {
+    const {page,context}=await freshPage();
+    await page.route('https://appassets.androidplatform.net/assets/**',async route=>{
+      const path=new URL(route.request().url()).pathname.slice('/assets/'.length);
+      const response=await route.fetch({url:base+'/'+path});
+      await route.fulfill({response});
+    });
+    await page.goto('https://appassets.androidplatform.net/assets/index.html');
+    await page.locator('#client-title:visible').waitFor();
+    await page.getByRole('link',{name:'Practice Duel'}).click();
+    await page.locator('#startBtn').click();
+    await page.locator('#endTurnBtn').waitFor();
+    await context.close();
+    console.log('Android bundled-asset URL selects the app home in Chromium and starts a real duel.');
+  }
+
   // The Codex opens a full rules view for ordinary cards, not only evolutions.
   // Closing the dialog must preserve the filters and restore keyboard focus.
   {
