@@ -92,6 +92,7 @@ This is a direction change, not a finished migration. On current main:
    only, read-only first.
 5. Cards and marketplace: shielded card issuer, ownership reads/proofs,
    marketplace/escrow design with fees unset and disabled.
+   Marketplace design + mock escrow: [MARKETPLACE](MARKETPLACE.md).
 6. DUST onboarding fallback, only where players' own DUST is not enough.
 
 Acceptance for closing issue #62: current docs/config/code have no active

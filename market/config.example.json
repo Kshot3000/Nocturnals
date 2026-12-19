@@ -1,0 +1,12 @@
+{
+  "status": "EXAMPLE VALUES ONLY (issue #62 item 5): mock marketplace escrow. The marketplace stays disabled and the trade-fee rate stays unset until Kshot opens those gates. Prices are DUSK base units; bounds here are placeholders, not a pricing decision.",
+  "enabled": false,
+  "unit": "DUSK-base-unit",
+  "feeCurrency": "DUSK",
+  "feeChain": "midnight",
+  "tradeFeeBps": null,
+  "minPrice": "1",
+  "maxPrice": "1000000000000000000000",
+  "maxListingMs": 1209600000,
+  "maxActivePerSeller": 50
+}
