@@ -180,6 +180,17 @@ function renderSeries(s){
  if(!mine)panel.append(btn('Accept rematch',()=>act('acceptRematch'),'btn btn-blood'));
  panel.append(btn(mine?'Cancel offer':'Decline',()=>act('dismissRematch')));
 }
+function cancelStrike(){
+ if(pending?.kind!=='attack'||busy)return false;
+ const {slot}=pending;
+ pending=null;
+ render();
+ $('ownBoard').children[slot]?.focus();
+ return true;
+}
+$('arena').addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&!$('cardViewer').open&&cancelStrike())event.preventDefault();
+});
 function renderStrikeChoices(ch,a,p,e,slot){
  const targets=a.attacks[slot]||[];
  if(!targets.length)return;
@@ -216,6 +227,10 @@ function renderStrikeChoices(ch,a,p,e,slot){
 function render(){const s=state;if(!s)return;renderSeries(s);updateClock();if(s.phase==='finished')refreshProfile();$('surrender').hidden=s.phase==='waiting'||s.phase==='finished';$('arena').hidden=s.phase==='waiting';if(s.phase==='waiting'){$('matchStatus').textContent='Waiting for another player. Share your room code.';return;}
  renderRelics($('ownRelics'),s.players[s.seat]);renderRelics($('enemyRelics'),s.players[1-s.seat]);
  const p=s.players[s.seat],e=s.players[1-s.seat],a=s.actions;
+ // Mark only legal targets. The forecast buttons still confirm attacks;
+ // tapping an enemy card itself continues to inspect it.
+ const strikeTargets=pending?.kind==='attack'?(a?.attacks[pending.slot]||[]):[];
+ $('arena').toggleAttribute('data-strike-god',strikeTargets.includes(-1));
  $('matchStatus').textContent=(s.ranked?'Ranked · ':'')+(s.practice?'Practice ('+s.practice.level+') · ':'')+(s.phase==='finished'?(s.winner==='draw'?'Draw':s.winner===s.seat?'Victory':'Defeat')+(s.notice?' · '+s.notice:'')+(s.ladder?' · '+describeResult(s.ladder):''):s.active===s.seat?'Your turn':'Opponent’s turn');
  $('arena').dataset.player=p.domain.toLowerCase();$('arena').dataset.enemy=e.domain.toLowerCase();$('arena').dataset.phase=s.moonPhase.name.toLowerCase().replaceAll(' ','-');
  $('moon').textContent=s.moonPhase.icon+' '+s.moonPhase.name+' · Round '+s.round+' · '+s.moonPhase.rule;
@@ -243,6 +258,7 @@ function render(){const s=state;if(!s)return;renderSeries(s);updateClock();if(s.
    },'slot '+(m?'filled':'empty'));
    if(m){
     b.setAttribute('aria-label',b.textContent);b.replaceChildren(unitFace(m,{attack:m.atk,health:m.hp}));b.dataset.seat=who===p?s.seat:1-s.seat;b.dataset.unit=m.id;
+    if(who===e&&strikeTargets.includes(i))b.setAttribute('data-strike-target','');
     if(actionable)b.setAttribute('aria-pressed',String(pending?.kind==='attack'&&pending.slot===i));
     if(!actionable){b.classList.add('inspect-only');b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label',b.getAttribute('aria-label')+' · Inspect card');}
    }
@@ -279,7 +295,7 @@ function render(){const s=state;if(!s)return;renderSeries(s);updateClock();if(s.
   $('hand').append(b);
  });
  const controls=$('actions');controls.replaceChildren();if(s.canMulligan)controls.append(btn(swaps.size?'Replace '+swaps.size+' opening cards':'Keep opening hand',()=>{const chosen=[...swaps];swaps.clear();act('mulligan',{mulligan:chosen});},'btn btn-blood'));if(a){if(s.phase==='mulligan')controls.append(btn(swaps.size?'Replace '+swaps.size+' and begin':'Keep all and begin',()=>act('start',{mulligan:[...swaps]}), 'btn btn-blood'));if(a.rites.length)controls.append(btn(p.god.power+' · '+a.riteCost+'☾',()=>{pending={kind:'rite'};render();}));if(a.offerings.length)controls.append(btn('Eclipse offering',()=>{pending={kind:'offer'};render();}));if(a.relicUses?.length)controls.append(btn('Use Relic',()=>{pending={kind:'relic'};render();}));if(a.shard)controls.append(btn('Eclipse shard',()=>act('shard')));if(a.end)controls.append(btn('End turn',()=>act('end'),'btn btn-blood'));}
- if(pending||swaps.size)controls.append(btn('Cancel selection',()=>{const slot=pending?.kind==='attack'?pending.slot:null;pending=null;swaps.clear();render();if(slot!==null)$('ownBoard').children[slot]?.focus();}));
+ if(pending||swaps.size)controls.append(btn('Cancel selection',()=>{if(cancelStrike()||busy)return;pending=null;swaps.clear();render();}));
  const ch=$('choices');ch.classList.remove('strike-forecast');ch.replaceChildren();if(s.pending){ch.append(document.createTextNode(s.choices.length?(s.pending.kind==='split'?s.pending.card+': assign '+s.pending.left+' more damage.':s.pending.kind==='look'?s.pending.card+': choose a card for them to discard.':s.pending.card+': pay 4 Health or sacrifice a monster.'):'Waiting for '+s.players[s.pending.seat].god.name+' to answer '+s.pending.card+'.'));s.choices.forEach((o,i)=>ch.append(btn(o.label,()=>act('choose',{choice:i}))));return;}if(!a||!pending)return;
  if(pending.kind==='play'){
   const {hand}=pending,c=s.hand[hand];
