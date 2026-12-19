@@ -147,6 +147,7 @@ try {
     assert.equal(await tabRail.getByRole('link',{name:'Story',exact:true}).getAttribute('aria-current'),'page');
     const storyPick=await page.locator('#storyDeck').boundingBox();
     assert.ok(storyPick.x>=0&&storyPick.x+storyPick.width<=width+1,'story selector fits');
+    assert.match(await page.locator('#storyDeck').evaluate(el=>getComputedStyle(el).backgroundImage),/linear-gradient/,'selector keeps its visible affordance');
     assert.equal(await page.locator('#storyStart').evaluate(el=>getComputedStyle(el).borderBottomWidth),'3px');
     await page.locator('#storyStart').click();
     await page.waitForURL(/#battle$/);
