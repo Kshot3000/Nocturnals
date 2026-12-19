@@ -7,6 +7,7 @@ import {createAcademyVoice} from './academy-voice.js';
 import {cardArt,cardArtNode,cardFace,unitFace,renderRelics,paintAscend,showCard} from './card-art.js';
 import {chapters, createCampaign} from './campaign.js';
 import {aiSteps as levelSteps} from './ai.js';
+import {createScore} from './night-score.js';
 import {createFeel} from './feel.js';
 const $=id=>document.getElementById(id);
 const narrator=createAcademyVoice(globalThis,t=>$('voiceStatus').textContent=t);let currentLesson=null;
@@ -17,6 +18,7 @@ let duel, selected=null, pending=null, swaps=new Set(), mode='ai', milestones=ne
 let storyRun = null;
 // Game feel: animations, banners and sound play from the engine's event stream.
 // busy is true while the opponent's turn plays out step by step.
+const score=createScore(document);
 const feel=createFeel();let busy=false;
 const since=seq=>duel.s.events.filter(e=>e.seq>seq);
 const viewSeat=()=>mode==='hotseat'?duel.s.active:0;
@@ -114,7 +116,15 @@ function showStrikeForecast(attacker,enemy,previews){
   li.dataset.strikeTarget=target;
   title.textContent=target<0?enemy.god.name:enemy.board[target].card.name+' · Slot '+(target+1);
   result.textContent=strikeImpact(impact,target);
-  li.append(title,result);
+  const slot=selected;
+  const action=button('',()=>{
+   if(selected!==slot||duel.s.players[viewSeat()].board[slot]!==attacker)return;
+   act(()=>duel.attack(slot,target),'Attack');
+  },'btn btn-ghost');
+  action.setAttribute('aria-label','Strike '+title.textContent+' · '+result.textContent);
+  action.append(title,result);
+  li.dataset.outcome=impact.kills?(impact.dies?'trade':'kill'):impact.dies?'loss':'hit';
+  li.append(action);
   return li;
  }));
 }
@@ -123,6 +133,7 @@ function strikeImpact(impact,target){
  return impact.dealt+' dealt · '+impact.back+' back'+(impact.kills&&impact.dies?' · Both fall':impact.kills?' · Target falls':impact.dies?' · Attacker falls':'');
 }
 function render(){const {s}=duel;const view=viewSeat();const p=s.players[view],e=s.players[1-view];const mull=s.phase==='mulligan',done=s.phase==='finished';
+score.setBattle(s.phase==='duel');
 // The engine fills the first vacant slot; show that destination without
 // inventing placement choices or bypassing additional summon targets.
 const handOptions=Number.isInteger(pending)?duel.options(pending):[];
@@ -229,7 +240,7 @@ if(Number.isInteger(pending)&&summonSlot<0){
 $('table').inert=busy;$('table').setAttribute('aria-busy',String(busy));if(busy)$('choices').replaceChildren();
 }
 $('newBtn').onclick=fresh;$('trainingStart').onclick=()=>{$('mode').value='training';customDeck=null;narrator.setEnabled(true);fresh();$('startBtn').focus();};$('startBtn').onclick=()=>act(()=>duel.start([...swaps]),'Opening hand');$('enemyHero').onclick=()=>act(()=>duel.attack(selected,-1),'Attack');$('offerBtn').onclick=()=>{pending='offer';selected=null;render();};$('riteBtn').onclick=()=>{pending='rite';selected=null;render();};$('relicBtn').onclick=()=>{pending='relic';selected=null;render();};$('shardBtn').onclick=()=>act(()=>duel.shard());$('endTurnBtn').onclick=async()=>{if(busy)return;selected=pending=null;if(mode==='hotseat'){await animated(()=>duel.end());return;}busy=true;let ended=false;try{ended=await animated(()=>duel.end());}finally{busy=false;}if(ended){milestones.add('Turn cycle');await runAI();}else render();};
-{const sound=button('',()=>{feel.toggleSound();sound.textContent=feel.soundOn?'Sound on':'Sound off';sound.setAttribute('aria-pressed',String(feel.soundOn));});sound.id='soundToggle';sound.textContent=feel.soundOn?'Sound on':'Sound off';sound.setAttribute('aria-pressed',String(feel.soundOn));$('newBtn').after(sound);}
+{const sound=button('',()=>{feel.toggleSound();sound.textContent=feel.soundOn?'Effects on':'Effects off';sound.setAttribute('aria-pressed',String(feel.soundOn));});sound.id='soundToggle';sound.textContent=feel.soundOn?'Effects on':'Effects off';sound.setAttribute('aria-pressed',String(feel.soundOn));$('newBtn').after(sound);score.mount(sound);}
 $('voiceToggle').onclick=()=>{narrator.setEnabled(!narrator.enabled);voiceControls();if(narrator.enabled)narrator.speak(currentLesson,{force:true});};
 $('voiceReplay').onclick=()=>narrator.speak(currentLesson,{force:true});
 for (const deck of freeStarters) $('storyDeck').add(new Option(deck.name + ' · ' + deck.domain, deck.domain));
@@ -446,6 +457,7 @@ function previewCard(card){
 for(const id of ['FN-003','FN-019','FN-067']){
  $('featuredCards').append(previewCard(cards.find(card=>card.id===id)));
 }
+score.mount(document.querySelector('.hero-note'));
 function setupNightSky(){
  const menu=$('nightMenu'), nav=menu.closest('nav');
  const compact=matchMedia('(max-width: 960px)'), primary=[...nav.querySelectorAll(':scope > a')];
