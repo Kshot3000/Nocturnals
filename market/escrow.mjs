@@ -63,7 +63,8 @@ export function validateConfig(c){
  if(c.unit!=='DUSK-base-unit')bad('unit must be DUSK-base-unit');
  // Prices are DUSK; the trade fee, once Kshot sets a rate, is DUSK on
  // Midnight (issue #62, 17 Dec 2026 evening). payments/config.json on main
- // still says NIGHT until the claimed payments alignment lands.
+ // now records marketplace.feeCurrency as DUSK after the payments alignment
+ // landed (#111). This mock still requires DUSK on midnight.
  if(c.feeCurrency!=='DUSK'||c.feeChain!=='midnight')bad('trade fee must be DUSK on midnight');
  if(c.tradeFeeBps!==null)bad('tradeFeeBps must stay null: the trade-fee rate is Kshot\'s gate (issue #62)');
  const minPrice=amount(c.minPrice),maxPrice=amount(c.maxPrice);
