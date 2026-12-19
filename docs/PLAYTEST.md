@@ -170,3 +170,36 @@ Compare that hash with the receipt. Attach the commit and hash to any native
 test report so browser or older-device receipts don't get mistaken for this
 build. A checksum identifies the package bytes; it is not a signature or
 evidence that either native app has been installed, started, or tested.
+
+# Opening hands (2026-12-18): should the practice AI mulligan?
+
+The practice AI never uses its mulligan (SPEC-1 §2). Before teaching it to,
+`node tools/mulligan-sim.mjs 50 1` measured simple policies on the six
+starters, AI against AI (16,500 duels, about 2.5 minutes). Each policy plays
+every duel seed from both seats against an opponent that keeps its hand, so
+50% means "no better than keeping". One standard error is about 0.9 points.
+
+| Policy (replace these opening cards) | Win rate vs keeping |
+|---|---|
+| Keep everything | 50.0% |
+| Every card costing 3+ | 45.2% |
+| Every card costing 4+ | 46.6% |
+| Every card costing 5+ | 47.9% |
+| Every card costing 6+ | 48.1% |
+| Cost 4+, only if the hand has no 1-2 cost monster | 48.3% |
+
+Kept hands that win most hold expensive cards: two or more cards costing 5+
+win 56.3% (336 hands), against 49.3% with none; a hand with no 1-2 cost monster
+wins 53.0%, against 49.0% with one. Every cost-based mulligan tried makes the
+AI worse, so the practice AI keeps its hand and nothing was changed.
+
+Caveats: these are AI-vs-AI duels with the Normal practice AI, starters only.
+A human may use early turns better, and the expensive starter cards may simply
+be the strongest ones (Dreadforms and Nightmares), which this test cannot
+separate from curve.
+
+## Design note for Sol (nothing here is changed)
+The mulligan hint in the duel ("Keep inexpensive monsters for early turns",
+`trainingHint` in engine.js) points the other way from this evidence for the
+starters. It may still be right for humans; it is Sol's call whether to keep
+it, soften it, or look at whether the cheap starter cards are too weak.
