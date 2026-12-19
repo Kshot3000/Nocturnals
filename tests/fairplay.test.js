@@ -138,6 +138,8 @@ console.log('Timeouts, forfeits, rematches and surrender replay correctly');
 // HTTP: flag off keeps today's server unchanged; flag on exposes tickets and transcripts.
 assert.ok(createAnchor('off') === null);
 assert.throws(() => createAnchor('midnight-preprod'), /not wired/);
+assert.throws(() => createAnchor('midnight-preview'), /not wired/);
+assert.throws(() => createAnchor('cardano-preprod'), /Midnight-only|retired/i);
 assert.throws(() => createAnchor('mainnet'), /Unknown/);
 for (const fair of [false, true]) {
  const server = createMatchServer({rooms: fair ? new FairMatchRooms(cards, {anchor: new MockAnchor()}) : new MatchRooms(cards)});

@@ -2,7 +2,7 @@
 // Compact toolchain that matches the target network (0.36.1 / language 0.28
 // for ledger 9 as of Dec 2026) on Preview or Preprod before any deployment.
 //
-// Public, append-only ledger of fair-play duels (docs/MIDNIGHT-CARDANO.md).
+// Public, append-only ledger of fair-play duels (docs/MIDNIGHT-ONLY.md).
 // The match server opens each match with a hash of its opening record
 // (deck commitments + seed commitments) and closes it with the receipt hash
 // (action-chain head, winner, final state hash). Decklists, hands and seeds
