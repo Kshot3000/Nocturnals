@@ -1,5 +1,7 @@
-const CACHE='nocturnals-first-night-v147';
+const CACHE='nocturnals-first-night-v151';
 const FILES = [
+  './design/background-score.css?v=1', './design/background-score.js?v=1',
+  './design/audio/music/sunken-shrine.ogg', './design/audio/music/torchlit-halls.ogg',
   './codex.js',
   './deck-code.js',
   './deck-tools.js',

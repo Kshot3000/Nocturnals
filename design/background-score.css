@@ -1,0 +1,16 @@
+.score-controls {
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 14px;
+  margin:0;padding:5px 12px;color:#f1dbb7;background:#17101d;
+  border-block:1px solid #684a42;
+  font:600 .77rem/1.35 system-ui,sans-serif;
+}
+.score-controls button {
+  min-width:94px;min-height:44px;padding:7px 12px;border:1px solid #ab7d65;border-radius:5px;
+  background:linear-gradient(#372433,#211728);color:#fff0d8;font:inherit;cursor:pointer;
+}
+.score-controls button[aria-pressed=true] {border-color:#ecbb83;color:#ffe4b1}
+.score-controls :is(button,input):focus-visible {outline:2px solid #ffdfaa;outline-offset:2px}
+.score-controls label {display:flex;align-items:center;gap:7px;min-height:44px}
+.score-controls input {width:clamp(60px,20vw,145px);min-height:32px;accent-color:#d8a269}
+.score-controls output {min-width:8em;color:#e2c9ba}
+@media(max-width:580px){.score-controls output{flex-basis:100%;text-align:center}}

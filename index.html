@@ -10,7 +10,7 @@
 <meta property="og:image" content="design/key-art.webp">
 <meta name="theme-color" content="#100b19"><link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css?v=49">
-</head>
+<link rel="stylesheet" href="design/background-score.css?v=1"></head>
 <body>
 <div class="moon-glow" aria-hidden="true"></div>
 
@@ -31,6 +31,11 @@
   </nav>
   <a class="nav-cta" href="#join">Join the Night</a>
 </header>
+<aside id="scoreControls" class="score-controls" aria-label="Background music">
+  <button type="button" aria-pressed="false">Music off</button>
+  <label>Music volume <input type="range" min="0" max="100" step="5" value="45"></label>
+  <output aria-live="polite">Paused</output>
+</aside>
 
 <section class="hero night-sky">
   <img class="hero-art" src="design/key-art.webp" alt="A Nightcaller under a blood moon, surrounded by nocturnal monsters">
@@ -262,5 +267,6 @@
 
 <footer>NOCTURNALS · Nocturnal Monsters — an original dark TCG on Midnight · Offline prototype, test networks first · © Kshot3000</footer>
 <script type="module" src="app.js?v=46"></script><script type="module" src="ownership/ui.mjs"></script>
+<script type="module" src="design/background-score.js?v=1"></script>
 </body>
 </html>
