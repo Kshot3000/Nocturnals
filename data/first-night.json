@@ -61,7 +61,7 @@
     "Stalk",
     "Frenzy"
    ],
-   "text": "Stalk. Your other Umbral monsters have +1 Attack.",
+   "text": "Stalk. Frenzy. Your other Umbral monsters have +1 Attack.",
    "flavour": "Nobody has seen it twice.",
    "maxCopies": 1,
    "attack": 7,
@@ -786,7 +786,7 @@
    "keywords": [
     "Stalk"
    ],
-   "text": "",
+   "text": "Stalk.",
    "flavour": "It haunts bouquets, mostly.",
    "maxCopies": 2,
    "attack": 2,
@@ -1696,7 +1696,7 @@
    "keywords": [
     "Stalk"
    ],
-   "text": "",
+   "text": "Stalk.",
    "flavour": "It haunts the machine it died maintaining.",
    "maxCopies": 2,
    "attack": 3,
