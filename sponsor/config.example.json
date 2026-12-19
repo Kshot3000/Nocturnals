@@ -1,0 +1,35 @@
+{
+  "status": "EXAMPLE VALUES ONLY: design + mock for issue #62 item 6. Not deployed, not wired into the server, no keys. Contract addresses below are fake placeholders (repeated hex digits), entrypoint names are hypothetical player-authenticated circuits that do not exist on main yet, and every cap is a test number, not a budget. Real values and any sponsor wallet/custody choice are Kshot's decision.",
+  "enabled": false,
+  "unit": "SPECK",
+  "contracts": [
+    {
+      "name": "dusk-rewards",
+      "address": "1111111111111111111111111111111111111111111111111111111111111111",
+      "entrypoints": ["claimReward"]
+    },
+    {
+      "name": "match-ledger",
+      "address": "2222222222222222222222222222222222222222222222222222222222222222",
+      "entrypoints": ["commitMatch"]
+    },
+    {
+      "name": "card-issuer",
+      "address": "3333333333333333333333333333333333333333333333333333333333333333",
+      "entrypoints": ["claimStarterCard"]
+    }
+  ],
+  "caps": {
+    "perTxMax": "5000000000000000",
+    "perPlayerDaily": "20000000000000000",
+    "perPlayerDailyTx": 10,
+    "globalDaily": "1000000000000000000",
+    "globalDailyTx": 1000
+  },
+  "rateLimits": {
+    "profile": { "burst": 3, "perSecond": 0.01 },
+    "ip": { "burst": 10, "perSecond": 0.05 }
+  },
+  "dedupeWindowMs": 172800000,
+  "alarmBps": [5000, 8000, 10000]
+}
