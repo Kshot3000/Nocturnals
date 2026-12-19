@@ -67,19 +67,24 @@ const STYLE = `
 .feel-toast{position:fixed;left:50%;top:34%;z-index:65;pointer-events:none;transform:translate(-50%,-50%);padding:.7rem 1.4rem;border:1px solid rgba(214,180,110,.6);border-radius:10px;background:rgba(14,10,22,.9);color:#f2e6cf;font:600 1.15rem/1.3 Cinzel,Georgia,serif;box-shadow:0 8px 30px rgba(0,0,0,.6);box-sizing:border-box;width:max-content;max-width:calc(100% - 2rem);text-align:center;overflow-wrap:anywhere}
 .feel-toast.nightmare{border-color:#c43a4c;color:#ffd5da}
 .feel-banner.result{position:fixed;inset:0;z-index:80;pointer-events:none;display:grid;place-items:center;box-sizing:border-box;padding:1rem;text-align:center;overflow-wrap:anywhere;font:700 clamp(2rem,9vw,6rem)/1.15 Cinzel,Georgia,serif;letter-spacing:.08em;color:#f6e7c8;text-shadow:0 0 18px rgba(150,110,255,.8),0 4px 16px #000;background:radial-gradient(ellipse at center,rgba(10,6,20,.55),transparent 65%)}
+.feel-shock,.feel-spark{position:fixed;z-index:36;pointer-events:none}
+.feel-shock{width:clamp(58px,9vw,112px);aspect-ratio:1;border-radius:50%;border:2px solid #ffe19c;box-shadow:0 0 15px #f64,inset 0 0 16px #ffa335;background:radial-gradient(#fff6cc,transparent 62%)}
+.feel-spark{height:2px;width:16px;background:linear-gradient(90deg,transparent,#ffb342,#fffde9);box-shadow:0 0 6px #ff7233;transform-origin:left}
 .feel-lifted{position:relative;z-index:30}
 .nc-unit>.feel-ascend-old{z-index:1;pointer-events:none}
 .feel-ascend-seal{position:absolute;z-index:2;pointer-events:none;left:50%;top:calc(100% + 2px);transform:translateX(-50%);padding:.25em .45em;border:1px solid #d6ad67;border-radius:4px;background:#170f21;color:#ffedc7;font:700 clamp(8px,10cqw,12px)/1.15 Georgia,serif;white-space:nowrap;letter-spacing:.06em}
 `;
 
 const SOUNDS = {
-  lunge: [{f: 180, to: 90, d: .12, type: 'sawtooth', v: .05}],
-  impact: [{noise: true, d: .09, v: .12}, {f: 95, to: 50, d: .16, type: 'sine', v: .14}],
-  rise: [{f: 300, to: 620, d: .2, type: 'triangle', v: .07}],
-  dissolve: [{f: 320, to: 70, d: .45, type: 'sawtooth', v: .04}],
-  toast: [{f: 440, to: 880, d: .22, type: 'sine', v: .05}],
-  evolve: [{f: 392, d: .18, type: 'triangle', v: .06}, {f: 587, d: .3, type: 'triangle', v: .05, at: .12}],
-  heal: [{f: 660, to: 990, d: .25, type: 'sine', v: .04}],
+  lunge: [{noise:true, filter:520, sweep:2800, attack:.065, d:.19, v:.13}, {f:215,to:76,d:.21,type:'triangle',v:.046}],
+  impact: [{noise:true,filter:3800,sweep:340,d:.24,v:.24}, {f:163,to:48,d:.46,type:'sine',v:.23},
+    {f:303,to:142,d:.23,type:'triangle',v:.075}, {f:1397,d:.57,type:'sine',v:.028,at:.015}],
+  rise: [{noise:true,filter:290,sweep:1250,attack:.07,d:.34,v:.125},{f:73,to:55,d:.47,v:.15,type:'sine'},
+    {f:294,d:.51,type:'triangle',v:.056,at:.058},{f:440,d:.65,type:'sine',v:.044,at:.12}],
+  dissolve: [{noise:true,filter:1650,sweep:125,attack:.05,d:.72,v:.092},{f:147,to:39,d:.65,type:'triangle',v:.073}],
+  toast: [{f:440,d:.38,type:'sine',v:.044},{f:659,d:.57,type:'sine',v:.032,at:.065}],
+  evolve: [294,440,587,880].map((f,i)=>({f,d:.84,type:'triangle',v:.058,at:i*.075})),
+  heal: [{f:587,d:.52,type:'sine',v:.042},{f:880,d:.66,type:'sine',v:.033,at:.082}],
   turn: [{f: 523, d: .3, type: 'sine', v: .05}, {f: 784, d: .45, type: 'sine', v: .04, at: .1}],
   victory: [{f: 392, d: .5, type: 'triangle', v: .06}, {f: 494, d: .5, type: 'triangle', v: .05, at: .15}, {f: 587, d: .9, type: 'triangle', v: .05, at: .3}],
   defeat: [{f: 220, to: 110, d: 1.1, type: 'sawtooth', v: .04}]
@@ -89,6 +94,8 @@ export function createFeel({root = globalThis.document, storage = null} = {}) {
   const doc = root?.ownerDocument ?? root;
   const win = doc?.defaultView ?? globalThis;
   let audio = null;
+  // Cosmetic noise must not advance the shuffle sequence.
+  let seed = 11438;
   let soundOn = true;
   try { soundOn = (storage ?? win.localStorage)?.getItem('nocturnals-sound') !== 'off'; } catch { /* default on */ }
   if (doc && !doc.getElementById('feel-style')) {
@@ -106,26 +113,35 @@ export function createFeel({root = globalThis.document, storage = null} = {}) {
   const center = r => ({x: r.left + r.width / 2, y: r.top + r.height / 2});
 
   function sound(name) {
-    if (!soundOn || !SOUNDS[name]) return;
+    if (doc.hidden || !soundOn || !SOUNDS[name]) return;
     try {
       audio ??= new (win.AudioContext || win.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume().catch(() => {});
       const now = audio.currentTime;
       for (const s of SOUNDS[name]) {
         const t = now + (s.at || 0), gain = audio.createGain();
-        gain.gain.setValueAtTime(s.v, t);
+        gain.gain.setValueAtTime(0, t);
+        gain.gain.linearRampToValueAtTime(s.v, t + (s.attack ?? .004));
         gain.gain.exponentialRampToValueAtTime(.0001, t + s.d);
         gain.connect(audio.destination);
         let src;
         if (s.noise) {
           const buf = audio.createBuffer(1, Math.ceil(audio.sampleRate * s.d), audio.sampleRate), data = buf.getChannelData(0);
-          for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+          for (let i = 0; i < data.length; i++) data[i] = (seed = seed * 16807 % 2147483647) / 1073741824 - 1;
           src = audio.createBufferSource(); src.buffer = buf;
         } else {
           src = audio.createOscillator(); src.type = s.type;
           src.frequency.setValueAtTime(s.f, t);
           if (s.to) src.frequency.exponentialRampToValueAtTime(s.to, t + s.d);
         }
-        src.connect(gain); src.start(t); src.stop(t + s.d + .02);
+        if (s.filter) {
+          const filter = audio.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(s.filter, t);
+          filter.frequency.exponentialRampToValueAtTime(s.sweep, t + s.d);
+          src.connect(filter).connect(gain);
+        } else src.connect(gain);
+        src.start(t); src.stop(t + s.d + .02);
       }
     } catch { /* Audio is optional. */ }
   }
@@ -208,7 +224,22 @@ export function createFeel({root = globalThis.document, storage = null} = {}) {
             const anim = a.animate([{transform: 'none'}, {transform: `translate(${dx}px,${dy}px) scale(1.08)`, offset: .45}, {transform: 'none'}],
               {duration: WAIT.lunge, easing: 'cubic-bezier(.35,0,.25,1)'});
             anim.onfinish = () => a.classList.remove('feel-lifted');
-            setTimeout(() => { sound('impact'); if (step.target !== null) shake(target); }, WAIT.lunge * .45);
+            setTimeout(() => {
+              sound('impact');
+              if (step.target !== null) shake(target);
+              const point = target.isConnected ? center(target.getBoundingClientRect()) : to;
+              overlay('feel-shock', '', 370, [
+                {opacity:1,transform:'translate(-50%,-50%) scale(.15)'},
+                {opacity:0,transform:'translate(-50%,-50%) scale(1.35)'}
+              ],point);
+              for (let i=0;i<9;i++) {
+                const angle=i*40+13, reach=32+(i%3)*13;
+                overlay('feel-spark','',290+i*17,[
+                  {transform:'rotate('+angle+'deg) translateX(5px)',opacity:1},
+                  {transform:'rotate('+angle+'deg) translateX('+reach+'px) scaleX(.2)',opacity:0}
+                ],point);
+              }
+            }, WAIT.lunge * .45);
           } else sound('impact');
           break;
         }
