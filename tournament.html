@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100b19"><meta name="referrer" content="no-referrer"><title>Nocturnals — Tournaments</title><link rel="stylesheet" href="style.css?v=49"></head><body><header class="nav"><div class="brand">☾ NOCTURNALS</div><a class="nav-cta" href="online.html">Play online</a></header>
+<main class="section"><p class="kicker">TOURNAMENTS · FREE</p><h1>Nightcup brackets</h1><p>Single-elimination cups for 4, 8 or 16 Nightcallers. Decks lock at sign-up. Casual only: never ranked. Requires a running Nocturnals match server and a free guest profile. No wallet or purchase.</p>
+<p id="cupStatus" role="status">Loading tournaments…</p>
+<section class="market-card" id="cupProfile"><p class="kicker">GUEST PROFILE</p><p id="cupProfileStats" role="status">Create a free guest profile to enter a cup.</p><button class="btn btn-ghost" id="cupProfileCreate">Create guest profile</button></section>
+<section class="market-card" id="cupCreate"><p class="kicker">HOST A CUP</p><div class="battle-controls"><label>Name <input id="cupName" maxlength="40" autocomplete="off" placeholder="Lantern Cup"></label><label>Size <select id="cupSize"><option value="4">4</option><option value="8" selected>8</option><option value="16">16</option></select></label><button class="btn btn-blood" id="cupCreateBtn">Create tournament</button></div></section>
+<section class="market-card" id="cupOpen"><p class="kicker">OPEN CUPS</p><div id="cupList"></div></section>
+<section class="market-card" id="cupLobby" hidden>
+<p class="kicker" id="cupTitle"></p>
+<p id="cupMeta" role="status"></p>
+<div class="battle-controls" id="cupJoinRow"><label>Your god <select id="cupFaction"></select></label><label>Your deck <select id="cupDeck"><option value="starter">Free starter</option><option value="saved">Saved Forge deck</option></select></label><button class="btn btn-blood" id="cupJoin">Join cup</button><button class="btn btn-ghost" id="cupLeave" hidden>Leave cup</button></div>
+<p id="cupDeckSummary" role="status"></p>
+<p id="cupYou" role="status"></p>
+<div class="battle-controls"><button class="btn btn-blood" id="cupPlay" hidden>Play your match</button><button class="btn btn-ghost" id="cupShare">Copy cup link</button><button class="btn btn-ghost" id="cupVerify" hidden>Verify deck commitments</button></div>
+<p id="cupCommit" role="status"></p>
+<div id="cupPlayers"></div>
+<div id="cupRounds"></div>
+</section>
+<p><a href="online.html">Back to online duels</a></p>
+</main>
+<script type="module" src="tournament.js?v=1"></script></body></html>
