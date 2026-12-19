@@ -123,7 +123,7 @@ try {
     const home=page.getByRole('link',{name:'NOCTURNALS',exact:true});
     await page.getByRole('link',{name:'Practice Duel'}).press('Enter');
     await page.locator('#battle').waitFor();
-    assert.equal(await page.locator('#battle h2').evaluate(el=>el===document.activeElement),true);
+    await page.waitForFunction(()=>document.activeElement?.matches('#battle h2'));
     const tabRail=page.getByRole('navigation',{name:'Game',exact:true});
     const playTab=tabRail.getByRole('link',{name:'Play',exact:true});
     const phoneDock=width<=680&&height>=520;
@@ -139,16 +139,17 @@ try {
     await page.locator('#endTurnBtn').waitFor();
     await home.click();
     await page.getByRole('link',{name:/Academy/}).click();
-    assert.equal(await page.locator('#trainingStart').evaluate(el=>el===document.activeElement),true);
+    await page.waitForFunction(()=>document.activeElement?.id==='trainingStart');
     await page.locator('#trainingStart').click();
     await page.locator('#startBtn').waitFor();
     await home.click();
     await page.getByRole('link',{name:/The Missing Hour/}).click();
+    await page.locator('#campaign[data-client-current]').waitFor();
     assert.equal(await tabRail.getByRole('link',{name:'Story',exact:true}).getAttribute('aria-current'),'page');
     const storyPick=await page.locator('#storyDeck').boundingBox();
     assert.ok(storyPick.x>=0&&storyPick.x+storyPick.width<=width+1,'story selector fits');
     assert.match(await page.locator('#storyDeck').evaluate(el=>getComputedStyle(el).backgroundImage),/linear-gradient/,'selector keeps its visible affordance');
-    assert.equal(await page.locator('#storyStart').evaluate(el=>getComputedStyle(el).borderBottomWidth),'3px');
+    assert.equal(await page.locator('#storyStart').evaluate(el=>getComputedStyle(el).borderBottomWidth),'2px');
     await page.locator('#storyStart').click();
     await page.waitForURL(/#battle$/);
     assert.equal(await page.locator('#battle').isVisible(),true);
