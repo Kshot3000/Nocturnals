@@ -1,5 +1,7 @@
-const CACHE='nocturnals-first-night-v147';
+const CACHE='nocturnals-first-night-v150';
 const FILES = [
+  './design/audio/combat/lunge.ogg', './design/audio/combat/impact.ogg', './design/audio/combat/rise.ogg',
+  './design/audio/combat/heal.ogg', './design/audio/combat/ascend.ogg', './design/audio/combat/dissolve.ogg',
   './codex.js',
   './deck-code.js',
   './deck-tools.js',
