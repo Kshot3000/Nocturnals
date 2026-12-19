@@ -1,0 +1,103 @@
+/* Nocturnals typography. Engraved forms are for identity and commands, not
+   for rules you need to read quickly or numbers that change every action. */
+@font-face {
+  font-family:"Nocturnal Inscription";
+  src:url("fonts/cinzel-latin-v26.woff2") format("woff2");
+  font-style:normal;
+  font-weight:400 900;
+  font-display:swap;
+}
+:root {
+  --type-engraved:"Nocturnal Inscription",Georgia,serif;
+  --type-readable:system-ui,-apple-system,"Segoe UI",sans-serif;
+  --type-parchment:#fff1da;
+  --type-secondary:#e3d3ed;
+}
+
+/* Entry points and chapter titles. Commerce/wallet sections do not inherit
+   this treatment. Long names are allowed to wrap, not squeeze or overflow. */
+:is(.night-nav,.nav) .brand,
+:is(.hero-copy,.night-sky) h1,
+main.section > h1,
+:is(#starters,#campaign,#battle,#deckbuilder,#collection,#arenas,.card-showcase,.duel-showcase) > h2,
+:is(.starter-choice,.story-page,.duel-showcase-copy) h3,
+:is(#coachTitle,#lineTitle,.line-portrait strong,.arena-gallery-grid figcaption strong),
+.codex-inspector-info h2 {
+  font-family:var(--type-engraved);
+  font-weight:780;
+  font-variant-caps:normal;
+  color:var(--type-parchment);
+}
+:is(.hero-copy,.night-sky) h1, main.section > h1,
+:is(#starters,#campaign,#battle,#deckbuilder,#collection,#arenas,.card-showcase,.duel-showcase) > h2 {
+  letter-spacing:-.023em;
+  line-height:1.12;
+  text-wrap:balance;
+  text-shadow:0 2px #0c080e,0 5px 18px #0009;
+}
+main.section > h1 {font-size:clamp(1.65rem,4.2vw,3rem)}
+:is(.story-page h3,#coachTitle,.codex-inspector-info h2) {line-height:1.16;letter-spacing:-.012em}
+:is(.story-page,.duel-showcase-copy) > p:not(.kicker),
+:is(#lobby,#playerProfile,#watch,#replay) > p {
+  color:var(--type-secondary);
+  line-height:1.52;
+}
+
+/* Card miniatures are intentionally not set in the wide display face.
+   Finish the plate without sacrificing a line of text or its art geometry. */
+.nc-card .nc-name span {color:var(--type-parchment)}
+.nc-unit .nc-uname {
+  font-family:var(--type-readable);
+  font-weight:800;
+  font-variant-caps:normal;
+  color:var(--type-parchment);
+  letter-spacing:.004em;
+}
+.nc-card .nc-type {
+  font-family:var(--type-readable);font-weight:800;
+  letter-spacing:.085em;
+}
+.nc-card .nc-rules {color:#f7ecdc}
+.nc-card .nc-rules > i {color:#d6c7dc}
+.codex-inspector-info .inspect-copy h3,.codex-inspector-info .inspect-lore strong {
+  font-family:var(--type-engraved);font-weight:800;letter-spacing:.11em;color:#ffda99;
+}
+.codex-inspector-info .inspect-rules {
+  font-family:var(--type-readable);color:#fff1df;
+}
+.codex-inspector-info .inspect-lore {line-height:1.48;color:#e2d0e9}
+
+/* Brass inscriptions belong on god and arena names. Timers, life and
+   resources use lined tabular figures so a changing digit does not jump. */
+.hud-god-copy > strong,.stage-god-name,
+.table[data-player] .painted-playfield .arena-title[data-for] {
+  font-family:var(--type-engraved);
+  font-weight:770;letter-spacing:.005em;
+}
+.hud-god-copy > strong,.stage-god-name {color:var(--type-parchment)}
+.hud-god-copy > small,.hud-zones {
+  font-family:var(--type-readable);font-weight:700;letter-spacing:.025em;
+}
+:is(.nc-gem,.hud-health>strong,.hud-moon>strong,#turnClockLabel,.codex-stats) {
+  font-family:var(--type-readable);
+  font-variant-numeric:lining-nums tabular-nums;
+  font-weight:820;
+}
+.turn-ribbon,.hud-hand-label {
+  font-family:var(--type-readable);font-weight:780;
+  letter-spacing:.055em;
+}
+:is(#table,#arena) :is(#startBtn,#endTurnBtn),
+:is(#lobby,#match) :is(#quickMatch,#create,#join,#copyRoom),
+:is(#campaign,#deckbuilder,#trainingCoach) :is(#storyStart,#deckApply,#storyContinue) {
+  font-family:var(--type-engraved);
+  font-weight:820;
+  text-transform:none;
+  letter-spacing:.035em;
+}
+:is(#lobby,#match) :is(#quickMatch,#create,#join,#copyRoom) {min-height:44px}
+@media (max-width:420px) {
+  .hud-god-copy > strong {letter-spacing:-.012em}
+  .stage-god-name {letter-spacing:0}
+  :is(.hud-zones,.hud-god-copy>small) {letter-spacing:0}
+}
