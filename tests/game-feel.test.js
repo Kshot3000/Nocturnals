@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {game} from '../engine.js';
 import {MatchRooms} from '../server/matches.mjs';
-import {planFeel} from '../feel.js';
+import {planFeel,renderCombatCue,CUE_RATE} from '../feel.js';
 
 const cards=['first-night','awakening'].flatMap(set=>JSON.parse(readFileSync(new URL('../data/'+set+'.json',import.meta.url))).cards);
 const seeded=seed=>()=>((seed=(seed*1103515245+12345)%2147483648)/2147483648);
@@ -99,3 +99,26 @@ for(const seed of [1,7,42,99]){
   assert.equal(planFeel([play,evolve],{reduced:true})[0].wait,0);
 }
 console.log('Game-feel events, stepwise AI parity, online events and animation plan passed');
+
+
+// Original offline sound cues: finite, click-free endpoints, headroom and
+// distinguishable signatures without touching Math.random or a browser.
+{
+  const rng=Math.random;
+  Math.random=()=>{throw new Error('Sound cue consumed game RNG')};
+  try {
+    const signatures=new Set();
+    for(const name of ['lunge','impact','rise','dissolve','toast','evolve','ascend','heal','turn','victory','defeat']){
+      const cue=renderCombatCue(name);
+      assert.ok(cue instanceof Float32Array && cue.length>CUE_RATE/10 && cue.length<=CUE_RATE);
+      assert.ok(cue.every(n=>Number.isFinite(n)&&Math.abs(n)<.65));
+      assert.ok(Math.abs(cue[0])<.003 && Math.abs(cue.at(-1))<.003);
+      assert.ok(cue.some(n=>Math.abs(n)>.06),name+' is not silent');
+      signatures.add(cue.length+':'+cue.reduce((sum,n)=>sum+n*n,0).toFixed(5));
+    }
+    assert.equal(signatures.size,11);
+    assert.deepEqual(renderCombatCue('impact'),renderCombatCue('impact'));
+    assert.equal(renderCombatCue('constructor'),null);
+    assert.equal(renderCombatCue('not-a-cue'),null);
+  } finally { Math.random=rng; }
+}
