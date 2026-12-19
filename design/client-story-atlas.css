@@ -15,7 +15,7 @@
   margin:0;padding:13px 15px;border-bottom:1px solid #9a6b596e;
 }
 .atlas-kicker {display:block;color:#dfb693;font:800 .65rem/1.3 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase}
-.atlas-heading strong {display:block;color:#fff0dc;font:700 clamp(1rem,2.2vw,1.5rem)/1.23 Georgia,serif}
+.atlas-heading strong {display:block;color:#fff0dc;font:800 clamp(.95rem,2.2vw,1.42rem)/1.25 var(--inscription,Georgia,serif)}
 .atlas-progress {display:grid;gap:4px;text-align:right;color:#f1d6bc;font:700 .68rem/1.3 system-ui,sans-serif;}
 .atlas-progress progress {width:100%;min-width:76px;height:6px;accent-color:#ddaa71}
 .atlas-geography {
@@ -29,7 +29,7 @@
   width:clamp(44px,5vw,56px);height:clamp(44px,5vw,56px);
   padding:0;border-radius:50%;border:2px solid #d9a57d;color:#ffe8c9;
   background:radial-gradient(circle at 40% 20%,#533247,#21162b 78%);
-  font:700 1rem/1 Georgia,serif;
+  font:700 1rem/1 var(--inscription,Georgia,serif);
   cursor:pointer;box-shadow:0 0 0 3px #130b18b9,0 5px 13px #000a;
 }
 .atlas-pin::before{
@@ -52,7 +52,7 @@
 .atlas-pin:not(:disabled):hover {border-color:#ffe9bb}
 .atlas-caption {
   margin:0;padding:9px 11px;border-top:1px solid #b484674f;text-align:center;
-  color:#fff0d7;font:700 clamp(.9rem,1.7vw,1.1rem)/1.3 Georgia,serif;
+  color:#fff0d7;font:800 clamp(.9rem,1.7vw,1.1rem)/1.3 var(--inscription,Georgia,serif);
 }
 .atlas-legend {
   display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:0;padding:0 8px 11px;
@@ -79,12 +79,12 @@
   box-shadow:0 0 0 4px #201526,0 0 0 5px #d5a8789e,0 12px 20px #0009;
 }
 .game-client #campaign .story-panel[data-chapter-realm] .story-page{min-width:0;}
-.game-client #campaign .story-panel[data-chapter-realm] .story-page h3{font:700 clamp(1.35rem,3vw,2.2rem)/1.04 Georgia,serif;margin:6px 0 9px;color:#fff0d9}
+.game-client #campaign .story-panel[data-chapter-realm] .story-page h3{font:800 clamp(1.35rem,3vw,2rem)/1.13 var(--inscription,Georgia,serif);margin:6px 0 9px;color:#fff0d9}
 .game-client #campaign .story-panel[data-chapter-realm] #storyOpening{line-height:1.47;color:#f2e4eb;}
 .game-client #campaign .story-panel[data-chapter-realm] label[hidden]{display:none}
 .game-client #campaign .story-panel[data-chapter-realm] .battle-controls label{display:grid;width:100%}
 .game-client #campaign .story-panel[data-chapter-realm] .battle-controls select{min-width:0;width:100%}
-.game-client #campaign .story-panel[data-chapter-realm] #storyStart{width:100%}
+.game-client #campaign .story-panel[data-chapter-realm] #storyStart{width:100%;min-height:51px;font-size:.92rem;letter-spacing:.06em;margin-block:8px 2px}
 @media(max-width:830px){
   .game-client .campaign-atlas-layout:has(.chapter-atlas:not([hidden])) {grid-template-columns:minmax(0,1fr)}
   .game-client #campaign .story-panel[data-chapter-realm]{min-height:0}
@@ -104,8 +104,19 @@
   .atlas-jump {
     display:flex;align-items:center;justify-content:space-between;gap:15px;min-height:44px;
     width:calc(100% - 20px);margin:0 10px 10px;padding:7px 11px;border:1px solid #bf916d;border-radius:5px;
-    background:linear-gradient(#4d2f42,#24182a);color:#ffe7bf;font:750 .76rem/1.2 system-ui,sans-serif;cursor:pointer;
+    cursor:pointer;
   }
-  .atlas-jump:focus-visible {outline:2px solid #ffe9bb;outline-offset:2px}
-  .atlas-jump:hover {border-color:#ffe9bb;background:#553347}
+}
+
+/* Matching navigation marks: a down-chevron for reading and a gate/arrow
+   for starting. Hidden from assistive tech to retain the existing names. */
+.chapter-command-mark {
+  width:18px;height:18px;flex:none;vertical-align:-.24em;
+  stroke:currentColor;stroke-width:1.6;fill:none;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+.game-client #campaign #storyStart::after {
+  content:"";display:inline-block;width:19px;height:19px;margin-inline-start:10px;
+  vertical-align:-.28em;background:currentColor;pointer-events:none;
+  mask:url("chapter-gate.svg") center / contain no-repeat;
 }
