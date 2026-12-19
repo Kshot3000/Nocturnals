@@ -109,9 +109,9 @@ try {
     await page.addInitScript(()=>{Math.random=()=>0;});
     await page.goto(base+'/');
     await page.locator('.hero h1').waitFor();
-    assert.equal(await page.getByRole('heading',{name:'Nightcaller Hall'}).count(),0);
+    assert.equal(await page.locator('#client-title:visible').count(),0);
     await page.goto(base+'/?client=hall');
-    await page.getByRole('heading',{name:'Nightcaller Hall'}).waitFor();
+    await page.locator('#client-title:visible').waitFor();
     assert.equal(await page.locator('body > section:visible').count(),1);
     assert.equal(await page.locator('.hero').isVisible(),false);
     const drift=()=>page.locator('.client-hero').evaluate(el=>getComputedStyle(el,'::before').animationName);
@@ -160,7 +160,7 @@ try {
       await route.fulfill({response});
     });
     await page.goto('https://appassets.androidplatform.net/assets/index.html');
-    await page.getByRole('heading',{name:'Nightcaller Hall'}).waitFor();
+    await page.locator('#client-title:visible').waitFor();
     await page.getByRole('link',{name:'Practice Duel'}).click();
     await page.locator('#startBtn').click();
     await page.locator('#endTurnBtn').waitFor();

@@ -33,74 +33,101 @@
 }
 .client-brand {gap:9px;white-space:nowrap;font:700 .95rem/1.2 Georgia,serif;letter-spacing:.1em;color:#ffdfad}
 .client-brand span {color:#e5ad75;font-size:1.45em}
+.client-nav-edition {display:none;color:#d5aca0;font:700 .67rem/1.2 system-ui,sans-serif;letter-spacing:.14em;}
+.game-client:has(#client-home[data-client-current]) .client-nav-edition {display:block;}
+.game-client:has(#client-home[data-client-current]) .client-tabs {display:none;}
 .client-tabs {display:flex;flex-wrap:wrap;gap:2px 6px}
 .client-tabs a {
   color:#e5d8e8;padding:6px 13px;border-bottom:2px solid transparent;
   font-size:.82rem;font-weight:700;
 }
 .client-tabs a:hover,.client-tabs a[aria-current="page"] {color:#ffddb0;border-bottom-color:#c08a68}
-.client-hall {position:relative;padding:clamp(16px,4vw,48px) clamp(12px,4vw,54px) 44px;}
-.client-hall-inner {max-width:1212px;margin:auto;}
+/* Title-screen composition: a full-bleed scene with one focused command list,
+   not a website hero above a row of cards. */
+.client-hall {position:relative;}
+.client-hall-inner {margin:auto;}
 .client-hero {
   position:relative;isolation:isolate;overflow:hidden;
-  display:grid;align-items:end;min-height:clamp(350px,42vw,550px);
-  padding:clamp(22px,5vw,66px);
-  border:1px solid #987156;border-radius:18px;
-  background:#201120;
-  box-shadow:0 18px 38px #0009,inset 0 1px #f4c79955;
+  display:grid;align-items:center;
+  min-height:calc(100dvh - 61px);
+  padding:clamp(26px,5.2vw,80px) clamp(20px,8.2vw,133px);
+  background:#130c18;
 }
 .client-hero::before,.client-hero::after {
   position:absolute;inset:0;z-index:-1;content:"";pointer-events:none;
 }
-.client-hero::before {background:url("key-art.webp") 58% 38%/cover no-repeat}
+.client-hero::before {background:url("key-art.webp") 63% 39%/cover no-repeat}
 .client-hero::after {
-  background:linear-gradient(90deg,#160d1cf2 0%,#170e1bbd 30%,#1b102451 60%,#1e102012 100%),
-    linear-gradient(0deg,#0f0a15f7 0%,transparent 54%);
-  box-shadow:inset 0 0 0 5px #e0b17b28;
+  background:linear-gradient(90deg,#130c18fa,#170e1bf0 23%,#1b102494 45%,#1e10200a 79%),
+    linear-gradient(0deg,#100a16 0%,transparent 30%),
+    linear-gradient(180deg,#140c19ae,transparent 30%);
 }
-.client-hero-copy {max-width:510px}
-.client-kicker {margin:0 0 8px;color:#ffcf9a;font-size:.73rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase}
-.client-hero h1 {margin:0;color:#fff0d9;font:700 clamp(2.55rem,7vw,5.5rem)/.98 Georgia,serif;letter-spacing:-.035em;text-shadow:0 5px 28px #100614}
-.client-hero p:not(.client-kicker) {color:#efe0e8;font-size:clamp(.98rem,2vw,1.15rem);margin:14px 0 20px;max-width:29ch}
-.client-hero a {
-  display:inline-flex;align-items:center;gap:18px;justify-content:space-between;
-  min-height:48px;padding:0 17px;
-  color:#241320;background:linear-gradient(180deg,#ffe6b8,#d29a68);
-  border:1px solid #ffeac6;border-radius:7px;
-  box-shadow:0 3px #6f463e,0 9px 19px #0008;
-  font-weight:800;text-decoration:none;
+.client-hero-copy {max-width:455px;position:relative;}
+.client-kicker {
+  margin:0 0 14px;display:flex;align-items:center;gap:10px;color:#ffca91;
+  font:700 .7rem/1.4 system-ui,sans-serif;letter-spacing:.25em;
 }
-.client-hero a:hover {background:#ffe4ae}
-.client-hero small {display:block;margin-top:14px;color:#eee0dd}
-.client-modes {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
-.client-tile {
-  min-width:0;min-height:130px;display:grid;align-content:start;gap:6px;
-  padding:14px;text-decoration:none;border:1px solid #785a57;border-radius:10px;
-  background:radial-gradient(ellipse at top right,var(--tile-glow,#4a2331),transparent 70%),
-    linear-gradient(150deg,#201426,#110e18 80%);
-  box-shadow:inset 0 1px #c8997b26,0 6px #07060b;
+.client-kicker span {font-size:1.08rem}
+.client-hero h1 {
+  margin:0 0 clamp(22px,4vh,40px);
+  color:#fff0dc;font:700 clamp(3.2rem,7.8vw,7.35rem)/.78 Georgia,serif;
+  letter-spacing:-.058em;text-shadow:0 5px 33px #100614;
 }
-.client-tile:hover,.client-tile:focus-visible {border-color:#ffce90;background-color:#291a31}
-.client-tile svg {width:26px;height:26px;color:var(--tile-ink,#efb994)}
-.client-tile strong {font:700 clamp(.99rem,2vw,1.3rem)/1.2 Georgia,serif;color:#fff0db}
-.client-tile span {color:#e5d6df;font-size:.79rem;line-height:1.4}
-.client-tile:nth-child(2) {--tile-glow:#2c3249;--tile-ink:#b9d9fb}
-.client-tile:nth-child(3) {--tile-glow:#3b3425;--tile-ink:#eacc9b}
-.client-tile:nth-child(4) {--tile-glow:#32284d;--tile-ink:#d7c3ff}
-.game-client :is(#client-nav,#client-home) a:focus-visible {
-  outline:2px solid #ffe2ae;outline-offset:2px;
+.client-hero h1 em {color:#e0b082;font-size:.89em;font-weight:400;font-style:italic;letter-spacing:-.055em}
+.client-command {display:grid;gap:5px;max-width:367px;}
+.client-command a {
+  display:grid;grid-template-columns:28px 1fr 11px;align-items:center;gap:11px;
+  min-height:56px;padding:8px 12px;color:#fff0dc;text-decoration:none;
+  border:1px solid transparent;border-left-color:#a37855;
+  background:linear-gradient(90deg,#28192bcf,#22172591 73%,#1a102033);
 }
+.client-command a strong,.client-command a small {display:block}
+.client-command a strong {font:700 1.07rem/1.2 Georgia,serif}
+.client-command a small {margin-top:3px;font:500 .74rem/1.32 system-ui,sans-serif;color:#e5d3df}
+.client-command a.client-command-primary {
+  border-color:#c3996f;background:linear-gradient(90deg,#7b443a,#3e242c 68%,#241827);
+  box-shadow:inset 0 1px #ffdec15e,0 4px 20px #0007;
+}
+.client-command a :is(.client-rune,.client-arrow) {color:#ffc792;text-align:center;}
+.client-rune {font-size:1.4rem}
+.client-arrow {font-size:1.25rem}
+.client-command a:hover,.client-command a:focus-visible {border-color:#ffd2a0;background:linear-gradient(90deg,#8e4a42,#4d2a39 70%,#332032);}
+.client-collection {display:flex;gap:18px;flex-wrap:wrap;margin-top:15px;}
+.client-collection a {
+  min-height:44px;display:inline-flex;gap:6px;align-items:center;text-decoration:none;
+  color:#eac9b1;border-bottom:1px solid #b5866366;
+  font:750 .78rem/1.2 system-ui,sans-serif;
+}
+.client-collection a span {font-size:.82em;color:#e5a26b}
+.client-collection a:hover {color:#fff0db;border-color:#ffe1b5}
+.client-local {margin:17px 0 0;display:flex;align-items:center;gap:8px;color:#cabcc7;font:600 .73rem/1.2 system-ui,sans-serif}
+.client-local span {width:7px;height:7px;background:#9dc6a5;border:1px solid #d7f3d1;border-radius:50%}
+.client-local i {font-style:normal}
+.client-chapter-mark {
+  display:flex;position:absolute;right:clamp(28px,5vw,83px);bottom:5vh;align-items:center;gap:12px;
+  color:#ebc092;font:700 .7rem/1.2 system-ui,sans-serif;letter-spacing:.23em;
+}
+.client-chapter-mark i {width:28px;height:1px;background:#c4926a;}
+.client-chapter-mark span {font-size:.98rem}
+.game-client :is(#client-nav,#client-home) a:focus-visible {outline:2px solid #ffe2ae;outline-offset:2px;}
 @media(max-width:680px) {
   .client-nav-inner {padding:6px 12px 0;display:block;}
+  .game-client:has(#client-home[data-client-current]) .client-nav-inner {display:flex;padding:6px 14px;}
   .client-tabs {justify-content:space-between}
   .client-tabs a {padding-inline:5px;}
-  .client-hero {padding:22px 17px;min-height:310px;}
-  .client-hero::before {background-position:56% 35%;}
-  .client-hero::after {background:linear-gradient(0deg,#150c1af7 0%,#160d1cc9 37%,#1b102426 100%),linear-gradient(90deg,#150c1aa6,transparent 95%)}
-  .client-modes {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .client-tile {min-height:105px;padding:10px;}
+  .client-hero {
+    min-height:calc(100dvh - 57px);
+    align-items:end;padding:clamp(128px,26vh,209px) 23px 26px;
+  }
+  .client-hero::before {background-position:57% 26%}
+  .client-hero::after {
+    background:linear-gradient(0deg,#100a14 5%,#130b18f2 20%,#160d1cb2 51%,#1b102415 83%),
+      linear-gradient(90deg,#160b1a60,transparent 88%);
+  }
+  .client-hero h1 {font-size:clamp(3.3rem,15vw,5.2rem);margin-bottom:21px}
+  .client-chapter-mark {display:none}
+  .client-collection {margin-top:10px}
 }
-
 @media(prefers-reduced-motion:no-preference) {
   .client-hero::before {animation:hall-night-drift 19s ease-in-out infinite alternate}
   @keyframes hall-night-drift {from{transform:scale(1.015)}to{transform:scale(1.07) translateX(-.6%)}}
