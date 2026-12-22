@@ -135,7 +135,47 @@ try {
     await playTab.focus();
     assert.equal(await playTab.evaluate(el=>getComputedStyle(el).outlineStyle),'solid');
     assert.notEqual(await playTab.evaluate(el=>getComputedStyle(el,'::after').content),'none');
-    const start=page.locator('#startBtn');await start.click();
+    const patrons=page.locator('[data-patron-picker]');
+    const preview=patrons.locator('[data-patron-preview]');
+    await patrons.waitFor();
+    assert.equal(await page.locator('#domain').isVisible(),false);
+    assert.equal(await patrons.getByRole('radio').count(),6);
+    if(width===390){
+      const factions=[
+        ['Gravebloom','Mother Mulch','Garden That Keeps'],
+        ['Bloodmoon','Sanguina, the Red Confessor','Crimson Hunting Grounds'],
+        ['Umbral','Vesper, Who Listens Back','Veiled Observatory'],
+        ['Abyssal','The Drowned Abbott','Drowned Cathedral'],
+        ['Stormhowl','Ilsa Stormhowl','Howling Spires'],
+        ['Ironcrypt','Brother Ferric','Bound Foundry']
+      ];
+      for(const [domain,god,arena] of factions){
+        const radio=patrons.getByRole('radio',{name:domain,exact:true});
+        await radio.locator('..').click();
+        assert.equal(await radio.isChecked(),true);
+        assert.equal(await preview.locator('[data-patron-field=name]').textContent(),god);
+        assert.equal(await preview.locator('[data-patron-field=arena]').textContent(),arena);
+        assert.equal(await page.locator('#domain').inputValue(),domain);
+        assert.equal(await preview.evaluate(el=>el.scrollWidth<=el.clientWidth),true);
+        const bg=await preview.evaluate(el=>getComputedStyle(el,'::before').backgroundImage);
+        assert.match(bg,new RegExp('/arenas/'+domain.toLowerCase()+'-'));
+      }
+    }
+    const grave=patrons.getByRole('radio',{name:'Gravebloom',exact:true});
+    await grave.locator('..').click();
+    await grave.press('ArrowRight');
+    assert.equal(await page.locator('#domain').inputValue(),'Bloodmoon');
+    assert.equal(await patrons.getByRole('radio',{name:'Bloodmoon',exact:true}).isChecked(),true);
+    const bubble=patrons.getByRole('radio',{name:'Abyssal',exact:true});
+    await bubble.locator('..').click();
+    // Previewing a different faction must not rebuild the existing duel.
+    assert.equal(await page.locator('#table').getAttribute('data-player'),'gravebloom');
+    await page.getByRole('button',{name:'Prepare duel',exact:true}).click();
+    const start=page.locator('#startBtn');
+    await page.waitForFunction(()=>document.activeElement?.id==='startBtn');
+    assert.equal(await page.locator('#table').getAttribute('data-player'),'abyssal');
+    assert.equal(await page.locator('#playerRail [data-hud=god]').getAttribute('data-portrait'),'abyssal');
+    await start.click();
     await page.locator('#endTurnBtn').waitFor();
     await home.click();
     await page.getByRole('link',{name:/Academy/}).click();

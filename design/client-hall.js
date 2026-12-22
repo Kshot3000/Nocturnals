@@ -1,3 +1,5 @@
+import {installPatronPicker} from './client-patrons.js';
+
 // The existing wrappers serve the shared game from these two local origins.
 // This layer only changes which existing screen is visible and how it is framed.
 const sections = Object.freeze({
@@ -13,10 +15,12 @@ const sections = Object.freeze({
 const nav = document.getElementById('client-nav');
 const views = [...document.querySelectorAll('body > section')];
 const currentId = () => location.hash.slice(1);
+const refreshPatron = installPatronPicker();
 
 function showView(moveFocus) {
   const requested = currentId();
   const screen = Object.hasOwn(sections, requested) ? sections[requested] : 'client-home';
+  if (screen === 'battle') refreshPatron();
   for (const view of views) view.toggleAttribute('data-client-current', view.id === screen);
   for (const link of nav.querySelectorAll('a')) {
     const active = sections[link.hash.slice(1)] === screen;
