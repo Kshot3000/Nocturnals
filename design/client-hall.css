@@ -1,4 +1,4 @@
-/* Packaged game only. Public landing, combat and card styles are unchanged. */
+/* Packaged game only. Public landing, combat rules and card geometry are unchanged. */
 .game-client {
   --hall-gold:#e8c491;
   --hall-ink:#130d18;
@@ -233,4 +233,100 @@
     .battle-controls :is(select,input[type=search],input[type=text]) {
     width:100%;min-width:0;max-width:100%;
   }
+}
+
+/* Nightcaller inscriptions. Display faces and command labels only: rules,
+   filters, timers and card numbers retain their high-readability type. */
+@font-face {
+  font-family:"Nocturnal Inscription";
+  src:url("fonts/cinzel-latin-v26.woff2") format("woff2");
+  font-style:normal;
+  font-weight:400 900;
+  font-display:swap;
+}
+.game-client {
+  --inscription:"Nocturnal Inscription",Georgia,serif;
+}
+.game-client :is(.client-brand,.client-hero h1,.client-command a strong,
+  #campaignHeading,#battle>h2,#deckbuilder>h2,#collection>h2,#coachTitle) {
+  font-family:var(--inscription);
+}
+.game-client .client-hero h1 {
+  letter-spacing:-.065em;line-height:.92;font-weight:790;
+}
+.game-client .client-hero h1 em {
+  font-style:normal;font-size:.73em;letter-spacing:-.05em;color:#f1c698;
+}
+.game-client :is(#campaignHeading,#battle>h2,#deckbuilder>h2,#collection>h2) {
+  line-height:1.06;letter-spacing:-.035em;color:#fff0d2;
+  text-shadow:0 2px #07060c,0 5px 20px #0009;
+}
+.game-client .client-command a strong {font-weight:800}
+.game-client #client-nav .client-tabs a {font-family:var(--inscription);font-weight:790}
+.game-client #client-nav .client-tabs a:not([aria-current]) svg {color:#dac0a4}
+
+/* Shared command hardware: gilt is the commit action, blackened steel is
+   a secondary action. The moving edge is confined to the control itself. */
+.game-client :is(#campaign,#deckbuilder,#collection,#battle,#trainingCoach)
+  :is(.btn,#clearCodex,#backCodex,.atlas-jump) {
+  --rail:#ddac7870;--rivet:#e7c18d;--edge:#9b7465;--base:#070710;
+  --metal:linear-gradient(170deg,#4e3541 1%,#2f2235 42%,#21192b 85%);
+  --metal-hover:linear-gradient(170deg,#61424b,#38273b 50%,#281d30);
+  position:relative;
+  border:1px solid var(--edge);border-bottom:2px solid var(--edge);
+  border-radius:4px;
+  background:var(--metal);
+  color:#fff0db;
+  box-shadow:inset 0 1px #ffedbb33,0 3px 0 var(--base),0 5px 11px #0005;
+  min-height:44px;padding:9px 18px;
+  font:800 .76rem/1.3 var(--inscription);
+  letter-spacing:.045em;text-shadow:0 1px #0a0810;
+}
+.game-client :is(#campaign,#deckbuilder,#collection,#battle,#trainingCoach)
+  :is(.btn,#clearCodex,#backCodex,.atlas-jump)::before {
+  content:"";position:absolute;inset:3px;pointer-events:none;
+  border:1px solid var(--rail);border-radius:2px;
+  background:
+    linear-gradient(45deg,transparent 17%,var(--rivet) 18% 53%,transparent 54%) 0 100%/5px 5px no-repeat,
+    linear-gradient(225deg,transparent 17%,var(--rivet) 18% 53%,transparent 54%) 100% 0/5px 5px no-repeat;
+}
+.game-client :is(#campaign,#deckbuilder,#collection,#battle,#trainingCoach)
+  :is(.btn-blood,#newBtn) {
+  --rail:#52291875;--rivet:#502408;--edge:#edbc7b;--base:#2a130e;
+  --metal:linear-gradient(168deg,#ffe6af,#e0ae72 42%,#c4854c 83%,#deae72);
+  --metal-hover:linear-gradient(168deg,#fff2cd,#f3c889 45%,#d6995b 83%,#e8b773);
+  color:#21100b;text-shadow:0 1px #fff1c582;
+}
+.game-client :is(#campaign,#deckbuilder,#collection,#battle,#trainingCoach)
+  :is(.btn,#clearCodex,#backCodex,.atlas-jump):not(:disabled):hover {
+  border-color:#ffddaa;background:var(--metal-hover);color:#fff8e7;
+}
+.game-client :is(#campaign,#deckbuilder,#collection,#battle,#trainingCoach)
+  :is(.btn-blood,#newBtn):not(:disabled):hover {color:#21100b}
+.game-client :is(#campaign,#deckbuilder,#collection,#battle,#trainingCoach)
+  :is(.btn,#clearCodex,#backCodex,.atlas-jump):not(:disabled):active {
+  translate:0 1px;box-shadow:inset 0 2px 5px #0007,0 1px var(--base);
+}
+.game-client :is(#campaign,#deckbuilder,#collection,#battle,#trainingCoach)
+  :is(.btn,#clearCodex,#backCodex,.atlas-jump):focus-visible {
+  outline:3px solid #ffecb3;outline-offset:3px;
+}
+.game-client :is(#campaign,#deckbuilder,#collection,#battle,#trainingCoach)
+  :is(.btn,#clearCodex,#backCodex,.atlas-jump):disabled {
+  color:#cabad0;background:#241b2b;border:1px dashed #997c92;
+  box-shadow:none;text-shadow:none;opacity:1;cursor:not-allowed;
+}
+.game-client :is(#campaign,#deckbuilder,#collection,#battle,#trainingCoach)
+  :is(.btn,#clearCodex,#backCodex,.atlas-jump):disabled::before {content:none}
+.game-client :is(#campaign,#battle,#deckbuilder,#collection)
+  .battle-controls label {font-weight:700;letter-spacing:.025em;color:#ecdac9}
+@media(prefers-reduced-motion:no-preference){
+  .game-client :is(#campaign,#deckbuilder,#collection,#battle,#trainingCoach)
+    :is(.btn,#clearCodex,#backCodex,.atlas-jump) {
+    transition:box-shadow 120ms ease,border-color 120ms ease,translate 100ms ease;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .game-client :is(#campaign,#deckbuilder,#collection,#battle,#trainingCoach)
+    :is(.btn,#clearCodex,#backCodex,.atlas-jump) {transition:none;translate:none}
 }

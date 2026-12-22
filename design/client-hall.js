@@ -56,3 +56,5 @@ nav.hidden = false;
 document.getElementById('client-home').hidden = false;
 document.body.classList.add('game-client');
 window.addEventListener('hashchange', () => showView(true));
+
+import('./client-story-atlas.js').catch(error=>console.warn('Chapter atlas unavailable:',error));

@@ -1,0 +1,122 @@
+/* Packaged app only. Locks, victory progress and chapter launch come from
+   the chapter selector; the atlas is another view of those same controls. */
+.game-client .campaign-atlas-layout:has(.chapter-atlas:not([hidden])) {
+  display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.9fr);
+  gap:12px;align-items:start;margin-inline:auto;max-width:1180px;
+}
+.chapter-atlas {
+  --atlas-gilt:#f1c99b;
+  min-width:0;border-radius:12px;border:1px solid #9b725d;overflow:hidden;
+  background:linear-gradient(160deg,#191223,#100c17 72%);
+  box-shadow:0 5px 0 #090711,0 14px 30px #0008;
+}
+.atlas-heading {
+  display:flex;justify-content:space-between;gap:12px;align-items:center;
+  margin:0;padding:13px 15px;border-bottom:1px solid #9a6b596e;
+}
+.atlas-kicker {display:block;color:#dfb693;font:800 .65rem/1.3 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.atlas-heading strong {display:block;color:#fff0dc;font:800 clamp(.95rem,2.2vw,1.42rem)/1.25 var(--inscription,Georgia,serif)}
+.atlas-progress {display:grid;gap:4px;text-align:right;color:#f1d6bc;font:700 .68rem/1.3 system-ui,sans-serif;}
+.atlas-progress progress {width:100%;min-width:76px;height:6px;accent-color:#ddaa71}
+.atlas-geography {
+  aspect-ratio:1000/640;position:relative;
+  background:#191525 url("missing-hour-atlas.svg") center/100% 100% no-repeat;
+}
+.atlas-pins{position:absolute;inset:0;}
+.atlas-pin{
+  position:absolute;transform:translate(-50%,-50%);
+  display:grid;place-items:center;isolation:isolate;
+  width:clamp(44px,5vw,56px);height:clamp(44px,5vw,56px);
+  padding:0;border-radius:50%;border:2px solid #d9a57d;color:#ffe8c9;
+  background:radial-gradient(circle at 40% 20%,#533247,#21162b 78%);
+  font:700 1rem/1 var(--inscription,Georgia,serif);
+  cursor:pointer;box-shadow:0 0 0 3px #130b18b9,0 5px 13px #000a;
+}
+.atlas-pin::before{
+  content:"";position:absolute;inset:3px;border:1px solid #d8ac89a0;border-radius:50%;
+  pointer-events:none;
+}
+.atlas-mark{position:absolute;right:-2px;bottom:-2px;min-width:15px;color:#f4dbb7;font:800 .69rem/1.2 system-ui,sans-serif;text-shadow:0 1px 3px #090710;}
+.atlas-pin:disabled{
+  border:1px dashed #ae919f;color:#dccee0;background:#241c31;cursor:not-allowed;
+  box-shadow:0 0 0 2px #120c1ac9;
+}
+.atlas-pin:disabled::before{border-color:#93808f66}
+.atlas-pin[data-state=cleared]{border-color:#96c7a8;background:radial-gradient(circle at 35% 20%,#41594d,#17272b 80%);}
+.atlas-pin[data-state=cleared] .atlas-mark{color:#d6ffda}
+.atlas-pin[aria-pressed=true]{
+  border-color:#ffdd9b;background:radial-gradient(circle at 42% 28%,#895b52,#4a2639 72%);
+  box-shadow:0 0 0 3px #150c1be8,0 0 0 5px #f2cc91,0 0 27px #f1a688b0;
+}
+.atlas-pin:focus-visible {outline:3px solid #ffedb9;outline-offset:7px;z-index:2;}
+.atlas-pin:not(:disabled):hover {border-color:#ffe9bb}
+.atlas-caption {
+  margin:0;padding:9px 11px;border-top:1px solid #b484674f;text-align:center;
+  color:#fff0d7;font:800 clamp(.9rem,1.7vw,1.1rem)/1.3 var(--inscription,Georgia,serif);
+}
+.atlas-legend {
+  display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:0;padding:0 8px 11px;
+  color:#d9c8da;font:.69rem/1.3 system-ui,sans-serif;
+}
+.game-client #campaign .story-panel[data-chapter-realm]{
+  --chapter-art:url("arenas/stormhowl-howling-spires.webp");
+  display:grid;grid-template-columns:minmax(0,1fr);gap:12px;position:relative;isolation:isolate;overflow:hidden;
+  border:1px solid #926c5f;border-radius:12px;min-height:430px;padding:15px;
+  background:#221827;
+  box-shadow:0 5px 0 #090711,0 14px 30px #0006;
+}
+.game-client #campaign .story-panel[data-chapter-realm=ironcrypt]{--chapter-art:url("arenas/ironcrypt-bound-foundry.webp")}
+.game-client #campaign .story-panel[data-chapter-realm=abyssal]{--chapter-art:url("arenas/abyssal-drowned-cathedral.webp")}
+.game-client #campaign .story-panel[data-chapter-realm=gravebloom]{--chapter-art:url("arenas/gravebloom-cathedral.webp")}
+.game-client #campaign .story-panel[data-chapter-realm=bloodmoon]{--chapter-art:url("arenas/bloodmoon-hunting-grounds.webp")}
+.game-client #campaign .story-panel[data-chapter-realm=umbral]{--chapter-art:url("arenas/umbral-veiled-observatory.webp")}
+.game-client #campaign .story-panel[data-chapter-realm]::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:linear-gradient(0deg,#1b1321 26%,#1b1321e8 56%,#1b132124 96%),var(--chapter-art) top center/auto 55% no-repeat;
+}
+.game-client #campaign .story-panel[data-chapter-realm] .god-portrait{
+  width:min(34%,105px);max-width:none;justify-self:start;margin:0 0 0 5px;border-radius:50% 50% 7px 7px;
+  box-shadow:0 0 0 4px #201526,0 0 0 5px #d5a8789e,0 12px 20px #0009;
+}
+.game-client #campaign .story-panel[data-chapter-realm] .story-page{min-width:0;}
+.game-client #campaign .story-panel[data-chapter-realm] .story-page h3{font:800 clamp(1.35rem,3vw,2rem)/1.13 var(--inscription,Georgia,serif);margin:6px 0 9px;color:#fff0d9}
+.game-client #campaign .story-panel[data-chapter-realm] #storyOpening{line-height:1.47;color:#f2e4eb;}
+.game-client #campaign .story-panel[data-chapter-realm] label[hidden]{display:none}
+.game-client #campaign .story-panel[data-chapter-realm] .battle-controls label{display:grid;width:100%}
+.game-client #campaign .story-panel[data-chapter-realm] .battle-controls select{min-width:0;width:100%}
+.game-client #campaign .story-panel[data-chapter-realm] #storyStart{width:100%;min-height:51px;font-size:.92rem;letter-spacing:.06em;margin-block:8px 2px}
+@media(max-width:830px){
+  .game-client .campaign-atlas-layout:has(.chapter-atlas:not([hidden])) {grid-template-columns:minmax(0,1fr)}
+  .game-client #campaign .story-panel[data-chapter-realm]{min-height:0}
+}
+@media(max-width:420px){
+  .atlas-heading{padding:9px 8px;gap:6px}
+  .atlas-legend{gap:8px}
+  .atlas-pin{font-size:.88rem}
+}
+@media(prefers-reduced-motion:no-preference){
+  .atlas-pin[aria-pressed=true]::before{animation:atlas-ink 3.4s ease-in-out infinite alternate}
+  @keyframes atlas-ink{to{opacity:.33}}
+}
+
+.atlas-jump {display:none}
+@media(max-width:830px){
+  .atlas-jump {
+    display:flex;align-items:center;justify-content:space-between;gap:15px;min-height:44px;
+    width:calc(100% - 20px);margin:0 10px 10px;padding:7px 11px;border:1px solid #bf916d;border-radius:5px;
+    cursor:pointer;
+  }
+}
+
+/* Matching navigation marks: a down-chevron for reading and a gate/arrow
+   for starting. Hidden from assistive tech to retain the existing names. */
+.chapter-command-mark {
+  width:18px;height:18px;flex:none;vertical-align:-.24em;
+  stroke:currentColor;stroke-width:1.6;fill:none;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+.game-client #campaign #storyStart::after {
+  content:"";display:inline-block;width:19px;height:19px;margin-inline-start:10px;
+  vertical-align:-.28em;background:currentColor;pointer-events:none;
+  mask:url("chapter-gate.svg") center / contain no-repeat;
+}
