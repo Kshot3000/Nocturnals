@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title desc">
+  <title id="title">DUSK — The Eclipse Seal</title>
+  <desc id="desc">A blackened bronze coin bearing a gold crescent and a single red ember.</desc>
+  <defs>
+    <linearGradient id="bronze" x1="8%" y1="5%" x2="79%" y2="95%">
+      <stop stop-color="#5c2b20"/><stop offset=".14" stop-color="#f5cf91"/><stop offset=".28" stop-color="#986042"/><stop offset=".48" stop-color="#40221e"/><stop offset=".72" stop-color="#b87753"/><stop offset=".88" stop-color="#633426"/><stop offset="1" stop-color="#2f1719"/>
+    </linearGradient>
+    <linearGradient id="bevel" x1="0%" y1="7%" x2="79%" y2="100%">
+      <stop stop-color="#e9ac71"/><stop offset=".25" stop-color="#79503a"/><stop offset=".39" stop-color="#271923"/><stop offset=".65" stop-color="#6c362a"/><stop offset=".87" stop-color="#efb880"/><stop offset="1" stop-color="#5c2b23"/>
+    </linearGradient>
+    <radialGradient id="face" cx="35%" cy="25%" r="76%">
+      <stop stop-color="#332632"/><stop offset=".43" stop-color="#1b1723"/><stop offset=".77" stop-color="#12121b"/><stop offset="1" stop-color="#080a13"/>
+    </radialGradient>
+    <radialGradient id="eventide">
+      <stop stop-color="#652737"/><stop offset=".48" stop-color="#331b2d"/><stop offset=".92" stop-color="#15121d" stop-opacity=".1"/><stop offset="1" stop-color="#15121d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="strike" x1="19%" y1="5%" x2="54%" y2="99%">
+      <stop stop-color="#fff0bb"/><stop offset=".18" stop-color="#eeb778"/><stop offset=".38" stop-color="#ffdf9e"/><stop offset=".64" stop-color="#a86443"/><stop offset=".87" stop-color="#d39460"/><stop offset="1" stop-color="#f1c893"/>
+    </linearGradient>
+    <linearGradient id="ember" x1="38%" y1="8%" x2="73%" y2="98%">
+      <stop stop-color="#ffcaac"/><stop offset=".23" stop-color="#fa8568"/><stop offset=".58" stop-color="#bf423e"/><stop offset="1" stop-color="#842b43"/>
+    </linearGradient>
+    <pattern id="tooling" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M-1 7L7-1M4 12L12 4" stroke="#bea0a6" stroke-width=".54" opacity=".12"/>
+      <path d="M0 5l5-5m1 10 4-4" stroke="#05050b" stroke-width="1.1" opacity=".24"/>
+    </pattern>
+    <path id="mark" d="M294 139C214 113 137 168 137 247s77 134 157 108c-40-18-67-60-67-108s27-90 67-108Z"/>
+    <clipPath id="face-mask"><circle cx="256" cy="247" r="169"/></clipPath>
+    <g id="pointer">
+      <path d="M256 72l7 9-7 10-7-10z" fill="#120d18" stroke="#bd9268" stroke-width="1.2"/>
+      <path d="M256 76v10" stroke="#f8c786" stroke-width="1.15"/>
+    </g>
+  </defs>
+  <circle cx="256" cy="259" r="224" fill="#1a111a" stroke="#0d0a12" stroke-width="5"/>
+  <path d="M45 304a219 219 0 0 0 422 0" fill="none" stroke="#7b4935" stroke-width="9" opacity=".65"/>
+  <path d="M89 399a221 221 0 0 0 334 0" fill="none" stroke="#af6949" stroke-width="2" stroke-dasharray="1 6" opacity=".8"/>
+  <circle cx="256" cy="247" r="222" fill="url(#bronze)" stroke="#3c211f" stroke-width="3"/>
+  <circle cx="256" cy="247" r="216" fill="none" stroke="#f1c99d" stroke-width="1.7" opacity=".79"/>
+  <circle cx="256" cy="247" r="209" fill="#1a131b" stroke="#4d2b26" stroke-width="3"/>
+  <circle cx="256" cy="247" r="203" fill="none" stroke="url(#bevel)" stroke-width="9"/>
+  <circle cx="256" cy="247" r="196" fill="none" stroke="#e7ab76" stroke-width="1.2" opacity=".75"/>
+  <circle cx="256" cy="247" r="188" fill="none" stroke="#98735a" stroke-width="9" stroke-dasharray="1.1 5.05" opacity=".8"/>
+  <circle cx="256" cy="247" r="178" fill="url(#bevel)" stroke="#0e0b14" stroke-width="2"/>
+  <circle cx="256" cy="247" r="173" fill="#0b0912" stroke="#e8ac74" stroke-width="1.2" opacity=".85"/>
+  <circle cx="256" cy="247" r="169" fill="url(#face)"/>
+  <g clip-path="url(#face-mask)">
+    <rect x="85" y="76" width="342" height="342" fill="url(#tooling)"/>
+    <circle cx="284" cy="260" r="158" fill="url(#eventide)"/>
+    <circle cx="256" cy="247" r="154" fill="none" stroke="#c08c78" stroke-width=".85" opacity=".26"/>
+    <circle cx="256" cy="247" r="148" fill="none" stroke="#b58c7c" stroke-width=".55" stroke-dasharray="1 6" opacity=".32"/>
+    <path d="M312 128A131 131 0 0 1 375 301M355 330A131 131 0 0 1 315 364" fill="none" stroke="#d5896f" stroke-width="2" stroke-linecap="round" opacity=".48"/>
+    <path d="M337 143A130 130 0 0 1 368 180" fill="none" stroke="#ffbe8d" stroke-width="1.25" opacity=".62"/>
+    <path d="m378 188 4 7-4 7-4-7zm-16 143 3 5-3 5-3-5z" fill="#d19175" opacity=".67"/>
+    <use xlink:href="#mark" transform="translate(0 5)" fill="#090912" stroke="#090912" stroke-width="5"/>
+    <use xlink:href="#mark" fill="url(#strike)" stroke="#f7d39d" stroke-width="2"/>
+    <path d="M272 143C205 132 145 185 145 247s46 109 104 110" fill="none" stroke="#fff0c4" stroke-width="2.2" opacity=".55"/>
+    <path d="M278 143C241 160 219 202 219 247s21 84 56 105" fill="none" stroke="#5c3028" stroke-width="1.55" opacity=".63"/>
+    <path d="M306 203l24 43-24 43-23-43z" fill="#080914" stroke="#130c16" stroke-width="7" transform="translate(0 3)"/>
+    <path d="M306 203l24 43-24 43-23-43z" fill="url(#ember)" stroke="#ffb08b" stroke-width="2"/>
+    <path d="M306 206l-22 40 22-9 22 9z" fill="#ffb59a" opacity=".69"/>
+    <path d="M306 237l22 9-22 42z" fill="#762638" opacity=".7"/>
+    <path d="M306 208v28l-19 8" fill="none" stroke="#ffe3b9" stroke-width="1.4" opacity=".7"/>
+  </g>
+  <use xlink:href="#pointer"/>
+  <use xlink:href="#pointer" transform="rotate(90 256 247)"/>
+  <use xlink:href="#pointer" transform="rotate(180 256 247)"/>
+  <use xlink:href="#pointer" transform="rotate(270 256 247)"/>
+  <path d="M73 157a205 205 0 0 1 158-113M338 438a207 207 0 0 0 94-82" fill="none" stroke="#ffdeb0" stroke-width="1.7" opacity=".83" stroke-linecap="round"/>
+</svg>
