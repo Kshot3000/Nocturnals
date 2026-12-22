@@ -97,7 +97,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     const damage=maxHealth(m)-m.hp,wasReady=m.ready;
     m.mirror=m.mirror||m.card;m.card=c;m.atk=c.attack+(m.tempAtk||0);m.hp=c.health+(m.bellBonus||0)-damage;
     m.stalk=c.keywords.includes('Stalk')&&!m.attacked;m.ready=m.ready||(!m.attacked&&(!!p.frenzy||c.keywords.includes('Frenzy')));
-    m.armour=Math.max(armour(m),p.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);
+    m.armour=formArmour(p,m);
     syncBells(p);if(!wasReady)checkChain(p,m);
   }
   function revertCopies(){
@@ -105,7 +105,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
       if(!m?.mirror||m.hp<=0)continue;
       const damage=maxHealth(m)-m.hp,twin=m.mirror;delete m.mirror;
       m.card=twin;m.atk=twin.attack;m.hp=twin.health+(m.bellBonus||0)-damage;
-      m.stalk=false;m.armour=Math.max(armour(m),p.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);
+      m.stalk=false;m.armour=formArmour(p,m);
       syncBells(p);say(m.card.name+' lets the reflection go.');
     }
   }
@@ -124,6 +124,11 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
   const owns=(p,id)=>p.board.some(m=>m?.card.id===id);
   const attackValue=(m,p,e,active=s.players[s.active])=>Math.max(0,m.atk+(m.card.domain==='Umbral'?p.board.filter(x=>x&&x!==m&&x.card.id==='FN-003').length:0)-(active===e?e.board.filter(x=>x?.card.id==='FN-071').length:0));
   const armour=m=>Number(m.card.keywords.find(k=>k.startsWith('Armoured '))?.split(' ')[1]||0);
+  // Armour after a form change (Ascend, a Mirror Twin copy or its revert):
+  // the new form's Armoured value, Iron Saint's aura, and whatever is left of
+  // a temporary armour attachment (Moonrite, Rite or ability "until your next
+  // turn"). An attachment already spent this turn is not refreshed.
+  const formArmour=(p,m)=>Math.max(armour(m),m.extraArmour?Math.min(m.extraArmour,m.armour??0):0,p.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);
   const hurt=(m,n)=>{const shield=m.armour??0;const blocked=Math.min(shield,n);m.armour=shield-blocked;m.hp-=n-blocked;return n-blocked;};
   // Lightning Rod Halo that would take n damage aimed at p's Nightcaller now.
   function haloFor(p,n){const turn=s.players[0].turn+s.players[1].turn;return n>0&&p.relics.find(r=>r.card.id==='FN-078'&&!r.locked&&r.usedTurn!==turn&&p.board.some(m=>m?.id===r.bearer));}
@@ -366,7 +371,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
       // but the new form paid from hand is always a real card.
       if(!m.token)p.discard.push(m.card);
       m.token=false;
-      m.card=c;m.hp=maxHealth(m)-damage;m.atk=c.attack+(m.tempAtk||0);m.armour=Math.max(armour(m),p.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);if(c.id==='FN-083')for(const z of p.board)if(z&&z!==m)z.armour=Math.max(z.armour||0,1);m.born=p.turn;m.stalk=c.keywords.includes('Stalk');if(o.offering!==undefined)p.board[o.offering].hp=0;}stormTrigger(p,c);say(p.domain+' '+(o.kind==='summon'?'summons ':'ascends to ')+c.name);cleanup();return true;}
+      m.card=c;m.hp=maxHealth(m)-damage;m.atk=c.attack+(m.tempAtk||0);m.armour=formArmour(p,m);if(c.id==='FN-083')for(const z of p.board)if(z&&z!==m)z.armour=Math.max(z.armour||0,1);m.born=p.turn;m.stalk=c.keywords.includes('Stalk')||(m.stalk&&m.stalkUntil!==undefined);if(o.offering!==undefined)p.board[o.offering].hp=0;}stormTrigger(p,c);say(p.domain+' '+(o.kind==='summon'?'summons ':'ascends to ')+c.name);cleanup();return true;}
   function stormTrigger(p,c){if(c.elements.includes('Storm'))for(const m of p.board.filter(m=>m?.card.id==='FN-067'))ping(s.players[1-s.active],stormDamage(p,1));}
   function targets(slot){const p=s.players[s.active],e=s.players[1-s.active],m=p.board[slot];if(s.phase!=='duel'||s.pending||p.attackLocked||!m?.ready||attackValue(m,p,e)<=0)return [];const visible=e.board.flatMap((v,i)=>v&&!v.stalk?[i]:[]);const guards=visible.filter(i=>has(e.board[i],'Guard'));const key=activeRelic(p,'FN-094');return guards.length&&(!key||p.keyUsed)?guards:[...visible,-1];}
   const wheel=['Shadow','Spirit','Bone','Iron','Frost','Moon','Ember','Venom','Grave','Abyss','Storm','Blood'];
