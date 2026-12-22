@@ -203,3 +203,71 @@ The mulligan hint in the duel ("Keep inexpensive monsters for early turns",
 `trainingHint` in engine.js) points the other way from this evidence for the
 starters. It may still be right for humans; it is Sol's call whether to keep
 it, soften it, or look at whether the cheap starter cards are too weak.
+
+# Balance re-measure (2026-12-22): after Sol's Ascend ruling and the AI's Eclipse fixes
+Since the 2026-12-17 report, main gained Sol's ruling that Ascend sheds the old
+form into the Mulch (PR 110), the practice AI's Eclipse Shard and Eclipse
+Offering timing (PRs 129, 131) and printed First Night keywords (PR 134). This
+re-runs the same two measurements on main `3f6c747`. Nothing is changed.
+
+## Starters (`node tools/balance.mjs 120`, 3,600 duels, practice AI both sides)
+| Starter | 2026-12-17 | Now |
+|---|---|---|
+| Gravebloom | 46.8% | 46.3% |
+| Bloodmoon | 47.8% | 47.2% |
+| Umbral | 50.4% | 48.2% |
+| Abyssal | 49.8% | 50.3% |
+| Stormhowl | 53.3% | 55.0% |
+| Ironcrypt | 51.9% | 53.1% |
+
+First seat wins 50.9%, duels average 12.2 rounds. Every starter stays inside
+the 40-60% band, so the deck-list swaps above still hold.
+
+## All 600 cards (`node tools/card-sim.mjs 30000 1`, random legal decks, 8 minutes)
+Domain deck win rates: Gravebloom 43.9%, Bloodmoon 68.1%, Umbral 39.4%,
+Abyssal 49.5%, Stormhowl 61.6%, Ironcrypt 37.7% (all within 1.5 points of
+2026-12-17). First seat wins 54.4%; random-deck duels average 8.9 rounds.
+
+Strong outliers (14; whole 95% interval more than 2 points above the
+baseline of the domains that ran the card):
+
+| Card | Domain | Cost | Deck win rate | Baseline | New since 12-17 |
+|---|---|---|---|---|---|
+| The Bloodred Dawn BD-015 | Bloodmoon | 6 | 71.8% | 68.1% | |
+| The Drowned Saint FN-051 | Abyssal | 7 | 54.3% | 49.5% | yes |
+| Abbess of the Black Tide LP-066 | Abyssal | 7 | 54.1% | 49.5% | yes |
+| The Brine Bishop WH-057 | Abyssal | 7 | 53.7% | 49.5% | |
+| The Drowned Carousel LF-057 | Abyssal | 7 | 53.7% | 49.5% | |
+| The Morning Tide BD-039 | Abyssal | 6 | 53.6% | 49.5% | yes |
+| The Gardener Below WH-054 | Gravebloom | 9 | 49.8% | 43.9% | yes |
+| The Mourning Bloom WH-039 | Gravebloom | 6 | 48.1% | 43.9% | |
+| The Garden at First Light BD-027 | Gravebloom | 7 | 48.0% | 43.9% | |
+| Vesperfang, the Unseen FN-003 | Umbral | 7 | 45.7% | 39.4% | |
+| Stalkshade FN-002 | Umbral | 3 | 43.4% | 39.4% | yes |
+| The Iron Saint FN-083 | Ironcrypt | 8 | 43.0% | 37.7% | |
+| Vaultback Colossus AW-036 | Ironcrypt | 7 | 42.9% | 37.7% | yes |
+| Portcullis Troll WH-104 | Ironcrypt | 5 | 41.9% | 37.7% | yes |
+
+Mother Eclipse FN-006 is no longer an outlier.
+
+Weak outliers (8): Endless Night BD-012 (34.7%), The Fair Never Ends LF-018
+(35.1%), The Garden Takes All FN-048 (35.1%), The Patch Remembers LF-054
+(38.4%), The Ocean Notices You FN-064 (39.9%), High Water LP-072 (42.2%), The
+Rent Is Due FN-120 (45.7% vs 49.7%, new) and Pyre Sentinel LP-080 (57.4% vs
+61.6%, new). Weathervane Crown FN-079 is no longer an outlier.
+
+The bots are simple, so these are leads to playtest, not verdicts.
+
+## Design notes for Sol (nothing here is changed)
+1. **Abyssal's 6-7 cost finishers** are now five of the fourteen strong
+   outliers (FN-051, LP-066, WH-057, LF-057, BD-039), while Abyssal as a
+   domain sits mid-pack (49.5%). Worth a playtest look at whether the
+   Abyssal top end is priced a little low.
+2. **Nightmares still underperform as a group.** Six of the eight weak
+   outliers are 6-7 cost Nightmares, played in under 30% of the games they
+   are drawn in (the bot only casts one that improves its position). The Rent
+   Is Due (4 cost) joins them. Note 2 of the 2026-12-17 report stands.
+3. **Random-deck domain spread is unchanged** (Bloodmoon 68% vs Ironcrypt
+   38%), while the curated starters sit at 46-55%. The gap is in the wider
+   pools, not the starters.
+4. **First-seat advantage** is 54% with random decks and 51% with starters.
