@@ -1,6 +1,7 @@
 import {paintDuelRail,paintHandLabel,paintStageGods,paintMoonForecast,paintTurnRibbon} from './duel-hud.js';
 import {gods,domains,starter,validateDeck,deckWeight} from './engine.js';
 import {cardArtNode,cardFace,unitFace,renderRelics,paintAscend,showCard} from './card-art.js';
+import {createScore} from './night-score.js';
 import {createFeel} from './feel.js';
 import {renderLadder,describeResult} from './ladder-ui.js';
 import {MATCH_ID,replayLink,sharedLink} from './replay-view.js';
@@ -91,6 +92,7 @@ function updateClock(){
  const visible=!!(state?.deadline&&state.phase!=='finished');$('turnClock').hidden=!visible;if(!visible)return;const seconds=Math.max(0,Math.ceil((state.deadline-(Date.now()+clockOffset))/1000));$('turnClockLabel').textContent=(state.active===state.seat?'Your':'Opponent’s')+' clock · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');$('inspectClock').textContent=$('turnClockLabel').textContent;$('turnClock').classList.toggle('clock-urgent',seconds<=15);$('timeoutNotice').textContent=state.notice||'Two consecutive missed turns cause a forfeit.';}
 // Animate only events newer than the last state shown. A reconnect starts
 // fresh; a rematch restarts the stream at 1.
+const score=createScore(document);
 const feel=createFeel();let lastSeq=null;
 function show(next){const before=feel.capture(),events=next.events||[],top=events.at(-1)?.seq??0;if(lastSeq!==null&&top<lastSeq)lastSeq=0;const fresh=lastSeq===null?[]:events.filter(e=>e.seq>lastSeq);lastSeq=top;resetView();state=next;render();if(fresh.length)feel.play(fresh,before,{you:next.seat,names:(next.players||[]).map(x=>x.god.name)});}
 function open(value){lastSeq=null;resetView();showWatched(false);storeSession(value);$('lobby').hidden=true;$('match').hidden=false;$('roomLabel').textContent='Room '+session.room;refresh();clearInterval(timer);timer=setInterval(refresh,1500);clearInterval(clockTimer);clockTimer=setInterval(updateClock,250);}
@@ -112,8 +114,8 @@ async function practice(){if(busy||session||queueTicket)return;busy=true;try{con
 $('cancelQueue').onclick=async()=>{if(!queueTicket||queueBusy)return;queueBusy=true;try{await request('/cancel',{},queueTicket,'./api/queue');stopQueue();msg('Matchmaking cancelled.');}catch(e){msg(e.message);}finally{queueBusy=false;queuePoll();}};
 $('surrender').onclick=()=>{if(confirm('Surrender this duel?'))act('surrender');};
 $('create').onclick=()=>enter(false);$('join').onclick=()=>enter(true);
-$('leave').onclick=async()=>{if(busy)return;if(state?.offer){await act('dismissRematch');if(state?.offer||state?.phase!=='finished')return;}clearInterval(timer);clearInterval(clockTimer);resetView();session=state=null;try{sessionStorage.removeItem('nocturnals-room');}catch{}$('lobby').hidden=false;updateDeck();$('match').hidden=true;$('arena').hidden=true;msg('Local session ended. The room expires automatically.');};
-{const sound=btn('',()=>{feel.toggleSound();label();});const label=()=>{sound.textContent=feel.soundOn?'Sound on':'Sound off';sound.setAttribute('aria-pressed',String(feel.soundOn));};label();$('leave').after(sound);}
+$('leave').onclick=async()=>{if(busy)return;if(state?.offer){await act('dismissRematch');if(state?.offer||state?.phase!=='finished')return;}clearInterval(timer);clearInterval(clockTimer);resetView();session=state=null;score.setBattle(false);try{sessionStorage.removeItem('nocturnals-room');}catch{}$('lobby').hidden=false;updateDeck();$('match').hidden=true;$('arena').hidden=true;msg('Local session ended. The room expires automatically.');};
+{const sound=btn('',()=>{feel.toggleSound();label();});const label=()=>{sound.textContent=feel.soundOn?'Effects on':'Effects off';sound.setAttribute('aria-pressed',String(feel.soundOn));};label();$('leave').after(sound);score.mount(sound);}
 $('copyRoom').onclick=async()=>{try{await navigator.clipboard.writeText(session.room);msg('Room code copied.');}catch{msg('Share room code '+session.room+' manually.');}};
 // Live spectating: one read-only watch link per room (docs/REPLAYS.md).
 {const label=document.createElement('span');label.id='watchedLabel';label.textContent='Spectators can watch';label.hidden=true;const stop=btn('Stop sharing',stopWatch);stop.id='stopWatch';stop.hidden=true;const share=btn('Share watch link',shareWatch);share.id='shareWatch';$('copyRoom').after(share,stop,label);}
@@ -218,13 +220,15 @@ function renderStrikeChoices(ch,a,p,e,slot){
    const result=document.createElement('span');
    result.textContent=target===-1?impact.dealt+' to Health'+(impact.kills?' · Nightcaller falls':'')
     :impact.dealt+' dealt · '+impact.back+' back'+(impact.kills&&impact.dies?' · Both fall':impact.kills?' · Target falls':impact.dies?' · Attacker falls':'');
+   item.dataset.outcome=impact.kills?(impact.dies?'trade':'kill'):impact.dies?'loss':'hit';
    action.append(result);
   }
   action.setAttribute('aria-label',label+' · '+(target===-1?e.god.name:'slot '+(target+1))+(impact?' · '+action.lastChild.textContent:''));
   item.append(action);list.append(item);
  }
 }
-function render(){const s=state;if(!s)return;renderSeries(s);updateClock();if(s.phase==='finished')refreshProfile();$('surrender').hidden=s.phase==='waiting'||s.phase==='finished';$('arena').hidden=s.phase==='waiting';if(s.phase==='waiting'){$('matchStatus').textContent='Waiting for another player. Share your room code.';return;}
+score.mount(document.querySelector('main h1'));
+function render(){const s=state;if(!s)return;score.setBattle(s.phase==='duel');renderSeries(s);updateClock();if(s.phase==='finished')refreshProfile();$('surrender').hidden=s.phase==='waiting'||s.phase==='finished';$('arena').hidden=s.phase==='waiting';if(s.phase==='waiting'){$('matchStatus').textContent='Waiting for another player. Share your room code.';return;}
  renderRelics($('ownRelics'),s.players[s.seat]);renderRelics($('enemyRelics'),s.players[1-s.seat]);
  const p=s.players[s.seat],e=s.players[1-s.seat],a=s.actions;
  // Mark only legal targets. The forecast buttons still confirm attacks;
