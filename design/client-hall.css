@@ -1,0 +1,236 @@
+/* Packaged game only. Public landing, combat and card styles are unchanged. */
+.game-client {
+  --hall-gold:#e8c491;
+  --hall-ink:#130d18;
+  --hall-line:#815a4e;
+  min-height:100dvh;
+  background:#0b0811;
+}
+.game-client > :is(.night-nav,.hero,footer) { display:none; }
+.game-client > section:not([data-client-current]) { display:none; }
+.game-client #client-nav,.game-client #client-home[data-client-current] { display:block; }
+.game-client > .section[data-client-current] {
+  margin-inline:auto;margin-block-start:0;
+  padding-top:clamp(18px,3vw,40px);
+}
+.game-client > .section[data-client-current] > h2 {
+  text-shadow:0 3px 20px #000;
+}
+#client-nav {
+  position:sticky;top:0;z-index:20;
+  background:linear-gradient(160deg,#1c1224,#100d16 60%,#1b1021);
+  border-bottom:1px solid var(--hall-line);
+  box-shadow:0 6px 18px #0008;
+  color:#fff2dc;
+}
+.client-nav-inner {
+  max-width:1320px;margin:auto;padding:8px clamp(12px,4vw,54px);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+#client-nav a {
+  min-height:44px;display:inline-flex;align-items:center;justify-content:center;
+  text-decoration:none;
+}
+.client-brand {gap:9px;white-space:nowrap;font:700 .95rem/1.2 Georgia,serif;letter-spacing:.1em;color:#ffdfad}
+.client-brand span {color:#e5ad75;font-size:1.45em}
+.client-nav-edition {display:none;color:#d5aca0;font:700 .67rem/1.2 system-ui,sans-serif;letter-spacing:.14em;}
+.game-client:has(#client-home[data-client-current]) .client-nav-edition {display:block;}
+.game-client:has(#client-home[data-client-current]) .client-tabs {display:none;}
+.client-tabs {
+  display:flex;gap:5px;align-items:center;
+  padding:4px;border:1px solid #63485a;border-radius:9px;
+  background:#100c16;
+  box-shadow:inset 0 2px 7px #030208c9,0 1px #d9a77829;
+}
+#client-nav .client-tabs .client-tab-home {display:none}
+#client-nav .client-tabs a {
+  position:relative;isolation:isolate;gap:7px;min-width:80px;min-height:46px;
+  padding:6px 10px;border:1px solid transparent;border-radius:5px;
+  font:700 .77rem/1.15 system-ui,sans-serif;color:#e0cddc;
+}
+.client-tabs a svg {width:19px;height:19px;color:#c3a79f}
+#client-nav .client-tabs a[aria-current="page"] {
+  border-color:#d7a573;border-bottom-color:#ffe2a8;color:#fff0d6;
+  background:linear-gradient(145deg,#573039,#291926 72%);
+  box-shadow:inset 0 1px #ffeac34d,0 2px 5px #000a;
+}
+.client-tabs a[aria-current="page"] svg {color:#ffd597}
+.client-tabs a[aria-current="page"]::after {
+  content:"";position:absolute;bottom:-3px;left:calc(50% - 4px);
+  width:7px;height:7px;transform:rotate(45deg);
+  border:1px solid #ffdea5;background:#bd7854;pointer-events:none;
+}
+#client-nav .client-tabs a:not([aria-current]):hover {border-color:#78576d;color:#fff2dd;background:#2c1c31}
+#client-nav .client-tabs a:focus-visible {outline:2px solid #ffe2ad;outline-offset:2px;z-index:2}
+/* Title-screen composition: a full-bleed scene with one focused command list,
+   not a website hero above a row of cards. */
+.client-hall {position:relative;}
+.client-hall-inner {margin:auto;}
+.client-hero {
+  position:relative;isolation:isolate;overflow:hidden;
+  display:grid;align-items:center;
+  min-height:calc(100dvh - 61px);
+  padding:clamp(26px,5.2vw,80px) clamp(20px,8.2vw,133px);
+  background:#130c18;
+}
+.client-hero::before,.client-hero::after {
+  position:absolute;inset:0;z-index:-1;content:"";pointer-events:none;
+}
+.client-hero::before {background:url("key-art.webp") 63% 39%/cover no-repeat}
+.client-hero::after {
+  background:linear-gradient(90deg,#130c18fa,#170e1bf0 23%,#1b102494 45%,#1e10200a 79%),
+    linear-gradient(0deg,#100a16 0%,transparent 30%),
+    linear-gradient(180deg,#140c19ae,transparent 30%);
+}
+.client-hero-copy {max-width:455px;position:relative;}
+.client-kicker {
+  margin:0 0 14px;display:flex;align-items:center;gap:10px;color:#ffca91;
+  font:700 .7rem/1.4 system-ui,sans-serif;letter-spacing:.25em;
+}
+.client-kicker span {font-size:1.08rem}
+.client-hero h1 {
+  margin:0 0 clamp(22px,4vh,40px);
+  color:#fff0dc;font:700 clamp(3.2rem,7.8vw,7.35rem)/.78 Georgia,serif;
+  letter-spacing:-.058em;text-shadow:0 5px 33px #100614;
+}
+.client-hero h1 em {color:#e0b082;font-size:.89em;font-weight:400;font-style:italic;letter-spacing:-.055em}
+.client-command {display:grid;gap:5px;max-width:367px;}
+.client-command a {
+  display:grid;grid-template-columns:28px 1fr 11px;align-items:center;gap:11px;
+  min-height:56px;padding:8px 12px;color:#fff0dc;text-decoration:none;
+  border:1px solid transparent;border-left-color:#a37855;
+  background:linear-gradient(90deg,#28192bcf,#22172591 73%,#1a102033);
+}
+.client-command a strong,.client-command a small {display:block}
+.client-command a strong {font:700 1.07rem/1.2 Georgia,serif}
+.client-command a small {margin-top:3px;font:500 .74rem/1.32 system-ui,sans-serif;color:#e5d3df}
+.client-command a.client-command-primary {
+  border-color:#c3996f;background:linear-gradient(90deg,#7b443a,#3e242c 68%,#241827);
+  box-shadow:inset 0 1px #ffdec15e,0 4px 20px #0007;
+}
+.client-command a :is(.client-rune,.client-arrow) {color:#ffc792;text-align:center;}
+.client-rune {font-size:1.4rem}
+.client-arrow {font-size:1.25rem}
+.client-command a:hover,.client-command a:focus-visible {border-color:#ffd2a0;background:linear-gradient(90deg,#8e4a42,#4d2a39 70%,#332032);}
+.client-collection {display:flex;gap:18px;flex-wrap:wrap;margin-top:15px;}
+.client-collection a {
+  min-height:44px;display:inline-flex;gap:6px;align-items:center;text-decoration:none;
+  color:#eac9b1;border-bottom:1px solid #b5866366;
+  font:750 .78rem/1.2 system-ui,sans-serif;
+}
+.client-collection a span {font-size:.82em;color:#e5a26b}
+.client-collection a:hover {color:#fff0db;border-color:#ffe1b5}
+.client-local {margin:17px 0 0;display:flex;align-items:center;gap:8px;color:#cabcc7;font:600 .73rem/1.2 system-ui,sans-serif}
+.client-local span {width:7px;height:7px;background:#9dc6a5;border:1px solid #d7f3d1;border-radius:50%}
+.client-local i {font-style:normal}
+.client-chapter-mark {
+  display:flex;position:absolute;right:clamp(28px,5vw,83px);bottom:5vh;align-items:center;gap:12px;
+  color:#ebc092;font:700 .7rem/1.2 system-ui,sans-serif;letter-spacing:.23em;
+}
+.client-chapter-mark i {width:28px;height:1px;background:#c4926a;}
+.client-chapter-mark span {font-size:.98rem}
+.game-client :is(#client-nav,#client-home) a:focus-visible {outline:2px solid #ffe2ae;outline-offset:2px;}
+@media(max-width:680px) {
+  .client-nav-inner {padding:6px 12px;}
+  #client-nav .client-tabs a {min-width:44px;padding-inline:6px;}
+  #client-nav .client-tabs a svg {width:17px;height:17px;}
+
+  .client-hero {
+    min-height:calc(100dvh - 57px);
+    align-items:end;padding:clamp(128px,26vh,209px) 23px 26px;
+  }
+  .client-hero::before {background-position:57% 26%}
+  .client-hero::after {
+    background:linear-gradient(0deg,#100a14 5%,#130b18f2 20%,#160d1cb2 51%,#1b102415 83%),
+      linear-gradient(90deg,#160b1a60,transparent 88%);
+  }
+  .client-hero h1 {font-size:clamp(3.3rem,15vw,5.2rem);margin-bottom:21px}
+  .client-chapter-mark {display:none}
+  .client-collection {margin-top:10px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .client-hero::before {animation:hall-night-drift 19s ease-in-out infinite alternate}
+  @keyframes hall-night-drift {from{transform:scale(1.015)}to{transform:scale(1.07) translateX(-.6%)}}
+}
+
+
+/* Phone use: keep a touchable destination rail below the content, not above
+   the game controls. Short landscape windows keep the compact top rail. */
+@media(max-width:680px) and (min-height:520px) {
+  .game-client:not(:has(#client-home[data-client-current])) {
+    padding-bottom:calc(78px + env(safe-area-inset-bottom,0px));
+  }
+  html:has(body.game-client > section[data-client-current]:not(#client-home)) {
+    scroll-padding-bottom:calc(78px + env(safe-area-inset-bottom,0px));
+  }
+  .client-tabs {
+    position:fixed;inset:auto 0 0;z-index:21;display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;border:0;
+    border-top:1px solid #b58462;border-radius:0;
+    padding:5px max(7px,env(safe-area-inset-right,0px)) calc(7px + env(safe-area-inset-bottom,0px)) max(7px,env(safe-area-inset-left,0px));
+    background:linear-gradient(#251727,#110d18);
+    box-shadow:0 -6px 24px #000a;
+  }
+  #client-nav .client-tabs .client-tab-home {display:flex}
+  #client-nav .client-tabs a {
+    flex-direction:column;min-height:53px;padding:5px 1px;gap:3px;
+    font-size:.69rem;
+  }
+  #client-nav .client-tabs a svg {width:19px;height:19px;}
+  .client-tabs a[aria-current="page"]::after {top:-3px;bottom:auto;}
+}
+
+/* Touch and keyboard controls outside the combat board. Keep existing card
+   frames, hit targets, and payment/market controls out of this rule. */
+.game-client :is(#campaign,#deckbuilder,#collection,#practiceSetup,#trainingCoach)
+  :is(.btn, #clearCodex, #backCodex) {
+  min-height:44px;padding:8px 14px;border:1px solid #907069;
+  border-bottom:3px solid #6c4852;border-radius:6px;
+  color:#f5e3d6;background:linear-gradient(#392637,#251a2c 65%,#201722);
+  box-shadow:inset 0 1px #e9b78c29,0 2px 5px #0007;
+  font:700 .8rem/1.3 system-ui,sans-serif;
+}
+.game-client :is(#campaign,#deckbuilder,#collection,#practiceSetup,#trainingCoach)
+  :is(.btn-blood,#newBtn) {
+  color:#fff0d9;border-color:#dc9f77;border-bottom-color:#865044;
+  background:linear-gradient(#784443,#542d38 57%,#442435);
+}
+.game-client :is(#campaign,#deckbuilder,#collection,#practiceSetup,#trainingCoach)
+  :is(.btn,#clearCodex,#backCodex):not(:disabled):hover {
+  border-color:#f1bb87;color:#fff3e0;background:linear-gradient(#5a3244,#332135);
+}
+.game-client :is(#campaign,#deckbuilder,#collection,#practiceSetup,#trainingCoach)
+  :is(.btn,#clearCodex,#backCodex):disabled {
+  border-style:dashed;border-color:#796274;color:#c2b2be;background:#231a27;
+  box-shadow:none;opacity:1;cursor:not-allowed;
+}
+.game-client :is(#campaign,#deckbuilder,#collection,#practiceSetup)
+  :is(select,input[type=search],input[type=text]) {
+  min-height:44px;max-width:100%;
+  border:1px solid #8a6873;border-radius:6px;color:#fff1de;
+  background-color:#1b1220;
+  box-shadow:inset 0 2px 5px #0008,0 1px #ca9c7840;color-scheme:dark;
+}
+.game-client :is(#campaign,#deckbuilder,#collection,#practiceSetup)
+  select {
+  appearance:none;padding-inline-end:29px;
+  background-color:#1b1220;
+  background-image:linear-gradient(45deg,transparent 48%,#f4bf88 49%),linear-gradient(135deg,#f4bf88 51%,transparent 52%);
+  background-position:calc(100% - 16px) 50%,calc(100% - 10px) 50%;
+  background-size:6px 6px;background-repeat:no-repeat;
+}
+.game-client :is(#campaign,#deckbuilder,#collection,#practiceSetup,#trainingCoach)
+  :is(.btn,button,select,input):focus-visible {outline:2px solid #ffe0a5;outline-offset:2px}
+
+@media(max-width:680px) {
+  .game-client :is(#campaign,#deckbuilder,#collection,#practiceSetup) .battle-controls label {
+    display:grid;gap:4px;min-width:0;max-width:100%;
+  }
+  .game-client #campaign .battle-controls label {flex:1 1 100%}
+  .game-client #storyStart {width:100%;margin-top:5px;}
+  .game-client :is(#deckbuilder,#collection,#practiceSetup) .battle-controls label {flex:1 1 135px}
+  .game-client :is(#campaign,#deckbuilder,#collection,#practiceSetup)
+    .battle-controls :is(select,input[type=search],input[type=text]) {
+    width:100%;min-width:0;max-width:100%;
+  }
+}

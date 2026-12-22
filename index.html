@@ -14,6 +14,42 @@
 <body>
 <div class="moon-glow" aria-hidden="true"></div>
 
+<header id="client-nav" hidden>
+  <div class="client-nav-inner">
+    <a class="client-brand" href="#client-home"><span aria-hidden="true">☾</span> NOCTURNALS</a>
+    <span class="client-nav-edition">OFFLINE PLAYTEST</span>
+    <nav class="client-tabs" aria-label="Game">
+      <a href="#client-home" class="client-tab-home"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 21 10v11H3V10Zm0 6 5 5-5 5-5-5Z"/></svg><span>Hall</span></a>
+      <a href="#battle"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="m5 3 15 15m-5 0 4-4M4 9l5-5m-5 0 5 5m3 4-7 7m0-5 4 4"/></svg><span>Play</span></a>
+      <a href="#campaign"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5C9 3 5 3 2 5v14c3-2 7-2 10 0 3-2 7-2 10 0V5c-3-2-7-2-10 0Zm0 0v14M5 8l4 1m6 0 4-1"/></svg><span>Story</span></a>
+      <a href="#deckbuilder"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18l-4 5h-3v3l4 3H6l4-3v-3H7Zm12 0 2-5M9 4l1 5"/></svg><span>Forge</span></a>
+      <a href="#collection"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18H6zM12 6l1.5 4 4.5 2-4.5 2-1.5 4-1.5-4L6 12l4.5-2Z"/></svg><span>Codex</span></a>
+    </nav>
+  </div>
+</header>
+<section id="client-home" class="client-hall" aria-labelledby="client-title" hidden>
+  <div class="client-hall-inner">
+    <div class="client-hero">
+      <div class="client-hero-copy">
+        <p class="client-kicker"><span aria-hidden="true">✦</span> THE NIGHTCALLER HALL</p>
+        <h1 id="client-title" aria-label="Nocturnal Monsters">Nocturnal<br><em>Monsters</em></h1>
+        <nav class="client-command" aria-label="Choose how to play">
+          <a class="client-command-primary" href="#battle"><span class="client-rune" aria-hidden="true">♢</span><span><strong>Practice Duel</strong><small>Choose a god and take the table</small></span><span class="client-arrow" aria-hidden="true">›</span></a>
+          <a href="#campaign"><span class="client-rune" aria-hidden="true">☽</span><span><strong>The Missing Hour</strong><small>Enter the story campaign</small></span><span class="client-arrow" aria-hidden="true">›</span></a>
+          <a href="#trainingStart"><span class="client-rune" aria-hidden="true">✧</span><span><strong>Academy</strong><small>Learn in a guided duel</small></span><span class="client-arrow" aria-hidden="true">›</span></a>
+        </nav>
+        <nav class="client-collection" aria-label="Manage your collection">
+          <a href="#deckbuilder">Deck Forge <span aria-hidden="true">›</span></a>
+          <a href="#collection">Card Codex <span aria-hidden="true">›</span></a>
+        </nav>
+        <p class="client-local"><span aria-hidden="true"></span> Offline play <i aria-hidden="true">·</i> Six free starters</p>
+      </div>
+      <div class="client-chapter-mark" aria-hidden="true"><span>✦</span><i></i> THE LONG NIGHT <i></i></div>
+    </div>
+  </div>
+</section>
+
+
 <header class="nav night-nav">
   <div class="brand"><svg width="37" height="40" viewBox="0 0 40 44" aria-hidden="true" fill="currentColor">
     <path d="M20 2 37 22 20 42 3 22Z" fill="none" stroke="currentColor" opacity=".5"/>
@@ -262,5 +298,21 @@
 
 <footer>NOCTURNALS · Nocturnal Monsters — an original dark TCG on Midnight · Offline prototype, test networks first · © Kshot3000</footer>
 <script type="module" src="app.js?v=47"></script><script type="module" src="ownership/ui.mjs"></script>
+<script>
+(() => {
+  const nativeWindows = location.protocol === 'nocturnals:' && location.host === 'game';
+  const nativeAndroid = location.origin === 'https://appassets.androidplatform.net' &&
+    location.pathname.startsWith('/assets/');
+  const browserReview = new URLSearchParams(location.search).get('client') === 'hall';
+  if (!nativeWindows && !nativeAndroid && !browserReview) return;
+  const css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = 'design/client-hall.css';
+  css.addEventListener('load', () => {
+    import('./design/client-hall.js').catch(error => console.warn('Game home unavailable:', error));
+  }, {once:true});
+  document.head.append(css);
+})();
+</script>
 </body>
 </html>
