@@ -1,8 +1,10 @@
 // Per-card balance evidence across the whole catalog.
-//   node tools/card-sim.mjs [games=3000] [seed=1] [--json]
+//   node tools/card-sim.mjs [games=3000] [seed=1] [--json] [--bot=greedy|easy|normal|hard]
 // Each duel pits two random legal decks (a few random picks, then the Deck
-// Forge filler completeDeck) against each other, with the same greedy bot as
-// tools/balance-sim.mjs on both seats. For every card it records:
+// Forge filler completeDeck) against each other, with the same bot on both
+// seats: by default the greedy bot of tools/balance-sim.mjs, or with --bot
+// one of the practice AI levels from ai.js (Normal is the opponent players
+// meet, so it is the better signal; it is slower). For every card it records:
 //   deck win rate:   wins of decks that held the card / games those decks played
 //   played win rate: wins of the seat after it played the card / games it was played
 // Played win rate is biased toward cheap cards (expensive cards are only cast in
@@ -14,6 +16,9 @@ import {pathToFileURL} from 'node:url';
 import {game,domains,supported} from '../engine.js';
 import {completeDeck} from '../deck-tools.js';
 import {playTurn,lcg,checkCount} from './balance-sim.mjs';
+import {levels,runAI} from '../ai.js';
+
+export const bots=Object.freeze(['greedy',...levels]);
 
 const load=f=>JSON.parse(readFileSync(new URL('../data/'+f,import.meta.url))).cards;
 export const SETS=['first-night','awakening','witching-hour','long-procession','lantern-fair','before-dawn'];
@@ -34,14 +39,30 @@ export function randomDeck(cards,domain,rng,seeds=8){
 
 // One duel between two given decks. Returns the winner (0, 1, 'draw' or null
 // when the turn cap stops it) and the card ids each seat played from hand.
-export function cardDuel(cards,a,b,seed,maxTurns=200){
+export function cardDuel(cards,a,b,seed,maxTurns=200,bot='greedy'){
+ if(!bots.includes(bot))throw new RangeError('unknown bot '+JSON.stringify(bot));
  const d=game(cards,a.domain,lcg(seed),a.deck,b.domain,b.deck),{s}=d;
- const played=[new Set(),new Set()],play=d.play;
- // Count a card as played when the engine's own play counter moves (draw
- // effects can refill the hand, so hand size is not a reliable signal).
- d.play=(i,j)=>{const seat=s.active,p=s.players[seat],c=p.hand[i],before=p.played||0;const r=play(i,j);if(c&&(p.played||0)>before)played[seat].add(c.id);return r;};
+ const played=[new Set(),new Set()];
+ // Count a card as played from the engine's public 'play' events (hand size
+ // is no signal: draw effects refill it). The practice AI plays through the
+ // engine's own closures, so wrapping d.play would miss its cards. The event
+ // list keeps only the newest 200, so it is read after every turn.
+ let seen=0;
+ const collect=()=>{for(const e of s.events)if(e.seq>seen&&e.type==='play'&&(e.seat===0||e.seat===1))played[e.seat].add(e.card.id);seen=s.eventSeq;};
  d.start([]);
- for(let t=0;s.phase==='duel'&&t<maxTurns;t++)playTurn(d);
+ // The AI levels get their own seeded stream, so the duel stays reproducible.
+ const think=lcg(seed*2246822519+1);
+ for(let t=0;s.phase==='duel'&&t<maxTurns;t++){
+  if(bot==='greedy'){playTurn(d);collect();continue;}
+  // A pending choice blocks every action; answer it the engine's way, as the
+  // match server does on a timeout, then let the AI play its turn.
+  d.settle();if(s.phase!=='duel'){collect();break;}
+  const active=s.active;
+  runAI(d,bot,think,active);
+  // An AI that leaves the turn open would stall the duel to the cap.
+  if(s.phase==='duel'&&s.active===active&&!s.pending)d.end();
+  collect();
+ }
  const winner=s.phase==='finished'?(s.winner===0||s.winner===1?s.winner:'draw'):null;
  return {winner,rounds:s.round,played:played.map(x=>[...x])};
 }
@@ -53,7 +74,8 @@ export function wilson(wins,n,z=1.96){
  return [Math.max(0,mid-half),Math.min(1,mid+half)];
 }
 
-export function simulateCards(cards,games=3000,seed=1){
+export function simulateCards(cards,games=3000,seed=1,bot='greedy'){
+ if(!bots.includes(bot))throw new RangeError('unknown bot '+JSON.stringify(bot));
  checkCount('games',games);checkCount('seed',seed);
  const rng=lcg(seed*2654435761),stats=new Map(),dom={};
  const row=id=>{let r=stats.get(id);if(!r)stats.set(id,r={id,decks:0,deckWins:0,played:0,playedWins:0,byDomain:{}});return r;};
@@ -62,7 +84,7 @@ export function simulateCards(cards,games=3000,seed=1){
  for(let g=0;g<games;g++){
   const A=domains[Math.floor(rng()*domains.length)],B=domains[Math.floor(rng()*domains.length)];
   const sides=[{domain:A,deck:randomDeck(cards,A,rng)},{domain:B,deck:randomDeck(cards,B,rng)}];
-  const r=cardDuel(cards,sides[0],sides[1],Math.floor(rng()*2147483646)+1);
+  const r=cardDuel(cards,sides[0],sides[1],Math.floor(rng()*2147483646)+1,200,bot);
   rounds+=r.rounds;
   if(r.winner===null){unfinished++;continue;}
   if(r.winner==='draw'){draws++;continue;}
@@ -78,7 +100,7 @@ export function simulateCards(cards,games=3000,seed=1){
  const rows=[...stats.values()].map(x=>{const c=byId.get(x.id);return {...x,name:c.name,domain:c.domain,type:c.type,cost:c.cost,
   deckRate:x.decks?x.deckWins/x.decks:0,playedRate:x.played?x.playedWins/x.played:0,interval:wilson(x.deckWins,x.decks)};});
  const missing=cards.filter(c=>supported(c)&&!stats.has(c.id)).map(c=>c.id);
- return {games,seed,decided,draws,unfinished,firstSeatRate:decided?firstSeat/decided:0,avgRounds:games?rounds/games:0,domains:dom,rows,missing};
+ return {games,seed,bot,decided,draws,unfinished,firstSeatRate:decided?firstSeat/decided:0,avgRounds:games?rounds/games:0,domains:dom,rows,missing};
 }
 
 // A card's baseline is the deck win rate of the domains whose decks held it
@@ -100,7 +122,7 @@ export function cardReport(r,opts){
  const pct=x=>(100*x).toFixed(1)+'%',{hot,cold}=outliers(r,opts);
  const line=c=>'  '+c.id.padEnd(7)+' '+c.name.padEnd(26).slice(0,26)+' '+c.domain.padEnd(10)+' '+c.type.padEnd(9)+' cost '+String(c.cost).padStart(2)+
   '  deck '+pct(c.deckRate).padStart(6)+' ('+c.decks+', 95% '+pct(c.interval[0])+'-'+pct(c.interval[1])+', baseline '+pct(c.base)+')  played '+pct(c.playedRate)+' ('+c.played+')';
- const lines=['Card self-play: '+r.games+' duels of random legal decks, seed '+r.seed,
+ const lines=['Card self-play: '+r.games+' duels of random legal decks, seed '+r.seed+', '+(r.bot==='greedy'?'greedy bot':(r.bot+' practice AI'))+' on both seats',
   'First-seat win rate '+pct(r.firstSeatRate)+'   draws '+r.draws+'   unfinished '+r.unfinished+'   average rounds '+r.avgRounds.toFixed(1),
   'Domain deck win rates: '+domains.map(d=>d+' '+pct(r.domains[d].games?r.domains[d].wins/r.domains[d].games:0)).join(', '),
   'Cards seen: '+r.rows.length+(r.missing.length?' (never drawn into a deck: '+r.missing.length+')':''),'',
@@ -110,16 +132,19 @@ export function cardReport(r,opts){
 }
 
 export function parseCardArgs(argv){
- const json=argv.includes('--json'),rest=argv.filter(a=>a!=='--json');
+ const json=argv.includes('--json'),flags=argv.filter(a=>a.startsWith('--bot=')),rest=argv.filter(a=>a!=='--json'&&!a.startsWith('--bot='));
+ if(flags.length>1)throw new RangeError('give --bot once');
+ const bot=flags.length?flags[0].slice(6):'greedy';
+ if(!bots.includes(bot))throw new RangeError('--bot must be one of '+bots.join(', ')+', got '+JSON.stringify(bot));
  if(rest.length>2)throw new RangeError('expected at most games and seed, got '+rest.length+' arguments');
  const num=(raw,fallback,name)=>{if(raw===undefined)return fallback;if(!/^\d+$/.test(String(raw)))throw new RangeError(name+' must be a positive whole number, got '+JSON.stringify(raw));return checkCount(name,Number(raw));};
- return {games:num(rest[0],3000,'games'),seed:num(rest[1],1,'seed'),json};
+ return {games:num(rest[0],3000,'games'),seed:num(rest[1],1,'seed'),json,bot};
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  let args;
  try{args=parseCardArgs(process.argv.slice(2));}
- catch(e){console.error(e.message+'\nUsage: node tools/card-sim.mjs [games=3000] [seed=1] [--json]');process.exit(2);}
- const r=simulateCards(fullCatalog(),args.games,args.seed);
+ catch(e){console.error(e.message+'\nUsage: node tools/card-sim.mjs [games=3000] [seed=1] [--json] [--bot=greedy|easy|normal|hard]');process.exit(2);}
+ const r=simulateCards(fullCatalog(),args.games,args.seed,args.bot);
  console.log(args.json?JSON.stringify(r):cardReport(r));
 }

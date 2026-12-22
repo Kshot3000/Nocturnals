@@ -97,7 +97,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     const damage=maxHealth(m)-m.hp,wasReady=m.ready;
     m.mirror=m.mirror||m.card;m.card=c;m.atk=c.attack+(m.tempAtk||0);m.hp=c.health+(m.bellBonus||0)-damage;
     m.stalk=c.keywords.includes('Stalk')&&!m.attacked;m.ready=m.ready||(!m.attacked&&(!!p.frenzy||c.keywords.includes('Frenzy')));
-    m.armour=Math.max(armour(m),p.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);
+    m.armour=formArmour(p,m);
     syncBells(p);if(!wasReady)checkChain(p,m);
   }
   function revertCopies(){
@@ -105,7 +105,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
       if(!m?.mirror||m.hp<=0)continue;
       const damage=maxHealth(m)-m.hp,twin=m.mirror;delete m.mirror;
       m.card=twin;m.atk=twin.attack;m.hp=twin.health+(m.bellBonus||0)-damage;
-      m.stalk=false;m.armour=Math.max(armour(m),p.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);
+      m.stalk=false;m.armour=formArmour(p,m);
       syncBells(p);say(m.card.name+' lets the reflection go.');
     }
   }
@@ -124,6 +124,11 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
   const owns=(p,id)=>p.board.some(m=>m?.card.id===id);
   const attackValue=(m,p,e,active=s.players[s.active])=>Math.max(0,m.atk+(m.card.domain==='Umbral'?p.board.filter(x=>x&&x!==m&&x.card.id==='FN-003').length:0)-(active===e?e.board.filter(x=>x?.card.id==='FN-071').length:0));
   const armour=m=>Number(m.card.keywords.find(k=>k.startsWith('Armoured '))?.split(' ')[1]||0);
+  // Armour after a form change (Ascend, a Mirror Twin copy or its revert):
+  // the new form's Armoured value, Iron Saint's aura, and whatever is left of
+  // a temporary armour attachment (Moonrite, Rite or ability "until your next
+  // turn"). An attachment already spent this turn is not refreshed.
+  const formArmour=(p,m)=>Math.max(armour(m),m.extraArmour?Math.min(m.extraArmour,m.armour??0):0,p.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);
   const hurt=(m,n)=>{const shield=m.armour??0;const blocked=Math.min(shield,n);m.armour=shield-blocked;m.hp-=n-blocked;return n-blocked;};
   // Lightning Rod Halo that would take n damage aimed at p's Nightcaller now.
   function haloFor(p,n){const turn=s.players[0].turn+s.players[1].turn;return n>0&&p.relics.find(r=>r.card.id==='FN-078'&&!r.locked&&r.usedTurn!==turn&&p.board.some(m=>m?.id===r.bearer));}
@@ -243,7 +248,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
   let turnStartSerial=0;
   function begin(i){
     turnStartSerial=s.serial;
-    s.active=i;const p=s.players[i],e=s.players[1-i];p.turn++;s.round=Math.max(...s.players.map(x=>x.turn));s.moonPhase=phaseForRound(s.round);p.summoned=false;p.offered=false;p.played=0;p.immune=false;p.debt=0;p.max=Math.min(9,p.max+1);p.moon=p.max;p.rite=false;p.keyUsed=false;for(const x of s.players)for(const m of x.board)if(m){m.armour=Math.max(armour(m),m.extraArmour||0,x.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);}for(const m of p.board)if(m){delete m.anchored;m.ready=true;m.attacked=false;if(m.stalkUntil===p.turn){m.stalk=false;delete m.stalkUntil;}if(m.armourUntil===p.turn){m.extraArmour=0;m.armour=Math.max(armour(m),p.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);delete m.armourUntil;}}for(const deity of p.board.filter(m=>m?.card.id==='FN-006')){const target=p.board.find(m=>m&&m!==deity&&!m.stalk);if(target)target.stalk=true;}relicUpkeep(p,e);if(s.phase==='finished')return;if(p.skipDraw)p.skipDraw=false;else draw(p);say(p.domain+' · turn '+p.turn);cleanup();}
+    s.active=i;const p=s.players[i],e=s.players[1-i];p.turn++;s.round=Math.max(...s.players.map(x=>x.turn));s.moonPhase=phaseForRound(s.round);p.summoned=false;p.offered=false;p.played=0;p.immune=false;p.debt=0;p.max=Math.min(9,p.max+1);p.moon=p.max;p.rite=false;p.keyUsed=false;for(const x of s.players)for(const m of x.board)if(m){m.armour=Math.max(armour(m),m.extraArmour||0,x.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);}for(const m of p.board)if(m){delete m.anchored;m.ready=true;m.attacked=false;if(m.stalkUntil===p.turn){m.stalk=false;delete m.stalkUntil;}if(m.armourUntil===p.turn){m.extraArmour=0;m.armour=formArmour(p,m);delete m.armourUntil;}}for(const deity of p.board.filter(m=>m?.card.id==='FN-006')){const target=p.board.find(m=>m&&m!==deity&&!m.stalk);if(target)target.stalk=true;}relicUpkeep(p,e);if(s.phase==='finished')return;if(p.skipDraw)p.skipDraw=false;else draw(p);say(p.domain+' · turn '+p.turn);cleanup();}
   for(let i=0;i<3;i++)draw(s.players[0]);for(let i=0;i<4;i++)draw(s.players[1]);s.players[1].shard=true;
   // SPEC-1 §2: one mulligan, any number of opening cards. Seat 0 replaces
   // before the duel. Seat 1 may do the same once, off-turn, until its own
@@ -366,7 +371,7 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
       // but the new form paid from hand is always a real card.
       if(!m.token)p.discard.push(m.card);
       m.token=false;
-      m.card=c;m.hp=maxHealth(m)-damage;m.atk=c.attack+(m.tempAtk||0);m.armour=Math.max(armour(m),p.board.some(z=>z&&z!==m&&z.card.id==='FN-083')?1:0);if(c.id==='FN-083')for(const z of p.board)if(z&&z!==m)z.armour=Math.max(z.armour||0,1);m.born=p.turn;m.stalk=c.keywords.includes('Stalk');if(o.offering!==undefined)p.board[o.offering].hp=0;}stormTrigger(p,c);say(p.domain+' '+(o.kind==='summon'?'summons ':'ascends to ')+c.name);cleanup();return true;}
+      m.card=c;m.hp=maxHealth(m)-damage;m.atk=c.attack+(m.tempAtk||0);m.armour=formArmour(p,m);if(c.id==='FN-083')for(const z of p.board)if(z&&z!==m)z.armour=Math.max(z.armour||0,1);m.born=p.turn;m.stalk=c.keywords.includes('Stalk')||(m.stalk&&m.stalkUntil!==undefined);if(o.offering!==undefined)p.board[o.offering].hp=0;}stormTrigger(p,c);say(p.domain+' '+(o.kind==='summon'?'summons ':'ascends to ')+c.name);cleanup();return true;}
   function stormTrigger(p,c){if(c.elements.includes('Storm'))for(const m of p.board.filter(m=>m?.card.id==='FN-067'))ping(s.players[1-s.active],stormDamage(p,1));}
   function targets(slot){const p=s.players[s.active],e=s.players[1-s.active],m=p.board[slot];if(s.phase!=='duel'||s.pending||p.attackLocked||!m?.ready||attackValue(m,p,e)<=0)return [];const visible=e.board.flatMap((v,i)=>v&&!v.stalk?[i]:[]);const guards=visible.filter(i=>has(e.board[i],'Guard'));const key=activeRelic(p,'FN-094');return guards.length&&(!key||p.keyUsed)?guards:[...visible,-1];}
   const wheel=['Shadow','Spirit','Bone','Iron','Frost','Moon','Ember','Venom','Grave','Abyss','Storm','Blood'];
@@ -643,8 +648,8 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     return ready.some(id=>!left.has(id));
   }
   // held: cards held for the attacks (first pass adds, second pass casts them first).
-  function* aiCasts(holdFire,held){
-    const me=s.players[1];
+  function* aiCasts(holdFire,held,seat){
+    const me=s.players[seat];
     for(let n=0;n<30&&s.phase==='duel';n++){
       const spells=new Map(),keep=new Map();
       const plays=me.hand.flatMap((c,i)=>options(i).map((o,j)=>({i,j,o,c})))
@@ -656,16 +661,18 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
         .sort((a,b)=>(held.has(b.c)?100:0)-(held.has(a.c)?100:0)+(b.o.kind==='ascend'?5:0)+b.c.cost-(a.o.kind==='ascend'?5:0)-a.c.cost);
       if(!plays.length)break;
       if(!holdFire)held.delete(plays[0].c);
-      play(plays[0].i,plays[0].j);settle(1);yield;
+      play(plays[0].i,plays[0].j);settle(seat);yield;
       if(s.pending||s.phase!=='duel')return;
       for(const {slot} of winningStrikes()){attack(slot,-1);yield;}
       if(s.phase==='finished')return;
     }
   }
-  function* aiSteps(){
-    if(s.active!==1||s.phase!=='duel')return;
-    const me=s.players[1];
-    settle(1);yield;
+  // The practice AI plays seat 1 unless told otherwise. Simulation tools may
+  // pass seat 0 to let the same policy play both sides; it never acts on a
+  // turn that is not that seat's.
+  function* aiSteps(seat=1){
+    if(s.active!==seat||s.phase!=='duel')return;
+    settle(seat);yield;
     if(s.pending||s.phase!=='duel')return;
     for(const {slot} of winningStrikes()){attack(slot,-1);yield;}
     if(s.phase==='finished')return;
@@ -673,11 +680,11 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     {const gift=aiOffer();if(gift>=0&&offer(gift))yield;}
     if(s.pending||s.phase!=='duel')return;
     const held=new Set();
-    yield* aiCasts(true,held);
+    yield* aiCasts(true,held,seat);
     if(s.pending||s.phase!=='duel')return;
     for(let i=0;i<5&&s.phase==='duel';i++){const t=targets(i);if(t.length){attack(i,aiTarget(i,t));yield;}}
     // Spells held for the attacks above get their turn now.
-    if(s.phase==='duel'&&!s.pending){yield* aiCasts(false,held);if(s.pending||s.phase!=='duel')return;}
+    if(s.phase==='duel'&&!s.pending){yield* aiCasts(false,held,seat);if(s.pending||s.phase!=='duel')return;}
     for(let k=keyRescue();k>=0&&s.phase==='duel';k=keyRescue()){useRelic(k);yield;}
     if(s.phase==='duel'){const r=aiRite();if(r>=0&&rite(r))yield;end();yield;}
   }
