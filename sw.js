@@ -1,5 +1,6 @@
-const CACHE='nocturnals-first-night-v159';
+const CACHE='nocturnals-first-night-v161';
 const FILES = [
+  './design/game-lettering.css?v=1', './design/fonts/cinzel-latin-v26.woff2',
   './codex.js',
   './deck-code.js',
   './deck-tools.js',
