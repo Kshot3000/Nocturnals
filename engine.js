@@ -643,8 +643,8 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     return ready.some(id=>!left.has(id));
   }
   // held: cards held for the attacks (first pass adds, second pass casts them first).
-  function* aiCasts(holdFire,held){
-    const me=s.players[1];
+  function* aiCasts(holdFire,held,seat){
+    const me=s.players[seat];
     for(let n=0;n<30&&s.phase==='duel';n++){
       const spells=new Map(),keep=new Map();
       const plays=me.hand.flatMap((c,i)=>options(i).map((o,j)=>({i,j,o,c})))
@@ -656,16 +656,18 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
         .sort((a,b)=>(held.has(b.c)?100:0)-(held.has(a.c)?100:0)+(b.o.kind==='ascend'?5:0)+b.c.cost-(a.o.kind==='ascend'?5:0)-a.c.cost);
       if(!plays.length)break;
       if(!holdFire)held.delete(plays[0].c);
-      play(plays[0].i,plays[0].j);settle(1);yield;
+      play(plays[0].i,plays[0].j);settle(seat);yield;
       if(s.pending||s.phase!=='duel')return;
       for(const {slot} of winningStrikes()){attack(slot,-1);yield;}
       if(s.phase==='finished')return;
     }
   }
-  function* aiSteps(){
-    if(s.active!==1||s.phase!=='duel')return;
-    const me=s.players[1];
-    settle(1);yield;
+  // The practice AI plays seat 1 unless told otherwise. Simulation tools may
+  // pass seat 0 to let the same policy play both sides; it never acts on a
+  // turn that is not that seat's.
+  function* aiSteps(seat=1){
+    if(s.active!==seat||s.phase!=='duel')return;
+    settle(seat);yield;
     if(s.pending||s.phase!=='duel')return;
     for(const {slot} of winningStrikes()){attack(slot,-1);yield;}
     if(s.phase==='finished')return;
@@ -673,11 +675,11 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
     {const gift=aiOffer();if(gift>=0&&offer(gift))yield;}
     if(s.pending||s.phase!=='duel')return;
     const held=new Set();
-    yield* aiCasts(true,held);
+    yield* aiCasts(true,held,seat);
     if(s.pending||s.phase!=='duel')return;
     for(let i=0;i<5&&s.phase==='duel';i++){const t=targets(i);if(t.length){attack(i,aiTarget(i,t));yield;}}
     // Spells held for the attacks above get their turn now.
-    if(s.phase==='duel'&&!s.pending){yield* aiCasts(false,held);if(s.pending||s.phase!=='duel')return;}
+    if(s.phase==='duel'&&!s.pending){yield* aiCasts(false,held,seat);if(s.pending||s.phase!=='duel')return;}
     for(let k=keyRescue();k>=0&&s.phase==='duel';k=keyRescue()){useRelic(k);yield;}
     if(s.phase==='duel'){const r=aiRite();if(r>=0&&rite(r))yield;end();yield;}
   }
