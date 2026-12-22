@@ -46,7 +46,7 @@ Win rates after the change (6,000 duels): Gravebloom 53%, Bloodmoon 51%, **Umbra
 
 ## Per-card report (all 600 cards)
 
-`node tools/card-sim.mjs [games=3000] [seed=1] [--json]` plays duels between random legal decks from the whole catalog (a few random picks, then the Deck Forge filler), with the same greedy bot on both seats. For each card it prints:
+`node tools/card-sim.mjs [games=3000] [seed=1] [--json] [--bot=greedy|easy|normal|hard]` plays duels between random legal decks from the whole catalog (a few random picks, then the Deck Forge filler), with the same bot on both seats: the greedy bot by default, or with `--bot` a practice AI level. `--bot=normal` plays the opponent players actually meet and is the better signal (15,000 duels take about 5 minutes). For each card it prints:
 
 - **deck win rate**: how often decks holding the card won, with a 95% interval;
 - **played win rate**: how often the seat won after casting it (biased toward cheap cards, since costly cards are only cast in longer games);
@@ -224,6 +224,10 @@ First seat wins 50.9%, duels average 12.2 rounds. Every starter stays inside
 the 40-60% band, so the deck-list swaps above still hold.
 
 ## All 600 cards (`node tools/card-sim.mjs 30000 1`, random legal decks, 8 minutes)
+These runs use the greedy bot. The next section repeats the report with the
+practice AI on both seats, where Bloodmoon's lead and Ironcrypt's slump mostly
+disappear, so read the domain rates here with that in mind.
+
 Domain deck win rates: Gravebloom 43.9%, Bloodmoon 68.1%, Umbral 39.4%,
 Abyssal 49.5%, Stormhowl 61.6%, Ironcrypt 37.7% (all within 1.5 points of
 2026-12-17). First seat wins 54.4%; random-deck duels average 8.9 rounds.
@@ -271,3 +275,44 @@ The bots are simple, so these are leads to playtest, not verdicts.
    38%), while the curated starters sit at 46-55%. The gap is in the wider
    pools, not the starters.
 4. **First-seat advantage** is 54% with random decks and 51% with starters.
+
+# Card balance with the practice AI on both seats (2026-12-22)
+
+The greedy bot was the only way to run the per-card report, and earlier notes
+already suspected it skews whole domains. The practice AI now can play either
+seat in simulations (it still plays only seat 1 in real duels), so the report
+was re-run with Normal AI on both seats:
+`node tools/card-sim.mjs 15000 1 --bot=normal`.
+
+| Domain | Greedy bot | Normal AI |
+|---|---|---|
+| Gravebloom | 43.8% | 41.9% |
+| Bloodmoon | 67.9% | 47.8% |
+| Umbral | 39.6% | 44.2% |
+| Abyssal | 48.7% | 55.3% |
+| Stormhowl | 61.4% | 59.2% |
+| Ironcrypt | 38.8% | 51.9% |
+
+First seat wins 52.8% (greedy 54.0%); duels last 12.6 rounds (greedy 8.9).
+So the greedy bot's Bloodmoon lead and Ironcrypt slump came mostly from the
+bot. Under the Normal AI the spread is Stormhowl 59% to Gravebloom 42%.
+
+Strong outliers with the Normal AI: four Abyssal finishers (Abbess of the
+Black Tide LP-066, The Tide That Forgets WH-072, The Drowned Saint FN-051, The
+Pressure King FN-054, all 62-63% against a 55% baseline), The Iron Saint
+FN-083, then Moonless staples (Tent Pole Golem LF-111, Walk With Me LP-118,
+Second Ticket LF-117, Throw a Stone LP-117), Leech Monk FN-026, Vesperfang
+FN-003, Mother Eclipse FN-006.
+
+Weak outliers: again mostly Nightmares (The Garden Takes All FN-048 at 28.8%
+against 41.9%, Endless Night BD-012, Bloom of Dawn BD-036, The Fair Never Ends
+LF-018, The Ocean Notices You FN-064, The Long Red Night LP-036, The Sun Rises
+Red BD-024, Everything Locks From Inside FN-096, The Rent Is Due FN-120, The
+Clockwork Parade LF-108, High Water LP-072, Sunstorm BD-060), plus Seed Vault
+FN-047 and Pie-Judge Crone LF-046.
+
+## Design notes for Sol (nothing here is changed)
+1. **Nightmares stay weak with a smarter player on both sides**, so this is
+   not only a bot artefact. 12 of the 14 weak outliers are Nightmares.
+2. **Gravebloom is the weakest domain** with random decks under both bots.
+3. **Abyssal's big monsters** (cost 6-9) lead the strong list.
