@@ -17,6 +17,11 @@ const offTurn=s=>s.phase==='duel'&&!!s.pending&&s.pending.seat!==s.active;
 // seat view and the spectator view, so neither can show more than the other.
 const publicPlayerOf=d=>p=>({domain:p.domain,god:p.god,hp:p.hp,moon:p.moon,max:p.max,turn:p.turn,board:p.board.map((m,i)=>m?{...clone(m),atk:d.attackValue(d.s.players.indexOf(p),i)}:null),relics:clone(p.relics),keyUsed:p.keyUsed,nightmareUsed:p.nightmareUsed,attackLocked:p.attackLocked,handCount:p.hand.length,deckCount:p.deck.length,discardCount:p.discard.length});
 const publicPending=s=>s.pending?{seat:s.pending.seat,kind:s.pending.kind,card:s.pending.card,left:s.pending.left??null}:null;
+// Say why a deck was refused (copy limit, Domain lock, slot count) so a
+// player with a stale saved deck can fix it. The engine's reasons name only
+// public card ids and names; the length cap keeps a hostile card id from
+// being echoed back at any size.
+const illegalDeck=e=>'Illegal deck: '+String(e?.message??'').slice(0,120);
 const watchCode=()=>randomBytes(16).toString('hex');
 // Server-side callers (tournaments) seat a profile they authenticated earlier
 // by its id. A Symbol key can never arrive in a JSON request body, so players
@@ -53,7 +58,7 @@ export class MatchRooms{
   }
   r.revision++;r.turnLeft=null;r.deadline=s.phase==='finished'?null:this.now()+this.turnMs;this.driveAI(r);this.record(r,r.missed[seat]>=2?'timeout':'combat');
  }
- seat(domain,deck,profileToken,trusted){if(!domains.includes(domain))fail('Unknown faction');if(deck!==undefined){try{validateDeck(this.cards,domain,deck);}catch{fail('Illegal deck');}}const profile=typeof trusted==='string'?trusted:profileToken===undefined?null:this.profiles?.authenticate(profileToken);if(profileToken!==undefined&&!profile)fail('Profiles unavailable',503);return {domain,wins:0,deck:deck?clone(deck):undefined,token:token(),profile};}
+ seat(domain,deck,profileToken,trusted){if(!domains.includes(domain))fail('Unknown faction');if(deck!==undefined){try{validateDeck(this.cards,domain,deck);}catch(e){fail(illegalDeck(e));}}const profile=typeof trusted==='string'?trusted:profileToken===undefined?null:this.profiles?.authenticate(profileToken);if(profileToken!==undefined&&!profile)fail('Profiles unavailable',503);return {domain,wins:0,deck:deck?clone(deck):undefined,token:token(),profile};}
  // Rooms opened by players are never ranked; only the ranked queue sets it.
  create(opts={},{ranked=false}={}){const {domain,deck,profileToken}=opts;this.sweep();if(this.rooms.size>=this.limit)fail('Rooms full',503);const first=this.seat(domain,deck,profileToken,opts[asProfile]);let id;do{id=code();}while(this.rooms.has(id));this.rooms.set(id,{id,seats:[first],revision:0,touched:this.now(), duel:null,draws:0,deadline:null,missed:[0,0],notice:null,ranked:ranked===true&&!!this.ladder});return {room:id,seat:0,token:first.token};}
  // Casual and ranked queues are separate. Casual pairs the first waiting

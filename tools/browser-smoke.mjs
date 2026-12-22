@@ -320,7 +320,25 @@ try {
   // The landing page must remain usable at both navigation breakpoints.
   {
     const {page,context}=await freshPage();
+    await page.addInitScript(()=>{
+      window.scoreNotes=0;
+      const start=OscillatorNode.prototype.start;
+      OscillatorNode.prototype.start=function(...args){
+        window.scoreNotes++;
+        return start.apply(this,args);
+      };
+    });
     await page.goto(base+'/');
+    const music=page.locator('.night-sky .music-toggle');
+    await music.click();
+    assert.equal(await page.evaluate(()=>window.scoreNotes),0);
+    await page.reload();
+    await music.waitFor();
+    assert.equal(await music.getAttribute('aria-pressed'),'false');
+    await music.click();
+    await page.waitForFunction(()=>window.scoreNotes>=8);
+    assert.equal(await page.locator('#soundToggle').getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('.music-toggle[aria-pressed=true]').count(),2);
     const motion=page.locator('#skyMotion'), spark=page.locator('.embers i').first();
     await spark.waitFor({state:'attached'});
     assert.ok(await motion.isHidden());
@@ -998,7 +1016,9 @@ try {
     await attacker.click();
     if(process.env.NOCTURNALS_CAPTURE_DIR)
       await forecast.screenshot({path:process.env.NOCTURNALS_CAPTURE_DIR+'/strike-forecast-390.png'});
-    await defender.click();
+    const trade=forecast.getByRole('button',{name:/^Strike Rustpup/});
+    assert.equal(await trade.evaluate(b=>b.parentElement.dataset.outcome),'trade');
+    await trade.click();
     assert.ok(await forecast.isHidden());
     assert.equal(await page.locator('#playerLine .filled').count(),0);
     assert.equal(await page.locator('#enemyLine .filled').count(),0);

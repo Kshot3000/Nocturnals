@@ -91,6 +91,9 @@ for(let game=0;game<Number(process.env.HIDDEN_SEEDS||24);game++){
     acted++;
     rooms.act(host.room,tokens[seat],{revision:v.revision,...m});
   }
+  // Close the finished room so long HIDDEN_SEEDS soaks stay under the
+  // server's room limit (500) instead of failing with "Rooms full".
+  rooms.rooms.delete(host.room);
 }
 assert.ok(compared>1000,'enough states compared');
 
