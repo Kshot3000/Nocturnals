@@ -43,6 +43,22 @@ for (const level of levels) {
   assert.equal(JSON.stringify(d.s), before, level + ' leaves the human turn untouched');
 }
 
+// Simulation tools may let a level play seat 0 instead (card-sim --bot).
+// Asked for seat 0, every level plays only seat 0's turn and leaves seat 1's
+// alone, and the same seed gives the same turn.
+for (const level of levels) {
+  const turn = () => { const d = fresh('Ironcrypt', 'Umbral', 13); for (const _ of aiSteps(d, level, lcg(9), 0)); return d; };
+  const d = turn();
+  assert.ok(d.s.phase === 'finished' || d.s.active === 1, level + ' plays and ends seat 0\'s turn when asked');
+  assert.equal(JSON.stringify(turn().s), JSON.stringify(d.s), level + ' on seat 0 is reproducible');
+  if (d.s.phase !== 'duel') continue;
+  const before = JSON.stringify(d.s);
+  let steps = 0;
+  for (const _ of aiSteps(d, level, lcg(3), 0)) steps++;
+  assert.equal(steps, 0, level + ' for seat 0 yields nothing on seat 1\'s turn');
+  assert.equal(JSON.stringify(d.s), before, level + ' for seat 0 leaves seat 1\'s turn untouched');
+}
+
 // The benchmark refuses vacuous counts instead of printing 0.0% of 0 duels.
 for (const bad of [0, -1, 1.5, NaN]) assert.throws(() => bench(cards, 'easy', bad), RangeError);
 assert.throws(() => bench(cards, 'easy', 1, NaN), RangeError);

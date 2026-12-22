@@ -1144,3 +1144,23 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  .night-sky .kicker:before{display:none}
  #starters .kicker{letter-spacing:.12em}
 }
+
+/* Match audio and direct strike choices */
+.music-toggle{min-height:44px;font-size:.9rem;padding:.6rem 1rem}
+.music-toggle::before{content:"♫";color:#ecc489;margin-right:.5em}
+.music-toggle[aria-pressed=false]::before{color:#a49cae}
+.night-sky .music-toggle{padding:.45rem .85rem;font-size:.85rem;border-color:#937653;background:#100b18cf}
+#strikeForecast li{padding:0}
+#strikeForecast button{display:grid;text-align:left;gap:4px;white-space:normal;min-height:48px;width:100%}
+.strike-forecast li[data-outcome] button{
+  --edge:#8ecbe9;
+  position:relative;overflow-wrap:anywhere;min-width:0;font-size:.9rem;
+  padding:.65rem .7rem .65rem 1rem;border-radius:7px;border:1px solid #82684e;
+  background:linear-gradient(110deg,#261b33,#100d18);
+  box-shadow:inset 4px 0 var(--edge),inset 0 1px #ffffff15;
+}
+.strike-forecast li[data-outcome=kill] button{--edge:#88efbc}
+.strike-forecast li[data-outcome=trade] button{--edge:#ffcb71}
+.strike-forecast li[data-outcome=loss] button{--edge:#ff7e96}
+.strike-forecast li[data-outcome] button span{color:var(--edge);font-size:.83rem}
+.strike-forecast li[data-outcome] button:is(:hover,:focus-visible){outline:2px solid var(--edge);outline-offset:1px;filter:brightness(1.2)}
