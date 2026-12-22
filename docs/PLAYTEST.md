@@ -203,3 +203,84 @@ The mulligan hint in the duel ("Keep inexpensive monsters for early turns",
 `trainingHint` in engine.js) points the other way from this evidence for the
 starters. It may still be right for humans; it is Sol's call whether to keep
 it, soften it, or look at whether the cheap starter cards are too weak.
+
+# Balance re-check (2026-12-22): current main, nothing changed
+
+Re-measured after everything merged since the December 17 report (Ascend
+sends the old form to the Mulch, the practice AI's hold-fire, Eclipse Shard
+and Offering timing, the strike preview, Sol's combat feedback). Same tools,
+same seeds, so the numbers compare directly. No card, rule, number or deck
+list is changed by this report.
+
+## Starters (`node tools/balance.mjs 120`, 3,600 duels, practice AI both seats)
+| Starter | Dec 17 | Dec 22 |
+|---|---|---|
+| Gravebloom | 46.8% | 46.3% |
+| Bloodmoon | 47.8% | 47.2% |
+| Umbral | 50.4% | 48.2% |
+| Abyssal | 49.8% | 50.3% |
+| Stormhowl | 53.3% | 55.0% |
+| Ironcrypt | 51.9% | 53.1% |
+
+First seat wins 50.9%, duels average 12.2 rounds. All six stay inside
+46-55%, so the December 17 deck-list swaps still hold. The greedy bot
+(`node tools/balance-sim.mjs`) still rates Bloodmoon at 80% and Ironcrypt at
+37%, as before: it races face every turn.
+
+## All 600 cards (`node tools/card-sim.mjs 30000 1`, random legal decks)
+Domain deck win rates: Gravebloom 43.9%, Bloodmoon 68.1%, Umbral 39.4%,
+Abyssal 49.5%, Stormhowl 61.6%, Ironcrypt 37.7% (all within 1.2 points of
+December 17). First seat wins 54.4% with random decks; 2 draws in 30,000.
+
+Strong outliers (whole 95% interval more than 2 points above the card's
+domain baseline), 14 cards:
+
+| Card | Cost | Deck win rate | Baseline |
+|---|---|---|---|
+| The Bloodred Dawn BD-015 | 6 | 71.8% | 68.1% |
+| The Drowned Saint FN-051 | 7 | 54.3% | 49.5% |
+| Abbess of the Black Tide LP-066 | 7 | 54.1% | 49.5% |
+| The Brine Bishop WH-057 | 7 | 53.7% | 49.5% |
+| The Drowned Carousel LF-057 | 7 | 53.7% | 49.5% |
+| The Morning Tide BD-039 | 6 | 53.6% | 49.5% |
+| The Gardener Below WH-054 | 9 | 49.8% | 43.9% |
+| The Mourning Bloom WH-039 | 6 | 48.1% | 43.9% |
+| The Garden at First Light BD-027 | 7 | 48.0% | 43.9% |
+| Vesperfang, the Unseen FN-003 | 7 | 45.7% | 39.4% |
+| Stalkshade FN-002 | 3 | 43.4% | 39.4% |
+| The Iron Saint FN-083 | 8 | 43.0% | 37.7% |
+| Vaultback Colossus AW-036 | 7 | 42.9% | 37.7% |
+| Portcullis Troll WH-104 | 5 | 41.9% | 37.7% |
+
+New on the list since December 17: three more Abyssal 6-7 cost finishers
+(The Drowned Saint, Abbess of the Black Tide, The Morning Tide; The Brine
+Bishop and The Drowned Carousel were already there), The Gardener Below,
+Stalkshade, Vaultback Colossus and Portcullis Troll. Mother Eclipse FN-006
+dropped off.
+
+Weak outliers, 8 cards: Endless Night BD-012 (34.7% vs 39.4%), The Fair
+Never Ends LF-018 (35.1%), The Garden Takes All FN-048 (35.1% vs 43.9%), The
+Patch Remembers LF-054 (38.4%), The Ocean Notices You FN-064 (39.9% vs
+49.5%), High Water LP-072 (42.2%), The Rent Is Due FN-120 (45.7% vs 49.7%,
+new) and Pyre Sentinel LP-080 (57.4% vs 61.6%, new, the only monster).
+Weathervane Crown FN-079 is no longer an outlier.
+
+The bots are simple, so these are leads to playtest, not verdicts.
+
+## Design notes for Sol (nothing here is changed)
+1. **Nightmares are still the weakest card type**, five days and several AI
+   fixes later: seven of the eight weak outliers are Nightmares, and their
+   "played" win rate (games won after casting) is 27-30% for the draw
+   Nightmares (Endless Night, The Fair Never Ends) and the symmetric sweepers.
+   The bot only casts a Nightmare when it leaves it better off on board,
+   Health and hand, so this is not self-harm. A 6-7 Moonlight Nightmare that
+   only draws spends a whole turn without touching the board. Possibly worth a
+   look at their cost or their 2-slot deck weight.
+2. **Abyssal 7-cost finishers** now make up five of the 14 strong outliers.
+   All five are 5-attack Guards with 6-9 Health (two also have Drain), the
+   same Guard + Drain finisher pattern as the December 17 note.
+3. **Random-deck domain spread is unchanged** (Bloodmoon 68%, Ironcrypt 38%),
+   while the starters sit at 46-55%. The spread comes from the wider card
+   pool, not the starters.
+4. **First-seat advantage** is 54% with random decks and 51% with starters,
+   the same as before.
