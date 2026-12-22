@@ -39,7 +39,13 @@ function check(d,where){
    if(!m)continue;
    assert.ok(Number.isFinite(m.hp)&&Number.isFinite(m.atk)&&m.atk>=0,tag+': monster stats '+m.card.name);
    if(s.phase!=='finished')assert.ok(m.hp>0,tag+': dead monster left on board: '+m.card.name);
+   // Healing never lifts a monster above its printed Health plus its Bell bonus.
+   assert.ok(m.hp<=m.card.health+(m.bellBonus||0),tag+': '+m.card.name+' overhealed to '+m.hp);
+   assert.ok(!(m.armour<0),tag+': negative armour on '+m.card.name);
+   assert.ok(!(m.tempAtk<0),tag+': negative temporary Attack on '+m.card.name);
   }
+  if(s.phase==='duel')assert.ok(p.hp>0,tag+': duel goes on with a fallen Nightcaller');
+  for(const r of p.relics)assert.ok(r.durability>0&&r.durability<=3,tag+': relic durability '+r.durability+' on '+r.card.name);
   for(const c of [...p.hand,...p.deck,...p.discard])assert.ok(c&&typeof c.id==='string',tag+': malformed card');
   assert.ok(p.relics.length<=2,tag+': relic count');
   for(const r of p.relics)assert.ok(r.card&&typeof r.card.id==='string'&&Number.isFinite(r.durability),tag+': malformed relic');
@@ -57,6 +63,26 @@ const cardsInPlay=s=>{const bag=new Map(),add=c=>bag.set(c.id,(bag.get(c.id)||0)
 function conserve(d,expected,where){
  const now=cardsInPlay(d.s);
  for(const id of new Set([...expected.keys(),...now.keys()]))assert.equal(now.get(id)||0,expected.get(id)||0,where+': card '+id+' was created or lost');
+}
+// What "this turn" and "until end of turn" promise: once a turn has passed,
+// no temporary Attack is left on either side, and every Mirror Twin or
+// Understudy copy from that turn has reverted. A copy may start again at the
+// top of the next turn (a dawn trigger kills the monster the Understudy then
+// plays), so a copy is allowed only on a unit the new turn shows taking it.
+function turnOver(d,where){
+ const {s}=d;if(s.phase!=='duel')return;
+ const since=s.events.findLastIndex(e=>e.type==='endTurn');
+ const fresh=new Set(s.events.slice(since+1).filter(e=>e.type==='evolve'&&e.copy).map(e=>e.seat+':'+e.unit));
+ for(const [i,p] of s.players.entries())for(const m of p.board){
+  if(!m)continue;
+  assert.ok(!m.tempAtk,where+' seat '+i+': '+m.card.name+' kept '+m.tempAtk+' temporary Attack past the turn');
+  assert.ok(!m.mirror||fresh.has(i+':'+m.id),where+' seat '+i+': '+m.card.name+' kept a copied form past the turn');
+  // "Until your next turn" grants (Stalk, Armoured) end when that turn starts.
+  if(i===s.active){
+   assert.ok(!(m.stalkUntil<=p.turn),where+' seat '+i+': '+m.card.name+' kept Stalk past its owner\'s next turn');
+   assert.ok(!(m.armourUntil<=p.turn),where+' seat '+i+': '+m.card.name+' kept Armoured past its owner\'s next turn');
+  }
+ }
 }
 let ascends=0;
 // All 36 ordered domain pairings, several seeds each. Set FUZZ_SEEDS=50 for a deeper local soak.
@@ -106,7 +132,7 @@ for(const a of domains)for(const b of domains)for(let seed=1;seed<=seeds;seed++)
    actions++;check(d,label);conserve(d,d.dealt,label);
   }
   resolve(d,rng,label);
-  if(d.s.phase==='duel'){assert.equal(d.end(),true,label+': end turn');check(d,label+' end');conserve(d,d.dealt,label+' end');}
+  if(d.s.phase==='duel'){assert.equal(d.end(),true,label+': end turn');check(d,label+' end');conserve(d,d.dealt,label+' end');turnOver(d,label+' end');}
  }
  assert.equal(d.s.phase,'finished');
  assert.equal(d.end(),false);assert.equal(d.play(0),false);assert.equal(d.attack(0,-1),false);
