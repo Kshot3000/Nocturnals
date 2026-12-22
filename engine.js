@@ -474,9 +474,23 @@ export function game(cards, domain='Gravebloom', random=Math.random, deckIds=nul
   // The practice AI's answer to a pending choice for its own seat.
   function aiChoice(){
     const q=s.pending,opts=pendingOptions(),me=s.players[q.seat],foe=s.players[1-q.seat];
+    // Skysplit: each point is a separate 1 damage, so armour soaks one point
+    // per point of armour. Win if the points left reach the enemy Nightcaller
+    // (a shield, Lightning Rod Halo or Last Candle each soak points). Otherwise kill the most valuable
+    // set of enemy monsters the points can finish, then aim the rest at the
+    // enemy Nightcaller.
     if(q.kind==='split'){
-      const kill=opts.filter(o=>o.side===1&&o.slot>=0).sort((a,b)=>foe.board[a.slot].hp-foe.board[b.slot].hp)[0];
-      return opts.indexOf(kill&&foe.board[kill.slot].hp<=q.left?kill:opts.find(o=>o.side===1&&o.slot<0));
+      const face=opts.findIndex(o=>o.side===1&&o.slot<0);
+      if(!foe.immune&&foe.hp+(foe.shield||0)+(haloFor(foe,1)?1:0)+(activeRelic(foe,'FN-118')?1:0)<=q.left)return face;
+      const units=opts.filter(o=>o.side===1&&o.slot>=0).map(o=>{const m=foe.board[o.slot];return {o,need:m.hp+(m.armour??0),worth:m.card.cost+Math.max(0,m.atk)};});
+      let best=null;
+      for(let set=1;set<1<<units.length;set++){
+        const pick=units.filter((_,k)=>set>>k&1),need=pick.reduce((n,u)=>n+u.need,0),worth=pick.reduce((n,u)=>n+u.worth,0);
+        if(need<=q.left&&(!best||worth>best.worth||(worth===best.worth&&need<best.need)))best={pick,need,worth};
+      }
+      if(best)return opts.indexOf(best.pick.reduce((a,b)=>b.need<a.need?b:a).o);
+      if(foe.immune&&units.length)return opts.indexOf(units.reduce((a,b)=>b.need<a.need?b:a).o);
+      return face;
     }
     // It Knows Your Name: take the costliest card (a Nightmare counts double, as in a deck).
     if(q.kind==='look'){const worth=c=>c.cost*(c.type==='Nightmare'?2:1);let best=0;foe.hand.forEach((c,i)=>{if(worth(c)>worth(foe.hand[best]))best=i;});return best;}
