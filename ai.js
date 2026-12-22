@@ -14,14 +14,16 @@ export const levels = Object.freeze(['easy', 'normal', 'hard']);
 
 export const lcg = seed => { let n = seed >>> 0; return () => ((n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 4294967296); };
 
-export function aiSteps(d, level = 'normal', random = Math.random) {
-  if (level === 'easy') return easySteps(d, random);
-  if (level === 'hard') return hardSteps(d, random);
-  return d.aiSteps();
+// `seat` is the practice seat (1) unless a simulation tool lets the AI play
+// both sides; every level only ever acts on that seat's own turn.
+export function aiSteps(d, level = 'normal', random = Math.random, seat = 1) {
+  if (level === 'easy') return easySteps(d, random, seat);
+  if (level === 'hard') return hardSteps(d, random, seat);
+  return d.aiSteps(seat);
 }
 
-export function runAI(d, level = 'normal', random = Math.random) {
-  for (const _ of aiSteps(d, level, random));
+export function runAI(d, level = 'normal', random = Math.random, seat = 1) {
+  for (const _ of aiSteps(d, level, random, seat));
 }
 
 // Every legal action for the active seat, as replayable descriptions.
@@ -75,9 +77,8 @@ function privateCopy(d, rand) {
 }
 
 // Finish the turn on a copy with the engine's Normal policy, then score it.
-// Seat 1 is the practice seat, the only seat any level may play.
 function rollout(f, seat) {
-  for (const _ of f.aiSteps());
+  for (const _ of f.aiSteps(seat));
   return judge(f, seat);
 }
 
@@ -114,9 +115,9 @@ export function replyAttacks(f) {
   }
 }
 
-function* hardSteps(d, random) {
-  const {s} = d, seat = s.active;
-  if (seat !== 1 || s.phase !== 'duel') return;   // never play the human's turn
+function* hardSteps(d, random, seat) {
+  const {s} = d;
+  if (s.active !== seat || s.phase !== 'duel') return;   // never play the human's turn
   d.settle(seat); yield;
   for (let step = 0; step < 40 && s.phase === 'duel' && s.active === seat && !s.pending; step++) {
     const options = [...actions(d), {kind: 'end'}];
@@ -136,9 +137,9 @@ function* hardSteps(d, random) {
   if (s.phase === 'duel' && s.active === seat && !s.pending) { d.end(); yield; }
 }
 
-function* easySteps(d, random) {
-  const {s} = d, seat = s.active;
-  if (seat !== 1 || s.phase !== 'duel') return;   // never play the human's turn
+function* easySteps(d, random, seat) {
+  const {s} = d;
+  if (s.active !== seat || s.phase !== 'duel') return;   // never play the human's turn
   d.settle(seat); yield;
   const pick = list => list[Math.floor(random() * list.length)];
   for (let n = 0; n < 12 && s.phase === 'duel' && s.active === seat && !s.pending; n++) {
