@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {domains,validateDeck} from '../engine.js';
-import {fullCatalog,randomDeck,cardDuel,wilson,simulateCards,outliers,cardReport,parseCardArgs} from '../tools/card-sim.mjs';
+import {fullCatalog,randomDeck,cardDuel,wilson,simulateCards,outliers,cardReport,parseCardArgs,bots} from '../tools/card-sim.mjs';
 import {lcg} from '../tools/balance-sim.mjs';
 import {completeDeck} from '../deck-tools.js';
 
@@ -36,6 +36,32 @@ assert.ok([0,1,'draw',null].includes(r.winner));
 // Played cards come from that seat's own deck.
 for(const seat of [0,1])for(const id of r.played[seat])assert.ok(sides[seat].deck.includes(id),id);
 
+// The practice AI levels can play both seats instead of the greedy bot.
+// Each must finish duels, win from either seat, stay reproducible and only
+// count cards from the seat's own deck.
+assert.deepEqual(bots,['greedy','easy','normal','hard']);
+assert.throws(()=>cardDuel(cards,...sides,9,200,'genius'),RangeError);
+for(const bot of ['easy','normal']){
+ const winners=new Set();
+ for(let seed=1;seed<=12;seed++){
+  const x=cardDuel(cards,...sides,seed,200,bot);
+  assert.deepEqual(cardDuel(cards,...sides,seed,200,bot),x,bot+' duel is reproducible');
+  assert.notEqual(x.winner,null,bot+' seed '+seed+' finished within the turn cap');
+  for(const seat of [0,1])for(const id of x.played[seat])assert.ok(sides[seat].deck.includes(id),bot+' '+id);
+  // The AI plays through the engine's own closures, not d.play: its cards
+  // must still be counted.
+  assert.ok(x.played[0].length&&x.played[1].length,bot+' seed '+seed+' counts cards both seats played');
+  winners.add(x.winner);
+ }
+ assert.ok(winners.has(0)&&winners.has(1),bot+' wins from both seats, so neither seat is left idle');
+}
+{
+ const n=simulateCards(cards,12,2,'normal');
+ assert.equal(n.bot,'normal');assert.equal(n.unfinished,0);
+ assert.ok(cardReport(n).includes('normal practice AI on both seats'));
+ assert.throws(()=>simulateCards(cards,1,1,'genius'),RangeError);
+}
+
 // Wilson interval sanity.
 assert.deepEqual(wilson(0,0),[0,1]);
 const [lo,hi]=wilson(50,100);assert.ok(lo<.5&&hi>.5&&Math.abs(lo+hi-1)<1e-9);
@@ -64,9 +90,10 @@ assert.deepEqual(o.hot.map(c=>c.id),['X-1']);
 assert.deepEqual(o.cold.map(c=>c.id),['X-3']);
 
 // Bad CLI input is refused.
-assert.deepEqual(parseCardArgs([]),{games:3000,seed:1,json:false});
-assert.deepEqual(parseCardArgs(['10','2','--json']),{games:10,seed:2,json:true});
-for(const bad of [['abc'],['0'],['1.5'],['10','0'],['1','2','3']])assert.throws(()=>parseCardArgs(bad),RangeError,JSON.stringify(bad));
+assert.deepEqual(parseCardArgs([]),{games:3000,seed:1,json:false,bot:'greedy'});
+assert.deepEqual(parseCardArgs(['10','2','--json']),{games:10,seed:2,json:true,bot:'greedy'});
+assert.deepEqual(parseCardArgs(['--bot=hard','10']),{games:10,seed:1,json:false,bot:'hard'});
+for(const bad of [['abc'],['0'],['1.5'],['10','0'],['1','2','3'],['--bot=genius'],['--bot=easy','--bot=hard']])assert.throws(()=>parseCardArgs(bad),RangeError,JSON.stringify(bad));
 const cli=spawnSync(process.execPath,[fileURLToPath(new URL('../tools/card-sim.mjs',import.meta.url)),'-3']);
 assert.equal(cli.status,2);
 console.log('Card self-play sim: legal random decks, played-card tracking, deterministic bookkeeping and outlier rules passed');
