@@ -1,10 +1,12 @@
 // Where match receipts get published. Only 'off' and 'mock' do anything in
-// this build. The chain modes are named so configuration fails loudly instead
-// of silently pretending to anchor: wiring them needs a reviewed contract,
-// a funded preprod service wallet held outside this repo, and Kyle's sign-off.
+// this build. Midnight Preview and Preprod are named so configuration fails
+// loudly instead of silently pretending to anchor: wiring them needs a
+// reviewed contract, a funded test-network service wallet held outside this
+// repo, and Kshot's sign-off. Cardano anchoring is retired (issue #62);
+// Nocturnals is Midnight-only.
 import {tagged,isHex64} from './fairplay.mjs';
 
-export const ANCHOR_MODES = Object.freeze(['off','mock','midnight-preprod','cardano-preprod']);
+export const ANCHOR_MODES = Object.freeze(['off', 'mock', 'midnight-preview', 'midnight-preprod']);
 
 // In-memory, hash-chained stand-in for an on-chain match ledger. It mirrors
 // the planned Compact contract (contracts/midnight/match-ledger.compact):
@@ -38,8 +40,11 @@ export class MockAnchor{
 }
 
 export function createAnchor(mode = 'off'){
+ if (typeof mode === 'string' && mode.startsWith('cardano')) {
+  throw Error('Cardano anchoring is retired under issue #62; Nocturnals is Midnight-only.');
+ }
  if (!ANCHOR_MODES.includes(mode)) throw Error('Unknown anchor mode: ' + mode);
  if (mode === 'off') return null;
  if (mode === 'mock') return new MockAnchor();
- throw Error(mode + ' anchoring is designed but not wired in this build; use mock. See docs/MIDNIGHT-CARDANO.md.');
+ throw Error(mode + ' anchoring is designed but not wired in this build; use mock. See docs/MIDNIGHT-ONLY.md.');
 }
