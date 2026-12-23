@@ -1,9 +1,12 @@
 # Tournaments
 
 Single-elimination tournaments with provable deck commitments (ROADMAP
-Phase 4). Server side only for now: `server/tournaments.mjs`. The lobby screen
-for them is not built yet (Sol's area); everything a client needs is in the API
-below.
+Phase 4). Rules and persistence live in `server/tournaments.mjs`. The playable
+lobby is `tournament.html` (linked from the online lobby as **Tournaments**):
+create or join a cup, watch the public bracket, enter your live match, and
+verify revealed deck commitments after the final. Sol can restyle that page;
+the client only uses the existing lobby classes. Everything a client needs is
+in the API below.
 
 ## How a tournament runs
 
@@ -47,6 +50,23 @@ replayed the seats swap, so `seat` can change while `token` does not; always
 read `seat` from the latest view.
 
 The public view never shows profile ids, entry tokens or seat tokens.
+
+## Lobby client
+
+- `tournament.html#cup=<16 hex>` opens one cup. The share link carries only
+  that public id. Entry tokens stay in this device's storage
+  (`nocturnals-cups`) and are sent as a Bearer header.
+- Sign-up needs a free guest profile and a legal 30-slot deck (free starter
+  or a saved Deck Forge list). The deck locks when you join.
+- **Play your match** writes the live room `{room, seat, token}` into the
+  same `nocturnals-room` session the online client already restores, then
+  opens `online.html`. Always re-read `seat` from the latest cup view: a
+  drawn match is replayed with the seats swapped.
+- After the final, every deck and salt is shown and **Verify deck
+  commitments** recomputes `sha256(JSON.stringify({domain, deck, salt}))`.
+- `tournament-view.js` is the DOM-free model. `tests/tournament-view.test.js`
+  checks hash parsing, hidden decks and tokens, the HTTP cup flow, and that
+  the match server and client stager ship the pages.
 
 ## Restarts
 
